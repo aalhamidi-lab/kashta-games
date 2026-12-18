@@ -290,6 +290,7 @@ const newG=()=>({mode:"idle",roster:["أبو فهد","أبو خالد","أبو �
 let live=false,host=true,canWrite=false,db=null,assets=null,uid=null,ready=false;
 let G=newG(),QS=[],TS=[],IMS=[],ANS=[],PL=[],me=null,myAns=null;
 let tab="play",editId=null;
+let adminOK=false;try{if(location.hash==="#admin")localStorage.setItem("k_admin","1");adminOK=localStorage.getItem("k_admin")==="1"}catch(e){adminOK=location.hash==="#admin"}
 
 /* وضع بدون اتصال */
 const LKEY="kashta2";
@@ -321,8 +322,8 @@ function activeCats(){const c=cats();const a=G.cats.filter(x=>c.includes(x));ret
 
 function render(){
   netPill();
-  $("tab-admin").hidden=!host;
-  if(!host&&tab==="admin")setTab("play");
+  const showAdmin=host&&(live||adminOK);$("tab-admin").hidden=!showAdmin;
+  if(!showAdmin&&tab==="admin")setTab("play");
   $("sIdle").hidden=G.mode!=="idle";$("sTalk").hidden=G.mode!=="talk";$("sQuiz").hidden=G.mode!=="quiz";
   $("idleMsg").textContent=host?"اختر الفقرة من تحت وابدأ.":"انتظروا المضيف يبدأ الفقرة.";
   // talk
