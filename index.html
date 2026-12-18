@@ -79,6 +79,8 @@ h2{font-size:clamp(22px,3.4vw,28px);margin-bottom:12px}
 h3{font-size:19px;margin:14px 0 8px;color:var(--sand)}
 .qform{display:grid;gap:8px}
 .note{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+a{color:var(--sand)}a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--sand);color:#2a1a0c;font-weight:700;text-decoration:none}textarea{width:100%;min-height:140px;font:14px/1.4 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
+ol{margin:8px 0;padding-inline-start:22px}
 details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -175,20 +177,37 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 </div></section>
 
-<section id="admin" class="band" hidden><div class="wrap grid">
+<section id="admin" class="band" hidden>
+<div class="wrap card" id="pubCard" style="margin-bottom:20px">
+<h2>النشر للجميع</h2>
+<p id="pubMsg" class="note"></p>
+<ol>
+<li>عدّل الأسماء والإعدادات والأسئلة والمواضيع من هنا.</li>
+<li>اضغط «انسخ الإعدادات».</li>
+<li>افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق مكانه، واضغط <b>Commit changes</b>.</li>
+<li>خلال دقائق تطلع التعديلات لكل اللي يفتحون الرابط.</li>
+</ol>
+<div class="row">
+<button class="pri" id="pubBtn">انسخ الإعدادات</button>
+<a class="btn" href="https://github.com/aalhamidi-lab/kashta-games/edit/main/content.json" target="_blank" rel="noopener">افتح ملف الإعدادات في GitHub</a>
+<button id="pubReset">ارجع للنسخة المنشورة</button>
+</div>
+<textarea id="pubTxt" readonly hidden aria-label="الإعدادات للنسخ"></textarea>
+</div>
+<div class="wrap grid">
 <div>
 <div class="card">
 <h2>اللاعبين</h2>
 <p class="small">هذي الأسماء تظهر للشباب يختارون منها، وعليها يمشي الدور.</p>
 <ul class="list" id="rList"></ul>
 <form class="row" id="rForm" style="margin-top:10px"><input type="text" id="rName" placeholder="اسم اللاعب" style="flex:1"><button class="pri">أضف</button></form>
-<h3>مين دخل من جواله</h3>
-<ul class="list" id="joined"></ul>
+<ul class="list" id="joined" hidden></ul>
 </div>
 <div class="card">
 <h2>الصور</h2>
 <label class="up">ارفع صور التغريدة<input type="file" id="iFiles" accept="image/*" multiple></label>
 <p class="small" id="iMsg"></p>
+<p class="small">عشان الصور تطلع للكل، ارفعها في مجلد images في المستودع: <a href="https://github.com/aalhamidi-lab/kashta-games/upload/main/images" target="_blank" rel="noopener">ارفع الصور في GitHub</a></p>
 <ul class="list" id="iList"></ul>
 </div>
 <div class="card">
@@ -295,9 +314,36 @@ let adminOK=false;try{if(location.hash==="#admin")localStorage.setItem("k_admin"
 /* وضع بدون اتصال */
 const LKEY="kashta2";
 function loadLocal(){let s=null;try{s=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
-  G=Object.assign(newG(),s?.G||{});QS=s?.QS||DEF_Q();TS=s?.TS||DEF_T();IMS=[];
+  G=Object.assign(newG(),s?.G||{});QS=s?.QS||DEF_Q();TS=s?.TS||DEF_T();IMS=[];hasLocal=!!s?.QS;
   if(G.talk&&G.talk.kind==="img")G.talk=null;tab=s?.tab||"play";}
 function saveLocal(){if(live)return;try{localStorage.setItem(LKEY,JSON.stringify({G,QS,TS,tab}))}catch(e){}}
+
+/* الإعدادات المنشورة في content.json يشوفها الكل */
+let PUB=null,hasLocal=false,pubNote=false;const PKEY="k_pub",REPO="aalhamidi-lab/kashta-games";
+const shape=c=>({roster:c.roster||[],dur:+c.dur||60,src:c.src||"mix",cats:c.cats||[],topics:c.topics||[],questions:c.questions||[]});
+function contentOf(){return shape({roster:G.roster,dur:G.dur,src:G.src,cats:G.cats,topics:TS.map(t=>t.t),questions:QS.map(q=>[q.c,q.q,q.a,q.w])})}
+function samePub(){return!!PUB&&JSON.stringify(contentOf())===JSON.stringify(shape(PUB))}
+function applyContent(c){c=shape(c);
+  G.roster=c.roster.map(String);G.dur=c.dur;G.src=String(c.src);G.cats=c.cats.map(String);
+  TS=c.topics.map((t,i)=>({id:"t"+pad(i+1),t:String(t),n:i+1}));
+  QS=c.questions.map((b,i)=>({id:"q"+pad(i+1),c:String(b[0]),q:String(b[1]),a:String(b[2]),w:(b[3]||[]).map(String),n:i+1}));}
+async function loadPub(){
+  let c=null,imgs=null;
+  try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)c=await r.json()}catch(e){}
+  try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/images");if(r.ok){const a=await r.json();imgs=a.filter(f=>f.type==="file"&&/\.(jpe?g|png|gif|webp)$/i.test(f.name)).map(f=>"images/"+encodeURIComponent(f.name))}}catch(e){}
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+  if(!c)c=cached;
+  if(c){if(!imgs)imgs=Array.isArray(c.images)?c.images:(cached?.images||[]);c.images=imgs;try{localStorage.setItem(PKEY,JSON.stringify(c))}catch(e){}}
+  if(imgs&&imgs.length)IMS=[...imgs.map(p=>({id:p,url:p})),...IMS.filter(i=>i.local)];
+  if(c){PUB=c;if(!adminOK||!hasLocal)applyContent(c)}
+  saveLocal();render();
+}
+$("pubBtn").onclick=async()=>{
+  const txt=JSON.stringify({v:Date.now(),...contentOf()},null,1);
+  try{await navigator.clipboard.writeText(txt);pubNote=true;$("pubMsg").textContent="انسخت ✓ الحين افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق، واضغط Commit changes.";$("pubTxt").hidden=true}
+  catch(e){pubNote=true;$("pubTxt").hidden=false;$("pubTxt").value=txt;$("pubTxt").select();$("pubMsg").textContent="ما قدرت أنسخ تلقائياً. انسخ النص اللي تحت بنفسك."}
+};
+$("pubReset").onclick=()=>{if(!PUB)return;pubNote=false;$("pubTxt").hidden=true;applyContent(PUB);saveLocal();render()};
 
 /* كتابة حالة اللعبة: وحدة وحدة */
 let writing=false,dirty=false;
@@ -457,7 +503,9 @@ function renderAdmin(){
   $("rList").innerHTML=G.roster.map((n,i)=>'<li><span>'+esc(n)+'</span><button data-i="'+i+'">حذف</button></li>').join("");
   $("rList").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.roster.splice(+b.dataset.i,1);commit()});
   $("joined").innerHTML=live?(PL.length?PL.map(p=>'<li><span>'+esc(p.name)+'</span></li>').join(""):'<li><span class="small">ما دخل أحد بعد</span></li>'):'<li><span class="small">يشتغل لما تكون متصل</span></li>';
-  $("iMsg").textContent=live?(assets?"الصور تنحفظ في الصفحة ويشوفها الكل.":"رفع الصور غير متاح هنا."):"بدون اتصال: الصور تبقى على هذا الجوال بس.";
+  $("pubCard").hidden=live;
+  if(!live&&!pubNote)$("pubMsg").textContent=!PUB?"ما لقيت الإعدادات المنشورة، تأكد من الاتصال.":samePub()?"كل تعديلاتك منشورة للجميع ✓":"عندك تعديلات ما وصلت للشباب للحين. انسخها وانشرها بالخطوات تحت.";
+  $("iMsg").textContent=live?(assets?"الصور تنحفظ في الصفحة ويشوفها الكل.":"رفع الصور غير متاح هنا."):"الصور اللي ترفعها هنا تبقى على هذا الجوال بس، وتروح إذا انقفلت الصفحة.";
   $("iList").innerHTML=IMS.map(i=>'<li><img alt="" src="'+esc(live?"/_blob/"+encodeURIComponent(i.asset):i.url)+'"><span></span><button data-id="'+esc(i.id)+'">حذف</button></li>').join("");
   $("iList").querySelectorAll("button").forEach(b=>b.onclick=()=>delImg(b.dataset.id));
   $("topList").innerHTML=TS.map(t=>'<li><span>'+esc(t.t)+'</span><button data-id="'+esc(t.id)+'">حذف</button></li>').join("");
@@ -481,7 +529,7 @@ async function delTopic(id){if(live){try{await del("topics",id)}catch(x){flash("
 
 $("iFiles").onchange=async e=>{
   const fs=[...e.target.files];e.target.value="";
-  if(!live){fs.forEach(f=>IMS.push({id:nid("i"),url:URL.createObjectURL(f)}));if(G.src==="txt")G.src="mix";render();return}
+  if(!live){fs.forEach(f=>IMS.push({id:nid("i"),url:URL.createObjectURL(f),local:true}));if(G.src==="txt")G.src="mix";render();return}
   if(!assets){flash("رفع الصور غير متاح");return}
   for(const [k,f] of fs.entries()){$("iMsg").textContent="يرفع "+ar(k+1)+" من "+ar(fs.length)+"...";
     try{const r=await assets.upload(f);await put("images",{id:nid("i"),asset:r.id,n:Date.now()})}catch(x){$("iMsg").textContent=x?.message||"ما ارتفعت الصورة"}}
@@ -548,6 +596,7 @@ function start(d){
   loadLocal();
   if(d&&d.G){G=Object.assign(newG(),d.G)}
   setTab(tab);render();
+  if(!window.claude?.use)loadPub();
   window.claude?.hot?.snapshot?.(()=>live?{}:{G});
   if(window.claude?.use)connect().catch(()=>{});
 }
