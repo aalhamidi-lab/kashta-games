@@ -181,17 +181,36 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div class="wrap card" id="pubCard" style="margin-bottom:20px">
 <h2>النشر للجميع</h2>
 <p id="pubMsg" class="note"></p>
-<ol>
-<li>عدّل الأسماء والإعدادات والأسئلة والمواضيع من هنا.</li>
-<li>اضغط «انسخ الإعدادات».</li>
-<li>افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق مكانه، واضغط <b>Commit changes</b>.</li>
-<li>خلال دقائق تطلع التعديلات لكل اللي يفتحون الرابط.</li>
-</ol>
 <div class="row">
-<button class="pri" id="pubBtn">انسخ الإعدادات</button>
-<a class="btn" href="https://github.com/aalhamidi-lab/kashta-games/edit/main/content.json" target="_blank" rel="noopener">افتح ملف الإعدادات في GitHub</a>
+<button class="pri" id="pubGo">انشر للجميع</button>
 <button id="pubReset">ارجع للنسخة المنشورة</button>
 </div>
+<div id="tokBox">
+<h3>مفتاح GitHub</h3>
+<p class="small" id="tokMsg"></p>
+<form class="row" id="tokForm"><input type="password" id="ghTok" autocomplete="off" placeholder="الصق المفتاح هنا" style="flex:1;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px"><button class="sec">احفظ</button></form>
+<button id="tokDel" hidden>امسح المفتاح من هذا الجوال</button>
+<details><summary>كيف أطلع المفتاح؟</summary>
+<ol>
+<li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح في GitHub</a>.</li>
+<li>اكتب أي اسم، واختر مدة قصيرة، مثلاً ٧ أيام.</li>
+<li>في <b>Repository access</b> اختر <b>Only select repositories</b> واختر <b>kashta-games</b> بس.</li>
+<li>في <b>Permissions</b> افتح <b>Contents</b> واختر <b>Read and write</b>.</li>
+<li>اضغط <b>Generate token</b>، وانسخ المفتاح والصقه هنا.</li>
+</ol>
+<p class="small">المفتاح يبقى في هذا الجوال بس، وما ينحفظ في الصفحة ولا ينرسل لأحد غير GitHub. لا ترسله لأحد.</p>
+</details>
+</div>
+<details><summary>النشر اليدوي بدون مفتاح</summary>
+<ol>
+<li>اضغط «انسخ الإعدادات».</li>
+<li>افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق مكانه، واضغط <b>Commit changes</b>.</li>
+</ol>
+<div class="row">
+<button id="pubBtn">انسخ الإعدادات</button>
+<a class="btn" href="https://github.com/aalhamidi-lab/kashta-games/edit/main/content.json" target="_blank" rel="noopener">افتح ملف الإعدادات في GitHub</a>
+</div>
+</details>
 <textarea id="pubTxt" readonly hidden aria-label="الإعدادات للنسخ"></textarea>
 </div>
 <div class="wrap grid">
@@ -316,7 +335,8 @@ const LKEY="kashta2";
 function loadLocal(){let s=null;try{s=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
   G=Object.assign(newG(),s?.G||{});QS=s?.QS||DEF_Q();TS=s?.TS||DEF_T();IMS=[];hasLocal=!!s?.QS;
   if(G.talk&&G.talk.kind==="img")G.talk=null;tab=s?.tab||"play";}
-function saveLocal(){if(live)return;try{localStorage.setItem(LKEY,JSON.stringify({G,QS,TS,tab}))}catch(e){}}
+let lastSig=null;
+function saveLocal(){if(live)return;try{const sg=JSON.stringify(contentOf());if(lastSig!==null&&sg!==lastSig)pubNote=false;lastSig=sg}catch(e){}try{localStorage.setItem(LKEY,JSON.stringify({G,QS,TS,tab}))}catch(e){}}
 
 /* الإعدادات المنشورة في content.json يشوفها الكل */
 let PUB=null,hasLocal=false,pubNote=false;const PKEY="k_pub",REPO="aalhamidi-lab/kashta-games";
@@ -343,13 +363,44 @@ $("pubBtn").onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);pubNote=true;$("pubMsg").textContent="انسخت ✓ الحين افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق، واضغط Commit changes.";$("pubTxt").hidden=true}
   catch(e){pubNote=true;$("pubTxt").hidden=false;$("pubTxt").value=txt;$("pubTxt").select();$("pubMsg").textContent="ما قدرت أنسخ تلقائياً. انسخ النص اللي تحت بنفسك."}
 };
+/* النشر المباشر بمفتاح GitHub يبقى في هذا الجوال */
+const TKEY="k_gh";
+const tok=()=>{try{return localStorage.getItem(TKEY)||""}catch(e){return""}};
+const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),...(opt.body?{"Content-Type":"application/json"}:{})}});
+  if(!r.ok){const e=new Error(r.status===401?"المفتاح غلط أو انتهت مدته":r.status===403||r.status===404?"المفتاح ما له صلاحية كتابة على kashta-games":"صار خطأ من GitHub ("+r.status+")");e.status=r.status;throw e}
+  return r.json();
+}
+async function ghPut(path,u8,msg){
+  let sha;try{sha=(await gh(path+"?ref=main&t="+Date.now())).sha}catch(e){if(e.status!==404)throw e}
+  return gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:b64(u8),branch:"main",...(sha?{sha}:{})})});
+}
+let busy=false;
+$("pubGo").onclick=async()=>{
+  if(!tok()){$("pubMsg").textContent="حط مفتاح GitHub تحت أول.";pubNote=true;$("ghTok").focus();return}
+  if(busy)return;busy=true;$("pubGo").disabled=true;pubNote=true;$("pubMsg").textContent="ينشر...";
+  const c=JSON.parse(JSON.stringify({v:Date.now(),...contentOf()}));
+  try{await ghPut("content.json",new TextEncoder().encode(JSON.stringify(c,null,1)),"تحديث إعدادات الكشتة");
+    PUB={...c,images:PUB?.images||[]};try{localStorage.setItem(PKEY,JSON.stringify(PUB))}catch(e){}
+    $("pubMsg").textContent="انتشرت ✓ تطلع للكل خلال دقيقة أو دقيقتين.";}
+  catch(e){$("pubMsg").textContent="ما انتشرت: "+e.message}
+  busy=false;$("pubGo").disabled=false;
+};
+$("tokForm").onsubmit=e=>{e.preventDefault();const v=$("ghTok").value.trim();if(!v)return;try{localStorage.setItem(TKEY,v)}catch(x){}$("ghTok").value="";render()};
+$("tokDel").onclick=()=>{try{localStorage.removeItem(TKEY)}catch(x){}render()};
+async function shrink(f){
+  try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return new Uint8Array(await bl.arrayBuffer())}
+  catch(e){return new Uint8Array(await f.arrayBuffer())}
+}
 $("pubReset").onclick=()=>{if(!PUB)return;pubNote=false;$("pubTxt").hidden=true;applyContent(PUB);saveLocal();render()};
 
 /* كتابة حالة اللعبة: وحدة وحدة */
 let writing=false,dirty=false;
 async function commit(){
+  if(!live){saveLocal();render();return}
   render();
-  if(!live){saveLocal();return}
   if(writing){dirty=true;return}
   writing=true;
   try{do{dirty=false;await db.doc("game/state").set(JSON.parse(JSON.stringify(G)))}while(dirty)}
@@ -504,8 +555,10 @@ function renderAdmin(){
   $("rList").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.roster.splice(+b.dataset.i,1);commit()});
   $("joined").innerHTML=live?(PL.length?PL.map(p=>'<li><span>'+esc(p.name)+'</span></li>').join(""):'<li><span class="small">ما دخل أحد بعد</span></li>'):'<li><span class="small">يشتغل لما تكون متصل</span></li>';
   $("pubCard").hidden=live;
-  if(!live&&!pubNote)$("pubMsg").textContent=!PUB?"ما لقيت الإعدادات المنشورة، تأكد من الاتصال.":samePub()?"كل تعديلاتك منشورة للجميع ✓":"عندك تعديلات ما وصلت للشباب للحين. انسخها وانشرها بالخطوات تحت.";
-  $("iMsg").textContent=live?(assets?"الصور تنحفظ في الصفحة ويشوفها الكل.":"رفع الصور غير متاح هنا."):"الصور اللي ترفعها هنا تبقى على هذا الجوال بس، وتروح إذا انقفلت الصفحة.";
+  const hasTok=!!tok();$("tokForm").hidden=hasTok;$("tokDel").hidden=!hasTok;
+  $("tokMsg").textContent=hasTok?"المفتاح محفوظ على هذا الجوال ✓ تقدر تنشر وترفع الصور للجميع من هنا.":"عشان زر النشر يشتغل، تحتاج مفتاح من GitHub مرة وحدة.";
+  if(!live&&!pubNote)$("pubMsg").textContent=!PUB?"ما لقيت الإعدادات المنشورة، تأكد من الاتصال.":samePub()?"كل تعديلاتك منشورة للجميع ✓":"عندك تعديلات ما وصلت للشباب للحين. اضغط «انشر للجميع».";
+  $("iMsg").textContent=live?(assets?"الصور تنحفظ في الصفحة ويشوفها الكل.":"رفع الصور غير متاح هنا."):(tok()?"الصور اللي ترفعها هنا تنرفع للجميع مباشرة.":"بدون مفتاح GitHub، الصور اللي ترفعها هنا تبقى على هذا الجوال بس.");
   $("iList").innerHTML=IMS.map(i=>'<li><img alt="" src="'+esc(live?"/_blob/"+encodeURIComponent(i.asset):i.url)+'"><span></span><button data-id="'+esc(i.id)+'">حذف</button></li>').join("");
   $("iList").querySelectorAll("button").forEach(b=>b.onclick=()=>delImg(b.dataset.id));
   $("topList").innerHTML=TS.map(t=>'<li><span>'+esc(t.t)+'</span><button data-id="'+esc(t.id)+'">حذف</button></li>').join("");
@@ -529,6 +582,12 @@ async function delTopic(id){if(live){try{await del("topics",id)}catch(x){flash("
 
 $("iFiles").onchange=async e=>{
   const fs=[...e.target.files];e.target.value="";
+  if(!live&&tok()){
+    for(const [k,f] of fs.entries()){$("iMsg").textContent="يرفع للجميع "+ar(k+1)+" من "+ar(fs.length)+"...";
+      const name=Date.now().toString(36)+"-"+(k+1)+".jpg";
+      try{await ghPut("images/"+name,await shrink(f),"صورة جديدة للكشتة");const p="images/"+name;IMS.push({id:p,url:URL.createObjectURL(f),sha:null})}
+      catch(x){$("iMsg").textContent="ما ارتفعت: "+x.message;render();return}}
+    if(G.src==="txt")G.src="mix";render();$("iMsg").textContent="ارتفعت للجميع ✓ تطلع عند الكل خلال دقيقة أو دقيقتين.";return}
   if(!live){fs.forEach(f=>IMS.push({id:nid("i"),url:URL.createObjectURL(f),local:true}));if(G.src==="txt")G.src="mix";render();return}
   if(!assets){flash("رفع الصور غير متاح");return}
   for(const [k,f] of fs.entries()){$("iMsg").textContent="يرفع "+ar(k+1)+" من "+ar(fs.length)+"...";
@@ -536,7 +595,9 @@ $("iFiles").onchange=async e=>{
   renderAdmin();
 };
 async function delImg(id){
-  if(!live){IMS=IMS.filter(i=>i.id!==id);render();return}
+  if(!live){const im=IMS.find(i=>i.id===id);
+    if(im&&!im.local&&tok()){try{const f=await gh(id+"?ref=main&t="+Date.now());await gh(id,{method:"DELETE",body:JSON.stringify({message:"حذف صورة",sha:f.sha,branch:"main"})})}catch(x){flash("ما انحذفت: "+x.message);return}}
+    IMS=IMS.filter(i=>i.id!==id);render();return}
   const im=IMS.find(i=>i.id===id);try{await del("images",id);if(im&&assets)await assets.delete(im.asset)}catch(x){flash("ما انحذفت")}
 }
 
