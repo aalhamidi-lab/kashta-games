@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ألعاب الكشتة</title>
-<meta name="claude:search" content="لعبة جماعية لجلسة كشتة في البر، يديرها مضيف من جواله والباقين يلعبون من جوالاتهم. فيها فقرة «صورة ودقيقة» يسحب فيها كل لاعب صورة أو موضوع ويتكلم عنه مع مؤقت يشوفه الكل، ومسابقة أسئلة بأربعة خيارات تُحسب نقاطها تلقائياً. فيها لوحة إدارة لتعديل الأسئلة والمواضيع ورفع الصور. تشبه كاهوت وكروت الحديث، بتصميم ليلي بألوان الرمل وجمر النار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,8 +81,12 @@ h3{font-size:19px;margin:14px 0 8px;color:var(--sand)}
 a{color:var(--sand)}a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;background:var(--sand);color:#2a1a0c;font-weight:700;text-decoration:none}textarea{width:100%;min-height:140px;font:14px/1.4 monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px}
 ol{margin:8px 0;padding-inline-start:22px}
 details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px;display:flex;align-items:center}
+.buzz{width:100%;min-height:120px;font-size:30px;border-radius:20px;background:var(--ember);color:#1b0d05}
+.buzz:disabled{background:var(--card);color:var(--mute)}
+.bname{font-size:26px;font-family:"Reem Kufi",sans-serif;color:var(--sand)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+
 </head>
 <body>
 <header>
@@ -96,13 +99,13 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <g transform="translate(520 168)"><ellipse cx="0" cy="22" rx="60" ry="10" fill="#ff6a2e" opacity=".25"/><path d="M-18 22 Q-14 -6 0 -26 Q6 -6 18 22Z" fill="#ff6a2e"/><path d="M-8 22 Q-6 2 2 -10 Q8 6 8 22Z" fill="#ffd27a"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#3a2418" transform="rotate(8)"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#4a2e1e" transform="rotate(-8)"/></g>
 <path d="M0 205 Q300 185 700 205 T1200 200 V220 H0Z" fill="#1b1320"/>
 </svg>
-<div class="t"><h1>ألعاب الكشتة</h1><p>صورة ودقيقة، ومسابقة يقرأها المضيف من جواله.</p></div>
+<div class="t"><h1>ألعاب الكشتة</h1><p>اسحب وسولف، والمسابقة، وأسرع إجابة.</p></div>
 </header>
 
 <nav role="tablist">
 <button id="tab-play" role="tab" aria-selected="true" aria-controls="play">اللعب</button>
 <button id="tab-admin" role="tab" aria-selected="false" aria-controls="admin" hidden>الإدارة</button>
-<span class="pill" id="net">على جوالك</span>
+<span class="pill" id="net">يتصل...</span>
 </nav>
 
 <section id="play" class="band"><div class="wrap grid">
@@ -112,6 +115,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <p class="hint" id="idleMsg">انتظروا المضيف يبدأ الفقرة.</p>
 </div>
 <div id="sTalk" class="stage" hidden>
+<span class="cat">اسحب وسولف</span>
 <div class="who" id="tWho"></div>
 <div class="pic" id="tPic"></div>
 <div class="timer" id="tTimer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#4a3654" stroke-width="10"/><circle id="tRing" cx="60" cy="60" r="52" fill="none" stroke="#ff6a2e" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="tNum">٦٠</b></div>
@@ -122,11 +126,19 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div class="opts" id="qOpts"></div>
 <p class="win" id="qWin"></p>
 </div>
+<div id="sFast" class="stage" hidden>
+<div class="row" style="justify-content:space-between;width:100%"><span class="cat">أسرع إجابة</span><span class="cat" id="fCat"></span></div>
+<p class="q" id="fText"></p>
+<button class="buzz" id="fBuzz">أنا أعرفها!</button>
+<div class="bname" id="fWho"></div>
+<p class="win" id="fAns"></p>
+</div>
 
 <div class="ctrl" id="hostCtrl" hidden>
 <div class="row" id="modeBtns">
-<button class="chip" data-m="talk" aria-pressed="false">صورة ودقيقة</button>
+<button class="chip" data-m="talk" aria-pressed="false">اسحب وسولف</button>
 <button class="chip" data-m="quiz" aria-pressed="false">المسابقة</button>
+<button class="chip" data-m="fast" aria-pressed="false">أسرع إجابة</button>
 <button class="chip" data-m="idle" aria-pressed="false">استراحة</button>
 </div>
 <div id="cTalk" class="row" hidden>
@@ -134,13 +146,22 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <button class="sec" id="tNext">اسحب للي بعده</button>
 <button id="tSkip">غيّر الموضوع</button>
 </div>
-<div id="cQuiz" hidden>
-<div class="row">
+<div id="cQuiz" class="row" hidden>
 <button class="pri" id="qNew">سؤال جديد</button>
 <button class="sec" id="qShow">اكشف الجواب</button>
 </div>
-<p class="small" style="margin:10px 0 6px">نقطة يدوية للي جاوب بصوته:</p>
-<div class="row" id="qManual"></div>
+<div id="cFast" hidden>
+<p class="note" id="fHost"></p>
+<div class="row">
+<button class="pri" id="fNew">سؤال جديد</button>
+<button class="sec" id="fRight">صح ✓</button>
+<button id="fWrong">غلط ✗</button>
+<button id="fShow">اكشف الجواب</button>
+</div>
+</div>
+<div id="cManual">
+<p class="small" style="margin:6px 0">نقطة يدوية للي جاوب بصوته:</p>
+<div class="row" id="manual"></div>
 </div>
 </div>
 
@@ -151,56 +172,25 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 </div>
 
-<div>
 <div class="card">
 <h2>النقاط</h2>
 <ul class="score" id="score"></ul>
-<div class="row" id="scoreCtrl" style="margin-top:12px" hidden><button id="qUndo">تراجع عن آخر نقطة</button><button id="qReset">صفّر النقاط</button></div>
-</div>
+<div class="row" id="scoreCtrl" style="margin-top:12px" hidden><button id="undo">تراجع عن آخر نقطة</button><button id="reset">صفّر النقاط</button></div>
 </div>
 </div></section>
 
 <section id="admin" class="band" hidden>
-<div class="wrap card" id="pubCard" style="margin-bottom:20px">
-<h2>النشر للجميع</h2>
-<p id="pubMsg" class="note"></p>
-<div class="row">
-<button class="pri" id="pubGo">انشر للجميع</button>
-<button id="pubReset">ارجع للنسخة المنشورة</button>
+<div class="wrap card" id="pinCard" style="margin-bottom:20px" hidden>
+<h2>دخول المضيف</h2>
+<p class="small">اكتب الرمز السري اللي حطيته في إعدادات Netlify باسم ADMIN_PIN.</p>
+<form class="row" id="pinForm"><input type="password" id="pin" autocomplete="off" placeholder="الرمز السري" style="flex:1"><button class="pri">دخول</button></form>
+<p class="small" id="pinMsg"></p>
 </div>
-<div id="tokBox">
-<h3>مفتاح GitHub</h3>
-<p class="small" id="tokMsg"></p>
-<form class="row" id="tokForm"><input type="password" id="ghTok" autocomplete="off" placeholder="الصق المفتاح هنا" style="flex:1;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px"><button class="sec">احفظ</button></form>
-<button id="tokDel" hidden>امسح المفتاح من هذا الجوال</button>
-<details><summary>كيف أطلع المفتاح؟</summary>
-<ol>
-<li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح في GitHub</a>.</li>
-<li>اكتب أي اسم، واختر مدة قصيرة، مثلاً ٧ أيام.</li>
-<li>في <b>Repository access</b> اختر <b>Only select repositories</b> واختر <b>kashta-games</b> بس.</li>
-<li>في <b>Permissions</b> افتح <b>Contents</b> واختر <b>Read and write</b>.</li>
-<li>اضغط <b>Generate token</b>، وانسخ المفتاح والصقه هنا.</li>
-</ol>
-<p class="small">المفتاح يبقى في هذا الجوال بس، وما ينحفظ في الصفحة ولا ينرسل لأحد غير GitHub. لا ترسله لأحد.</p>
-</details>
-</div>
-<details><summary>النشر اليدوي بدون مفتاح</summary>
-<ol>
-<li>اضغط «انسخ الإعدادات».</li>
-<li>افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق مكانه، واضغط <b>Commit changes</b>.</li>
-</ol>
-<div class="row">
-<button id="pubBtn">انسخ الإعدادات</button>
-<a class="btn" href="https://github.com/aalhamidi-lab/kashta-games/edit/main/content.json" target="_blank" rel="noopener">افتح ملف الإعدادات في GitHub</a>
-</div>
-</details>
-<textarea id="pubTxt" readonly hidden aria-label="الإعدادات للنسخ"></textarea>
-</div>
-<div class="wrap grid">
+<div class="wrap grid" id="adminBody">
 <div>
-<div class="card" id="setCard" hidden>
+<div class="card">
 <h2>إعدادات الجولة</h2>
-<h3>مدة الكلام</h3>
+<h3>مدة السوالف</h3>
 <div class="row" id="tDur">
 <button class="chip" data-v="30">٣٠ ثانية</button>
 <button class="chip" data-v="60">دقيقة</button>
@@ -217,26 +207,28 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 <div class="card">
 <h2>اللاعبين</h2>
-<p class="small">هذي الأسماء تظهر للشباب يختارون منها، وعليها يمشي الدور.</p>
+<p class="small">الأسماء اللي يختار منها الشباب، وعليها يمشي الدور.</p>
 <ul class="list" id="rList"></ul>
 <form class="row" id="rForm" style="margin-top:10px"><input type="text" id="rName" placeholder="اسم اللاعب" style="flex:1"><button class="pri">أضف</button></form>
-<ul class="list" id="joined" hidden></ul>
+<h3>مين دخل من جواله</h3>
+<ul class="list" id="joined"></ul>
+<button id="clearPl" style="margin-top:8px">امسح قائمة اللي دخلوا</button>
 </div>
 <div class="card">
 <h2>الصور</h2>
 <label class="up">ارفع صور التغريدة<input type="file" id="iFiles" accept="image/*" multiple></label>
 <p class="small" id="iMsg"></p>
-<p class="small">عشان الصور تطلع للكل، ارفعها في مجلد images في المستودع: <a href="https://github.com/aalhamidi-lab/kashta-games/upload/main/images" target="_blank" rel="noopener">ارفع الصور في GitHub</a></p>
 <ul class="list" id="iList"></ul>
 </div>
 <div class="card">
-<h2>مواضيع الدقيقة</h2>
+<h2>مواضيع السوالف</h2>
 <form class="row" id="tForm"><input type="text" id="tText" placeholder="موضوع جديد" style="flex:1"><button class="pri">أضف</button></form>
 <ul class="list" id="topList" style="margin-top:8px"></ul>
 </div>
 </div>
 <div class="card">
 <h2>الأسئلة</h2>
+<p class="small">تنفع للمسابقة ولأسرع إجابة.</p>
 <form class="qform" id="qForm">
 <input type="text" id="fC" placeholder="الفئة، مثل: رياضة" list="catList">
 <datalist id="catList"></datalist>
@@ -248,10 +240,10 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div class="row"><button class="pri" id="fSave">أضف السؤال</button><button type="button" id="fCancel" hidden>إلغاء التعديل</button></div>
 </form>
 <p class="small" id="qMsg"></p>
-<button id="seedBtn" hidden>حمّل الأسئلة والمواضيع الجاهزة</button>
 <ul class="list" id="qList" style="margin-top:10px"></ul>
 </div>
-</div></section>
+</div>
+</section>
 
 <script>
 {
@@ -260,233 +252,138 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-
-/* البنك الجاهز: يُستخدم بدون اتصال، وزر التحميل في الإدارة */
-const BANK=[
-["تاريخ","في أي سنة أُعلن توحيد المملكة باسم «المملكة العربية السعودية»؟","١٩٣٢م",["١٩٢٦م","١٩٠٢م","١٩٤٥م"]],
-["تاريخ","في أي سنة استرد الملك عبدالعزيز الرياض؟","١٩٠٢م",["١٩٣٢م","١٩١٣م","١٨٩٠م"]],
-["تاريخ","ما اسم القصر اللي اقتحمه الملك عبدالعزيز يوم استرداد الرياض؟","قصر المصمك",["قصر المربع","قصر سلوى","قصر الحكم"]],
-["تاريخ","من أول ملك تولى الحكم بعد الملك عبدالعزيز؟","الملك سعود",["الملك فيصل","الملك خالد","الملك فهد"]],
-["تاريخ","يوم التأسيس يرجع لقيام الدولة السعودية الأولى في أي سنة؟","١٧٢٧م",["١٧٤٤م","١٨١٨م","١٨٢٤م"]],
-["تاريخ","ما عاصمة الدولة السعودية الأولى؟","الدرعية",["الرياض","حائل","عنيزة"]],
-["تاريخ","وش اسم البئر اللي تدفق منها النفط بكميات تجارية في ١٩٣٨؟","بئر الدمام رقم ٧",["بئر الدمام رقم ١","بئر الغوار ١","بئر بقيق ٣"]],
-["تاريخ","في أي سنة بدأ البث التلفزيوني السعودي الرسمي؟","١٩٦٥م",["١٩٧٥م","١٩٥٨م","١٩٧٠م"]],
-["جغرافيا","كم عدد المناطق الإدارية في المملكة؟","١٣",["١١","١٤","١٥"]],
-["جغرافيا","ما أكبر صحراء رملية متصلة في العالم؟","الربع الخالي",["النفود الكبير","الدهناء","الجافورة"]],
-["جغرافيا","روضة خريم في أي اتجاه من الرياض؟","شمال شرق",["جنوب غرب","شمال غرب","جنوب شرق"]],
-["جغرافيا","ما أكبر دولة عربية من حيث المساحة؟","الجزائر",["السعودية","السودان","ليبيا"]],
-["جغرافيا","ما عاصمة أستراليا؟","كانبرا",["سيدني","ملبورن","بيرث"]],
-["جغرافيا","ما عاصمة كندا؟","أوتاوا",["تورنتو","مونتريال","فانكوفر"]],
-["جغرافيا","أي مدينة تُلقّب بـ«عروس البحر الأحمر»؟","جدة",["ينبع","ضباء","أملج"]],
-["جغرافيا","ما أطول نهر في العالم حسب المشهور؟","النيل",["الأمازون","المسيسيبي","اليانغتسي"]],
-["زمن الطيبين","وش اسم صديق عدنان القوي في «عدنان ولينا»؟","عبسي",["سامي","رامي","حسان"]],
-["زمن الطيبين","مين بطلا «طاش ما طاش»؟","ناصر القصبي وعبدالله السدحان",["ناصر القصبي وحسن عسيري","عبدالله السدحان وفايز المالكي","فايز المالكي وحبيب الحبيب"]],
-["زمن الطيبين","مسلسل «درب الزلق» من أي دولة؟","الكويت",["السعودية","البحرين","الإمارات"]],
-["زمن الطيبين","وش اسم بطل «جريندايزر» في الدبلجة العربية؟","دوق فليد",["ساسوكي","عدنان","ماجد"]],
-["زمن الطيبين","السباك الإيطالي الشهير في ألعاب نينتندو؟","ماريو",["سونيك","باك مان","كراش"]],
-["زمن الطيبين","مسلسل كرتون عن لاعب كرة يلبس الرقم ١٠ واسمه عربي؟","كابتن ماجد",["الهداف","عدنان ولينا","ساسوكي"]],
-["زمن الطيبين","متى بدأ عرض «افتح يا سمسم» العربي؟","أواخر السبعينات",["الستينات","أواخر الثمانينات","التسعينات"]],
-["أمثال وشعر","أكمل المثل: «اللي ما يعرف الصقر ...»","يشويه",["يبيعه","يطيّره","يخليه"]],
-["أمثال وشعر","أكمل المثل: «ما حك جلدك ...»","مثل ظفرك",["إلا يدك","غير صاحبك","مثل أخوك"]],
-["أمثال وشعر","أكمل المثل: «اللي ما له أول ...»","ما له تالي",["ما له آخر","ما له قيمة","ما له مكان"]],
-["أمثال وشعر","أكمل: «على قدر أهل العزم تأتي العزائم ...»","وتأتي على قدر الكرام المكارم",["وتعلو بأهل المجد فيها المعالم","ويبقى على العهد الوفي الملازم","وتأتي على قدر الرجال المفاخر"]],
-["أمثال وشعر","من قائل: «الخيل والليل والبيداء تعرفني»؟","المتنبي",["عنترة بن شداد","امرؤ القيس","أبو تمام"]],
-["أمثال وشعر","أكمل: «إذا غامرت في شرفٍ مرومِ ...»","فلا تقنع بما دون النجوم",["فكن كالسيف في يوم الهجوم","ولا تخشَ العواقب والهموم","فلا ترضَ بغير المجد دوماً"]],
-["أمثال وشعر","أكمل المثل: «من شبّ على شيء ...»","شاب عليه",["عاش عليه","مات عليه","شاخ عليه"]],
-["رياضة","في أي سنة فاز المنتخب السعودي بأول كأس آسيا؟","١٩٨٤م",["١٩٨٨م","١٩٩٦م","١٩٨٠م"]],
-["رياضة","مين سجل هدف السعودية الشهير ضد بلجيكا في كأس العالم ١٩٩٤؟","سعيد العويران",["سامي الجابر","ماجد عبدالله","فؤاد أنور"]],
-["رياضة","فوز السعودية على الأرجنتين في كأس العالم ٢٠٢٢ كان بأي نتيجة؟","٢-١",["١-٠","٢-٠","٣-١"]],
-["رياضة","مين فاز بكأس العالم ٢٠٢٢؟","الأرجنتين",["فرنسا","البرازيل","كرواتيا"]],
-["رياضة","أي دولة تستضيف كأس العالم ٢٠٣٤؟","السعودية",["المغرب","أستراليا","إسبانيا"]],
-["رياضة","كم مرة تأهلت السعودية لكأس العالم حتى نسخة ٢٠٢٢؟","٦ مرات",["٤ مرات","٥ مرات","٧ مرات"]],
-["رياضة","وش لقب نادي الهلال المشهور؟","الزعيم",["العالمي","العميد","الملكي"]],
-["رياضة","كم لاعب لكل فريق داخل ملعب كرة القدم؟","١١",["١٠","٩","١٢"]],
-["معلومات عامة","ما أكبر كوكب في المجموعة الشمسية؟","المشتري",["زحل","الأرض","نبتون"]],
-["معلومات عامة","كم عظمة في جسم الإنسان البالغ؟","٢٠٦",["١٨٦","٢٢٦","٣٠٠"]],
-["معلومات عامة","ما أسرع حيوان بري؟","الفهد",["الأسد","الغزال","الحصان"]],
-["معلومات عامة","ما أصغر دولة في العالم مساحةً؟","الفاتيكان",["موناكو","مالطا","سان مارينو"]],
-["معلومات عامة","العنصر اللي رمزه الكيميائي Fe؟","الحديد",["الفلور","الفضة","الفوسفور"]],
-["معلومات عامة","كم قلب عند الأخطبوط؟","٣",["١","٢","٥"]],
-["معلومات عامة","ما أقرب نجم إلى الأرض؟","الشمس",["الشعرى اليمانية","سهيل","ألفا قنطورس"]],
-["معلومات عامة","كم ثانية في الساعة؟","٣٦٠٠",["٣٦٠","٦٠٠٠","١٤٤٠"]],
-["بر وكشتات","كم يوم تستمر «المربعانية»؟","٤٠ يوم",["٣٠ يوم","٥٠ يوم","٥٢ يوم"]],
-["بر وكشتات","أي حطب يُضرب به المثل في طول بقاء جمره؟","الغضى",["السمر","الأرطى","الطلح"]],
-["بر وكشتات","وش اسم الفقع بالفصحى؟","الكمأة",["الكرّاث","الجزر البري","اللفت"]],
-["بر وكشتات","وش اسم صغير الناقة؟","الحُوار",["الجحش","المهر","السخلة"]],
-["بر وكشتات","بيت الشعر التقليدي مصنوع من شعر أي حيوان؟","الماعز",["البقر","الخيل","الغزلان"]],
-["بر وكشتات","النجم اللي يقولون إذا طلع: «لا تأمن السيل»؟","سهيل",["الثريا","الجدي","الشعرى"]],
-["بر وكشتات","وش النجم اللي يستدل فيه أهل البر على جهة الشمال؟","الجدي",["سهيل","الثريا","الزهرة"]]
-];
-const TOPICS0=["أول سيارة ملكتها وش قصتها","أول راتب استلمته وش سويت فيه","موقف ما تنساه أيام الثانوية","أكلة أمك اللي ما لها مثيل","رحلة ما تنساها","لو رجعت عشرين سنة وش تغيّر","أحسن نصيحة سمعتها في حياتك","شخص أثّر فيك وانت صغير","الوظيفة اللي كنت تحلم فيها وانت صغير","أول جوال اشتريته","مسلسل رمضاني يرجعك لطفولتك","أغرب موقف صار لك في سفر","كشتة ما تنساها","قرار تعتبره أحسن قرار في حياتك","حاجة تغيرت في الرياض وانت شاهد عليها","لعبة كنت تلعبها في الحارة","أول مرة سافرت فيها","أكثر شي تفتقده من زمن أول","مهارة تتمنى لو تعلمتها","موقف محرج وتضحك عليه الحين","وش تسوي لو كسبت مليون اليوم","أغرب أكلة جربتها","معلم ما تنساه","عادة عندك ما يعرفها أحد"];
-
-const pad=n=>String(n).padStart(2,"0");
-const DEF_Q=()=>BANK.map((b,i)=>({id:"q"+pad(i+1),c:b[0],q:b[1],a:b[2],w:b[3],n:i+1}));
-const DEF_T=()=>TOPICS0.map((t,i)=>({id:"t"+pad(i+1),t,n:i+1}));
-const newG=()=>({mode:"idle",roster:["أبو فهد","أبو خالد","أبو سعود","أبو ناصر","أبو عبدالله"],turn:0,dur:60,src:"mix",cats:[],talk:null,quiz:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[]});
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- الحالة ---------- */
-let live=false,host=true,canWrite=false,db=null,assets=null,uid=null,ready=false;
-let G=newG(),QS=[],TS=[],IMS=[],ANS=[],PL=[],me=null,myAns=null;
-let tab="play",editId=null;
-let adminOK=false;try{if(location.hash==="#admin")localStorage.setItem("k_admin","1");adminOK=localStorage.getItem("k_admin")==="1"}catch(e){adminOK=location.hash==="#admin"}
+const newG=()=>({mode:"idle",roster:[],turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[],ts:0});
+let mode="wait";            // server | local | wait
+let admin=false,pin=ls.get("k_pin")||"";
+const wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
+if(location.hash==="#admin")ls.set("k_admin",1);
+let G=newG(),C=null,offset=0,answered=[],buzz=null,PL=[];
+let pid=ls.get("k_pid");if(!pid){pid=rid();ls.set("k_pid",pid)}
+let me=ls.get("k_me"),myAns=ls.get("k_ans"),tab="play",editK=null,localImgs={};
 
-/* وضع بدون اتصال */
-const LKEY="kashta2";
-function loadLocal(){let s=null;try{s=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
-  G=Object.assign(newG(),s?.G||{});QS=s?.QS||DEF_Q();TS=s?.TS||DEF_T();IMS=[];hasLocal=!!s?.QS;
-  if(G.talk&&G.talk.kind==="img")G.talk=null;tab=s?.tab||"play";}
-let lastSig=null;
-function saveLocal(){if(live)return;try{const sg=JSON.stringify(contentOf());if(lastSig!==null&&sg!==lastSig)pubNote=false;lastSig=sg}catch(e){}try{localStorage.setItem(LKEY,JSON.stringify({G,QS,TS,tab}))}catch(e){}}
+async function api(p,o={}){
+  const h={};if(o.body!==undefined&&!(o.body instanceof Blob))h["content-type"]="application/json";if(pin)h["x-pin"]=pin;
+  const r=await fetch("/api/"+p,{method:o.method||"GET",headers:h,body:o.body instanceof Blob?o.body:o.body!==undefined?JSON.stringify(o.body):undefined,cache:"no-store"});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(d?.error||("خطأ "+r.status));e.status=r.status;throw e}
+  return d;
+}
+function flash(m){$("net").textContent=m;setTimeout(netPill,3500)}
+let weak=false;
+function netPill(){const p=$("net");p.classList.toggle("on",mode==="server"&&!weak);p.textContent=mode==="server"?(weak?"الاتصال ضعيف":admin?"أنت المضيف":"متصل"):mode==="local"?"على جوالك":"يتصل..."}
 
-/* الإعدادات المنشورة في content.json يشوفها الكل */
-let PUB=null,hasLocal=false,pubNote=false;const PKEY="k_pub",REPO="aalhamidi-lab/kashta-games";
-const shape=c=>({roster:c.roster||[],dur:+c.dur||60,src:c.src||"mix",cats:c.cats||[],topics:c.topics||[],questions:c.questions||[]});
-function contentOf(){return shape({roster:G.roster,dur:G.dur,src:G.src,cats:G.cats,topics:TS.map(t=>t.t),questions:QS.map(q=>[q.c,q.q,q.a,q.w])})}
-function samePub(){return!!PUB&&JSON.stringify(contentOf())===JSON.stringify(shape(PUB))}
-function applyContent(c){c=shape(c);
-  G.roster=c.roster.map(String);G.dur=c.dur;G.src=String(c.src);G.cats=c.cats.map(String);
-  TS=c.topics.map((t,i)=>({id:"t"+pad(i+1),t:String(t),n:i+1}));
-  QS=c.questions.map((b,i)=>({id:"q"+pad(i+1),c:String(b[0]),q:String(b[1]),a:String(b[2]),w:(b[3]||[]).map(String),n:i+1}));}
-async function loadPub(){
-  let c=null,imgs=null;
-  try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)c=await r.json()}catch(e){}
-  try{const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/images");if(r.ok){const a=await r.json();imgs=a.filter(f=>f.type==="file"&&/\.(jpe?g|png|gif|webp)$/i.test(f.name)).map(f=>"images/"+encodeURIComponent(f.name))}}catch(e){}
-  let cached=null;try{cached=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
-  if(!c)c=cached;
-  if(c){if(!imgs)imgs=Array.isArray(c.images)?c.images:(cached?.images||[]);c.images=imgs;try{localStorage.setItem(PKEY,JSON.stringify(c))}catch(e){}}
-  if(imgs&&imgs.length)IMS=[...imgs.map(p=>({id:p,url:p})),...IMS.filter(i=>i.local)];
-  if(c){PUB=c;if(!adminOK||!hasLocal)applyContent(c)}
-  saveLocal();render();
-}
-$("pubBtn").onclick=async()=>{
-  const txt=JSON.stringify({v:Date.now(),...contentOf()},null,1);
-  try{await navigator.clipboard.writeText(txt);pubNote=true;$("pubMsg").textContent="انسخت ✓ الحين افتح ملف الإعدادات في GitHub، امسح اللي فيه والصق، واضغط Commit changes.";$("pubTxt").hidden=true}
-  catch(e){pubNote=true;$("pubTxt").hidden=false;$("pubTxt").value=txt;$("pubTxt").select();$("pubMsg").textContent="ما قدرت أنسخ تلقائياً. انسخ النص اللي تحت بنفسك."}
-};
-/* النشر المباشر بمفتاح GitHub يبقى في هذا الجوال */
-const TKEY="k_gh";
-const tok=()=>{try{return localStorage.getItem(TKEY)||""}catch(e){return""}};
-const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
-async function gh(path,opt={}){
-  const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path,{...opt,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+tok(),...(opt.body?{"Content-Type":"application/json"}:{})}});
-  if(!r.ok){const e=new Error(r.status===401?"المفتاح غلط أو انتهت مدته":r.status===403||r.status===404?"المفتاح ما له صلاحية كتابة على kashta-games":"صار خطأ من GitHub ("+r.status+")");e.status=r.status;throw e}
-  return r.json();
-}
-async function ghPut(path,u8,msg){
-  let sha;try{sha=(await gh(path+"?ref=main&t="+Date.now())).sha}catch(e){if(e.status!==404)throw e}
-  return gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:b64(u8),branch:"main",...(sha?{sha}:{})})});
-}
-let busy=false;
-$("pubGo").onclick=async()=>{
-  if(!tok()){$("pubMsg").textContent="حط مفتاح GitHub تحت أول.";pubNote=true;$("ghTok").focus();return}
-  if(busy)return;busy=true;$("pubGo").disabled=true;pubNote=true;$("pubMsg").textContent="ينشر...";
-  const c=JSON.parse(JSON.stringify({v:Date.now(),...contentOf()}));
-  try{await ghPut("content.json",new TextEncoder().encode(JSON.stringify(c,null,1)),"تحديث إعدادات الكشتة");
-    PUB={...c,images:PUB?.images||[]};try{localStorage.setItem(PKEY,JSON.stringify(PUB))}catch(e){}
-    $("pubMsg").textContent="انتشرت ✓ تطلع للكل خلال دقيقة أو دقيقتين.";}
-  catch(e){$("pubMsg").textContent="ما انتشرت: "+e.message}
-  busy=false;$("pubGo").disabled=false;
-};
-$("tokForm").onsubmit=e=>{e.preventDefault();const v=$("ghTok").value.trim();if(!v)return;try{localStorage.setItem(TKEY,v)}catch(x){}$("ghTok").value="";render()};
-$("tokDel").onclick=()=>{try{localStorage.removeItem(TKEY)}catch(x){}render()};
-async function shrink(f){
-  try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
-    const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return new Uint8Array(await bl.arrayBuffer())}
-  catch(e){return new Uint8Array(await f.arrayBuffer())}
-}
-$("pubReset").onclick=()=>{if(!PUB)return;pubNote=false;$("pubTxt").hidden=true;applyContent(PUB);saveLocal();render()};
-
-/* كتابة حالة اللعبة: وحدة وحدة */
-let writing=false,dirty=false;
-async function commit(){
-  if(!live){saveLocal();render();return}
+/* ---------- المحتوى ---------- */
+const Q=()=>C?.questions||[];
+function cats(){return[...new Set(Q().map(q=>q[0]))]}
+function activeCats(){const c=cats();const a=(C?.cats||[]).filter(x=>c.includes(x));return a.length?a:c}
+let cw=false,cd=false;
+async function saveContent(){
+  ls.set("k_c",C);
+  if(G.roster.join("|")!==C.roster.join("|")){G.roster=C.roster.slice();commit()}
   render();
-  if(writing){dirty=true;return}
-  writing=true;
-  try{do{dirty=false;await db.doc("game/state").set(JSON.parse(JSON.stringify(G)))}while(dirty)}
-  catch(e){flash("ما انحفظ التغيير، تأكد من الاتصال")}
-  writing=false;
+  if(mode!=="server")return;
+  if(cw){cd=true;return}cw=true;
+  try{do{cd=false;await api("content",{method:"PUT",body:{content:C}})}while(cd)}catch(e){flash("ما انحفظ: "+e.message)}
+  cw=false;
 }
-function flash(m){$("net").textContent=m;setTimeout(netPill,3000)}
-function netPill(){const p=$("net");p.classList.toggle("on",live&&ready);p.textContent=live?(ready?(host?"أنت المضيف":"متصل"):"يتصل..."):"على جوالك"}
+
+/* ---------- حالة اللعبة ---------- */
+let gw=false,gd=false;
+async function commit(){
+  G.ts=Date.now();render();
+  if(mode!=="server"){ls.set("k_g",G);return}
+  if(gw){gd=true;return}gw=true;
+  try{do{gd=false;await api("game",{method:"PUT",body:{game:G}})}while(gd)}catch(e){flash("ما انحفظ: "+e.message)}
+  gw=false;
+}
+const now=()=>Date.now()+offset;
 
 /* ---------- العرض ---------- */
-function setTab(t){tab=t;["play","admin"].forEach(id=>{$(id).hidden=id!==t;$("tab-"+id).setAttribute("aria-selected",id===t)});saveLocal()}
+function setTab(t){tab=t;["play","admin"].forEach(id=>{$(id).hidden=id!==t;$("tab-"+id).setAttribute("aria-selected",id===t)})}
 $("tab-play").onclick=()=>setTab("play");$("tab-admin").onclick=()=>setTab("admin");
-
-function cats(){return[...new Set(QS.map(q=>q.c))]}
-function activeCats(){const c=cats();const a=G.cats.filter(x=>c.includes(x));return a.length?a:c}
+const imgSrc=id=>localImgs[id]||(mode==="server"?"/api/img/"+encodeURIComponent(id):"");
 
 function render(){
   netPill();
-  const showAdmin=host&&(live||adminOK);$("tab-admin").hidden=!showAdmin;
-  if(!showAdmin&&tab==="admin")setTab("play");
-  $("sIdle").hidden=G.mode!=="idle";$("sTalk").hidden=G.mode!=="talk";$("sQuiz").hidden=G.mode!=="quiz";
-  $("idleMsg").textContent=host?"اختر الفقرة من تحت وابدأ.":"انتظروا المضيف يبدأ الفقرة.";
+  const host=admin;
+  $("tab-admin").hidden=!wantAdmin;
+  $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server");
+  $("adminBody").hidden=!admin;
+  ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=G.mode!==k.toLowerCase());
+  $("idleMsg").textContent=host?"اختر الفقرة من تحت وابدأ.":mode==="local"?"ما فيه اتصال بالسيرفر. المضيف يدير اللعبة من جواله.":"انتظروا المضيف يبدأ الفقرة.";
   // talk
   const t=G.talk;
   $("tWho").textContent=t?"دور "+t.name:"اضغط «اسحب للي بعده»";
   const p=$("tPic");
   if(!t)p.innerHTML='<div class="hint">ما فيه موضوع بعد</div>';
-  else if(t.kind==="img"){const src=live?"/_blob/"+encodeURIComponent(t.ref):(IMS.find(i=>i.id===t.ref)?.url||"");p.innerHTML=src?'<img alt="صورة للحديث عنها" src="'+esc(src)+'">':'<div class="hint">الصورة مو موجودة على هذا الجوال</div>'}
+  else if(t.kind==="img"){const s=imgSrc(t.ref);p.innerHTML=s?'<img alt="صورة للسوالف" src="'+esc(s)+'">':'<div class="hint">الصورة مو موجودة على هذا الجوال</div>'}
   else p.innerHTML='<div class="topic">'+esc(t.text)+'</div>';
   // quiz
   const q=G.quiz;
   if(q){
     $("qCat").textContent=q.c;$("qText").textContent=q.q;
     const myI=myAns&&myAns.qid===q.qid?myAns.i:null;
-    const can=!host&&live&&canWrite&&me&&!q.rev;
+    const can=!host&&mode==="server"&&me&&!q.rev;
     $("qOpts").innerHTML=q.opts.map((o,i)=>{let c="";if(q.rev)c=o===q.a?"right":"wrong";if(myI===i)c+=" mine";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+esc(o)+'</button>'}).join("");
     $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-    const n=ANS.filter(a=>a.qid===q.qid).length;
-    $("qCount").textContent=host&&live?"جاوب "+ar(n)+" من "+ar(PL.length):(myI!=null&&!q.rev?"وصل جوابك":"");
-    $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح: "+q.win.join("، "):"ما أحد جاوب صح"):"";
+    $("qCount").textContent=mode!=="server"?"":host?"جاوب "+ar(answered.length)+" من "+ar(PL.length):(myI!=null&&!q.rev?"وصل جوابك":"");
+    $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح: "+q.win.join("، "):"ما أحد جاوب صح")+" · الجواب: "+q.a:"";
   }else{$("qCat").textContent="";$("qText").textContent=host?"اضغط «سؤال جديد»":"انتظروا السؤال...";$("qOpts").innerHTML="";$("qWin").textContent="";$("qCount").textContent=""}
+  // fast
+  const f=G.fast;
+  $("fCat").textContent=f?.c||"";$("fText").textContent=f?f.q:(host?"اضغط «سؤال جديد»":"انتظروا السؤال...");
+  const bz=f&&buzz&&f.open?buzz:null;
+  const locked=f&&me&&(f.locked||[]).includes(me.name);
+  $("fBuzz").hidden=host||mode!=="server"||!f||!f.open;
+  $("fBuzz").disabled=!me||!!bz||locked;
+  $("fBuzz").textContent=!me?"اختر اسمك أول":locked?"انحرقت عليك 😅":bz?(bz.name===me?.name?"دورك! جاوب":"سبقك "+bz.name):"أنا أعرفها!";
+  $("fWho").textContent=bz?"أول واحد: "+bz.name:"";
+  $("fAns").textContent=f&&f.a?(f.res==="right"?"✓ "+f.res_name+" جاوب صح · ":"")+"الجواب: "+f.a:"";
   // host controls
-  $("hostCtrl").hidden=!host;$("setCard").hidden=!host;$("scoreCtrl").hidden=!host;
-  const dis=live&&!ready;
-  $("hostCtrl").querySelectorAll("button").forEach(b=>b.disabled=dis);
+  $("hostCtrl").hidden=!host;$("scoreCtrl").hidden=!host;
   if(host){
     $("modeBtns").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===G.mode));
-    $("cTalk").hidden=G.mode!=="talk";$("cQuiz").hidden=G.mode!=="quiz";
+    $("cTalk").hidden=G.mode!=="talk";$("cQuiz").hidden=G.mode!=="quiz";$("cFast").hidden=G.mode!=="fast";
+    $("cManual").hidden=!(G.mode==="quiz"||G.mode==="fast");
     $("tStart").textContent=t&&t.startAt?"وقّف":(t&&t.left===0?"من جديد":"ابدأ");
-    $("qShow").disabled=dis||!q||q.rev;
-    $("qManual").innerHTML=G.roster.map(n=>'<button class="chip" data-n="'+esc(n)+'" '+(q&&q.rev?"":"disabled")+'>'+esc(n)+'</button>').join("");
-    $("qManual").querySelectorAll("button").forEach(b=>b.onclick=()=>award(b.dataset.n));
-    chipSet($("tDur"),String(G.dur),v=>{G.dur=+v;if(G.talk&&!G.talk.startAt){G.talk.dur=G.dur;G.talk.left=G.dur}commit()});
-    chipSet($("tSrc"),G.src,v=>{G.src=v;commit()});
-    const ac=activeCats();
-    $("qCats").innerHTML=cats().map(c=>'<button class="chip" aria-pressed="'+ac.includes(c)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("");
-    $("qCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;let a=activeCats();a=a.includes(c)?a.filter(x=>x!==c):[...a,c];G.cats=a.length?a:[c];commit()});
+    $("qShow").disabled=!q||q.rev;
+    const fa=f&&C?Q()[f.k]?.[2]:"";
+    $("fHost").textContent=f?(bz?"ضغط أول: "+bz.name+" · الجواب الصح: "+fa:f.open?(mode==="server"?"ننتظر أول واحد يضغط... الجواب: "+fa:"أول واحد يرفع يده يجاوب. الجواب: "+fa):"الجواب: "+fa):"اضغط «سؤال جديد»";
+    $("fRight").disabled=!bz;$("fWrong").disabled=!bz;$("fShow").disabled=!f||!f.open;
+    $("manual").innerHTML=G.roster.map(n=>'<button class="chip" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("");
+    $("manual").querySelectorAll("button").forEach(b=>b.onclick=()=>award(b.dataset.n));
   }
   // join
-  $("joinBox").hidden=host||!live;
-  if(!host&&live){
-    $("joinNames").innerHTML=canWrite?G.roster.map(n=>'<button class="chip" aria-pressed="'+(me?.name===n)+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join(""):"";
+  $("joinBox").hidden=host||mode!=="server";
+  if(!host&&mode==="server"){
+    $("joinNames").innerHTML=G.roster.map(n=>'<button class="chip" aria-pressed="'+(me?.name===n)+'" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("");
     $("joinNames").querySelectorAll("button").forEach(b=>b.onclick=()=>join(b.dataset.n));
-    $("joinMsg").textContent=!canWrite?"تقدر تتابع اللعبة من هنا. عشان تجاوب من جوالك، اطلب من المضيف يضيفك بإيميلك كمحرر.":me?"أنت «"+me.name+"». جاوب على الأسئلة من الخيارات فوق.":"اختر اسمك عشان تقدر تجاوب.";
+    $("joinMsg").textContent=!G.roster.length?"المضيف ما حط الأسماء بعد.":me?"أنت «"+me.name+"». تقدر تغيّر اسمك من هنا.":"اختر اسمك عشان تقدر تلعب.";
   }
   // score
   const rows=G.roster.map(n=>[n,G.scores[n]||0]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...rows.map(r=>r[1]));
-  $("score").innerHTML=rows.map(r=>'<li><span>'+esc(r[0])+'</span><div class="bar" style="width:'+(r[1]/mx*100)+'%"></div><em>'+ar(r[1])+'</em></li>').join("");
+  $("score").innerHTML=rows.length?rows.map(r=>'<li><span>'+esc(r[0])+'</span><div class="bar" style="width:'+(r[1]/mx*100)+'%"></div><em>'+ar(r[1])+'</em></li>').join(""):'<li class="small">ما فيه لاعبين بعد</li>';
   tickTimer();
-  if(host)renderAdmin();
+  if(admin)renderAdmin();
 }
-function chipSet(box,val,fn){box.querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===val);b.onclick=()=>fn(b.dataset.v)})}
 
-/* المؤقت يشتغل على كل الأجهزة من نفس الحالة */
+/* المؤقت */
 let actx=null,lastLeft=null;
-function remaining(){const t=G.talk;if(!t)return G.dur;if(!t.startAt)return t.left??t.dur;return Math.max(0,Math.ceil(t.base-(Date.now()-t.startAt)/1000))}
+function remaining(){const t=G.talk;if(!t)return 60;if(!t.startAt)return t.left??t.dur;return Math.max(0,Math.ceil(t.base-(now()-t.startAt)/1000))}
 function tickTimer(){
-  const t=G.talk;const d=t?.dur||G.dur;const l=remaining();
+  const t=G.talk;const d=t?.dur||60;const l=remaining();
   $("tNum").textContent=ar(l);$("tRing").style.strokeDashoffset=326.7*(1-l/d);$("tTimer").classList.toggle("end",l===0);
-  if(t&&t.startAt&&lastLeft>0&&l===0)beep();
+  if(G.mode==="talk"&&t&&t.startAt&&lastLeft>0&&l===0)beep();
   lastLeft=l;
-  if(host&&t&&t.startAt&&l===0&&(!live||ready)){t.startAt=null;t.left=0;commit()}
+  if(admin&&t&&t.startAt&&l===0){t.startAt=null;t.left=0;commit()}
 }
 setInterval(()=>{if(G.mode==="talk")tickTimer()},250);
 function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
-document.addEventListener("pointerdown",unlockAudio,{once:true});
+document.addEventListener("pointerdown",unlockAudio);
 function beep(){try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1.2);o.start();o.stop(actx.currentTime+1.2)}catch(e){}}
 
 /* ---------- تحكم المضيف ---------- */
@@ -495,173 +392,169 @@ function drawTalk(adv){
   if(!G.roster.length){flash("أضف لاعبين من الإدارة");return}
   if(adv&&G.talk)G.turn=(G.turn+1)%G.roster.length;
   G.turn%=G.roster.length;
+  const imgs=(C.images||[]).filter(id=>mode==="server"||localImgs[id]);
   const pool=[];
-  if(G.src!=="txt")IMS.forEach(i=>{if(!G.usedI.includes(i.id))pool.push({kind:"img",ref:i.id})});
-  if(G.src!=="img"||!IMS.length)TS.forEach(t=>{if(!G.usedT.includes(t.id))pool.push({kind:"txt",ref:t.id,text:t.t})});
+  if(C.src!=="txt")imgs.forEach(id=>{if(!G.usedI.includes(id))pool.push({kind:"img",ref:id})});
+  if(C.src!=="img"||!imgs.length)(C.topics||[]).forEach((t,i)=>{if(!G.usedT.includes(t))pool.push({kind:"txt",ref:t,text:t})});
   if(!pool.length){if(G.usedI.length||G.usedT.length){G.usedI=[];G.usedT=[];return drawTalk(false)}flash("ما فيه صور ولا مواضيع");return}
   const c=pick(pool);(c.kind==="img"?G.usedI:G.usedT).push(c.ref);
-  G.talk={name:G.roster[G.turn],kind:c.kind,ref:c.ref,text:c.text||"",dur:G.dur,left:G.dur,base:G.dur,startAt:null};
-  lastLeft=G.dur;commit();
+  const d=+C.dur||60;
+  G.talk={name:G.roster[G.turn],kind:c.kind,ref:c.ref,text:c.text||"",dur:d,left:d,base:d,startAt:null};
+  lastLeft=d;commit();
 }
 $("tNext").onclick=()=>drawTalk(true);
 $("tSkip").onclick=()=>drawTalk(false);
 $("tStart").onclick=()=>{
-  unlockAudio();
   if(!G.talk){drawTalk(false);return}
   const t=G.talk;
   if(t.startAt){t.left=remaining();t.startAt=null}
-  else{if(!t.left)t.left=t.dur;t.base=t.left;t.startAt=Date.now()}
+  else{if(!t.left)t.left=t.dur;t.base=t.left;t.startAt=now()}
   commit();
 };
-$("qNew").onclick=()=>{
-  const ac=activeCats();
-  let pool=QS.filter(q=>ac.includes(q.c)&&!G.usedQ.includes(q.id));
-  if(!pool.length){G.usedQ=G.usedQ.filter(id=>!QS.find(q=>q.id===id&&ac.includes(q.c)));pool=QS.filter(q=>ac.includes(q.c))}
-  if(!pool.length){flash("ما فيه أسئلة");return}
-  const q=pick(pool);G.usedQ.push(q.id);
-  G.quiz={qid:q.id+"-"+Date.now(),c:q.c,q:q.q,opts:shuffle([q.a,...q.w.filter(Boolean)]),rev:false,win:[],a:null,_a:null};
-  QA[G.quiz.qid]=q.a;G.mode="quiz";commit();
-};
-const QA={}; // الجواب يبقى عند المضيف لين الكشف
-$("qShow").onclick=()=>{
+function nextQ(){
+  const ac=activeCats();const qs=Q();
+  let pool=qs.map((q,k)=>k).filter(k=>ac.includes(qs[k][0])&&!G.usedQ.includes(qs[k][1]));
+  if(!pool.length){G.usedQ=G.usedQ.filter(t=>!qs.some(q=>q[1]===t&&ac.includes(q[0])));pool=qs.map((q,k)=>k).filter(k=>ac.includes(qs[k][0]))}
+  if(!pool.length){flash("ما فيه أسئلة");return null}
+  const k=pick(pool);G.usedQ.push(qs[k][1]);return k;
+}
+$("qNew").onclick=()=>{const k=nextQ();if(k==null)return;const q=Q()[k];
+  G.quiz={qid:rid(),k,c:q[0],q:q[1],opts:shuffle([q[2],...(q[3]||[]).filter(Boolean)]),rev:false,win:[],a:null};answered=[];commit()};
+$("qShow").onclick=async()=>{
   const q=G.quiz;if(!q||q.rev)return;
-  const a=QA[q.qid]??QS.find(x=>q.qid.startsWith(x.id+"-"))?.a;
+  const a=Q()[q.k]?.[2];let list=[];
+  if(mode==="server"){try{list=(await api("host?qid="+q.qid)).answers}catch(e){flash("ما قدرت أجيب الأجوبة: "+e.message);return}}
   q.a=a;q.rev=true;q.win=[];
-  ANS.filter(x=>x.qid===q.qid&&q.opts[x.i]===a&&G.roster.includes(x.name)).forEach(x=>{if(!q.win.includes(x.name)){q.win.push(x.name);G.scores[x.name]=(G.scores[x.name]||0)+1;G.hist.push(x.name)}});
+  list.filter(x=>q.opts[x.i]===a&&G.roster.includes(x.name)).forEach(x=>{if(!q.win.includes(x.name)){q.win.push(x.name);G.scores[x.name]=(G.scores[x.name]||0)+1;G.hist.push(x.name)}});
   commit();
 };
-function award(n){G.scores[n]=(G.scores[n]||0)+1;G.hist.push(n);if(G.quiz&&!G.quiz.win.includes(n))G.quiz.win.push(n);commit()}
-$("qUndo").onclick=()=>{const n=G.hist.pop();if(n&&G.scores[n])G.scores[n]--;commit()};
+$("fNew").onclick=()=>{const k=nextQ();if(k==null)return;const q=Q()[k];G.fast={rid:rid(),k,c:q[0],q:q[1],open:true,locked:[],a:null,res:null};buzz=null;commit()};
+$("fRight").onclick=()=>{const f=G.fast;if(!f||!buzz)return;const n=buzz.name;G.scores[n]=(G.scores[n]||0)+1;G.hist.push(n);f.open=false;f.a=Q()[f.k]?.[2];f.res="right";f.res_name=n;buzz=null;commit()};
+$("fWrong").onclick=()=>{const f=G.fast;if(!f||!buzz)return;f.locked=[...(f.locked||[]),buzz.name];f.rid=rid();buzz=null;commit()};
+$("fShow").onclick=()=>{const f=G.fast;if(!f)return;f.open=false;f.a=Q()[f.k]?.[2];buzz=null;commit()};
+function award(n){G.scores[n]=(G.scores[n]||0)+1;G.hist.push(n);if(G.mode==="quiz"&&G.quiz&&!G.quiz.win.includes(n))G.quiz.win.push(n);commit()}
+$("undo").onclick=()=>{const n=G.hist.pop();if(n&&G.scores[n])G.scores[n]--;commit()};
 let armed=false;
-$("qReset").onclick=()=>{if(!armed){armed=true;$("qReset").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed=false;$("qReset").textContent="صفّر النقاط"},3000);return}armed=false;$("qReset").textContent="صفّر النقاط";G.scores={};G.hist=[];commit()};
+$("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed=false;$("reset").textContent="صفّر النقاط"},3000);return}armed=false;$("reset").textContent="صفّر النقاط";G.scores={};G.hist=[];commit()};
 
 /* ---------- اللاعب ---------- */
 async function join(name){
-  me={name};render();
-  try{await db.doc("players/"+uid).set({name})}catch(e){flash("ما قدرنا نسجلك");me=null;render()}
+  const old=me;me={name};ls.set("k_me",me);render();
+  try{await api("join",{method:"POST",body:{pid,name}})}catch(e){flash("ما قدرنا نسجلك");me=old;ls.set("k_me",me);render()}
 }
-let ansBusy=false;
 async function answer(i){
-  const q=G.quiz;if(!q||q.rev||!me||ansBusy)return;
-  myAns={qid:q.qid,i,name:me.name};render();
-  ansBusy=true;
-  try{await db.doc("answers/"+uid).set({qid:q.qid,i,name:me.name})}catch(e){flash("ما وصل جوابك، جرّب مرة ثانية");myAns=null;render()}
-  ansBusy=false;
+  const q=G.quiz;if(!q||q.rev||!me)return;
+  const prev=myAns;myAns={qid:q.qid,i};ls.set("k_ans",myAns);render();
+  try{await api("answer",{method:"POST",body:{pid,qid:q.qid,i}})}catch(e){myAns=prev;ls.set("k_ans",myAns);flash(e.status===403?"اختر اسمك من جديد":"ما وصل جوابك");if(e.status===403){me=null;ls.del("k_me")}render()}
 }
+$("fBuzz").onclick=async()=>{
+  const f=G.fast;if(!f||!me)return;unlockAudio();
+  $("fBuzz").disabled=true;
+  try{const r=await api("buzz",{method:"POST",body:{pid,rid:f.rid}});buzz=r.buzz;render()}catch(e){if(e.status===403){me=null;ls.del("k_me")}render()}
+};
 
 /* ---------- الإدارة ---------- */
+function chipSet(box,val,fn){box.querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===val);b.onclick=()=>fn(b.dataset.v)})}
 function renderAdmin(){
-  $("rList").innerHTML=G.roster.map((n,i)=>'<li><span>'+esc(n)+'</span><button data-i="'+i+'">حذف</button></li>').join("");
-  $("rList").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.roster.splice(+b.dataset.i,1);commit()});
-  $("joined").innerHTML=live?(PL.length?PL.map(p=>'<li><span>'+esc(p.name)+'</span></li>').join(""):'<li><span class="small">ما دخل أحد بعد</span></li>'):'<li><span class="small">يشتغل لما تكون متصل</span></li>';
-  $("pubCard").hidden=live;
-  const hasTok=!!tok();$("tokForm").hidden=hasTok;$("tokDel").hidden=!hasTok;
-  $("tokMsg").textContent=hasTok?"المفتاح محفوظ على هذا الجوال ✓ تقدر تنشر وترفع الصور للجميع من هنا.":"عشان زر النشر يشتغل، تحتاج مفتاح من GitHub مرة وحدة.";
-  if(!live&&!pubNote)$("pubMsg").textContent=!PUB?"ما لقيت الإعدادات المنشورة، تأكد من الاتصال.":samePub()?"كل تعديلاتك منشورة للجميع ✓":"عندك تعديلات ما وصلت للشباب للحين. اضغط «انشر للجميع».";
-  $("iMsg").textContent=live?(assets?"الصور تنحفظ في الصفحة ويشوفها الكل.":"رفع الصور غير متاح هنا."):(tok()?"الصور اللي ترفعها هنا تنرفع للجميع مباشرة.":"بدون مفتاح GitHub، الصور اللي ترفعها هنا تبقى على هذا الجوال بس.");
-  $("iList").innerHTML=IMS.map(i=>'<li><img alt="" src="'+esc(live?"/_blob/"+encodeURIComponent(i.asset):i.url)+'"><span></span><button data-id="'+esc(i.id)+'">حذف</button></li>').join("");
+  if(!C)return;
+  chipSet($("tDur"),String(C.dur||60),v=>{C.dur=+v;saveContent()});
+  chipSet($("tSrc"),C.src||"mix",v=>{C.src=v;saveContent()});
+  const ac=activeCats();
+  $("qCats").innerHTML=cats().map(c=>'<button class="chip" aria-pressed="'+ac.includes(c)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("");
+  $("qCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;let a=activeCats();a=a.includes(c)?a.filter(x=>x!==c):[...a,c];C.cats=a.length?a:[c];saveContent()});
+  $("rList").innerHTML=C.roster.map((n,i)=>'<li><span>'+esc(n)+'</span><button data-i="'+i+'">حذف</button></li>').join("");
+  $("rList").querySelectorAll("button").forEach(b=>b.onclick=()=>{C.roster.splice(+b.dataset.i,1);saveContent()});
+  $("joined").innerHTML=mode!=="server"?'<li><span class="small">يشتغل لما يكون فيه اتصال</span></li>':PL.length?PL.map(p=>'<li><span>'+esc(p.name)+'</span></li>').join(""):'<li><span class="small">ما دخل أحد بعد</span></li>';
+  $("clearPl").hidden=mode!=="server";
+  $("iMsg").textContent=mode==="server"?"الصور تنرفع للسيرفر ويشوفها الكل.":"بدون اتصال: الصور تبقى على هذا الجوال بس.";
+  const imgs=(C.images||[]).filter(id=>mode==="server"||localImgs[id]);
+  $("iList").innerHTML=imgs.map(id=>'<li><img alt="" src="'+esc(imgSrc(id))+'"><span></span><button data-id="'+esc(id)+'">حذف</button></li>').join("");
   $("iList").querySelectorAll("button").forEach(b=>b.onclick=()=>delImg(b.dataset.id));
-  $("topList").innerHTML=TS.map(t=>'<li><span>'+esc(t.t)+'</span><button data-id="'+esc(t.id)+'">حذف</button></li>').join("");
-  $("topList").querySelectorAll("button").forEach(b=>b.onclick=()=>delTopic(b.dataset.id));
+  $("topList").innerHTML=(C.topics||[]).map((t,i)=>'<li><span>'+esc(t)+'</span><button data-i="'+i+'">حذف</button></li>').join("");
+  $("topList").querySelectorAll("button").forEach(b=>b.onclick=()=>{C.topics.splice(+b.dataset.i,1);saveContent()});
   $("catList").innerHTML=cats().map(c=>'<option value="'+esc(c)+'">').join("");
-  $("qList").innerHTML=QS.map(q=>'<li><span><b class="cat">'+esc(q.c)+'</b> '+esc(q.q)+' <span class="small">← '+esc(q.a)+'</span></span><button data-e="'+esc(q.id)+'">تعديل</button><button data-d="'+esc(q.id)+'">حذف</button></li>').join("");
-  $("qList").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>editQ(b.dataset.e));
-  $("qList").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>delQ(b.dataset.d));
-  $("qMsg").textContent="عدد الأسئلة: "+ar(QS.length);
-  $("seedBtn").hidden=!(live&&ready&&cLoaded&&!QS.length&&!TS.length);
+  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+esc(q[1])+' <span class="small">← '+esc(q[2])+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
+  $("qList").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>editQ(+b.dataset.e));
+  $("qList").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{C.questions.splice(+b.dataset.d,1);if(editK!=null)resetForm();saveContent()});
+  $("qMsg").textContent="عدد الأسئلة: "+ar(Q().length);
 }
-$("rForm").onsubmit=e=>{e.preventDefault();const n=$("rName").value.trim();if(n&&!G.roster.includes(n)){G.roster.push(n);$("rName").value="";commit()}};
-
-async function put(col,obj){const {id,...d}=obj;if(live)await db.doc(col+"/"+id).set(d)}
-async function del(col,id){if(live)await db.doc(col+"/"+id).delete()}
-const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-
-$("tForm").onsubmit=async e=>{e.preventDefault();const t=$("tText").value.trim();if(!t)return;const o={id:nid("t"),t,n:Date.now()};$("tText").value="";
-  if(live){try{await put("topics",o)}catch(x){flash("ما انحفظ")}}else{TS.push(o);saveLocal();render()}};
-async function delTopic(id){if(live){try{await del("topics",id)}catch(x){flash("ما انحذف")}}else{TS=TS.filter(t=>t.id!==id);saveLocal();render()}}
-
+$("rForm").onsubmit=e=>{e.preventDefault();const n=$("rName").value.trim();if(n&&!C.roster.includes(n)){C.roster.push(n);$("rName").value="";saveContent()}};
+$("tForm").onsubmit=e=>{e.preventDefault();const t=$("tText").value.trim();if(!t)return;(C.topics=C.topics||[]).push(t);$("tText").value="";saveContent()};
+$("clearPl").onclick=async()=>{try{await api("players",{method:"DELETE"});PL=[];render()}catch(e){flash(e.message)}};
+async function shrink(f){
+  try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",.85))}catch(e){return f}
+}
 $("iFiles").onchange=async e=>{
-  const fs=[...e.target.files];e.target.value="";
-  if(!live&&tok()){
-    for(const [k,f] of fs.entries()){$("iMsg").textContent="يرفع للجميع "+ar(k+1)+" من "+ar(fs.length)+"...";
-      const name=Date.now().toString(36)+"-"+(k+1)+".jpg";
-      try{await ghPut("images/"+name,await shrink(f),"صورة جديدة للكشتة");const p="images/"+name;IMS.push({id:p,url:URL.createObjectURL(f),sha:null})}
-      catch(x){$("iMsg").textContent="ما ارتفعت: "+x.message;render();return}}
-    if(G.src==="txt")G.src="mix";render();$("iMsg").textContent="ارتفعت للجميع ✓ تطلع عند الكل خلال دقيقة أو دقيقتين.";return}
-  if(!live){fs.forEach(f=>IMS.push({id:nid("i"),url:URL.createObjectURL(f),local:true}));if(G.src==="txt")G.src="mix";render();return}
-  if(!assets){flash("رفع الصور غير متاح");return}
-  for(const [k,f] of fs.entries()){$("iMsg").textContent="يرفع "+ar(k+1)+" من "+ar(fs.length)+"...";
-    try{const r=await assets.upload(f);await put("images",{id:nid("i"),asset:r.id,n:Date.now()})}catch(x){$("iMsg").textContent=x?.message||"ما ارتفعت الصورة"}}
-  renderAdmin();
+  const fs=[...e.target.files];e.target.value="";C.images=C.images||[];
+  for(const [k,f] of fs.entries()){
+    if(mode!=="server"){const id="l-"+rid();localImgs[id]=URL.createObjectURL(f);C.images.push(id);continue}
+    $("iMsg").textContent="يرفع "+ar(k+1)+" من "+ar(fs.length)+"...";
+    try{const r=await api("img",{method:"POST",body:await shrink(f)});localImgs[r.id]=URL.createObjectURL(f);C.images.push(r.id)}catch(x){flash("ما ارتفعت: "+x.message);break}
+  }
+  if(C.src==="txt")C.src="mix";saveContent();
 };
 async function delImg(id){
-  if(!live){const im=IMS.find(i=>i.id===id);
-    if(im&&!im.local&&tok()){try{const f=await gh(id+"?ref=main&t="+Date.now());await gh(id,{method:"DELETE",body:JSON.stringify({message:"حذف صورة",sha:f.sha,branch:"main"})})}catch(x){flash("ما انحذفت: "+x.message);return}}
-    IMS=IMS.filter(i=>i.id!==id);render();return}
-  const im=IMS.find(i=>i.id===id);try{await del("images",id);if(im&&assets)await assets.delete(im.asset)}catch(x){flash("ما انحذفت")}
+  C.images=(C.images||[]).filter(x=>x!==id);saveContent();
+  if(mode==="server"&&!id.startsWith("l-"))try{await api("img/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}
 }
-
-function editQ(id){const q=QS.find(x=>x.id===id);if(!q)return;editId=id;$("fC").value=q.c;$("fQ").value=q.q;$("fA").value=q.a;[0,1,2].forEach(i=>$("fW"+(i+1)).value=q.w[i]||"");$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
-function resetForm(){editId=null;["fQ","fA","fW1","fW2","fW3"].forEach(i=>$(i).value="");$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
+function editQ(k){const q=Q()[k];if(!q)return;editK=k;$("fC").value=q[0];$("fQ").value=q[1];$("fA").value=q[2];[0,1,2].forEach(i=>$("fW"+(i+1)).value=(q[3]||[])[i]||"");$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
+function resetForm(){editK=null;["fQ","fA","fW1","fW2","fW3"].forEach(i=>$(i).value="");$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
 $("fCancel").onclick=resetForm;
-$("qForm").onsubmit=async e=>{e.preventDefault();
-  const o={id:editId||nid("q"),c:$("fC").value.trim()||"عام",q:$("fQ").value.trim(),a:$("fA").value.trim(),w:[1,2,3].map(i=>$("fW"+i).value.trim()).filter(Boolean),n:editId?(QS.find(x=>x.id===editId)?.n||Date.now()):Date.now()};
-  if(!o.q||!o.a||o.w.length<1){$("qMsg").textContent="اكتب السؤال والجواب وخيار غلط واحد على الأقل";return}
-  if(live){try{await put("questions",o);resetForm()}catch(x){flash("ما انحفظ السؤال")}}
-  else{const i=QS.findIndex(x=>x.id===o.id);if(i>=0)QS[i]=o;else QS.push(o);resetForm();saveLocal();render()}
-};
-async function delQ(id){if(live){try{await del("questions",id)}catch(x){flash("ما انحذف")}}else{QS=QS.filter(q=>q.id!==id);saveLocal();render()}}
-
-$("seedBtn").onclick=async()=>{
-  $("seedBtn").disabled=true;
-  const all=[...DEF_Q().map(o=>["questions",o]),...DEF_T().map(o=>["topics",o])];
-  for(const [k,[c,o]] of all.entries()){$("qMsg").textContent="يحمّل "+ar(k+1)+" من "+ar(all.length);try{await put(c,o)}catch(x){}}
-  $("seedBtn").disabled=false;
-};
+$("qForm").onsubmit=e=>{e.preventDefault();
+  const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),[1,2,3].map(i=>$("fW"+i).value.trim()).filter(Boolean)];
+  if(!q[1]||!q[2]||!q[3].length){$("qMsg").textContent="اكتب السؤال والجواب وخيار غلط واحد على الأقل";return}
+  if(editK!=null)C.questions[editK]=q;else C.questions.push(q);resetForm();saveContent()};
+$("pinForm").onsubmit=async e=>{e.preventDefault();const v=$("pin").value.trim();if(!v)return;
+  pin=v;try{await api("check");ls.set("k_pin",pin);$("pin").value="";$("pinMsg").textContent="";await becomeAdmin()}catch(x){pin="";ls.del("k_pin");$("pinMsg").textContent=x.message}};
 
 /* ---------- الاتصال ---------- */
-let cLoaded=false;
-const sortN=a=>a.sort((x,y)=>(x.n||0)-(y.n||0));
-async function connect(){
-  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
-  if(!d||!u)return;
-  db=d;live=true;
-  host=(await u.isOwner())??false;
-  uid=await u.id();
-  const cw=await u.can("data.write");canWrite=cw!==false&&!!uid;
-  if(host)assets=await claude.use("assets");
-  netPill();render();
-  const to=setTimeout(()=>{if(!ready)flash("الاتصال ضعيف، يحاول...")},10000);
-  db.doc("game/state").onSnapshot(s=>{
-    if(s.metadata.fromCache&&!ready&&!s.exists)return;
-    if(!s.metadata.fromCache){ready=true;clearTimeout(to)}
-    if(s.exists&&!(host&&writing))G=Object.assign(newG(),JSON.parse(JSON.stringify(s.data())));
-    if(!s.exists&&ready)G=newG();
+async function becomeAdmin(){
+  const h=await api("host");admin=true;C=h.content;C.roster=C.roster||[];C.images=C.images||[];ls.set("k_c",C);PL=h.players||[];
+  offset=h.now-Date.now();
+  if(h.game)G=Object.assign(newG(),h.game);
+  if(G.roster.join("|")!==C.roster.join("|")){G.roster=C.roster.slice();commit()}
+  render();
+}
+let pollT=null,fails=0;
+async function poll(){
+  try{
+    const t0=Date.now();const s=await api("state");offset=s.now-Math.round((t0+Date.now())/2);
+    weak=false;fails=0;
+    if(s.game){if(!admin||(!gw&&(s.game.ts||0)>=(G.ts||0)))G=Object.assign(newG(),s.game)}
+    else if(!admin&&s.roster)G.roster=s.roster;
+    answered=s.answered||[];
+    if(!(admin&&gw))buzz=s.buzz||null;
+    if(buzz&&admin&&lastBuzz!==buzz.pid+G.fast?.rid){lastBuzz=buzz.pid+G.fast?.rid;beep()}
+    if(!admin&&buzz&&me&&buzz.name===me.name&&lastBuzz!==buzz.pid+G.fast?.rid){lastBuzz=buzz.pid+G.fast?.rid;beep()}
     render();
-  },e=>{clearTimeout(to);flash("انقطع الاتصال")});
-  if(uid){
-    db.doc("players/"+uid).onSnapshot(s=>{if(s.exists)me={name:s.data().name};render()},()=>{});
-    db.doc("answers/"+uid).onSnapshot(s=>{if(s.exists){const a=s.data();myAns={qid:a.qid,i:a.i,name:a.name}}render()},()=>{});
-  }
-  if(host){
-    const col=(n,fn)=>db.collection(n).onSnapshot(s=>{fn(s.docs.map(x=>({id:x.id,...x.data()})));if(!s.metadata.fromCache)cLoaded=true;render()},()=>{});
-    col("questions",a=>QS=sortN(a));
-    col("topics",a=>TS=sortN(a));
-    col("images",a=>IMS=sortN(a));
-    col("players",a=>PL=a);
-    col("answers",a=>ANS=a);
-  }
+  }catch(e){fails++;if(fails>2){weak=true;netPill()}}
 }
-
-function start(d){
-  loadLocal();
-  if(d&&d.G){G=Object.assign(newG(),d.G)}
-  setTab(tab);render();
-  if(!window.claude?.use)loadPub();
-  window.claude?.hot?.snapshot?.(()=>live?{}:{G});
-  if(window.claude?.use)connect().catch(()=>{});
+let lastBuzz=null,hostT=0;
+async function pollHost(){if(!admin||mode!=="server"||tab!=="admin"&&G.mode!=="quiz")return;try{const h=await api("host");PL=h.players||[];render()}catch(e){}}
+async function start(){
+  setTab("play");render();
+  let ok=false;
+  try{const s=await api("state");ok=!!s&&typeof s.now==="number"}catch(e){}
+  if(ok){
+    mode="server";
+    if(pin){try{await becomeAdmin()}catch(e){if(e.status===401){pin="";ls.del("k_pin")}}}
+    await poll();
+    setInterval(()=>{if(!document.hidden)poll()},1500);
+    setInterval(pollHost,5000);
+  }else{
+    mode="local";
+    C=ls.get("k_c");
+    if(!C){try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)C=await r.json()}catch(e){}}
+    C=C||{roster:[],dur:60,src:"mix",cats:[],topics:[],questions:[],images:[]};
+    C.images=(C.images||[]).filter(id=>!id.startsWith("l-"));
+    admin=wantAdmin;
+    G=Object.assign(newG(),ls.get("k_g")||{});if(G.talk?.kind==="img")G.talk=null;
+    G.roster=C.roster.slice();
+  }
+  render();
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start();
 }
 </script>
 </body>
