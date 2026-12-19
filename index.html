@@ -259,14 +259,16 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const newG=()=>({mode:"idle",roster:[],turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[],ts:0});
 let mode="wait";            // server | local | wait
 let admin=false,pin=ls.get("k_pin")||"";
-const wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
+let wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
+const normPin=v=>String(v||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+addEventListener("hashchange",()=>{if(location.hash==="#admin"){ls.set("k_admin",1);wantAdmin=true;setTab("admin");render()}});
 if(location.hash==="#admin")ls.set("k_admin",1);
 let G=newG(),C=null,offset=0,answered=[],buzz=null,PL=[];
 let pid=ls.get("k_pid");if(!pid){pid=rid();ls.set("k_pid",pid)}
 let me=ls.get("k_me"),myAns=ls.get("k_ans"),tab="play",editK=null,localImgs={};
 
 async function api(p,o={}){
-  const h={};if(o.body!==undefined&&!(o.body instanceof Blob))h["content-type"]="application/json";if(pin)h["x-pin"]=pin;
+  const h={};if(o.body!==undefined&&!(o.body instanceof Blob))h["content-type"]="application/json";if(pin)h["x-pin"]=encodeURIComponent(normPin(pin));
   const r=await fetch("/api/"+p,{method:o.method||"GET",headers:h,body:o.body instanceof Blob?o.body:o.body!==undefined?JSON.stringify(o.body):undefined,cache:"no-store"});
   let d=null;try{d=await r.json()}catch(e){}
   if(!r.ok){const e=new Error(d?.error||("خطأ "+r.status));e.status=r.status;throw e}
@@ -505,7 +507,7 @@ $("qForm").onsubmit=e=>{e.preventDefault();
   const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),[1,2,3].map(i=>$("fW"+i).value.trim()).filter(Boolean)];
   if(!q[1]||!q[2]||!q[3].length){$("qMsg").textContent="اكتب السؤال والجواب وخيار غلط واحد على الأقل";return}
   if(editK!=null)C.questions[editK]=q;else C.questions.push(q);resetForm();saveContent()};
-$("pinForm").onsubmit=async e=>{e.preventDefault();const v=$("pin").value.trim();if(!v)return;
+$("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").value);if(!v)return;
   pin=v;try{await api("check");ls.set("k_pin",pin);$("pin").value="";$("pinMsg").textContent="";await becomeAdmin()}catch(x){pin="";ls.del("k_pin");$("pinMsg").textContent=x.message}};
 
 /* ---------- الاتصال ---------- */

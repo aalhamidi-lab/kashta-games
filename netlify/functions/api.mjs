@@ -7,7 +7,9 @@ const json = (data, status = 200) =>
 const bad = (msg, status = 400) => json({ error: msg }, status);
 const clean = (s, n = 60) => String(s ?? "").trim().slice(0, n);
 const okId = (s) => /^[A-Za-z0-9_-]{1,64}$/.test(String(s));
-const pin = () => (globalThis.Netlify?.env?.get?.("ADMIN_PIN") ?? process.env.ADMIN_PIN ?? "");
+const norm = (v) => String(v || "").trim().replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+const pin = () => norm(globalThis.Netlify?.env?.get?.("ADMIN_PIN") ?? process.env.ADMIN_PIN ?? "");
+const given = (req) => { try { return norm(decodeURIComponent(req.headers.get("x-pin") || "")); } catch { return ""; } };
 
 async function body(req) { try { return await req.json(); } catch { return {}; } }
 async function content(s, req) {
@@ -80,7 +82,7 @@ export default async (req) => {
   if (path === "content" && m === "GET") return json(await publicContent(s, req));
   const need = pin();
   if (!need) return bad("ADMIN_PIN غير مضبوط في إعدادات Netlify", 503);
-  if (req.headers.get("x-pin") !== need) return bad("الرمز غلط", 401);
+  if (given(req) !== need) return bad("الرمز غلط", 401);
 
   if (path === "host" && m === "GET") {
     const c = await content(s, req);
