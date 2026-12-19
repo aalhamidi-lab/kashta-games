@@ -12,6 +12,9 @@ const pin = () => norm(globalThis.Netlify?.env?.get?.("ADMIN_PIN") ?? process.en
 const given = (req) => { try { return norm(decodeURIComponent(req.headers.get("x-pin") || "")); } catch { return ""; } };
 const cleanName = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
 const nameKey = (n) => "nm/" + encodeURIComponent(n.toLowerCase());
+const sha = async (v) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kashta:" + v)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+// مدير اللعبة يقدر يغيّر هذي الإعدادات بس
+const GM_KEYS = ["slots", "cats", "dur", "rtime", "src", "qtime", "qcount", "fcount"];
 const GRACE = 1500; // سماحية لتأخر الشبكة
 const MAXSEATS = 30;
 
@@ -148,14 +151,20 @@ export default async (req) => {
     return json({ ok: true });
   }
 
-  // المضيف: يحتاج الرمز السري
+  // المضيف: يحتاج الرمز السري. مدير التطبيق (ADMIN_PIN) أو مدير اللعبة (رمز يحطه مدير التطبيق)
   const need = pin();
   if (!need) return bad("ADMIN_PIN غير مضبوط في إعدادات Netlify", 503);
-  if (given(req) !== need) return bad("الرمز غلط", 401);
+  const g0 = given(req);
+  let role = null;
+  if (g0 && g0 === need) role = "admin";
+  else if (g0) { const gm = await s.get("gmpin", { type: "json" }); if (gm?.h && gm.h === (await sha(g0))) role = "gm"; }
+  if (!role) return bad("الرمز غلط", 401);
+  const adminOnly = () => bad("هذي للمدير بس", 403);
 
   if (path === "host" && m === "GET") {
     const seats = (await values(s, "seat/")).sort((a, b) => +a.id - +b.id);
-    const out = { now, content: await content(s, req), game: await s.get("game", { type: "json" }), seats, legacy: await values(s, "p/") };
+    const out = { now, role, content: await content(s, req), game: await s.get("game", { type: "json" }), seats, legacy: await values(s, "p/") };
+    if (role === "admin") out.gmSet = !!(await s.get("gmpin", { type: "json" }));
     const qid = url.searchParams.get("qid"), tid = url.searchParams.get("tid");
     if (qid && okId(qid)) out.answers = await values(s, "ans/" + qid + "/");
     if (tid && okId(tid)) out.ratings = await values(s, "rt/" + tid + "/");
@@ -176,6 +185,12 @@ export default async (req) => {
   if (path === "content" && m === "PUT") {
     const { content: c } = await body(req);
     if (!c || typeof c !== "object" || !Array.isArray(c.questions)) return bad("bad input");
+    if (role === "gm") {
+      const cur = await content(s, req);
+      for (const k of GM_KEYS) if (k in c) cur[k] = c[k];
+      await s.setJSON("content", cur);
+      return json({ ok: true });
+    }
     await s.setJSON("content", c);
     return json({ ok: true });
   }
@@ -194,6 +209,16 @@ export default async (req) => {
     for (const pre of ["p/", "pn/", "nm/", "seat/"]) { const l = await s.list({ prefix: pre }); await Promise.all(l.blobs.map((b) => s.delete(b.key))); }
     return json({ ok: true });
   }
+  if (path === "gm" && m === "PUT") {
+    if (role !== "admin") return adminOnly();
+    const v = norm((await body(req)).pin);
+    if (!v) { await s.delete("gmpin"); return json({ ok: true, set: false }); }
+    if (v.length < 4) return bad("الرمز لازم ٤ أرقام أو حروف على الأقل");
+    if (v === need) return bad("لا تحط نفس رمز مدير التطبيق");
+    await s.setJSON("gmpin", { h: await sha(v) });
+    return json({ ok: true, set: true });
+  }
+  if ((path === "img" || path.startsWith("img/")) && role !== "admin") return adminOnly();
   if (path === "img" && m === "POST") {
     const buf = await req.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > 4_000_000) return bad("الصورة كبيرة");
@@ -207,7 +232,7 @@ export default async (req) => {
     await s.delete("img/" + id);
     return json({ ok: true });
   }
-  if (path === "check") return json({ ok: true });
+  if (path === "check") return json({ ok: true, role });
   return bad("not found", 404);
 };
 

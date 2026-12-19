@@ -201,13 +201,25 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <section id="admin" class="band" hidden>
 <div class="wrap card" id="pinCard" style="margin-bottom:20px" hidden>
 <h2>دخول المضيف</h2>
-<p class="small">اكتب الرمز السري اللي حطيته في إعدادات Netlify باسم ADMIN_PIN.</p>
+<p class="small">مدير التطبيق يكتب رمز ADMIN_PIN اللي في إعدادات Netlify. ومدير اللعبة يكتب الرمز اللي أعطاه له مدير التطبيق.</p>
 <form class="row" id="pinForm"><input type="password" id="pin" autocomplete="off" placeholder="الرمز السري" style="flex:1"><button class="pri">دخول</button></form>
 <p class="small" id="pinMsg"></p>
 </div>
 <div class="wrap grid" id="adminBody">
 <div>
-<div class="card">
+<div class="card" id="gmNote" hidden>
+<h2>أنت مدير اللعبة</h2>
+<p class="small">تقدر تختار عدد اللاعبين والفئات والإعدادات، وتبدأ الفقرات وتنهيها، وتبدأ لعبة جديدة. تعديل الأسئلة والمواضيع والصور والعنوان لمدير التطبيق بس.</p>
+</div>
+<div class="card own" id="gmCard">
+<h2>مدير اللعبة</h2>
+<p class="small">حط رمز لمدير اللعبة وأعطه إياه. يدخل من نفس رابط الآدمن بهذا الرمز، ويقدر يختار عدد اللاعبين والفئات والإعدادات، ويبدأ الفقرات وينهيها، ويبدأ لعبة جديدة. ما يقدر يعدّل الأسئلة والمواضيع والصور والعنوان، ولا يشوف هذي البطاقة.</p>
+<p class="small" id="gmState"></p>
+<form class="row" id="gmForm"><input type="password" id="gmPin" autocomplete="new-password" placeholder="رمز مدير اللعبة الجديد" style="flex:1"><button class="pri">احفظ الرمز</button></form>
+<button id="gmDel" style="margin-top:10px">شيل مدير اللعبة</button>
+<p class="small" id="gmMsg"></p>
+</div>
+<div class="card own">
 <h2>العنوان</h2>
 <form class="qform" id="ttlForm">
 <label class="small" for="aTitle">العنوان الرئيسي</label>
@@ -246,19 +258,19 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <h3>فئات الأسئلة</h3>
 <div class="row" id="qCats"></div>
 </div>
-<div class="card">
+<div class="card own">
 <h2>الصور</h2>
 <label class="up">ارفع صور التغريدة<input type="file" id="iFiles" accept="image/*" multiple></label>
 <p class="small" id="iMsg"></p>
 <ul class="list" id="iList"></ul>
 </div>
-<div class="card">
+<div class="card own">
 <h2>مواضيع السوالف</h2>
 <form class="row" id="tForm"><input type="text" id="tText" placeholder="موضوع جديد" style="flex:1"><button class="pri">أضف</button></form>
 <ul class="list" id="topList" style="margin-top:8px"></ul>
 </div>
 </div>
-<div class="card">
+<div class="card own">
 <h2>الأسئلة</h2>
 <p class="small">المسابقة تعرض ٤ خيارات، وأسرع إجابة تعرض ٦. كل سؤال يحتاج ٥ خيارات غلط.</p>
 <form class="qform" id="qForm">
@@ -295,7 +307,7 @@ const REVEAL=6000; // مدة عرض الجواب قبل السؤال اللي ب
 
 /* ---------- الحالة ---------- */
 const newG=()=>({mode:"idle",roster:[],devs:0,turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[],ts:0});
-let mode="wait",admin=false,pin=ls.get("k_pin")||"";
+let mode="wait",admin=false,role="admin",gmSet=false,pin=ls.get("k_pin")||"";
 let wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
 if(location.hash==="#admin")ls.set("k_admin",1);
 addEventListener("hashchange",()=>{if(location.hash==="#admin"){ls.set("k_admin",1);wantAdmin=true;setTab("admin");render()}});
@@ -313,7 +325,7 @@ async function api(p,o={}){
 }
 function flash(m){$("net").textContent=m;setTimeout(netPill,3500)}
 let weak=false;
-function netPill(){const p=$("net");p.classList.toggle("on",mode==="server"&&!weak);p.textContent=mode==="server"?(weak?"الاتصال ضعيف":admin?"أنت المضيف":me?"لاعب":"مشاهد"):mode==="local"?"على جوالك":"يتصل..."}
+function netPill(){const p=$("net");p.classList.toggle("on",mode==="server"&&!weak);p.textContent=mode==="server"?(weak?"الاتصال ضعيف":admin?(role==="gm"?"مدير اللعبة":"أنت المضيف"):me?"لاعب":"مشاهد"):mode==="local"?"على جوالك":"يتصل..."}
 const now=()=>Date.now()+offset;
 const left=end=>Math.max(0,Math.ceil((end-now())/1000));
 
@@ -371,6 +383,8 @@ function render(){
   $("tab-admin").hidden=!wantAdmin;
   $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server");
   $("adminBody").hidden=!admin;
+  document.querySelectorAll("#adminBody .own").forEach(e=>e.hidden=role!=="admin");$("gmNote").hidden=role==="admin";
+  $("gmState").textContent=gmSet?"✓ فيه رمز لمدير اللعبة الحين.":"ما فيه مدير لعبة الحين.";$("gmDel").hidden=!gmSet;
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=G.mode!==k.toLowerCase());
   $("idleMsg").textContent=admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
   renderTitle();renderTalk();renderQuiz();renderFast();renderHost();renderJoin();renderScore();
@@ -723,7 +737,7 @@ $("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").valu
 async function loadDef(){if(DEF)return;try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)DEF=await r.json()}catch(e){}}
 async function becomeAdmin(){
   await loadDef();
-  const h=await api("host");admin=true;C=h.content;offset=h.now-Date.now();
+  const h=await api("host");admin=true;role=h.role||"admin";gmSet=!!h.gmSet;C=h.content;offset=h.now-Date.now();
   if(migrate())saveContent();ls.set("k_c",C);
   if(h.game)G=Object.assign(newG(),h.game);
   applySeats(h);render();
@@ -734,7 +748,10 @@ function applySeats(h){
   const tt=C?.title??DT,ss=C?.sub??DS;
   if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)||G.title!==tt||G.sub!==ss){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;G.title=tt;G.sub=ss;commit()}
 }
-async function hostPoll(){if(!admin||mode!=="server")return;try{const h=await api("host");applySeats(h);render()}catch(e){}}
+async function hostPoll(){if(!admin||mode!=="server")return;try{const h=await api("host");role=h.role||role;gmSet=!!h.gmSet;applySeats(h);render()}catch(e){if(/الرمز غلط/.test(e.message)){admin=false;pin="";ls.del("k_pin");render()}}}
+async function setGm(v){try{const r=await api("gm",{method:"PUT",body:{pin:v}});gmSet=r.set;$("gmPin").value="";$("gmMsg").textContent=r.set?"انحفظ ✓ أعطه الرمز ورابط الآدمن.":"انشال مدير اللعبة ✓";render()}catch(e){$("gmMsg").textContent=e.message}}
+$("gmForm").onsubmit=e=>{e.preventDefault();const v=normPin($("gmPin").value);if(!v){$("gmMsg").textContent="اكتب الرمز";return}setGm(v)};
+$("gmDel").onclick=()=>setGm("");
 let fails=0,lastBeep="";
 async function poll(){
   try{
