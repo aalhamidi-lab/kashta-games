@@ -120,6 +120,14 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div id="sIdle" class="stage">
 <div class="who" id="idleTitle">حيّاكم الله</div>
 <p class="hint" id="idleMsg">انتظروا المضيف يبدأ الفقرة.</p>
+<div id="landing" hidden style="width:100%;max-width:460px">
+<button class="pri" id="newRoom" style="width:100%;min-height:58px;font-size:20px">ابدأ لعبة جديدة وأنت المدير</button>
+<p class="small">تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
+<h3>عندك رمز لعبة؟</h3>
+<form class="row" id="codeForm"><input type="text" id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="رمز اللعبة" style="flex:1;text-transform:uppercase;text-align:center;letter-spacing:3px"><button class="sec">ادخل</button></form>
+<p class="small" id="landMsg"></p>
+<div id="myRooms"></div>
+</div>
 </div>
 
 <div id="sTalk" class="stage" hidden>
@@ -190,7 +198,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 </div>
 
-<div class="card">
+<div class="card" id="scoreCard">
 <h2>النقاط</h2>
 <ul class="score" id="score"></ul>
 <p class="small" id="watchers"></p>
@@ -201,35 +209,30 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <section id="admin" class="band" hidden>
 <div class="wrap card" id="pinCard" style="margin-bottom:20px" hidden>
 <h2>دخول المضيف</h2>
-<p class="small">مدير التطبيق يكتب رمز ADMIN_PIN اللي في إعدادات Netlify. ومدير اللعبة يكتب الرمز اللي أعطاه له مدير التطبيق.</p>
+<p class="small">هذي لمدير التطبيق: اكتب رمز ADMIN_PIN اللي في إعدادات Netlify. إذا تبي تدير لعبة مع ربعك، ارجع للعب واضغط «ابدأ لعبة جديدة».</p>
 <form class="row" id="pinForm"><input type="password" id="pin" autocomplete="off" placeholder="الرمز السري" style="flex:1"><button class="pri">دخول</button></form>
 <p class="small" id="pinMsg"></p>
 </div>
 <div class="wrap grid" id="adminBody">
 <div>
-<div class="card" id="gmNote" hidden>
-<h2>أنت مدير اللعبة</h2>
-<p class="small">تقدر تختار عدد اللاعبين والفئات والإعدادات، وتبدأ الفقرات وتنهيها، وتبدأ لعبة جديدة. تعديل الأسئلة والمواضيع والصور والعنوان لمدير التطبيق بس.</p>
+<div class="card room" id="shareCard">
+<h2>لعبتك</h2>
+<p style="margin:0">رمز اللعبة: <b id="roomCode" dir="ltr" style="font-size:30px;letter-spacing:5px;color:var(--sand)"></b></p>
+<p class="small">أرسل الرابط لربعك، يفتحونه ويسجّلون أسماءهم. أنت مدير اللعبة من هذا الجوال بس.</p>
+<div class="row"><button class="pri" id="shareBtn">شارك الرابط</button><button id="copyBtn">انسخ الرابط</button></div>
+<p class="small" dir="ltr" id="roomLink" style="word-break:break-all"></p>
 </div>
-<div class="card own" id="gmCard">
-<h2>مدير اللعبة</h2>
-<p class="small">حط رمز لمدير اللعبة وأعطه إياه. يدخل من نفس رابط الآدمن بهذا الرمز، ويقدر يختار عدد اللاعبين والفئات والإعدادات، ويبدأ الفقرات وينهيها، ويبدأ لعبة جديدة. ما يقدر يعدّل الأسئلة والمواضيع والصور والعنوان، ولا يشوف هذي البطاقة.</p>
-<p class="small" id="gmState"></p>
-<form class="row" id="gmForm"><input type="password" id="gmPin" autocomplete="new-password" placeholder="رمز مدير اللعبة الجديد" style="flex:1"><button class="pri">احفظ الرمز</button></form>
-<button id="gmDel" style="margin-top:10px">شيل مدير اللعبة</button>
-<p class="small" id="gmMsg"></p>
-</div>
-<div class="card own">
+<div class="card">
 <h2>العنوان</h2>
 <form class="qform" id="ttlForm">
 <label class="small" for="aTitle">العنوان الرئيسي</label>
 <input type="text" id="aTitle" maxlength="40" placeholder="كشتة خريم">
 <label class="small" for="aSub">العنوان الفرعي</label>
-<input type="text" id="aSub" maxlength="60" placeholder="مجموعة الاثنينية">
+<input type="text" id="aSub" maxlength="60" placeholder="اختياري، مثلاً: شلة الاستراحة">
 <div class="row"><button class="pri">احفظ العنوان</button><span class="small" id="ttlMsg"></span></div>
 </form>
 </div>
-<div class="card">
+<div class="card room">
 <h2>اللاعبين</h2>
 <div class="row"><button class="sec" id="shotBtn">📸 احفظ النتائج كصورة</button><button class="pri" id="newGame">بدء لعبة جديدة</button></div>
 <p class="small">احفظ صورة النتائج قبل ما تبدأ لعبة جديدة، لأن «بدء لعبة جديدة» يمسح كل اللاعبين والنقاط ويفتح التسجيل من جديد. الأسئلة والمواضيع والصور والإعدادات تبقى مثل ما هي.</p>
@@ -241,7 +244,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <button id="clearPl" style="margin-top:10px">امسح كل اللاعبين وافتح التسجيل من جديد</button>
 <div id="legacy"></div>
 </div>
-<div class="card">
+<div class="card room">
 <h2>إعدادات الفقرات</h2>
 <h3>اسحب وسولف: مدة الكلام</h3>
 <div class="row" id="sDur"><button class="chip" data-v="30">٣٠ ثانية</button><button class="chip" data-v="60">دقيقة</button><button class="chip" data-v="90">دقيقة ونص</button></div>
@@ -307,7 +310,10 @@ const REVEAL=6000; // مدة عرض الجواب قبل السؤال اللي ب
 
 /* ---------- الحالة ---------- */
 const newG=()=>({mode:"idle",roster:[],devs:0,turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[],ts:0});
-let mode="wait",admin=false,role="admin",gmSet=false,pin=ls.get("k_pin")||"";
+let mode="wait",admin=false,role="admin",pin=ls.get("k_pin")||"";
+const ROOM=(new URLSearchParams(location.search).get("g")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub"];
+let rooms=ls.get("k_rooms")||{},rkey=ROOM?rooms[ROOM]||"":"",lost=false,SITE={},GC={};
 let wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
 if(location.hash==="#admin")ls.set("k_admin",1);
 addEventListener("hashchange",()=>{if(location.hash==="#admin"){ls.set("k_admin",1);wantAdmin=true;setTab("admin");render()}});
@@ -317,7 +323,7 @@ let me=null,slots=8,tab="play",editK=null,localImgs={};
 let myQ=ls.get("k_q")||{},myF=ls.get("k_f")||{},myR=ls.get("k_r")||{};
 
 async function api(p,o={}){
-  const h={};if(o.body!==undefined&&!(o.body instanceof Blob))h["content-type"]="application/json";if(pin)h["x-pin"]=encodeURIComponent(normPin(pin));
+  const h={};if(o.body!==undefined&&!(o.body instanceof Blob))h["content-type"]="application/json";if(pin)h["x-pin"]=encodeURIComponent(normPin(pin));if(ROOM)h["x-room"]=ROOM;if(rkey)h["x-key"]=rkey;
   const r=await fetch("/api/"+p,{method:o.method||"GET",headers:h,body:o.body instanceof Blob?o.body:o.body!==undefined?JSON.stringify(o.body):undefined,cache:"no-store"});
   let d=null;try{d=await r.json()}catch(e){}
   if(!r.ok){const e=new Error(d?.error||("خطأ "+r.status));e.status=r.status;e.data=d;throw e}
@@ -325,7 +331,7 @@ async function api(p,o={}){
 }
 function flash(m){$("net").textContent=m;setTimeout(netPill,3500)}
 let weak=false;
-function netPill(){const p=$("net");p.classList.toggle("on",mode==="server"&&!weak);p.textContent=mode==="server"?(weak?"الاتصال ضعيف":admin?(role==="gm"?"مدير اللعبة":"أنت المضيف"):me?"لاعب":"مشاهد"):mode==="local"?"على جوالك":"يتصل..."}
+function netPill(){const p=$("net");p.classList.toggle("on",mode==="server"&&!weak);p.textContent=mode==="server"?(weak?"الاتصال ضعيف":admin&&!(ROOM&&!lost)&&role==="admin"?"مدير التطبيق":!ROOM||lost?"متصل":admin?(role==="host"?"مدير اللعبة":"مدير التطبيق"):me?"لاعب":"مشاهد"):mode==="local"?"على جوالك":"يتصل..."}
 const now=()=>Date.now()+offset;
 const left=end=>Math.max(0,Math.ceil((end-now())/1000));
 
@@ -338,7 +344,10 @@ async function saveContent(){
   ls.set("k_c",C);render();
   if(mode!=="server")return;
   if(cw){cd=true;return}cw=true;
-  try{do{cd=false;await api("content",{method:"PUT",body:{content:C}})}while(cd)}catch(e){flash("ما انحفظ: "+e.message)}
+  try{do{cd=false;
+    if(ROOM){const cfg={};ROOM_KEYS.forEach(k=>{if(k in C)cfg[k]=C[k]});await api("cfg",{method:"PUT",body:{cfg}})}
+    if(role==="admin"){const c={...C};if(ROOM)ROOM_KEYS.forEach(k=>{if(k in GC)c[k]=GC[k];else delete c[k]});await api("content",{method:"PUT",body:{content:c}})}
+  }while(cd)}catch(e){flash("ما انحفظ: "+e.message)}
   cw=false;
 }
 function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غلط: نكمّلها من البنك الجاهز
@@ -380,19 +389,24 @@ const isPlayer=()=>mode==="server"&&!!me;
 
 function render(){
   netPill();
-  $("tab-admin").hidden=!wantAdmin;
+  const land=mode==="server"&&(!ROOM||lost),noGame=mode==="server"&&(!ROOM||lost);
+  $("tab-admin").hidden=!(wantAdmin||admin);
+  $("landing").hidden=!land;$("scoreCard").hidden=noGame;
+  document.querySelectorAll("#adminBody .room").forEach(e=>e.hidden=noGame);
+  if(ROOM){const link=location.origin+location.pathname+"?g="+ROOM;$("roomCode").textContent=ROOM;$("roomLink").textContent=link}
+  if(land)$("myRooms").innerHTML=Object.keys(rooms).filter(c=>c!==ROOM).slice(-4).reverse().map(c=>'<p class="small" style="margin:4px 0">لعبة سابقة أنت مديرها: <a href="?g='+esc(c)+'" dir="ltr">'+esc(c)+'</a></p>').join("");
   $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server");
   $("adminBody").hidden=!admin;
-  document.querySelectorAll("#adminBody .own").forEach(e=>e.hidden=role!=="admin");$("gmNote").hidden=role==="admin";
-  $("gmState").textContent=gmSet?"✓ فيه رمز لمدير اللعبة الحين.":"ما فيه مدير لعبة الحين.";$("gmDel").hidden=!gmSet;
+  document.querySelectorAll("#adminBody .own").forEach(e=>e.hidden=role!=="admin");
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=G.mode!==k.toLowerCase());
-  $("idleMsg").textContent=admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
+  $("idleTitle").textContent=lost?"اللعبة مو موجودة":land?"حيّاكم الله":"حيّاكم الله";
+  $("idleMsg").textContent=lost?"تأكد من الرمز، أو ابدأ لعبة جديدة.":land?"ابدأ لعبة جديدة، أو ادخل برمز لعبة ربعك.":admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
   renderTitle();renderTalk();renderQuiz();renderFast();renderHost();renderJoin();renderScore();
   if(admin)renderAdmin();
 }
 const DT="كشتة خريم",DS="مجموعة الاثنينية";
 function renderTitle(){
-  const t=(G.title??C?.title??DT)||DT,sb=G.sub??C?.sub??DS;
+  const t=G.title||C?.title||SITE.title||DT,sb=G.sub??C?.sub??SITE.sub??"";
   $("hTitle").textContent=t;$("hSub").textContent=sb;$("hSub").hidden=!sb;
   document.title=sb?t+" ("+sb+")":t;
 }
@@ -503,8 +517,9 @@ function renderFast(){
 
 /* المضيف */
 function renderHost(){
-  $("hostCtrl").hidden=!admin;$("scoreCtrl").hidden=!admin;
-  if(!admin)return;
+  const host=admin&&!(mode==="server"&&(!ROOM||lost));
+  $("hostCtrl").hidden=!host;$("scoreCtrl").hidden=!host;
+  if(!host)return;
   $("modeBtns").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===G.mode));
   $("cTalk").hidden=G.mode!=="talk";$("cQuiz").hidden=G.mode!=="quiz";$("cFast").hidden=G.mode!=="fast";
   const t=G.talk;
@@ -520,7 +535,7 @@ function renderHost(){
 
 /* التسجيل */
 function renderJoin(){
-  const show=mode==="server";$("joinBox").hidden=!show;if(!show)return;
+  const show=mode==="server"&&!!ROOM&&!lost;$("joinBox").hidden=!show;if(!show)return;
   const full=G.roster.length>=slots||S.seats>=slots;
   $("joinForm").hidden=!!me||full;
   $("joinMsg").textContent=me?"أنت «"+me.name+"» واسمك مقفول على هذا الجوال.":full?"اكتمل عدد اللاعبين. أنت تتفرج على اللعبة والنتائج تتحدث قدامك أول بأول.":"باقي "+ar(Math.max(0,slots-S.seats))+" أماكن للاعبين.";
@@ -659,7 +674,7 @@ async function rate(v){
 function chipSet(box,val,fn){box.querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===String(val));b.onclick=()=>fn(b.dataset.v)})}
 function renderAdmin(){
   if(!C)return;
-  if(!ttlInit){ttlInit=true;$("aTitle").value=C.title??DT;$("aSub").value=C.sub??DS}
+  if(!ttlInit){ttlInit=true;$("aTitle").value=C.title??DT;$("aSub").value=C.sub??""}
   if(!$("slots").options.length)$("slots").innerHTML=Array.from({length:19},(_,i)=>'<option value="'+(i+2)+'">'+ar(i+2)+' لاعبين</option>').join("");
   $("slots").value=String(C.slots||8);
   $("slotMsg").textContent=mode==="server"?"سجّل "+ar(SEATS.length)+" من "+ar(C.slots||8):"";
@@ -703,7 +718,7 @@ $("newGame").onclick=async()=>{
   if(!armed3){armed3=true;$("newGame").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed3=false;$("newGame").textContent=lbl},3000);return}
   armed3=false;$("newGame").textContent=lbl;
   if(mode==="server"){try{await api("players",{method:"DELETE"})}catch(e){flash("ما انمسح اللاعبين: "+e.message);return}}
-  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title??DT,sub:C?.sub??DS});SEATS=[];LEGACY=[];S.winner=null;
+  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title||DT,sub:C?.sub??""});SEATS=[];LEGACY=[];S.winner=null;
   await commit();await hostPoll();flash("بدأت لعبة جديدة ✓");
 };
 $("tForm").onsubmit=e=>{e.preventDefault();const t=$("tText").value.trim();if(!t)return;C.topics.push(t);$("tText").value="";saveContent()};
@@ -737,25 +752,33 @@ $("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").valu
 async function loadDef(){if(DEF)return;try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)DEF=await r.json()}catch(e){}}
 async function becomeAdmin(){
   await loadDef();
-  const h=await api("host");admin=true;role=h.role||"admin";gmSet=!!h.gmSet;C=h.content;offset=h.now-Date.now();
-  if(migrate())saveContent();ls.set("k_c",C);
-  if(h.game)G=Object.assign(newG(),h.game);
-  applySeats(h);render();
+  const h=await api("host");admin=true;role=h.role||"admin";offset=h.now-Date.now();
+  GC={};ROOM_KEYS.forEach(k=>{if(k in h.content)GC[k]=h.content[k]});
+  C={...h.content,...(h.cfg||{})};
+  if(migrate())saveContent();
+  if(ROOM){if(h.game)G=Object.assign(newG(),h.game);applySeats(h)}
+  render();
 }
 function applySeats(h){
   SEATS=h.seats||[];LEGACY=h.legacy||[];slots=C?.slots||8;
   const names=SEATS.map(x=>x.name),devs=SEATS.filter(x=>!x.manual).length,man=SEATS.filter(x=>x.manual).map(x=>x.name);
-  const tt=C?.title??DT,ss=C?.sub??DS;
+  const tt=C?.title||DT,ss=C?.sub??"";
   if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)||G.title!==tt||G.sub!==ss){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;G.title=tt;G.sub=ss;commit()}
 }
-async function hostPoll(){if(!admin||mode!=="server")return;try{const h=await api("host");role=h.role||role;gmSet=!!h.gmSet;applySeats(h);render()}catch(e){if(/الرمز غلط/.test(e.message)){admin=false;pin="";ls.del("k_pin");render()}}}
-async function setGm(v){try{const r=await api("gm",{method:"PUT",body:{pin:v}});gmSet=r.set;$("gmPin").value="";$("gmMsg").textContent=r.set?"انحفظ ✓ أعطه الرمز ورابط الآدمن.":"انشال مدير اللعبة ✓";render()}catch(e){$("gmMsg").textContent=e.message}}
-$("gmForm").onsubmit=e=>{e.preventDefault();const v=normPin($("gmPin").value);if(!v){$("gmMsg").textContent="اكتب الرمز";return}setGm(v)};
-$("gmDel").onclick=()=>setGm("");
+function dropHost(){admin=false;role="admin";if(rkey){delete rooms[ROOM];ls.set("k_rooms",rooms);rkey=""}if(pin){pin="";ls.del("k_pin")}render()}
+async function hostPoll(){if(!admin||mode!=="server"||!ROOM||lost)return;try{const h=await api("host");role=h.role||role;C={...C,...(h.cfg||{})};applySeats(h);render()}catch(e){if(e.status===401)dropHost()}}
+$("newRoom").onclick=async()=>{$("newRoom").disabled=true;$("landMsg").textContent="";
+  try{const r=await api("room",{method:"POST"});rooms[r.code]=r.key;ls.set("k_rooms",rooms);location.href="?g="+r.code}
+  catch(e){$("landMsg").textContent=e.message;$("newRoom").disabled=false}};
+$("codeForm").onsubmit=e=>{e.preventDefault();const c=$("codeIn").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$("landMsg").textContent="رمز اللعبة ٥ حروف وأرقام";return}location.href="?g="+c};
+const roomLink=()=>location.origin+location.pathname+"?g="+ROOM;
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());flash("انسخ الرابط ✓")}catch(e){flash("ما قدرت أنسخ، انسخه من تحت")}};
+$("shareBtn").onclick=async()=>{const t=$("hTitle").textContent;if(navigator.share){try{await navigator.share({title:t,text:"تعال العب معنا في «"+t+"». رمز اللعبة: "+ROOM,url:roomLink()});return}catch(e){if(e.name==="AbortError")return}}$("copyBtn").click()};
 let fails=0,lastBeep="";
 async function poll(){
   try{
-    const t0=Date.now();const s=await api("state?pid="+pid);offset=s.now-Math.round((t0+Date.now())/2);
+    if(!ROOM||lost)return;
+    const t0=Date.now();const s=await api("state?pid="+pid);if(!s.game&&s.title)SITE={title:s.title,sub:s.sub};offset=s.now-Math.round((t0+Date.now())/2);
     weak=false;fails=0;
     if(s.game&&(!admin||(!gw&&!busy&&(s.game.ts||0)>=(G.ts||0))))G=Object.assign(newG(),s.game);
     slots=admin?(C?.slots||8):(G.slots||s.slots||slots);me=s.me?{name:s.me.name}:null;
@@ -763,7 +786,7 @@ async function poll(){
     const key=(G.mode==="quiz"&&G.quiz?.q?.rev?G.quiz.q.qid:"")+(G.mode==="fast"&&G.fast?.q?.done?G.fast.q.rid:"")+(G.talk?.phase==="rate"?G.talk.tid:"");
     if(!admin&&key&&key!==lastBeep){lastBeep=key;beep()}
     render();
-  }catch(e){fails++;if(fails>2){weak=true;netPill()}}
+  }catch(e){if(e.status===404){lost=true;render();return}fails++;if(fails>2){weak=true;netPill()}}
 }
 
 /* صوت التنبيه */
@@ -775,10 +798,11 @@ function beep(){try{const o=actx.createOscillator(),g=actx.createGain();o.freque
 async function start(){
   setTab("play");render();
   let ok=false;
-  try{const s=await api("state?pid="+pid);ok=!!s&&typeof s.now==="number"}catch(e){}
+  try{const s=await api("ping");ok=!!s&&typeof s.now==="number";if(ok)SITE={title:s.title,sub:s.sub}}catch(e){}
   if(ok){
     mode="server";
-    if(pin){try{await becomeAdmin()}catch(e){if(e.status===401){pin="";ls.del("k_pin")}}}
+    if(ROOM){try{await api("state?pid="+pid)}catch(e){if(e.status===404)lost=true}}
+    if(!lost&&(pin||rkey)){try{await becomeAdmin()}catch(e){if(e.status===401)dropHost()}}
     await poll();
     setInterval(()=>{if(!document.hidden)poll()},1200);
     setInterval(()=>{if(!document.hidden)hostPoll()},3000);
@@ -788,7 +812,7 @@ async function start(){
     C=ls.get("k_c")||DEF||{questions:[]};migrate();C.images=C.images.filter(id=>!id.startsWith("l-"));
     admin=wantAdmin;
     G=Object.assign(newG(),ls.get("k_g")||{});if(G.talk?.kind==="img")G.talk=null;
-    setInterval(async()=>{if(document.hidden)return;try{const s=await api("state");if(s&&typeof s.now==="number")location.reload()}catch(e){}},5000);
+    setInterval(async()=>{if(document.hidden)return;try{const s=await api("ping");if(s&&typeof s.now==="number")location.reload()}catch(e){}},5000);
   }
   render();
 }
