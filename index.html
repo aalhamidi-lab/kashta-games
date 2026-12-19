@@ -104,7 +104,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <g transform="translate(520 168)"><ellipse cx="0" cy="22" rx="60" ry="10" fill="#ff6a2e" opacity=".25"/><path d="M-18 22 Q-14 -6 0 -26 Q6 -6 18 22Z" fill="#ff6a2e"/><path d="M-8 22 Q-6 2 2 -10 Q8 6 8 22Z" fill="#ffd27a"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#3a2418" transform="rotate(8)"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#4a2e1e" transform="rotate(-8)"/></g>
 <path d="M0 205 Q300 185 700 205 T1200 200 V220 H0Z" fill="#1b1320"/>
 </svg>
-<div class="t"><h1>كشتة خريم</h1><p><b style="color:var(--ink)">مجموعة الاثنينية</b><br>اسحب وسولف، والمسابقة، وأسرع إجابة.</p></div>
+<div class="t"><h1 id="hTitle">كشتة خريم</h1><p><b style="color:var(--ink)" id="hSub">مجموعة الاثنينية</b><br>اسحب وسولف، والمسابقة، وأسرع إجابة.</p></div>
 </header>
 
 <nav role="tablist">
@@ -204,6 +204,16 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 <div class="wrap grid" id="adminBody">
 <div>
+<div class="card">
+<h2>العنوان</h2>
+<form class="qform" id="ttlForm">
+<label class="small" for="aTitle">العنوان الرئيسي</label>
+<input type="text" id="aTitle" maxlength="40" placeholder="كشتة خريم">
+<label class="small" for="aSub">العنوان الفرعي</label>
+<input type="text" id="aSub" maxlength="60" placeholder="مجموعة الاثنينية">
+<div class="row"><button class="pri">احفظ العنوان</button><span class="small" id="ttlMsg"></span></div>
+</form>
+</div>
 <div class="card">
 <h2>اللاعبين</h2>
 <button class="pri" id="newGame">بدء لعبة جديدة</button>
@@ -347,9 +357,19 @@ function render(){
   $("adminBody").hidden=!admin;
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=G.mode!==k.toLowerCase());
   $("idleMsg").textContent=admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
-  renderTalk();renderQuiz();renderFast();renderHost();renderJoin();renderScore();
+  renderTitle();renderTalk();renderQuiz();renderFast();renderHost();renderJoin();renderScore();
   if(admin)renderAdmin();
 }
+const DT="كشتة خريم",DS="مجموعة الاثنينية";
+function renderTitle(){
+  const t=(G.title??C?.title??DT)||DT,sb=G.sub??C?.sub??DS;
+  $("hTitle").textContent=t;$("hSub").textContent=sb;$("hSub").hidden=!sb;
+  document.title=sb?t+" ("+sb+")":t;
+}
+let ttlInit=false;
+$("ttlForm").onsubmit=e=>{e.preventDefault();
+  C.title=$("aTitle").value.trim()||DT;C.sub=$("aSub").value.trim();
+  G.title=C.title;G.sub=C.sub;saveContent();commit();$("ttlMsg").textContent="انحفظ ✓ ويطلع للكل";setTimeout(()=>$("ttlMsg").textContent="",3000)};
 function renderScore(){
   const rows=G.roster.map(n=>[n,G.scores[n]||0]);
   Object.keys(G.scores).forEach(n=>{if(!G.roster.includes(n))rows.push([n,G.scores[n]])});
@@ -576,6 +596,7 @@ async function rate(v){
 function chipSet(box,val,fn){box.querySelectorAll(".chip").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===String(val));b.onclick=()=>fn(b.dataset.v)})}
 function renderAdmin(){
   if(!C)return;
+  if(!ttlInit){ttlInit=true;$("aTitle").value=C.title??DT;$("aSub").value=C.sub??DS}
   if(!$("slots").options.length)$("slots").innerHTML=Array.from({length:19},(_,i)=>'<option value="'+(i+2)+'">'+ar(i+2)+' لاعبين</option>').join("");
   $("slots").value=String(C.slots||8);
   $("slotMsg").textContent=mode==="server"?"سجّل "+ar(SEATS.length)+" من "+ar(C.slots||8):"";
@@ -619,7 +640,7 @@ $("newGame").onclick=async()=>{
   if(!armed3){armed3=true;$("newGame").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed3=false;$("newGame").textContent=lbl},3000);return}
   armed3=false;$("newGame").textContent=lbl;
   if(mode==="server"){try{await api("players",{method:"DELETE"})}catch(e){flash("ما انمسح اللاعبين: "+e.message);return}}
-  G=Object.assign(newG(),{slots:C?.slots||8});SEATS=[];LEGACY=[];S.winner=null;
+  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title??DT,sub:C?.sub??DS});SEATS=[];LEGACY=[];S.winner=null;
   await commit();await hostPoll();flash("بدأت لعبة جديدة ✓");
 };
 $("tForm").onsubmit=e=>{e.preventDefault();const t=$("tText").value.trim();if(!t)return;C.topics.push(t);$("tText").value="";saveContent()};
@@ -660,7 +681,8 @@ async function becomeAdmin(){
 function applySeats(h){
   SEATS=h.seats||[];LEGACY=h.legacy||[];slots=C?.slots||8;
   const names=SEATS.map(x=>x.name),devs=SEATS.filter(x=>!x.manual).length,man=SEATS.filter(x=>x.manual).map(x=>x.name);
-  if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;commit()}
+  const tt=C?.title??DT,ss=C?.sub??DS;
+  if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)||G.title!==tt||G.sub!==ss){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;G.title=tt;G.sub=ss;commit()}
 }
 async function hostPoll(){if(!admin||mode!=="server")return;try{const h=await api("host");applySeats(h);render()}catch(e){}}
 let fails=0,lastBeep="";
