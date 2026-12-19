@@ -206,6 +206,8 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div>
 <div class="card">
 <h2>اللاعبين</h2>
+<button class="pri" id="newGame">بدء لعبة جديدة</button>
+<p class="small">يمسح كل اللاعبين والنقاط ويفتح التسجيل من جديد. الأسئلة والمواضيع والصور والإعدادات تبقى مثل ما هي.</p>
 <h3>عدد اللاعبين</h3>
 <div class="row"><select id="slots" style="max-width:140px"></select><span class="small" id="slotMsg"></span></div>
 <h3>اللي سجّلوا</h3>
@@ -611,6 +613,15 @@ $("mForm").onsubmit=async e=>{e.preventDefault();const n=$("mName").value.trim()
 let armed2=false;
 $("clearPl").onclick=async()=>{if(!armed2){armed2=true;$("clearPl").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed2=false;$("clearPl").textContent="امسح كل اللاعبين وافتح التسجيل من جديد"},3000);return}
   armed2=false;$("clearPl").textContent="امسح كل اللاعبين وافتح التسجيل من جديد";try{await api("players",{method:"DELETE"});await hostPoll()}catch(e){flash(e.message)}};
+let armed3=false;
+$("newGame").onclick=async()=>{
+  const lbl="بدء لعبة جديدة";
+  if(!armed3){armed3=true;$("newGame").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed3=false;$("newGame").textContent=lbl},3000);return}
+  armed3=false;$("newGame").textContent=lbl;
+  if(mode==="server"){try{await api("players",{method:"DELETE"})}catch(e){flash("ما انمسح اللاعبين: "+e.message);return}}
+  G=Object.assign(newG(),{slots:C?.slots||8});SEATS=[];LEGACY=[];S.winner=null;
+  await commit();await hostPoll();flash("بدأت لعبة جديدة ✓");
+};
 $("tForm").onsubmit=e=>{e.preventDefault();const t=$("tText").value.trim();if(!t)return;C.topics.push(t);$("tText").value="";saveContent()};
 async function shrink(f){
   try{const bm=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
