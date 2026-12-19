@@ -330,6 +330,13 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
   C.questions=(C.questions||[]).map(q=>{const w=q[3]||[];if(w.length<5&&m.has(q[1])){const add=m.get(q[1]).filter(x=>!w.includes(x)&&x!==q[2]);if(add.length){ch=true;return[q[0],q[1],q[2],[...w,...add].slice(0,5)]}}return q});
   for(const [k,v] of Object.entries({slots:8,dur:60,rtime:10,src:"mix",qtime:30,qcount:10,fcount:10}))if(C[k]==null){C[k]=v;ch=true}
   C.topics=C.topics||[];C.images=C.images||[];C.cats=C.cats||[];
+  if((C.qbank||0)<2&&DEF?.questions){ // فئات دينية وحول العالم، ونطفّي الرياضة وزمن الطيبين
+    const NEW=["القرآن الكريم","السيرة والصحابة","فقه وعبادات","حول العالم"],OFF=["رياضة","زمن الطيبين"],has=new Set(C.questions.map(q=>q[1]));
+    const all=[...new Set(C.questions.map(q=>q[0]))];
+    C.questions.push(...DEF.questions.filter(q=>NEW.includes(q[0])&&!has.has(q[1])));
+    C.cats=[...new Set([...(C.cats.length?C.cats:all),...NEW])].filter(c=>!OFF.includes(c));
+    C.qbank=2;ch=true;
+  }
   return ch;
 }
 
