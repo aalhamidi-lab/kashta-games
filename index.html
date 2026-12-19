@@ -69,6 +69,7 @@ label.up input{position:absolute;opacity:0;width:1px;height:1px}
 .opts button:disabled{cursor:default}
 .opts button.right:disabled,.opts button.mine:disabled{opacity:1}
 .win{color:var(--ok);font-weight:700}
+.ref{color:var(--mute);margin:0}
 .score li{display:grid;grid-template-columns:7em minmax(0,1fr) 2.2em;gap:10px;align-items:center;padding:5px 0}
 .score .bar{height:14px;border-radius:7px;background:var(--ember);min-width:4px;transition:width .3s}
 .score li:first-child .bar{background:var(--sand)}
@@ -138,6 +139,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <p class="q" id="qText"></p>
 <div class="opts" id="qOpts"></div>
 <p class="win" id="qWin"></p>
+<p class="small ref" id="qRef" hidden></p>
 </div>
 
 <div id="sFast" class="stage" hidden>
@@ -146,6 +148,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <p class="q" id="fText"></p>
 <div class="opts" id="fOpts"></div>
 <p class="win" id="fMsg"></p>
+<p class="small ref" id="fRef" hidden></p>
 </div>
 
 <div class="ctrl" id="hostCtrl" hidden>
@@ -268,6 +271,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <input type="text" id="fW3" placeholder="خيار غلط ٣">
 <input type="text" id="fW4" placeholder="خيار غلط ٤">
 <input type="text" id="fW5" placeholder="خيار غلط ٥">
+<input type="text" id="fR" placeholder="المرجع (مثلاً: صحيح البخاري ١٢٣، أو سورة البقرة ٢٥٥)">
 <div class="row"><button class="pri" id="fSave">أضف السؤال</button><button type="button" id="fCancel" hidden>إلغاء التعديل</button></div>
 </form>
 <p class="small" id="qMsg"></p>
@@ -287,7 +291,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const normPin=v=>String(v||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-const REVEAL=4000; // مدة عرض الجواب قبل السؤال اللي بعده
+const REVEAL=6000; // مدة عرض الجواب قبل السؤال اللي بعده
 
 /* ---------- الحالة ---------- */
 const newG=()=>({mode:"idle",roster:[],devs:0,turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],scores:{},hist:[],ts:0});
@@ -327,7 +331,7 @@ async function saveContent(){
 }
 function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غلط: نكمّلها من البنك الجاهز
   let ch=false;const m=new Map((DEF?.questions||[]).map(q=>[q[1],q[3]]));
-  C.questions=(C.questions||[]).map(q=>{const w=q[3]||[];if(w.length<5&&m.has(q[1])){const add=m.get(q[1]).filter(x=>!w.includes(x)&&x!==q[2]);if(add.length){ch=true;return[q[0],q[1],q[2],[...w,...add].slice(0,5)]}}return q});
+  C.questions=(C.questions||[]).map(q=>{const w=q[3]||[];if(w.length<5&&m.has(q[1])){const add=m.get(q[1]).filter(x=>!w.includes(x)&&x!==q[2]);if(add.length){ch=true;return[q[0],q[1],q[2],[...w,...add].slice(0,5),...q.slice(4)]}}return q});
   for(const [k,v] of Object.entries({slots:8,dur:60,rtime:10,src:"mix",qtime:30,qcount:10,fcount:10}))if(C[k]==null){C[k]=v;ch=true}
   C.topics=C.topics||[];C.images=C.images||[];C.cats=C.cats||[];
   if((C.qbank||0)<2&&DEF?.questions){ // فئات دينية وحول العالم، ونطفّي الرياضة وزمن الطيبين
@@ -336,6 +340,11 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
     C.questions.push(...DEF.questions.filter(q=>NEW.includes(q[0])&&!has.has(q[1])));
     C.cats=[...new Set([...(C.cats.length?C.cats:all),...NEW])].filter(c=>!OFF.includes(c));
     C.qbank=2;ch=true;
+  }
+  if((C.qbank||0)<3&&DEF?.questions){ // المراجع
+    const ON="ما اسم ناقة النبي ﷺ التي هاجر عليها؟",NN="ما اسم ناقة النبي ﷺ المشهورة؟",df=new Map(DEF.questions.map(q=>[q[1],q]));
+    C.questions=C.questions.map(q=>{q=[...q];if(q[1]===ON)q[1]=NN;const d=df.get(q[1]);if(!q[4]&&d?.[4]&&d[2]===q[2])q[4]=d[4];return q});
+    C.qbank=3;ch=true;
   }
   return ch;
 }
@@ -442,15 +451,17 @@ function tickTalk(){
 }
 
 /* المسابقة */
+function showRef(id,r){const e=$(id);e.hidden=!r;e.textContent=r?"📖 المرجع: "+r:""}
 function renderQuiz(){
   const R=G.quiz,q=R?.q;
   $("qNo").textContent=R?"سؤال "+ar(R.n)+" من "+ar(R.total):"";
-  if(!q){$("qCat").textContent="";$("qText").textContent=R&&!R.active?"انتهت المسابقة 🎉":admin?"اضغط «ابدأ المسابقة»":"انتظروا المسابقة...";$("qOpts").innerHTML="";$("qWin").textContent=R&&!R.active?endLine():"";$("qTime").textContent="";$("qCount").textContent="";return}
+  if(!q){$("qCat").textContent="";$("qText").textContent=R&&!R.active?"انتهت المسابقة 🎉":admin?"اضغط «ابدأ المسابقة»":"انتظروا المسابقة...";$("qOpts").innerHTML="";$("qWin").textContent=R&&!R.active?endLine():"";showRef("qRef","");$("qTime").textContent="";$("qCount").textContent="";return}
   $("qCat").textContent=q.c;$("qText").textContent=q.q;
   const mi=myQ[q.qid];const can=isPlayer()&&!q.rev&&mi==null&&now()<q.end;
   $("qOpts").innerHTML=q.opts.map((o,i)=>{let c="";if(q.rev)c=o===q.a?"right":"wrong";if(mi===i)c+=" mine";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+esc(o)+'</button>'}).join("");
   $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   $("qCount").textContent=mode==="server"?"جاوب "+ar(S.answered.length)+" من "+ar(G.devs):"";
+  showRef("qRef",q.rev?q.ref:"");
   $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح (+١٠): "+q.win.join("، "):"ما أحد جاوب صح")+(R.active&&R.n<R.total?" · السؤال اللي بعده بعد شوي":!R.active||R.n>=R.total?" · "+endLine():""):(mi!=null?"وصل جوابك":"");
   tickQ();
 }
@@ -461,7 +472,7 @@ function endLine(){const r=Object.entries(G.scores).sort((a,b)=>b[1]-a[1]);retur
 function renderFast(){
   const R=G.fast,f=R?.q;
   $("fNo").textContent=R?"سؤال "+ar(R.n)+" من "+ar(R.total):"";
-  if(!f){$("fCat").textContent="";$("fText").textContent=R&&!R.active?"انتهت أسرع إجابة 🎉":admin?"اضغط «ابدأ أسرع إجابة»":"انتظروا السؤال...";$("fOpts").innerHTML="";$("fMsg").textContent=R&&!R.active?endLine():"";return}
+  if(!f){$("fCat").textContent="";$("fText").textContent=R&&!R.active?"انتهت أسرع إجابة 🎉":admin?"اضغط «ابدأ أسرع إجابة»":"انتظروا السؤال...";$("fOpts").innerHTML="";$("fMsg").textContent=R&&!R.active?endLine():"";showRef("fRef","");return}
   $("fCat").textContent=f.c;$("fText").textContent=f.q;
   const mi=myF[f.rid];const can=isPlayer()&&!f.done&&mi==null&&now()<f.end&&!S.winner;
   $("fOpts").className="opts six";
@@ -472,6 +483,7 @@ function renderFast(){
   if(w)m="🏆 "+w+" الأسرع (+١٠)";else if(f.done)m="ما أحد جاوب صح";
   if(mi&&!f.done&&!w)m=mi.correct?"صح!":"غلط ✗ ما تقدر تجاوب مرة ثانية";
   if(mi&&mi.won)m="🎉 أنت الأسرع! +١٠";
+  showRef("fRef",f.done?f.ref:"");
   $("fMsg").textContent=m+(mode==="server"&&!f.done?" · حاول "+ar(S.tried.length)+" من "+ar(G.devs):"");
 }
 
@@ -552,7 +564,7 @@ $("qReveal").onclick=()=>quizReveal();
 $("qEnd").onclick=()=>{if(G.quiz){G.quiz.active=false;if(G.quiz.q&&!G.quiz.q.rev)G.quiz.q=null}commit()};
 async function quizReveal(){
   const R=G.quiz,q=R?.q;if(!q||q.rev||busy)return;busy=true;
-  const a=Q()[q.k]?.[2];let list=[];
+  const a=Q()[q.k]?.[2];q.ref=Q()[q.k]?.[4]||"";let list=[];
   if(mode==="server"){try{list=(await api("host?qid="+q.qid)).answers||[]}catch(e){busy=false;return}}
   q.a=a;q.rev=true;q.win=[];
   list.filter(x=>q.opts[x.i]===a).sort((x,y)=>x.at-y.at).forEach(x=>{if(!q.win.includes(x.name)){q.win.push(x.name);addPts(x.name,10)}});
@@ -576,7 +588,7 @@ async function fastDone(){
   const R=G.fast,f=R?.q;if(!f||f.done||busy)return;busy=true;
   let w=S.winner;
   if(mode==="server"){try{w=(await api("state")).winner}catch(e){}}
-  f.a=Q()[f.k]?.[2];f.done=true;f.winner=w?.name||null;
+  f.a=Q()[f.k]?.[2];f.ref=Q()[f.k]?.[4]||"";f.done=true;f.winner=w?.name||null;
   if(f.winner)addPts(f.winner,10);
   R.next=now()+REVEAL;if(R.n>=R.total)R.active=false;
   busy=false;beep();commit();
@@ -659,7 +671,7 @@ function renderAdmin(){
   $("topList").innerHTML=(C.topics||[]).map((t,i)=>'<li><span>'+esc(t)+'</span><button data-i="'+i+'">حذف</button></li>').join("");
   $("topList").querySelectorAll("button").forEach(b=>b.onclick=()=>{C.topics.splice(+b.dataset.i,1);saveContent()});
   $("catList").innerHTML=cats().map(c=>'<option value="'+esc(c)+'">').join("");
-  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+esc(q[1])+' <span class="small">← '+esc(q[2])+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
+  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+esc(q[1])+' <span class="small">← '+esc(q[2])+(q[4]?' · 📖 '+esc(q[4]):' · ⚠️ بدون مرجع')+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
   $("qList").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>editQ(+b.dataset.e));
   $("qList").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{C.questions.splice(+b.dataset.d,1);if(editK!=null)resetForm();saveContent()});
   $("qMsg").textContent="عدد الأسئلة: "+ar(Q().length);
@@ -696,11 +708,12 @@ $("iFiles").onchange=async e=>{
 };
 async function delImg(id){C.images=C.images.filter(x=>x!==id);saveContent();if(mode==="server"&&!id.startsWith("l-"))try{await api("img/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}}
 const WF=["fW1","fW2","fW3","fW4","fW5"];
-function editQ(k){const q=Q()[k];if(!q)return;editK=k;$("fC").value=q[0];$("fQ").value=q[1];$("fA").value=q[2];WF.forEach((f,i)=>$(f).value=(q[3]||[])[i]||"");$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
-function resetForm(){editK=null;["fQ","fA",...WF].forEach(i=>$(i).value="");$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
+function editQ(k){const q=Q()[k];if(!q)return;editK=k;$("fC").value=q[0];$("fQ").value=q[1];$("fA").value=q[2];WF.forEach((f,i)=>$(f).value=(q[3]||[])[i]||"");$("fR").value=q[4]||"";$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
+function resetForm(){editK=null;["fQ","fA","fR",...WF].forEach(i=>$(i).value="");$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
 $("fCancel").onclick=resetForm;
 $("qForm").onsubmit=e=>{e.preventDefault();
-  const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),WF.map(i=>$(i).value.trim()).filter(Boolean)];
+  const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),WF.map(i=>$(i).value.trim()).filter(Boolean),$("fR").value.trim()];
+  if(!q[4])q.pop();
   if(!q[1]||!q[2]||q[3].length<5){$("qMsg").textContent="اكتب السؤال والجواب و٥ خيارات غلط";return}
   if(editK!=null)C.questions[editK]=q;else C.questions.push(q);resetForm();saveContent()};
 $("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").value);if(!v)return;
