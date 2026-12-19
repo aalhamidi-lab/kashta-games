@@ -314,7 +314,7 @@ function render(){
   $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server");
   $("adminBody").hidden=!admin;
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=G.mode!==k.toLowerCase());
-  $("idleMsg").textContent=host?"اختر الفقرة من تحت وابدأ.":mode==="local"?"ما فيه اتصال بالسيرفر. المضيف يدير اللعبة من جواله.":"انتظروا المضيف يبدأ الفقرة.";
+  $("idleMsg").textContent=host?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما يتحدث لحظياً لأنه ما وصل للسيرفر. اطلب من المضيف رابط Netlify، أو انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
   // talk
   const t=G.talk;
   $("tWho").textContent=t?"دور "+t.name:"اضغط «اسحب للي بعده»";
@@ -551,6 +551,8 @@ async function start(){
     admin=wantAdmin;
     G=Object.assign(newG(),ls.get("k_g")||{});if(G.talk?.kind==="img")G.talk=null;
     G.roster=C.roster.slice();
+    // نحاول نوصل للسيرفر كل ٥ ثواني، وإذا وصلنا تتحدث الصفحة بنفسها
+    setInterval(async()=>{if(document.hidden)return;try{const s=await api("state");if(s&&typeof s.now==="number")location.reload()}catch(e){}},5000);
   }
   render();
 }
