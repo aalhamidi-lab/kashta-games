@@ -70,6 +70,9 @@ label.up input{position:absolute;opacity:0;width:1px;height:1px}
 .opts button.right:disabled,.opts button.mine:disabled{opacity:1}
 .win{color:var(--ok);font-weight:700}
 .ref{color:var(--mute);margin:0}
+.online{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:4px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.online::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(143,209,122,.25)}
+table.stats{width:100%;border-collapse:collapse;font-size:15px}table.stats th,table.stats td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}table.stats th{color:var(--mute);font-weight:500}
 .score li{display:grid;grid-template-columns:7em minmax(0,1fr) 2.2em;gap:10px;align-items:center;padding:5px 0}
 .score .bar{height:14px;border-radius:7px;background:var(--ember);min-width:4px;transition:width .3s}
 .score li:first-child .bar{background:var(--sand)}
@@ -121,6 +124,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div class="who" id="idleTitle">حيّاكم الله</div>
 <p class="hint" id="idleMsg">انتظروا المضيف يبدأ الفقرة.</p>
 <div id="landing" hidden style="width:100%;max-width:460px">
+<p class="online" id="onlineNow" hidden></p>
 <button class="pri" id="newRoom" style="width:100%;min-height:58px;font-size:20px">ابدأ لعبة جديدة وأنت المدير</button>
 <p class="small">تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
 <h3>عندك رمز لعبة؟</h3>
@@ -227,6 +231,13 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <p class="small">أرسل الرابط لربعك، يفتحونه ويسجّلون أسماءهم. أنت مدير اللعبة من هذا الجوال بس.</p>
 <div class="row"><button class="pri" id="shareBtn">شارك الرابط</button><button id="copyBtn">انسخ الرابط</button></div>
 <p class="small" dir="ltr" id="roomLink" style="word-break:break-all"></p>
+</div>
+<div class="card own" id="statsCard">
+<h2>الإحصائيات</h2>
+<p style="margin:0 0 8px">متصلين الآن: <b id="stOnline">…</b></p>
+<table class="stats"><thead><tr><th>اليوم</th><th>زوار</th><th>ألعاب جديدة</th><th>لاعبين سجّلوا</th></tr></thead><tbody id="stBody"></tbody></table>
+<div class="row" style="margin-top:10px"><button id="stRefresh">حدّث</button><span class="small" id="stMsg"></span></div>
+<p class="small">الزائر يتحسب مرة وحدة في اليوم لكل جوال. واليوم بتوقيت السعودية.</p>
 </div>
 <div class="card">
 <h2>العنوان</h2>
@@ -417,7 +428,7 @@ function addPts(n,p){G.scores[n]=r1((G.scores[n]||0)+p);G.hist.push([n,p])}
 
 /* ---------- العرض ---------- */
 function setTab(t){tab=t;["play","admin"].forEach(id=>{$(id).hidden=id!==t;$("tab-"+id).setAttribute("aria-selected",id===t)})}
-$("tab-play").onclick=()=>setTab("play");$("tab-admin").onclick=()=>setTab("admin");
+$("tab-play").onclick=()=>setTab("play");$("tab-admin").onclick=()=>{setTab("admin");loadStats()};
 const imgSrc=id=>localImgs[id]||(mode==="server"?"/api/img/"+encodeURIComponent(id):"");
 const isPlayer=()=>mode==="server"&&!!me;
 
@@ -845,6 +856,17 @@ $("codeForm").onsubmit=e=>{e.preventDefault();const c=$("codeIn").value.trim().t
 const roomLink=()=>location.origin+location.pathname+"?g="+ROOM;
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());flash("انسخ الرابط ✓")}catch(e){flash("ما قدرت أنسخ، انسخه من تحت")}};
 $("shareBtn").onclick=async()=>{const t=$("hTitle").textContent;if(navigator.share){try{await navigator.share({title:t,text:"تعال العب معنا في «"+t+"». رمز اللعبة: "+ROOM,url:roomLink()});return}catch(e){if(e.name==="AbortError")return}}$("copyBtn").click()};
+let ONLINE=null;
+function renderOnline(){const e=$("onlineNow");e.hidden=ONLINE==null;if(ONLINE!=null)e.textContent="متصلين الآن: "+ar(ONLINE)}
+async function hb(){if(document.hidden||mode!=="server")return;try{const r=await api("hb",{method:"POST",body:{pid}});ONLINE=r.online;renderOnline()}catch(e){}}
+async function loadStats(){if(!admin||role!=="admin"||mode!=="server")return;$("stMsg").textContent="يحمّل...";
+  try{const r=await api("stats?days=14");$("stOnline").textContent=ar(r.online);
+    const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("ar-SA",{weekday:"short",day:"numeric",month:"short"});
+    $("stBody").innerHTML=r.days.map((x,i)=>'<tr><td>'+(i===0?"اليوم":i===1?"أمس":fmt(x.d))+'</td><td>'+ar(x.v)+'</td><td>'+ar(x.r)+'</td><td>'+ar(x.j)+'</td></tr>').join("");
+    const t=r.days.reduce((a,x)=>[a[0]+x.v,a[1]+x.r,a[2]+x.j],[0,0,0]);
+    $("stBody").innerHTML+='<tr><th>آخر ١٤ يوم</th><th>'+ar(t[0])+'</th><th>'+ar(t[1])+'</th><th>'+ar(t[2])+'</th></tr>';
+    $("stMsg").textContent=""}catch(e){$("stMsg").textContent=e.message}}
+$("stRefresh").onclick=loadStats;
 let fails=0,lastBeep="";
 async function poll(){
   try{
@@ -869,7 +891,7 @@ function beep(){try{const o=actx.createOscillator(),g=actx.createGain();o.freque
 async function start(){
   setTab("play");render();
   let ok=false;
-  try{const s=await api("ping");ok=!!s&&typeof s.now==="number";if(ok)SITE={title:s.title,sub:s.sub}}catch(e){}
+  try{const s=await api("ping?pid="+pid);ok=!!s&&typeof s.now==="number";if(ok)SITE={title:s.title,sub:s.sub}}catch(e){}
   if(ok){
     mode="server";
     if(ROOM){try{await api("state?pid="+pid)}catch(e){if(e.status===404)lost=true}}
@@ -877,6 +899,7 @@ async function start(){
     await poll();
     setInterval(()=>{if(!document.hidden)poll()},1200);
     setInterval(()=>{if(!document.hidden)hostPoll()},3000);
+    hb();setInterval(hb,30000);document.addEventListener("visibilitychange",hb);
   }else{
     mode="local";
     await loadDef();

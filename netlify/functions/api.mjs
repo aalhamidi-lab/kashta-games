@@ -18,7 +18,11 @@ const ROOM_KEYS = ["slots", "cats", "dur", "rtime", "src", "qtime", "qcount", "f
 const okRoom = (r) => /^[A-HJ-NP-Z2-9]{5}$/.test(String(r || ""));
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randStr = (n, a = ALPHA) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => a[x % a.length]).join(""); };
-const GRACE = 1500; // سماحية لتأخر الشبكة
+const GRACE = 1500;
+// الإحصائيات: اليوم بتوقيت السعودية، والمتصل الآن اللي أرسل نبضة آخر دقيقتين
+const dayOf = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
+const mark = (s, key) => s.setJSON(key, 1, { onlyIfNew: true }).catch(() => {});
+const ONLINE_MIN = 60e3; // سماحية لتأخر الشبكة
 const MAXSEATS = 30;
 
 async function body(req) { try { return await req.json(); } catch { return {}; } }
@@ -49,6 +53,7 @@ async function seat(s, req, rk, pid, name, manual = false) {
     const r = await s.setJSON(rk("seat/" + i), { pid, name: n, manual, at: Date.now() }, { onlyIfNew: true });
     if (r?.modified) {
       await s.setJSON(rk("p/" + pid), { name: n, seat: i, manual });
+      if (!manual) await mark(s, "st/" + dayOf(Date.now()) + "/j/" + rk(pid).replace(/\//g, "_"));
       return [200, { ok: true, name: n, seat: i }];
     }
   }
@@ -76,13 +81,32 @@ export default async (req) => {
   const meta = okRoom(room) ? await s.get(rk("meta"), { type: "json" }) : null;
   const noRoom = () => bad("اللعبة مو موجودة. تأكد من الرمز أو ابدأ لعبة جديدة", 404);
 
-  if (path === "ping") { const c = await s.get("content", { type: "json" }); return json({ now, title: c?.title, sub: c?.sub }); }
+  const pidQ = url.searchParams.get("pid");
+  if (path === "ping") {
+    if (pidQ && okId(pidQ)) await mark(s, "st/" + dayOf(now) + "/v/" + pidQ);
+    const c = await s.get("content", { type: "json" });
+    return json({ now, title: c?.title, sub: c?.sub });
+  }
+  // نبضة كل ٣٠ ثانية من كل صفحة مفتوحة، وترجع عدد المتصلين الآن
+  if (path === "hb" && m === "POST") {
+    const { pid } = await body(req);
+    const b = Math.floor(now / ONLINE_MIN);
+    if (okId(pid)) await s.setJSON("on/" + b + "/" + pid, 1);
+    const ids = new Set();
+    for (const x of [b, b - 1]) (await keys(s, "on/" + x + "/")).forEach((k) => ids.add(k));
+    if (Math.random() < 0.05) { // تنظيف النبضات القديمة
+      const l = await s.list({ prefix: "on/" });
+      await Promise.all(l.blobs.filter((x) => +x.key.split("/")[1] < b - 2).map((x) => s.delete(x.key)));
+    }
+    return json({ online: ids.size });
+  }
   // أي أحد يقدر يبدأ لعبة ويصير مديرها
   if (path === "room" && m === "POST") {
     for (let t = 0; t < 5; t++) {
       const code = randStr(5), key = randStr(24, ALPHA + "abcdefghijkmnpqrstuvwxyz");
       const r = await s.setJSON("r/" + code + "/meta", { h: await sha(key), at: now }, { onlyIfNew: true });
       if (r?.modified) {
+        await mark(s, "st/" + dayOf(now) + "/r/" + code);
         const c = await content(s, req), cfg = {};
         for (const k of ROOM_KEYS) if (k in c) cfg[k] = c[k];
         await s.setJSON("r/" + code + "/cfg", cfg);
@@ -200,6 +224,18 @@ export default async (req) => {
     return json(out);
   }
   if (path === "check") return json({ ok: true, role });
+  if (path === "stats" && m === "GET") {
+    if (role !== "admin") return bad("هذي لمدير التطبيق بس", 403);
+    const days = Math.min(31, Math.max(1, +url.searchParams.get("days") || 14)), out = [];
+    for (let i = 0; i < days; i++) {
+      const d = dayOf(now - i * 864e5), n = async (k) => (await s.list({ prefix: "st/" + d + "/" + k + "/" })).blobs.length;
+      const [v, r, j] = await Promise.all([n("v"), n("r"), n("j")]);
+      out.push({ d, v, r, j });
+    }
+    const b = Math.floor(now / ONLINE_MIN), ids = new Set();
+    for (const x of [b, b - 1]) (await keys(s, "on/" + x + "/")).forEach((k) => ids.add(k));
+    return json({ online: ids.size, days: out });
+  }
   if (path === "content" && m === "PUT") {
     if (role !== "admin") return adminOnly();
     const { content: c } = await body(req);
