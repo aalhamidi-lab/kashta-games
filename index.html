@@ -397,6 +397,10 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
     C.qbank=3;ch=true;
   }
   if((C.qbank||0)<4&&DEF?.questions){C.qbank=4;ch=true}
+  if((C.qbank||0)<5&&DEF?.questions){ // حذف أسئلة الرياضة والمسلسلات نهائيًا
+    const OFF=["رياضة","زمن الطيبين"];C.questions=C.questions.filter(q=>!OFF.includes(q[0]));C.cats=(C.cats||[]).filter(c=>!OFF.includes(c));
+    C.qbank=5;ch=true;
+  }
   return ch;
 }
 
