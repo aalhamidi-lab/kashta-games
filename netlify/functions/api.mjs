@@ -85,7 +85,6 @@ export default async (req) => {
       if (r?.modified) {
         const c = await content(s, req), cfg = {};
         for (const k of ROOM_KEYS) if (k in c) cfg[k] = c[k];
-        cfg.sub = "";
         await s.setJSON("r/" + code + "/cfg", cfg);
         return json({ code, key });
       }
@@ -107,12 +106,12 @@ export default async (req) => {
     const g = await s.get(rk("game"), { type: "json" });
     const out = { now, game: g, seats: (await keys(s, rk("seat/"))).length, answered: [], tried: [], winner: null, done: false, rated: [] };
     const q = g?.quiz?.q, f = g?.fast?.q, t = g?.talk;
-    if (g?.mode === "quiz" && q && okId(q.qid)) out.answered = await keys(s, rk("ans/" + q.qid + "/"));
+    if (["quiz", "verse", "poll"].includes(g?.mode) && q && okId(q.qid)) out.answered = await keys(s, rk("ans/" + q.qid + "/"));
     if (g?.mode === "fast" && f && okId(f.rid)) {
       out.tried = await keys(s, rk("fa/" + f.rid + "/"));
       out.winner = await s.get(rk("fw/" + f.rid), { type: "json" });
     }
-    if (g?.mode === "talk" && t && okId(t.tid)) {
+    if (["talk", "story", "wisdom", "kind"].includes(g?.mode) && t && okId(t.tid)) {
       if (t.phase === "talk") out.done = !!(await s.get(rk("td/" + t.tid), { type: "json" }));
       if (t.phase === "rate") out.rated = await keys(s, rk("rt/" + t.tid + "/"));
     }
