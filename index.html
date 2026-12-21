@@ -4,8 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ملح اللمّة</title>
+<meta name="description" content="منافسة ووناسة في جمعاتكم وطلعاتكم: أسئلة وسوالف وقيم، للأهل والربع.">
+<meta name="theme-color" content="#1b1320">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ملح اللمّة">
+<meta property="og:description" content="منافسة ووناسة في جمعاتكم وطلعاتكم: أسئلة وسوالف وقيم، للأهل والربع.">
+<meta property="og:image" content="https://kashta-g.netlify.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_SA">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#1b1320;--bg2:#271b2c;--card:#30223a;--ink:#f6ecdc;--mute:#cdb9a6;--sand:#e8c58a;--ember:#ff6a2e;--ok:#8fd17a;--bad:#ff8a8a;--line:#4a3654}
 *{box-sizing:border-box;min-width:0}
@@ -24,8 +38,9 @@ input[type=text],select{min-height:44px;font-size:16px;background:var(--bg);bord
 header{position:relative;background:linear-gradient(#120c18,#2b1a2c 70%,#3a2330);overflow:hidden}
 header svg{display:block;width:100%;height:clamp(170px,22vw,210px)}
 header .t{position:absolute;inset-inline:0;top:0;padding:clamp(14px,3vw,28px) max(5vw,16px)}
-header h1{font-size:clamp(32px,6vw,52px);color:var(--sand)}
-header p{margin:6px 0 0;color:var(--mute);font-size:16px;max-width:30ch}
+header h1{font:400 clamp(36px,6.6vw,58px)/1.05 Lalezar,"Reem Kufi",sans-serif;color:var(--sand)}
+header .brand{display:flex;align-items:center;gap:clamp(10px,2vw,18px)}header .brand img{width:clamp(58px,10vw,86px);height:auto;flex:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
+header p{margin:6px 0 0;color:var(--mute);font-size:16px;max-width:44ch}
 nav{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px max(5vw,16px);border-bottom:1px solid var(--line);align-items:center}
 nav button{flex:1;background:var(--bg2)}
 nav button[aria-selected=true]{background:var(--sand);color:#2a1a0c}
@@ -101,14 +116,14 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <header>
 <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g fill="#f6ecdc"><circle cx="980" cy="40" r="2"/><circle cx="1060" cy="80" r="1.5"/><circle cx="880" cy="70" r="1.2"/><circle cx="1130" cy="30" r="1.8"/><circle cx="760" cy="30" r="1.4"/><circle cx="640" cy="60" r="1.2"/><circle cx="560" cy="24" r="1.6"/><circle cx="440" cy="50" r="1.1"/></g>
-<circle cx="1050" cy="70" r="26" fill="#f3e3bf"/><circle cx="1062" cy="62" r="24" fill="#20141f"/>
+<circle cx="150" cy="58" r="26" fill="#f3e3bf"/><circle cx="162" cy="50" r="24" fill="#1a1119"/>
 <path d="M0 170 Q200 120 420 160 T820 150 T1200 140 V220 H0Z" fill="#4a2d35"/>
 <path d="M0 195 Q260 150 560 185 T1200 175 V220 H0Z" fill="#6b3f3a"/>
 <g transform="translate(300 128)"><path d="M0 60 L70 0 L140 60Z" fill="#2a1a20"/><path d="M70 0 L140 60 H96Z" fill="#1c1117"/><path d="M60 60 L70 30 L80 60Z" fill="#ff9a4a" opacity=".55"/></g>
 <g transform="translate(520 168)"><ellipse cx="0" cy="22" rx="60" ry="10" fill="#ff6a2e" opacity=".25"/><path d="M-18 22 Q-14 -6 0 -26 Q6 -6 18 22Z" fill="#ff6a2e"/><path d="M-8 22 Q-6 2 2 -10 Q8 6 8 22Z" fill="#ffd27a"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#3a2418" transform="rotate(8)"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#4a2e1e" transform="rotate(-8)"/></g>
 <path d="M0 205 Q300 185 700 205 T1200 200 V220 H0Z" fill="#1b1320"/>
 </svg>
-<div class="t"><h1 id="hTitle">ملح اللمّة</h1><p><b style="color:var(--ink)" id="hSub">منافسة ووناسة في جمعاتكم وطلعاتكم</b><br>أسئلة وسوالف وقيم، للأهل والربع.</p></div>
+<div class="t"><div class="brand"><img src="/assets/mark.svg" alt="" width="86" height="86"><h1 id="hTitle">ملح اللمّة</h1></div><p><b style="color:var(--ink)" id="hSub">منافسة ووناسة في جمعاتكم وطلعاتكم</b><br>أسئلة وسوالف وقيم، للأهل والربع.</p></div>
 </header>
 
 <nav role="tablist">
@@ -467,14 +482,16 @@ function scoreRows(){
 async function resultsImage(){
   const rows=scoreRows();if(!rows.length){flash("ما فيه نتائج للحين");return}
   try{await document.fonts.ready}catch(e){}
-  const W=1080,top=380,rh=104,H=top+rows.length*rh+150,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const mark=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="/assets/mark.svg"});
+  const W=1080,top=500,rh=104,H=top+rows.length*rh+150,cv=document.createElement("canvas");cv.width=W;cv.height=H;
   const x=cv.getContext("2d"),cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
   x.direction="rtl";x.fillStyle=v("--bg");x.fillRect(0,0,W,H);
   const t=$("hTitle").textContent,sb=$("hSub").hidden?"":$("hSub").textContent;
-  x.textAlign="center";x.fillStyle=v("--sand");x.font='700 84px "Reem Kufi",Tajawal,sans-serif';x.fillText(t,W/2,140);
-  x.fillStyle=v("--ink");x.font='500 44px Tajawal,sans-serif';if(sb)x.fillText(sb,W/2,210);
+  const Y=120;if(mark)x.drawImage(mark,W/2-75,40,150,150);
+  x.textAlign="center";x.fillStyle=v("--sand");x.font='400 84px Lalezar,"Reem Kufi",Tajawal,sans-serif';x.fillText(t,W/2,140+Y);
+  x.fillStyle=v("--ink");x.font='500 44px Tajawal,sans-serif';if(sb)x.fillText(sb,W/2,210+Y);
   x.fillStyle=v("--mute");x.font='400 34px Tajawal,sans-serif';
-  x.fillText("النتائج النهائية · "+new Date().toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),W/2,280);
+  x.fillText("النتائج النهائية · "+new Date().toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),W/2,280+Y);
   const mx=Math.max(1,...rows.map(r=>r[1])),medal=["🥇","🥈","🥉"];
   rows.forEach((r,i)=>{const y=top+i*rh;
     x.fillStyle=i%2?v("--bg2"):v("--card");x.beginPath();x.roundRect(60,y,W-120,rh-14,18);x.fill();
@@ -482,7 +499,7 @@ async function resultsImage(){
     const cy=y+(rh-14)/2+15;x.textAlign="right";x.font='700 44px Tajawal,sans-serif';x.fillStyle=v("--ink");
     x.fillText((medal[i]||ar(i+1)+".")+"  "+r[0],W-95,cy);
     x.textAlign="left";x.fillStyle=v("--sand");x.font='700 48px "Reem Kufi",Tajawal,sans-serif';x.fillText(ar(r[1]),95,cy)});
-  x.textAlign="center";x.fillStyle=v("--mute");x.font='400 30px Tajawal,sans-serif';x.fillText("🔥 "+t,W/2,H-60);
+  x.textAlign="center";x.fillStyle=v("--mute");x.font='400 30px Tajawal,sans-serif';x.fillText("🧂 ملح اللمّة · "+location.host,W/2,H-60);
   const blob=await new Promise(r=>cv.toBlob(r,"image/png")),name="kashta-results-"+new Date().toISOString().slice(0,10)+".png",file=new File([blob],name,{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:t});return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
