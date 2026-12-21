@@ -432,11 +432,12 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
     const OFF=["رياضة","زمن الطيبين"];C.questions=C.questions.filter(q=>!OFF.includes(q[0]));C.cats=(C.cats||[]).filter(c=>!OFF.includes(c));
     C.qbank=5;ch=true;
   }
-  if((C.qbank||0)<7&&DEF?.questions){ // نص الآيات من مصحف المدينة (مجمع الملك فهد)، نستبدل الأسئلة الأصلية بنسختها المشكّلة
+  if((C.qbank||0)<8&&DEF?.questions){ // نص الآيات من مصحف المدينة (مجمع الملك فهد)، نستبدل الأسئلة الأصلية بنسختها المشكّلة
     const sk=t=>String(t).replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g,"").replace(/[\u0621-\u0627\u0671\u0648\u064A\u0649]/g,"").replace(/ة/g,"ه").replace(/(.)\1+/g,"$1");
+    C.questions.forEach(q=>{if(q[1]==="من أول من أسلم من الرجال؟")q[1]="من أول من أسلم من الرجال الأحرار؟"});
     const df=new Map(DEF.questions.map(q=>[sk(q[1])+"|"+sk(q[2]),q]));
     C.questions=C.questions.map(q=>{const d=df.get(sk(q[1])+"|"+sk(q[2]));return d&&[VC,"القرآن الكريم","السيرة والصحابة","فقه وعبادات"].includes(d[0])&&(d[1]!==q[1]||d[2]!==q[2]||d[4]!==q[4]||String(d[3])!==String(q[3]))?(ch=true,JSON.parse(JSON.stringify(d))):q});
-    C.qbank=7;ch=true;
+    C.qbank=8;ch=true;
   }
   return ch;
 }
