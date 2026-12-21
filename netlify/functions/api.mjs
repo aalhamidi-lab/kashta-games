@@ -1,5 +1,6 @@
-// سيرفر كشتة خريم على Netlify: يحفظ حالة اللعبة في Netlify Blobs.
-// جوال المضيف يدير اللعبة، وهذا السيرفر يحفظ الحالة ويستقبل اللاعبين وأجوبتهم.
+// سيرفر «ملح اللمّة» على Netlify: يحفظ حالة كل لعبة في Netlify Blobs.
+// جوال مدير اللعبة يدير اللعبة، وهذا السيرفر يحفظ الحالة ويستقبل اللاعبين وأجوبتهم.
+// التوثيق الكامل: DOCS.md
 import { getStore } from "@netlify/blobs";
 
 const store = () => globalThis.__kashtaStore || getStore({ name: "kashta", consistency: "strong" });
@@ -25,7 +26,34 @@ const mark = (s, key) => s.setJSON(key, 1, { onlyIfNew: true }).catch(() => {});
 const ONLINE_MIN = 60e3; // سماحية لتأخر الشبكة
 const MAXSEATS = 30;
 
-async function body(req) { try { return await req.json(); } catch { return {}; } }
+// حدود حجم الطلبات: المحتوى لمدير التطبيق أكبر، والباقي صغير
+const LIMIT = { content: 2_000_000, img: 4_000_000, other: 256_000 };
+async function body(req, max = LIMIT.other) {
+  try { const t = await req.text(); if (t.length > max) return {}; return JSON.parse(t) || {}; } catch { return {}; }
+}
+// حد المحاولات: عدّاد لكل جهاز (بصمة الـIP مشفّرة) في نافذة زمنية
+const WIN = 15 * 60e3;
+async function hits(s, kind, ip, add = 0) {
+  const k = "rl/" + kind + "/" + Math.floor(Date.now() / WIN) + "/" + ip;
+  const n = ((await s.get(k, { type: "json" })) || 0) + add;
+  if (add) await s.setJSON(k, n);
+  return n;
+}
+const MAX_PIN_FAILS = 8, MAX_ROOMS = 15;
+const num = (v, lo, hi, d) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+// تنظيف قيم إعدادات الغرفة قبل الحفظ
+function cleanCfg(k, v) {
+  switch (k) {
+    case "slots": return num(v, 2, MAXSEATS, 8);
+    case "dur": return num(v, 10, 600, 60);
+    case "rtime": return num(v, 5, 120, 10);
+    case "qtime": return num(v, 5, 300, 30);
+    case "qcount": case "fcount": return num(v, 1, 50, 10);
+    case "src": return ["mix", "img", "txt"].includes(v) ? v : "mix";
+    case "cats": return Array.isArray(v) ? v.slice(0, 100).map((x) => String(x).slice(0, 60)) : [];
+    case "title": case "sub": return String(v ?? "").slice(0, 60);
+  }
+}
 async function content(s, req) {
   const c = await s.get("content", { type: "json" });
   if (c) return c;
@@ -70,7 +98,7 @@ async function unseat(s, rk, pid) {
   await s.delete(rk("p/" + pid));
 }
 
-export default async (req) => {
+export default async (req, context) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, "");
   const s = store();
@@ -80,6 +108,10 @@ export default async (req) => {
   const rk = (k) => "r/" + room + "/" + k;
   const meta = okRoom(room) ? await s.get(rk("meta"), { type: "json" }) : null;
   const noRoom = () => bad("اللعبة مو موجودة. تأكد من الرمز أو ابدأ لعبة جديدة", 404);
+  const ipRaw = context?.ip || req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ip = (await sha("ip:" + ipRaw)).slice(0, 24); // ما نحفظ الـIP نفسه
+  const len = +req.headers.get("content-length") || 0;
+  if (len > (path === "content" ? LIMIT.content : path === "img" ? LIMIT.img : LIMIT.other)) return bad("الطلب كبير", 413);
 
   const pidQ = url.searchParams.get("pid");
   if (path === "ping") {
@@ -94,21 +126,25 @@ export default async (req) => {
     if (okId(pid)) await s.setJSON("on/" + b + "/" + pid, 1);
     const ids = new Set();
     for (const x of [b, b - 1]) (await keys(s, "on/" + x + "/")).forEach((k) => ids.add(k));
-    if (Math.random() < 0.05) { // تنظيف النبضات القديمة
+    if (Math.random() < 0.05) { // تنظيف النبضات وعدّادات المحاولات القديمة
       const l = await s.list({ prefix: "on/" });
       await Promise.all(l.blobs.filter((x) => +x.key.split("/")[1] < b - 2).map((x) => s.delete(x.key)));
+      const w = Math.floor(now / WIN), r = await s.list({ prefix: "rl/" });
+      await Promise.all(r.blobs.filter((x) => +x.key.split("/")[2] < w - 1).map((x) => s.delete(x.key)));
     }
     return json({ online: ids.size });
   }
   // أي أحد يقدر يبدأ لعبة ويصير مديرها
   if (path === "room" && m === "POST") {
+    if ((await hits(s, "room", ip)) >= MAX_ROOMS) return bad("سويت ألعاب كثيرة، جرّب بعد ربع ساعة", 429);
+    await hits(s, "room", ip, 1);
     for (let t = 0; t < 5; t++) {
       const code = randStr(5), key = randStr(24, ALPHA + "abcdefghijkmnpqrstuvwxyz");
       const r = await s.setJSON("r/" + code + "/meta", { h: await sha(key), at: now }, { onlyIfNew: true });
       if (r?.modified) {
         await mark(s, "st/" + dayOf(now) + "/r/" + code);
         const c = await content(s, req), cfg = {};
-        for (const k of ROOM_KEYS) if (k in c) cfg[k] = c[k];
+        for (const k of ROOM_KEYS) if (k in c) cfg[k] = cleanCfg(k, c[k]);
         await s.setJSON("r/" + code + "/cfg", cfg);
         return json({ code, key });
       }
@@ -205,7 +241,9 @@ export default async (req) => {
   const need = pin();
   const g0 = given(req);
   let role = null;
+  if (g0 && (await hits(s, "pin", ip)) >= MAX_PIN_FAILS) return bad("محاولات كثيرة غلط، جرّب بعد ربع ساعة", 429);
   if (need && g0 && g0 === need) role = "admin";
+  else if (g0) await hits(s, "pin", ip, 1); // رمز غلط: نحسبه
   else if (meta) { const k = req.headers.get("x-key"); if (k && meta.h === (await sha(k.slice(0, 64)))) role = "host"; }
   if (!role) return bad(g0 ? "الرمز غلط" : "ما عندك صلاحية", 401);
   const inRoom = !!meta;
@@ -238,7 +276,7 @@ export default async (req) => {
   }
   if (path === "content" && m === "PUT") {
     if (role !== "admin") return adminOnly();
-    const { content: c } = await body(req);
+    const { content: c } = await body(req, LIMIT.content);
     if (!c || typeof c !== "object" || !Array.isArray(c.questions)) return bad("bad input");
     await s.setJSON("content", c);
     return json({ ok: true });
@@ -246,7 +284,7 @@ export default async (req) => {
   if ((path === "img" || path.startsWith("img/")) && role !== "admin") return adminOnly();
   if (path === "img" && m === "POST") {
     const buf = await req.arrayBuffer();
-    if (!buf.byteLength || buf.byteLength > 4_000_000) return bad("الصورة كبيرة");
+    if (!buf.byteLength || buf.byteLength > LIMIT.img) return bad("الصورة كبيرة");
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     await s.set("img/" + id, buf);
     return json({ id });
@@ -264,7 +302,7 @@ export default async (req) => {
     const { cfg } = await body(req);
     if (!cfg || typeof cfg !== "object") return bad("bad input");
     const cur = (await s.get(rk("cfg"), { type: "json" })) || {};
-    for (const k of ROOM_KEYS) if (k in cfg) cur[k] = k === "title" || k === "sub" ? String(cfg[k] ?? "").slice(0, 60) : cfg[k];
+    for (const k of ROOM_KEYS) if (k in cfg) cur[k] = cleanCfg(k, cfg[k]);
     await s.setJSON(rk("cfg"), cur);
     return json({ ok: true });
   }

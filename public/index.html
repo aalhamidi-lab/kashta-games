@@ -435,6 +435,7 @@ let gw=false,gd=false;
 async function commit(){
   G.ts=Date.now();render();
   if(mode!=="server"){ls.set("k_g",G);return}
+  if(!ROOM||lost)return; // الصفحة الرئيسية: ما فيه لعبة نحفظها
   if(gw){gd=true;return}gw=true;
   try{do{gd=false;await api("game",{method:"PUT",body:{game:G}})}while(gd)}catch(e){flash("ما انحفظ: "+e.message)}
   gw=false;
@@ -450,12 +451,12 @@ const isPlayer=()=>mode==="server"&&!!me;
 function render(){
   netPill();
   const land=mode==="server"&&(!ROOM||lost),noGame=mode==="server"&&(!ROOM||lost);
-  $("tab-admin").hidden=!(wantAdmin||admin);
+  $("tab-admin").hidden=ROOM&&!lost?!admin:!(wantAdmin||admin);
   $("landing").hidden=!land;$("scoreCard").hidden=noGame;
   document.querySelectorAll("#adminBody .room").forEach(e=>e.hidden=noGame);
   if(ROOM){const link=location.origin+location.pathname+"?g="+ROOM;$("roomCode").textContent=ROOM;$("roomLink").textContent=link}
   if(land)$("myRooms").innerHTML=Object.keys(rooms).filter(c=>c!==ROOM).slice(-4).reverse().map(c=>'<p class="small" style="margin:4px 0">لعبة سابقة أنت مديرها: <a href="?g='+esc(c)+'" dir="ltr">'+esc(c)+'</a></p>').join("");
-  $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server");
+  $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server"&&(!ROOM||lost));
   $("adminBody").hidden=!admin;
   document.querySelectorAll("#adminBody .own").forEach(e=>e.hidden=role!=="admin");
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=stageOf(G.mode)!==k.toLowerCase());
@@ -701,13 +702,13 @@ async function fastQ(){
   if(mode==="server"){try{await api("secret",{method:"PUT",body:{rid:f.rid,i:opts.indexOf(q[2])}})}catch(e){flash("ما قدرت أجهز السؤال");R.n--;return}}
   R.q=f;
 }
-$("fGo").onclick=async()=>{if(!Q().length){flash("ما فيه أسئلة");return}unlockAudio();G.mode="fast";G.fast={active:true,total:+C.fcount||10,n:0,q:null};S.winner=null;await fastQ();commit()};
+$("fGo").onclick=async()=>{if(!Q().filter(q=>q[0]!==VC).length){flash("ما فيه أسئلة");return}unlockAudio();G.mode="fast";G.fast={active:true,total:+C.fcount||10,n:0,q:null};S.winner=null;await fastQ();if(!G.fast.q)G.fast.active=false;commit()};
 $("fReveal").onclick=()=>fastDone();
 $("fEnd").onclick=()=>{if(G.fast){G.fast.active=false;if(G.fast.q&&!G.fast.q.done)G.fast.q=null}commit()};
 async function fastDone(){
   const R=G.fast,f=R?.q;if(!f||f.done||busy)return;busy=true;
-  let w=S.winner;
-  if(mode==="server"){try{w=(await api("state")).winner}catch(e){}}
+  let w=S.rid===f.rid?S.winner:null;
+  if(mode==="server"){try{const st=await api("state");if(st.game?.fast?.q?.rid===f.rid)w=st.winner}catch(e){}}
   f.a=Q()[f.k]?.[2];f.ref=Q()[f.k]?.[4]||"";f.done=true;f.winner=w?.name||null;
   if(f.winner)addPts(f.winner,10);
   R.next=now()+REVEAL;if(R.n>=R.total)R.active=false;
@@ -906,13 +907,14 @@ document.addEventListener("pointerdown",unlockAudio);
 function beep(){try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1);o.start();o.stop(actx.currentTime+1)}catch(e){}}
 
 async function start(){
-  setTab("play");render();
+  setTab(location.hash==="#admin"&&!ROOM?"admin":"play");render();
   let ok=false;
   try{const s=await api("ping?pid="+pid);ok=!!s&&typeof s.now==="number";if(ok)SITE={title:s.title,sub:s.sub}}catch(e){}
   if(ok){
     mode="server";
     if(ROOM){try{await api("state?pid="+pid)}catch(e){if(e.status===404)lost=true}}
-    if(!lost&&(pin||rkey)){try{await becomeAdmin()}catch(e){if(e.status===401)dropHost()}}
+    // داخل لعبة: يديرها اللي سواها بس (عنده مفتاحها). مدير التطبيق يدير المحتوى من الصفحة الرئيسية
+    if(!lost&&(ROOM?rkey:pin)){try{await becomeAdmin()}catch(e){if(e.status===401)dropHost()}}
     await poll();
     setInterval(()=>{if(!document.hidden)poll()},1200);
     setInterval(()=>{if(!document.hidden)hostPoll()},3000);
