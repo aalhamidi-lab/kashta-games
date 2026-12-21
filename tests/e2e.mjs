@@ -25,6 +25,15 @@ try {
   await H.waitForSelector("#hostCtrl:not([hidden])");
   step("المدير سوّى لعبة " + code);
 
+  // نفس المدير يفتح اللعبة في تبويب ثاني: التبويب الثاني ما يصير مدير
+  const H2 = await H.context().newPage();
+  H2.on("pageerror", (e) => errors.push(e.message));
+  await H2.goto(H.url());
+  await H2.waitForTimeout(2000);
+  assert.equal(await H2.isHidden("#hostCtrl"), true, "التبويب الثاني ما يتحكم");
+  await H2.close();
+  step("تبويب ثاني لنفس المدير صار مشاهد بس");
+
   // لاعبين يسجّلون، والاسم المكرر ينرفض
   const A = await phone(), B = await phone();
   for (const [p, n] of [[A, "أحمد"], [B, "خالد"]]) {

@@ -68,6 +68,19 @@ const values = async (s, prefix) => {
 const player = (s, rk, pid) => (okId(pid) ? s.get(rk("p/" + pid), { type: "json" }) : null);
 const roomCfg = async (s, req, rk) => ({ ...(await content(s, req)), ...((await s.get(rk("cfg"), { type: "json" })) || {}) });
 
+// أوقات النهاية يختمها السيرفر بساعته: جوال المدير يرسل المدة بالثواني (secs) بس.
+// السؤال أو الدور نفسه يحتفظ بنهايته الأولى، فما يقدر أحد يمدّها بعدين.
+function stamp(g, old, now) {
+  const q = g.quiz?.q, oq = old?.quiz?.q;
+  if (q?.qid && q.secs != null) q.end = oq?.qid === q.qid && oq.end ? oq.end : now + num(q.secs, 5, 300, 30) * 1000;
+  const f = g.fast?.q, of = old?.fast?.q;
+  if (f?.rid && f.secs != null) f.end = of?.rid === f.rid && of.end ? of.end : now + num(f.secs, 5, 300, 30) * 1000;
+  const t = g.talk, ot = old?.talk, same = !!t?.tid && ot?.tid === t.tid;
+  if (t?.tid && t.phase === "talk") t.end = same && ot.phase === "talk" && ot.end ? ot.end : now + num(t.dur, 10, 600, 60) * 1000;
+  if (t?.tid && t.phase === "rate") t.rateEnd = same && ot.phase === "rate" && ot.rateEnd ? ot.rateEnd : now + num(t.rtime, 5, 120, 10) * 1000;
+  return { q: q && { qid: q.qid, end: q.end }, f: f && { rid: f.rid, end: f.end }, t: t && { tid: t.tid, end: t.end, rateEnd: t.rateEnd } };
+}
+
 // تسجيل لاعب: الاسم لا يتكرر، والمقاعد محدودة بعدد اللاعبين
 async function seat(s, req, rk, pid, name, manual = false) {
   const n = cleanName(name);
@@ -80,7 +93,14 @@ async function seat(s, req, rk, pid, name, manual = false) {
   for (let i = 0; i < slots; i++) {
     const r = await s.setJSON(rk("seat/" + i), { pid, name: n, manual, at: Date.now() }, { onlyIfNew: true });
     if (r?.modified) {
-      await s.setJSON(rk("p/" + pid), { name: n, seat: i, manual });
+      // نفس الجهاز سجّل باسمين بنفس اللحظة: الأول يفوز، والثاني يرجّع مقعده واسمه
+      const pr = await s.setJSON(rk("p/" + pid), { name: n, seat: i, manual }, { onlyIfNew: true });
+      if (!pr?.modified) {
+        await s.delete(rk("seat/" + i));
+        await s.delete(rk(nameKey(n)));
+        const p = await player(s, rk, pid);
+        return [200, { ok: true, name: p?.name, seat: p?.seat }];
+      }
       if (!manual) await mark(s, "st/" + dayOf(Date.now()) + "/j/" + rk(pid).replace(/\//g, "_"));
       return [200, { ok: true, name: n, seat: i }];
     }
@@ -306,11 +326,20 @@ export default async (req, context) => {
     await s.setJSON(rk("cfg"), cur);
     return json({ ok: true });
   }
+  // حفظ الحالة: رقم إصدار متسلسل (rev). اللي يرسل نسخة قديمة ينرفض ويرجع له الحالة الحالية،
+  // والكتابة نفسها مشروطة بالـetag عشان طلبين بنفس اللحظة ما يمشون الاثنين.
   if (path === "game" && m === "PUT") {
-    const { game } = await body(req);
-    if (!game || typeof game !== "object") return bad("bad input");
-    await s.setJSON(rk("game"), game);
-    return json({ ok: true, now: Date.now() });
+    const { game, base } = await body(req);
+    if (!game || typeof game !== "object" || Array.isArray(game)) return bad("bad input");
+    const cur = await s.getWithMetadata(rk("game"), { type: "json" });
+    const old = cur?.data || null, rev = old?.rev || 0;
+    const conflict = async () => json({ error: "اللعبة تحدّثت من جهاز ثاني", game: await s.get(rk("game"), { type: "json" }) }, 409);
+    if (old && base !== rev) return conflict();
+    const st = stamp(game, old, now);
+    game.rev = rev + 1;
+    const r = await s.setJSON(rk("game"), game, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+    if (!r?.modified) return conflict();
+    return json({ ok: true, now, rev: game.rev, stamp: st });
   }
   if (path === "secret" && m === "PUT") {
     const { rid, i } = await body(req);

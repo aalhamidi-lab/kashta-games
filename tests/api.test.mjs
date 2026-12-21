@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { memStore } from "../dev/memstore.mjs";
+import { cleanup } from "../netlify/functions/cleanup.mjs";
 
 process.env.ADMIN_PIN = "4321";
 const store = memStore();
@@ -24,7 +25,11 @@ async function call(path, { method = "GET", body, room, key, pin, ip = "1.1.1.1"
 }
 const newRoom = async () => (await call("room", { method: "POST", ip: "room-" + ipN++ })).data;
 const join = (room, pid, name) => call("join", { method: "POST", room, body: { pid, name } });
-const put = (room, key, game) => call("game", { method: "PUT", room, key, body: { game } });
+// يحفظ الحالة على آخر إصدار (مثل ما يسوي جوال المدير)
+const put = async (room, key, game) => {
+  const cur = (await call("host", { room, key })).data?.game;
+  return call("game", { method: "PUT", room, key, body: { game, base: cur?.rev || 0 } });
+};
 
 test("إنشاء لعبة، ورمز غلط يرجع 404", async () => {
   const r = await newRoom();
@@ -146,4 +151,48 @@ test("الإحصائيات والمتصلين", async () => {
   assert.equal(st.days.length, 14);
   assert.equal(st.days[0].v, 2, "كل جهاز مرة وحدة في اليوم");
   assert.ok(st.days[0].r >= 1);
+});
+
+test("حفظ الحالة: النسخة القديمة تنرفض وترجع الحالة الحالية", async () => {
+  const { code, key } = await newRoom();
+  const a = await call("game", { method: "PUT", room: code, key, body: { game: { mode: "idle" }, base: 0 } });
+  assert.equal(a.data.rev, 1);
+  const b = await call("game", { method: "PUT", room: code, key, body: { game: { mode: "quiz" }, base: 1 } });
+  assert.equal(b.data.rev, 2);
+  const stale = await call("game", { method: "PUT", room: code, key, body: { game: { mode: "fast" }, base: 1 } });
+  assert.equal(stale.status, 409, "تبويب ثاني بنسخة قديمة");
+  assert.equal(stale.data.game.mode, "quiz");
+  const results = await Promise.all([3, 4].map(() => call("game", { method: "PUT", room: code, key, body: { game: { mode: "talk" }, base: 2 } })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409], "طلبين بنفس اللحظة: واحد بس يمشي");
+});
+
+test("وقت النهاية يختمه السيرفر، وما ينمدّ بعدين", async () => {
+  const { code, key } = await newRoom();
+  const t0 = Date.now();
+  const r = await call("game", { method: "PUT", room: code, key, body: { base: 0, game: { mode: "quiz", quiz: { q: { qid: "q1", secs: 20, end: t0 + 999e6 } } } } });
+  const end = r.data.stamp.q.end;
+  assert.ok(end >= t0 + 20e3 && end <= Date.now() + 20e3, "الساعة ساعة السيرفر، مو ساعة الجوال");
+  const r2 = await call("game", { method: "PUT", room: code, key, body: { base: 1, game: { mode: "quiz", quiz: { q: { qid: "q1", secs: 300, rev: true } } } } });
+  assert.equal(r2.data.stamp.q.end, end, "نفس السؤال يحتفظ بنهايته");
+  const r3 = await call("game", { method: "PUT", room: code, key, body: { base: 2, game: { mode: "talk", talk: { tid: "t1", phase: "talk", dur: 60 } } } });
+  assert.ok(r3.data.stamp.t.end >= Date.now() + 59e3);
+});
+
+test("نفس الجهاز يسجّل باسمين بنفس اللحظة: ياخذ مقعد واحد", async () => {
+  const { code } = await newRoom();
+  const [x, y] = await Promise.all([join(code, "same", "سعد"), join(code, "same", "فهد")]);
+  assert.equal(x.data.name, y.data.name, "الاسم نفسه في الردين");
+  assert.equal((await call("state", { room: code })).data.seats, 1);
+  assert.equal((await join(code, "other", x.data.name === "سعد" ? "فهد" : "سعد")).status, 200, "الاسم الثاني رجع متاح");
+});
+
+test("التنظيف اليومي يحذف الألعاب القديمة بس", async () => {
+  const old = await newRoom(), fresh = await newRoom();
+  const meta = await store.get("r/" + old.code + "/meta", { type: "json" });
+  await store.setJSON("r/" + old.code + "/meta", { ...meta, at: Date.now() - 40 * 864e5 });
+  await join(old.code, "z", "قديم");
+  const r = await cleanup(store);
+  assert.ok(r.rooms >= 1);
+  assert.equal((await call("state", { room: old.code })).status, 404);
+  assert.equal((await call("state", { room: fresh.code })).status, 200);
 });

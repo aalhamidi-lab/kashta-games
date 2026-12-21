@@ -358,7 +358,10 @@ const REVEAL=6000; // مدة عرض الجواب قبل السؤال اللي ب
 
 /* ---------- الحالة ---------- */
 const newG=()=>({mode:"idle",roster:[],devs:0,turn:0,talk:null,quiz:null,fast:null,usedQ:[],usedT:[],usedI:[],usedS:[],usedW:[],usedK:[],usedP:[],scores:{},hist:[],ts:0});
-let mode="wait",admin=false,role="admin",pin=ls.get("k_pin")||"";
+// الرمز السري يبقى لجلسة المتصفح بس (sessionStorage)، ونمسح أي نسخة قديمة محفوظة دائمًا
+const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+let mode="wait",admin=false,role="admin",pin=ss.get("k_pin")||ls.get("k_pin")||"";
+if(ls.get("k_pin")){ss.set("k_pin",pin);ls.del("k_pin")}
 const ROOM=(new URLSearchParams(location.search).get("g")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
 const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub"];
 let rooms=ls.get("k_rooms")||{},rkey=ROOM?rooms[ROOM]||"":"",lost=false,SITE={},GC={};
@@ -437,9 +440,19 @@ async function commit(){
   if(mode!=="server"){ls.set("k_g",G);return}
   if(!ROOM||lost)return; // الصفحة الرئيسية: ما فيه لعبة نحفظها
   if(gw){gd=true;return}gw=true;
-  try{do{gd=false;await api("game",{method:"PUT",body:{game:G}})}while(gd)}catch(e){flash("ما انحفظ: "+e.message)}
+  try{do{gd=false;
+    const r=await api("game",{method:"PUT",body:{game:G,base:G.rev||0}});
+    G.rev=r.rev;applyStamp(r.stamp);
+  }while(gd)}catch(e){
+    if(e.status===409&&e.data?.game){G=Object.assign(newG(),e.data.game);flash("تحدّثت اللعبة من جهاز ثاني");render()}
+    else flash("ما انحفظ: "+e.message)}
   gw=false;
 }
+// السيرفر يرجع أوقات النهاية اللي ختمها بساعته، ونعتمدها إذا كانت لنفس السؤال أو الدور
+function applyStamp(st){if(!st)return;
+  if(st.q&&G.quiz?.q?.qid===st.q.qid&&st.q.end)G.quiz.q.end=st.q.end;
+  if(st.f&&G.fast?.q?.rid===st.f.rid&&st.f.end)G.fast.q.end=st.f.end;
+  if(st.t&&G.talk?.tid===st.t.tid){if(st.t.end)G.talk.end=st.t.end;if(st.t.rateEnd)G.talk.rateEnd=st.t.rateEnd}}
 function addPts(n,p){G.scores[n]=r1((G.scores[n]||0)+p);G.hist.push([n,p])}
 
 /* ---------- العرض ---------- */
@@ -664,13 +677,13 @@ function pollQ(){
   if(!pool.length){G.usedP=[];pool=ps.map((p,k)=>k)}
   if(!pool.length){R.active=false;R.q=null;return}
   const k=pick(pool),p=ps[k];G.usedP.push(p[0]);R.n++;
-  R.q={qid:rid(),poll:true,k,c:"وش تسوي لو؟",q:p[0],opts:p[1].slice(0,6),end:now()+(+C.qtime||30)*1000,rev:false,counts:null};
+  R.q={qid:rid(),poll:true,k,c:"وش تسوي لو؟",q:p[0],opts:p[1].slice(0,6),secs:+C.qtime||30,end:now()+(+C.qtime||30)*1000,rev:false,counts:null};
 }
 function quizQ(){
   const R=G.quiz;if(R.kind==="poll")return pollQ();
   const k=nextK(R.kind);if(k==null){R.active=false;R.q=null;return}
   const q=Q()[k];R.n++;
-  R.q={qid:rid(),k,c:q[0],q:q[1],opts:shuffle([q[2],...shuffle(q[3]||[]).slice(0,3)]),end:now()+(+C.qtime||30)*1000,rev:false,a:null,win:[]};
+  R.q={qid:rid(),k,c:q[0],q:q[1],opts:shuffle([q[2],...shuffle(q[3]||[]).slice(0,3)]),secs:+C.qtime||30,end:now()+(+C.qtime||30)*1000,rev:false,a:null,win:[]};
 }
 $("qGo").onclick=()=>{const kind=QUIZZES[G.mode]?G.mode:"quiz";
   const has=kind==="poll"?(C.polls||[]).length:kind==="verse"?Q().filter(q=>q[0]===VC).length:Q().filter(q=>q[0]!==VC).length;
@@ -698,11 +711,11 @@ async function fastQ(){
   const R=G.fast,k=nextK();if(k==null){R.active=false;R.q=null;return}
   const q=Q()[k];R.n++;
   const opts=shuffle([q[2],...shuffle(q[3]||[]).slice(0,5)]);
-  const f={rid:rid(),k,c:q[0],q:q[1],opts,end:now()+(+C.qtime||30)*1000,done:false,a:null,winner:null};
+  const f={rid:rid(),k,c:q[0],q:q[1],opts,secs:+C.qtime||30,end:now()+(+C.qtime||30)*1000,done:false,a:null,winner:null};
   if(mode==="server"){try{await api("secret",{method:"PUT",body:{rid:f.rid,i:opts.indexOf(q[2])}})}catch(e){flash("ما قدرت أجهز السؤال");R.n--;return}}
   R.q=f;
 }
-$("fGo").onclick=async()=>{if(!Q().filter(q=>q[0]!==VC).length){flash("ما فيه أسئلة");return}unlockAudio();G.mode="fast";G.fast={active:true,total:+C.fcount||10,n:0,q:null};S.winner=null;await fastQ();if(!G.fast.q)G.fast.active=false;commit()};
+$("fGo").onclick=async()=>{if(!Q().filter(q=>q[0]!==VC).length){flash("ما فيه أسئلة");return}unlockAudio();G.mode="fast";G.fast={active:true,total:+C.fcount||10,n:0,q:null};S.winner=null;busy=true;try{await fastQ()}finally{busy=false}if(!G.fast.q)G.fast.active=false;commit()};
 $("fReveal").onclick=()=>fastDone();
 $("fEnd").onclick=()=>{if(G.fast){G.fast.active=false;if(G.fast.q&&!G.fast.q.done)G.fast.q=null}commit()};
 async function fastDone(){
@@ -815,7 +828,7 @@ $("newGame").onclick=async()=>{
   if(!armed3){armed3=true;$("newGame").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed3=false;$("newGame").textContent=lbl},3000);return}
   armed3=false;$("newGame").textContent=lbl;
   if(mode==="server"){try{await api("players",{method:"DELETE"})}catch(e){flash("ما انمسح اللاعبين: "+e.message);return}}
-  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title||DT,sub:C?.sub??DS});SEATS=[];LEGACY=[];S.winner=null;
+  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title||DT,sub:C?.sub??DS,rev:G.rev});SEATS=[];LEGACY=[];S.winner=null;
   await commit();await hostPoll();flash("بدأت لعبة جديدة ✓");
 };
 $("stForm").onsubmit=e=>{e.preventDefault();const t=$("stText").value.trim();if(!t)return;(C.stories=C.stories||[]).push(t);$("stText").value="";saveContent()};
@@ -846,7 +859,7 @@ $("qForm").onsubmit=e=>{e.preventDefault();
   if(!q[1]||!q[2]||q[3].length<5){$("qMsg").textContent="اكتب السؤال والجواب و٥ خيارات غلط";return}
   if(editK!=null)C.questions[editK]=q;else C.questions.push(q);resetForm();saveContent()};
 $("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").value);if(!v)return;
-  pin=v;try{await api("check");ls.set("k_pin",pin);$("pin").value="";$("pinMsg").textContent="";await becomeAdmin()}catch(x){pin="";ls.del("k_pin");$("pinMsg").textContent=x.message}};
+  pin=v;try{await api("check");ss.set("k_pin",pin);$("pin").value="";$("pinMsg").textContent="";await becomeAdmin()}catch(x){pin="";ss.del("k_pin");$("pinMsg").textContent=x.message}};
 
 /* ---------- الاتصال ---------- */
 async function loadDef(){if(DEF)return;try{const r=await fetch("content.json",{cache:"no-store"});if(r.ok)DEF=await r.json()}catch(e){}}
@@ -865,7 +878,7 @@ function applySeats(h){
   const tt=C?.title||DT,ss=C?.sub??DS;
   if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)||G.title!==tt||G.sub!==ss){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;G.title=tt;G.sub=ss;commit()}
 }
-function dropHost(){admin=false;role="admin";if(rkey){delete rooms[ROOM];ls.set("k_rooms",rooms);rkey=""}if(pin){pin="";ls.del("k_pin")}render()}
+function dropHost(){admin=false;role="admin";if(rkey){delete rooms[ROOM];ls.set("k_rooms",rooms);rkey=""}if(pin){pin="";ss.del("k_pin")}render()}
 async function hostPoll(){if(!admin||mode!=="server"||!ROOM||lost)return;try{const h=await api("host");role=h.role||role;C={...C,...(h.cfg||{})};applySeats(h);render()}catch(e){if(e.status===401)dropHost()}}
 $("newRoom").onclick=async()=>{$("newRoom").disabled=true;$("landMsg").textContent="";
   try{const r=await api("room",{method:"POST"});rooms[r.code]=r.key;ls.set("k_rooms",rooms);location.href="?g="+r.code}
@@ -891,7 +904,7 @@ async function poll(){
     if(!ROOM||lost)return;
     const t0=Date.now();const s=await api("state?pid="+pid);if(!s.game&&s.title)SITE={title:s.title,sub:s.sub};offset=s.now-Math.round((t0+Date.now())/2);
     weak=false;fails=0;
-    if(s.game&&(!admin||(!gw&&!busy&&(s.game.ts||0)>=(G.ts||0))))G=Object.assign(newG(),s.game);
+    if(s.game&&(!admin||(!gw&&!busy&&(s.game.rev||0)>=(G.rev||0))))G=Object.assign(newG(),s.game);
     slots=admin?(C?.slots||8):(G.slots||s.slots||slots);me=s.me?{name:s.me.name}:null;
     const sg=s.game||{};S={answered:s.answered||[],tried:s.tried||[],winner:s.winner||null,done:!!s.done,rated:s.rated||[],seats:s.seats||0,qid:sg.quiz?.q?.qid,rid:sg.fast?.q?.rid,tid:sg.talk?.tid};
     const key=(QUIZZES[G.mode]&&G.quiz?.q?.rev?G.quiz.q.qid:"")+(G.mode==="fast"&&G.fast?.q?.done?G.fast.q.rid:"")+(G.talk?.phase==="rate"?G.talk.tid:"");
@@ -900,6 +913,22 @@ async function poll(){
   }catch(e){if(e.status===404){lost=true;render();return}fails++;if(fails>2){weak=true;netPill()}}
 }
 
+function pace(){
+  if(admin)return 1200;
+  const t=G.talk,ph=t&&TALKS[G.mode]?t.phase:null;
+  if((QUIZZES[G.mode]&&G.quiz?.active)||(G.mode==="fast"&&G.fast?.active)||ph==="rate")return 1200;
+  if(ph==="talk"||ph==="ready")return 2500;
+  return 5000;
+}
+/* جوال المدير: نخلي الشاشة صاحية وقت اللعبة، عشان المؤقتات ما توقف */
+let wake=null;
+async function keepAwake(){if(!admin||!ROOM||lost||document.hidden||wake||!navigator.wakeLock)return;try{wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}catch(e){}}
+document.addEventListener("visibilitychange",keepAwake);
+/* مدير اللعبة في تبويب واحد بس: لو فتحها في تبويب ثاني، الثاني يصير مشاهد */
+function hostLock(){
+  if(!navigator.locks)return Promise.resolve(true);
+  return new Promise(res=>navigator.locks.request("milh-host-"+ROOM,{ifAvailable:true},l=>{res(!!l);return l?new Promise(()=>{}):undefined}));
+}
 /* صوت التنبيه */
 let actx=null;
 function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
@@ -914,10 +943,13 @@ async function start(){
     mode="server";
     if(ROOM){try{await api("state?pid="+pid)}catch(e){if(e.status===404)lost=true}}
     // داخل لعبة: يديرها اللي سواها بس (عنده مفتاحها). مدير التطبيق يدير المحتوى من الصفحة الرئيسية
-    if(!lost&&(ROOM?rkey:pin)){try{await becomeAdmin()}catch(e){if(e.status===401)dropHost()}}
+    let lead=true;if(ROOM&&rkey&&!lost){lead=await hostLock();if(!lead)flash("اللعبة مفتوحة كمدير في تبويب ثاني، هذا التبويب للمشاهدة")}
+    if(!lost&&lead&&(ROOM?rkey:pin)){try{await becomeAdmin();keepAwake()}catch(e){if(e.status===401)dropHost()}}
     await poll();
-    setInterval(()=>{if(!document.hidden)poll()},1200);
-    setInterval(()=>{if(!document.hidden)hostPoll()},3000);
+    // التحديث يبطّئ نفسه: ١٫٢ ثانية وقت الأسئلة والتقييم، ٢٫٥ وقت الكلام، ٥ ثواني في الاستراحة (المدير دايم ١٫٢)
+    // جوال المدير جهاز واحد، فيبقى يجيب قائمة اللاعبين كل ٣ ثواني
+    const loop=(fn,d)=>{setTimeout(async()=>{if(!document.hidden)await fn();loop(fn,d)},typeof d==="function"?d():d)};
+    loop(poll,pace);loop(hostPoll,3000);
     hb();setInterval(hb,30000);document.addEventListener("visibilitychange",hb);
   }else{
     mode="local";
