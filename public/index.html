@@ -21,6 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"KFGQPC Hafs";src:url(/assets/fonts/kfgqpc-hafs.ttf) format("truetype");font-display:swap}
+.qr{font-family:"KFGQPC Hafs",serif;font-size:1.2em;line-height:1.9;font-weight:normal}
 :root{color-scheme:dark;--bg:#1b1320;--bg2:#271b2c;--card:#30223a;--ink:#f6ecdc;--mute:#cdb9a6;--sand:#e8c58a;--ember:#ff6a2e;--ok:#8fd17a;--bad:#ff8a8a;--line:#4a3654}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -430,6 +432,12 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
     const OFF=["رياضة","زمن الطيبين"];C.questions=C.questions.filter(q=>!OFF.includes(q[0]));C.cats=(C.cats||[]).filter(c=>!OFF.includes(c));
     C.qbank=5;ch=true;
   }
+  if((C.qbank||0)<6&&DEF?.questions){ // نص الآيات من مصحف المدينة (مجمع الملك فهد)، نستبدل الأسئلة الأصلية بنسختها المشكّلة
+    const sk=t=>String(t).replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g,"").replace(/[\u0621-\u0627\u0671\u0648\u064A\u0649]/g,"").replace(/ة/g,"ه").replace(/(.)\1+/g,"$1");
+    const df=new Map(DEF.questions.map(q=>[sk(q[1])+"|"+sk(q[2]),q]));
+    C.questions=C.questions.map(q=>{const d=df.get(sk(q[1])+"|"+sk(q[2]));return d&&[VC,"القرآن الكريم","السيرة والصحابة","فقه وعبادات"].includes(d[0])&&(d[1]!==q[1]||d[2]!==q[2]||d[4]!==q[4]||String(d[3])!==String(q[3]))?(ch=true,JSON.parse(JSON.stringify(d))):q});
+    C.qbank=6;ch=true;
+  }
   return ch;
 }
 
@@ -556,15 +564,17 @@ function tickTalk(){
 }
 
 /* المسابقة */
-function showRef(id,r){const e=$(id);e.hidden=!r;e.textContent=r?"📖 المرجع: "+r:""}
+const UTH=/[\u0670\u0671\u06D6-\u06ED\u08F0-\u08F3]/;
+function qhtml(s,all){s=esc(s);if((all||UTH.test(s))&&!s.includes("﴿"))return'<span class="qr">'+s+'</span>';return s.replace(/﴿[^﴾]*﴾/g,m=>'<span class="qr">'+m+'</span>')} // نص المصحف بخط مجمع الملك فهد
+function showRef(id,r){const e=$(id);e.hidden=!r;e.innerHTML=r?"📖 المرجع: "+qhtml(r):""}
 function renderQuiz(){
   const kind=QUIZZES[G.mode]?G.mode:"quiz",R=G.quiz&&(G.quiz.kind||"quiz")===kind?G.quiz:null,q=R?.q;
   $("qNo").textContent=R?(kind==="poll"?"موقف ":"سؤال ")+ar(R.n)+" من "+ar(R.total):"";
   if(!q){$("qCat").textContent=QUIZZES[kind];$("qText").textContent=R&&!R.active?"انتهت الفقرة 🎉":admin?"اضغط «ابدأ»":"انتظروا المضيف يبدأ...";$("qOpts").innerHTML="";$("qWin").textContent=R&&!R.active?endLine():"";showRef("qRef","");$("qTime").textContent="";$("qCount").textContent="";return}
-  $("qCat").textContent=q.c;$("qText").textContent=q.q;
+  $("qCat").textContent=q.c;$("qText").innerHTML=qhtml(q.q);
   const mi=myQ[q.qid];const can=isPlayer()&&!q.rev&&mi==null&&now()<q.end;
   const tot=q.counts?q.counts.reduce((a,b)=>a+b,0):0;
-  $("qOpts").innerHTML=q.opts.map((o,i)=>{let c="";if(q.rev&&!q.poll)c=o===q.a?"right":"wrong";if(mi===i)c+=" mine";const n=q.poll&&q.rev?' <span class="small">('+ar(q.counts[i])+(tot?" · "+ar(Math.round(q.counts[i]/tot*100))+"٪":"")+')</span>':"";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+esc(o)+n+'</button>'}).join("");
+  $("qOpts").innerHTML=q.opts.map((o,i)=>{let c="";if(q.rev&&!q.poll)c=o===q.a?"right":"wrong";if(mi===i)c+=" mine";const n=q.poll&&q.rev?' <span class="small">('+ar(q.counts[i])+(tot?" · "+ar(Math.round(q.counts[i]/tot*100))+"٪":"")+')</span>':"";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+qhtml(o,q.c===VC)+n+'</button>'}).join("");
   $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   $("qCount").textContent=mode==="server"?"جاوب "+ar(S.answered.length)+" من "+ar(G.devs):"";
   showRef("qRef",q.rev?q.ref:"");
@@ -580,10 +590,10 @@ function renderFast(){
   const R=G.fast,f=R?.q;
   $("fNo").textContent=R?"سؤال "+ar(R.n)+" من "+ar(R.total):"";
   if(!f){$("fCat").textContent="";$("fText").textContent=R&&!R.active?"انتهت أسرع إجابة 🎉":admin?"اضغط «ابدأ أسرع إجابة»":"انتظروا السؤال...";$("fOpts").innerHTML="";$("fMsg").textContent=R&&!R.active?endLine():"";showRef("fRef","");return}
-  $("fCat").textContent=f.c;$("fText").textContent=f.q;
+  $("fCat").textContent=f.c;$("fText").innerHTML=qhtml(f.q);
   const mi=myF[f.rid];const can=isPlayer()&&!f.done&&mi==null&&now()<f.end&&!(S.winner&&S.rid===f.rid);
   $("fOpts").className="opts six";
-  $("fOpts").innerHTML=f.opts.map((o,i)=>{let c="";if(f.done)c=o===f.a?"right":"wrong";if(mi&&mi.i===i)c+=" mine";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+esc(o)+'</button>'}).join("");
+  $("fOpts").innerHTML=f.opts.map((o,i)=>{let c="";if(f.done)c=o===f.a?"right":"wrong";if(mi&&mi.i===i)c+=" mine";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+qhtml(o,f.c===VC)+'</button>'}).join("");
   $("fOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>fastAns(+b.dataset.i));
   const w=f.done?f.winner:S.rid===f.rid?S.winner:null;
   let m="";
@@ -810,7 +820,7 @@ function renderAdmin(){
   $("plList").innerHTML=(C.polls||[]).map((p,i)=>'<li><span>'+esc(p[0])+' <span class="small">← '+esc(p[1].join(" · "))+'</span></span><button data-i="'+i+'">حذف</button></li>').join("");
   $("plList").querySelectorAll("button").forEach(b=>b.onclick=()=>{C.polls.splice(+b.dataset.i,1);saveContent()});
   $("catList").innerHTML=cats().map(c=>'<option value="'+esc(c)+'">').join("");
-  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+esc(q[1])+' <span class="small">← '+esc(q[2])+(q[4]?' · 📖 '+esc(q[4]):' · ⚠️ بدون مرجع')+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
+  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+qhtml(q[1])+' <span class="small">← '+qhtml(q[2],q[0]===VC)+(q[4]?' · 📖 '+qhtml(q[4]):' · ⚠️ بدون مرجع')+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
   $("qList").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>editQ(+b.dataset.e));
   $("qList").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{C.questions.splice(+b.dataset.d,1);if(editK!=null)resetForm();saveContent()});
   $("qMsg").textContent="عدد الأسئلة: "+ar(Q().length);
