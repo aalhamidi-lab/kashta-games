@@ -15,7 +15,7 @@ const cleanName = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 30
 const nameKey = (n) => "nm/" + encodeURIComponent(n.toLowerCase());
 const sha = async (v) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kashta:" + v)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 // إعدادات كل لعبة (غرفة): مدير اللعبة يغيّرها لغرفته بس
-const ROOM_KEYS = ["slots", "cats", "dur", "rtime", "src", "qtime", "qcount", "fcount", "title", "sub"];
+const ROOM_KEYS = ["slots", "cats", "dur", "rtime", "src", "qtime", "qcount", "fcount", "title", "sub", "lvl"];
 const okRoom = (r) => /^[A-HJ-NP-Z2-9]{5}$/.test(String(r || ""));
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randStr = (n, a = ALPHA) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => a[x % a.length]).join(""); };
@@ -50,6 +50,7 @@ function cleanCfg(k, v) {
     case "qtime": return num(v, 5, 300, 30);
     case "qcount": case "fcount": return num(v, 1, 50, 10);
     case "src": return ["mix", "img", "txt"].includes(v) ? v : "mix";
+    case "lvl": return ["all", "1", "2", "3"].includes(String(v)) ? String(v) : "all";
     case "cats": return Array.isArray(v) ? v.slice(0, 100).map((x) => String(x).slice(0, 60)) : [];
     case "title": case "sub": return String(v ?? "").slice(0, 60);
   }

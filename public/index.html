@@ -292,6 +292,9 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <div class="row" id="sQc"><button class="chip" data-v="5">٥</button><button class="chip" data-v="10">١٠</button><button class="chip" data-v="15">١٥</button><button class="chip" data-v="20">٢٠</button></div>
 <h3>عدد أسئلة أسرع إجابة</h3>
 <div class="row" id="sFc"><button class="chip" data-v="5">٥</button><button class="chip" data-v="10">١٠</button><button class="chip" data-v="15">١٥</button><button class="chip" data-v="20">٢٠</button></div>
+<h3>صعوبة الأسئلة</h3>
+<div class="row" id="sLvl"><button class="chip" data-v="all">الكل</button><button class="chip" data-v="1">سهل</button><button class="chip" data-v="2">متوسط</button><button class="chip" data-v="3">صعب</button></div>
+<p class="small">إذا ما كفّت الأسئلة بالصعوبة المختارة في الفئات المختارة، تكمل اللعبة بأسئلة من باقي المستويات.</p>
 <h3>فئات الأسئلة</h3>
 <div class="row" id="qCats"></div>
 </div>
@@ -329,6 +332,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <form class="qform" id="qForm">
 <input type="text" id="fC" placeholder="الفئة، مثل: رياضة" list="catList">
 <datalist id="catList"></datalist>
+<select id="fL"><option value="1">سهل</option><option value="2" selected>متوسط</option><option value="3">صعب</option></select>
 <input type="text" id="fQ" placeholder="السؤال">
 <input type="text" id="fA" placeholder="الجواب الصح">
 <input type="text" id="fW1" placeholder="خيار غلط ١">
@@ -365,7 +369,8 @@ const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){retur
 let mode="wait",admin=false,role="admin",pin=ss.get("k_pin")||ls.get("k_pin")||"";
 if(ls.get("k_pin")){ss.set("k_pin",pin);ls.del("k_pin")}
 const ROOM=(new URLSearchParams(location.search).get("g")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
-const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub"];
+const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub","lvl"];
+const LVN={1:"سهل",2:"متوسط",3:"صعب"},lvOf=q=>+q[5]||2;
 let rooms=ls.get("k_rooms")||{},rkey=ROOM?rooms[ROOM]||"":"",lost=false,SITE={},GC={};
 let wantAdmin=location.hash==="#admin"||!!pin||!!ls.get("k_admin");
 if(location.hash==="#admin")ls.set("k_admin",1);
@@ -438,6 +443,13 @@ function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غ
     const df=new Map(DEF.questions.map(q=>[sk(q[1])+"|"+sk(q[2]),q]));
     C.questions=C.questions.map(q=>{const d=df.get(sk(q[1])+"|"+sk(q[2]));return d&&[VC,"القرآن الكريم","السيرة والصحابة","فقه وعبادات"].includes(d[0])&&(d[1]!==q[1]||d[2]!==q[2]||d[4]!==q[4]||String(d[3])!==String(q[3]))?(ch=true,JSON.parse(JSON.stringify(d))):q});
     C.qbank=8;ch=true;
+  }
+  if((C.qbank||0)<9&&DEF?.questions){ // مستويات الصعوبة وأسئلة القرآن الأصعب
+    const dl=new Map(DEF.questions.map(q=>[q[1],q]));
+    C.questions.forEach(q=>{const d=dl.get(q[1]);if(d&&d[5]&&q[5]==null){while(q.length<5)q.push("");q[5]=d[5]}});
+    const have=new Set(C.questions.map(q=>q[1]));
+    DEF.questions.forEach(d=>{if(d[0]==="القرآن الكريم"&&!have.has(d[1]))C.questions.push(JSON.parse(JSON.stringify(d)))});
+    C.qbank=9;ch=true;
   }
   return ch;
 }
@@ -678,8 +690,10 @@ async function finishRate(){
 // المسابقة: كل سؤال له وقت، وينكشف إذا خلص الوقت أو جاوب الكل، وبعدها ينتقل تلقائي
 function nextK(kind){
   const ac=kind==="verse"?[VC]:activeCats(),qs=Q();
+  const lv=kind==="verse"?0:+C.lvl||0,okL=k=>!lv||lvOf(qs[k])===lv;
   let pool=qs.map((q,k)=>k).filter(k=>ac.includes(qs[k][0])&&!G.usedQ.includes(qs[k][1]));
-  if(!pool.length){G.usedQ=G.usedQ.filter(t=>!qs.some(q=>q[1]===t&&ac.includes(q[0])));pool=qs.map((q,k)=>k).filter(k=>ac.includes(qs[k][0]))}
+  if(pool.some(okL))pool=pool.filter(okL);
+  if(!pool.length){G.usedQ=G.usedQ.filter(t=>!qs.some(q=>q[1]===t&&ac.includes(q[0])));pool=qs.map((q,k)=>k).filter(k=>ac.includes(qs[k][0]));if(pool.some(okL))pool=pool.filter(okL)}
   if(!pool.length)return null;
   const k=pick(pool);G.usedQ.push(qs[k][1]);return k;
 }
@@ -808,6 +822,7 @@ function renderAdmin(){
   chipSet($("sQt"),C.qtime,v=>{C.qtime=+v;saveContent()});
   chipSet($("sQc"),C.qcount,v=>{C.qcount=+v;saveContent()});
   chipSet($("sFc"),C.fcount,v=>{C.fcount=+v;saveContent()});
+  chipSet($("sLvl"),C.lvl||"all",v=>{C.lvl=v;saveContent()});
   const ac=activeCats();
   $("qCats").innerHTML=cats().map(c=>'<button class="chip" aria-pressed="'+ac.includes(c)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join("");
   $("qCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;let a=activeCats();a=a.includes(c)?a.filter(x=>x!==c):[...a,c];C.cats=a.length?a:[c];saveContent()});
@@ -821,7 +836,7 @@ function renderAdmin(){
   $("plList").innerHTML=(C.polls||[]).map((p,i)=>'<li><span>'+esc(p[0])+' <span class="small">← '+esc(p[1].join(" · "))+'</span></span><button data-i="'+i+'">حذف</button></li>').join("");
   $("plList").querySelectorAll("button").forEach(b=>b.onclick=()=>{C.polls.splice(+b.dataset.i,1);saveContent()});
   $("catList").innerHTML=cats().map(c=>'<option value="'+esc(c)+'">').join("");
-  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> '+qhtml(q[1])+' <span class="small">← '+qhtml(q[2],q[0]===VC)+(q[4]?' · 📖 '+qhtml(q[4]):' · ⚠️ بدون مرجع')+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
+  $("qList").innerHTML=Q().map((q,k)=>'<li><span><b class="cat">'+esc(q[0])+'</b> <b class="cat">'+LVN[lvOf(q)]+'</b> '+qhtml(q[1])+' <span class="small">← '+qhtml(q[2],q[0]===VC)+(q[4]?' · 📖 '+qhtml(q[4]):' · ⚠️ بدون مرجع')+((q[3]||[]).length<5?' · ⚠️ يحتاج '+ar(5-(q[3]||[]).length)+' خيار غلط':'')+'</span></span><button data-e="'+k+'">تعديل</button><button data-d="'+k+'">حذف</button></li>').join("");
   $("qList").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>editQ(+b.dataset.e));
   $("qList").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{C.questions.splice(+b.dataset.d,1);if(editK!=null)resetForm();saveContent()});
   $("qMsg").textContent="عدد الأسئلة: "+ar(Q().length);
@@ -861,12 +876,11 @@ $("iFiles").onchange=async e=>{
 };
 async function delImg(id){C.images=C.images.filter(x=>x!==id);saveContent();if(mode==="server"&&!id.startsWith("l-"))try{await api("img/"+encodeURIComponent(id),{method:"DELETE"})}catch(e){}}
 const WF=["fW1","fW2","fW3","fW4","fW5"];
-function editQ(k){const q=Q()[k];if(!q)return;editK=k;$("fC").value=q[0];$("fQ").value=q[1];$("fA").value=q[2];WF.forEach((f,i)=>$(f).value=(q[3]||[])[i]||"");$("fR").value=q[4]||"";$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
-function resetForm(){editK=null;["fQ","fA","fR",...WF].forEach(i=>$(i).value="");$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
+function editQ(k){const q=Q()[k];if(!q)return;editK=k;$("fC").value=q[0];$("fQ").value=q[1];$("fA").value=q[2];WF.forEach((f,i)=>$(f).value=(q[3]||[])[i]||"");$("fR").value=q[4]||"";$("fL").value=String(lvOf(q));$("fSave").textContent="احفظ التعديل";$("fCancel").hidden=false;$("fQ").focus()}
+function resetForm(){editK=null;["fQ","fA","fR",...WF].forEach(i=>$(i).value="");$("fL").value="2";$("fSave").textContent="أضف السؤال";$("fCancel").hidden=true}
 $("fCancel").onclick=resetForm;
 $("qForm").onsubmit=e=>{e.preventDefault();
-  const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),WF.map(i=>$(i).value.trim()).filter(Boolean),$("fR").value.trim()];
-  if(!q[4])q.pop();
+  const q=[$("fC").value.trim()||"عام",$("fQ").value.trim(),$("fA").value.trim(),WF.map(i=>$(i).value.trim()).filter(Boolean),$("fR").value.trim(),+$("fL").value];
   if(!q[1]||!q[2]||q[3].length<5){$("qMsg").textContent="اكتب السؤال والجواب و٥ خيارات غلط";return}
   if(editK!=null)C.questions[editK]=q;else C.questions.push(q);resetForm();saveContent()};
 $("pinForm").onsubmit=async e=>{e.preventDefault();const v=normPin($("pin").value);if(!v)return;
