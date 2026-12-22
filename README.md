@@ -2,7 +2,7 @@
 
 منافسة ووناسة في جمعاتكم وطلعاتكم: أسئلة وسوالف وقيم، للأهل والربع.
 
-- الرابط: https://allamma.pages.dev (يحوّل إلى https://allamma.aalhamidi.workers.dev)
+- الرابط: https://allamma.pages.dev (يحوّل إلى https://allamma.allamma.workers.dev)
 - الاستضافة: Cloudflare Worker اسمه `allamma`، مع قاعدة D1
 - الوثيقة الفنية الكاملة: [DOCS.md](DOCS.md)
 
