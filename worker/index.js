@@ -16,8 +16,11 @@ export default {
     globalThis.__kashtaStore = s;
     globalThis.__kashtaPin = env.ADMIN_PIN || "";
     globalThis.__kashtaAssets = env.ASSETS;
-    // تنظيف خفيف بالصدفة بدل الجدولة: تقريبًا مرة كل ألفين طلب
-    if (Math.random() < 0.0005) ctx.waitUntil(cleanup(s).catch(() => {}));
     return handler(request, { ip: request.headers.get("cf-connecting-ip") || "" }, s);
+  },
+  // تنظيف يومي مجدول (triggers.crons في wrangler.toml)
+  async scheduled(event, env, ctx) {
+    await env.DB.exec(SCHEMA);
+    ctx.waitUntil(cleanup(d1Store(env.DB)).then((r) => console.log("cleanup", JSON.stringify(r))));
   },
 };
