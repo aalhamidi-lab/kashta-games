@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ملح اللمّة">
 <meta property="og:description" content="منافسة ووناسة في جمعاتكم وطلعاتكم: أسئلة وسوالف وقيم، للأهل والربع.">
-<meta property="og:image" content="https://allamma.netlify.app/assets/og.png">
+<meta property="og:image" content="https://allamma.aalhamidi.workers.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_SA">
@@ -429,6 +429,9 @@ const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){retur
 let mode="wait",admin=false,role="admin",pin=ss.get("k_pin")||ls.get("k_pin")||"";
 if(ls.get("k_pin")){ss.set("k_pin",pin);ls.del("k_pin")}
 const ROOM=(new URLSearchParams(location.search).get("g")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
+// على رابط Workers الطويل نشارك الرابط المختصر allamma.pages.dev (يحوّل لنفس الموقع)
+const BASE=location.hostname.endsWith(".workers.dev")?"https://allamma.pages.dev/":location.origin+location.pathname;
+const roomLink=()=>BASE+"?g="+ROOM;
 const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub","lvl"];
 const LVN={1:"سهل",2:"متوسط",3:"صعب"},lvOf=q=>+q[5]||2;
 let rooms=ls.get("k_rooms")||{},rkey=ROOM?rooms[ROOM]||"":"",lost=false,SITE={},GC={};
@@ -558,7 +561,7 @@ function render(){
   $("tab-admin").hidden=ROOM&&!lost?!admin:!(wantAdmin||admin);
   $("landing").hidden=!land;$("scoreCard").hidden=noGame;
   document.querySelectorAll("#adminBody .room").forEach(e=>e.hidden=noGame);
-  if(ROOM){const link=location.origin+location.pathname+"?g="+ROOM;$("roomCode").textContent=ROOM;$("roomLink").textContent=link}
+  if(ROOM){const link=roomLink();$("roomCode").textContent=ROOM;$("roomLink").textContent=link}
   if(land)$("myRooms").innerHTML=Object.keys(rooms).filter(c=>c!==ROOM).slice(-4).reverse().map(c=>'<p class="small" style="margin:4px 0">لعبة سابقة أنت مديرها: <a href="?g='+esc(c)+'" dir="ltr">'+esc(c)+'</a></p>').join("");
   $("pinCard").hidden=!(wantAdmin&&!admin&&mode==="server"&&(!ROOM||lost));
   $("adminBody").hidden=!admin;
@@ -987,7 +990,6 @@ $("newRoom").onclick=async()=>{$("newRoom").disabled=true;$("landMsg").textConte
   try{const r=await api("room",{method:"POST"});rooms[r.code]=r.key;ls.set("k_rooms",rooms);location.href="?g="+r.code}
   catch(e){$("landMsg").textContent=e.message;$("newRoom").disabled=false}};
 $("codeForm").onsubmit=e=>{e.preventDefault();const c=$("codeIn").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$("landMsg").textContent="رمز اللعبة ٥ حروف وأرقام";return}location.href="?g="+c};
-const roomLink=()=>location.origin+location.pathname+"?g="+ROOM;
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());flash("انسخ الرابط ✓")}catch(e){flash("ما قدرت أنسخ، انسخه من تحت")}};
 $("gShare").onclick=()=>$("shareBtn").click();
 $("shareBtn").onclick=async()=>{const t=$("hTitle").textContent;if(navigator.share){try{await navigator.share({title:t,text:"تعال العب معنا في «"+t+"». رمز اللعبة: "+ROOM,url:roomLink()});return}catch(e){if(e.name==="AbortError")return}}$("copyBtn").click()};
