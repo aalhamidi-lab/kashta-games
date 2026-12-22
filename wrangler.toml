@@ -6,4 +6,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "allamma"
-database_id = "PLACEHOLDER"
+database_id = "03eca86f-85ff-4110-a971-575319fd55fa"
