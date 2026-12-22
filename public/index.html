@@ -324,13 +324,16 @@ ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;borde
 <div class="row"><button class="pri">احفظ العنوان</button><span class="small" id="ttlMsg"></span></div>
 </form>
 </div>
+<div class="card">
+<h2>عدد اللاعبين</h2>
+<p class="small" id="slotHelp"></p>
+<div class="row"><select id="slots" style="max-width:140px"></select><span class="small" id="slotMsg"></span></div>
+</div>
 <div class="card room">
 <h2>اللاعبين</h2>
 <p class="small">تابع مين سجّل، وأضف اللي ما معه جوال، واحفظ النتائج في نهاية الجلسة.</p>
 <div class="row"><button class="sec" id="shotBtn">📸 احفظ النتائج كصورة</button><button class="pri" id="newGame">بدء لعبة جديدة</button></div>
 <p class="small">احفظ صورة النتائج قبل ما تبدأ لعبة جديدة، لأن «بدء لعبة جديدة» يمسح كل اللاعبين والنقاط ويفتح التسجيل من جديد. الأسئلة والمواضيع والصور والإعدادات تبقى مثل ما هي.</p>
-<h3>عدد اللاعبين</h3>
-<div class="row"><select id="slots" style="max-width:140px"></select><span class="small" id="slotMsg"></span></div>
 <h3>اللي سجّلوا</h3>
 <ul class="list" id="seatList"></ul>
 <form class="row" id="mForm" style="margin-top:10px"><input type="text" id="mName" maxlength="30" placeholder="لاعب بدون جوال" style="flex:1"><button class="sec">أضف</button></form>
@@ -440,7 +443,7 @@ if(location.hash==="#admin")ls.set("k_admin",1);
 addEventListener("hashchange",()=>{if(location.hash==="#admin"){ls.set("k_admin",1);wantAdmin=true;setTab("admin");render()}});
 let G=newG(),C=null,DEF=null,offset=0,S={answered:[],tried:[],winner:null,done:false,rated:[],seats:0},SEATS=[],LEGACY=[];
 let pid=ls.get("k_pid");if(!pid){pid=rid();ls.set("k_pid",pid)}
-let me=null,slots=8,tab="play",editK=null,localImgs={};
+let me=null,slots=6,tab="play",editK=null,localImgs={};
 let myQ=ls.get("k_q")||{},myF=ls.get("k_f")||{},myR=ls.get("k_r")||{};
 
 async function api(p,o={}){
@@ -487,7 +490,7 @@ async function saveContent(){
 function migrate(){ // الأسئلة القديمة فيها ٣ خيارات غلط: نكمّلها من البنك الجاهز
   let ch=false;const m=new Map((DEF?.questions||[]).map(q=>[q[1],q[3]]));
   C.questions=(C.questions||[]).map(q=>{const w=q[3]||[];if(w.length<5&&m.has(q[1])){const add=m.get(q[1]).filter(x=>!w.includes(x)&&x!==q[2]);if(add.length){ch=true;return[q[0],q[1],q[2],[...w,...add].slice(0,5),...q.slice(4)]}}return q});
-  for(const [k,v] of Object.entries({slots:8,dur:60,rtime:10,src:"mix",qtime:30,qcount:10,fcount:10}))if(C[k]==null){C[k]=v;ch=true}
+  for(const [k,v] of Object.entries({slots:6,dur:60,rtime:10,src:"mix",qtime:30,qcount:10,fcount:10}))if(C[k]==null){C[k]=v;ch=true}
   C.topics=C.topics||[];C.images=C.images||[];C.cats=C.cats||[];
   if((C.qbank||0)<2&&DEF?.questions){ // فئات دينية وحول العالم، ونطفّي الرياضة وزمن الطيبين
     const NEW=["القرآن الكريم","السيرة والصحابة","فقه وعبادات","حول العالم"],OFF=["رياضة","زمن الطيبين"],has=new Set(C.questions.map(q=>q[1]));
@@ -889,8 +892,8 @@ function renderAdmin(){
   if(!C)return;
   if(!ttlInit){ttlInit=true;$("aTitle").value=C.title??DT;$("aSub").value=C.sub??DS}
   if(!$("slots").options.length)$("slots").innerHTML=Array.from({length:19},(_,i)=>'<option value="'+(i+2)+'">'+ar(i+2)+' لاعبين</option>').join("");
-  $("slots").value=String(C.slots||8);
-  $("slotMsg").textContent=mode==="server"?"سجّل "+ar(SEATS.length)+" من "+ar(C.slots||8):"";
+  $("slots").value=String(C.slots||6);$("slotHelp").textContent=ROOM?"كم لاعب يقدر يسجّل في هذي اللعبة. الباقين يدخلون مشاهدين.":"العدد الافتراضي لكل لعبة جديدة، ومدير كل لعبة يقدر يغيّره للعبته.";
+  $("slotMsg").textContent=mode==="server"?"سجّل "+ar(SEATS.length)+" من "+ar(C.slots||6):"";
   $("seatList").innerHTML=mode!=="server"?(G.roster.length?G.roster.map((n,i)=>'<li><span>'+esc(n)+'</span><button data-i="'+i+'">شيله</button></li>').join(""):'<li><span class="small">بدون اتصال: أضف الأسماء من تحت</span></li>'):SEATS.length?SEATS.map(x=>'<li><span>'+esc(x.name)+(x.manual?' <span class="small">(بدون جوال)</span>':'')+'</span><button data-p="'+esc(x.pid)+'">شيله</button></li>').join(""):'<li><span class="small">ما سجّل أحد بعد</span></li>';
   if(mode!=="server")$("seatList").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.roster.splice(+b.dataset.i,1);commit()});
   else $("seatList").querySelectorAll("button").forEach(b=>b.onclick=async()=>{try{await api("kick",{method:"POST",body:{pid:b.dataset.p}});await hostPoll()}catch(e){flash(e.message)}});
@@ -935,7 +938,7 @@ $("newGame").onclick=async()=>{
   if(!armed3){armed3=true;$("newGame").textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{armed3=false;$("newGame").textContent=lbl},3000);return}
   armed3=false;$("newGame").textContent=lbl;
   if(mode==="server"){try{await api("players",{method:"DELETE"})}catch(e){flash("ما انمسح اللاعبين: "+e.message);return}}
-  G=Object.assign(newG(),{slots:C?.slots||8,title:C?.title||DT,sub:C?.sub??DS,rev:G.rev});SEATS=[];LEGACY=[];S.winner=null;
+  G=Object.assign(newG(),{slots:C?.slots||6,title:C?.title||DT,sub:C?.sub??DS,rev:G.rev});SEATS=[];LEGACY=[];S.winner=null;
   await commit();await hostPoll();flash("بدأت لعبة جديدة ✓");
 };
 $("stForm").onsubmit=e=>{e.preventDefault();const t=$("stText").value.trim();if(!t)return;(C.stories=C.stories||[]).push(t);$("stText").value="";saveContent()};
@@ -979,7 +982,7 @@ async function becomeAdmin(){
   render();
 }
 function applySeats(h){
-  SEATS=h.seats||[];LEGACY=h.legacy||[];slots=C?.slots||8;
+  SEATS=h.seats||[];LEGACY=h.legacy||[];slots=C?.slots||6;
   const names=SEATS.map(x=>x.name),devs=SEATS.filter(x=>!x.manual).length,man=SEATS.filter(x=>x.manual).map(x=>x.name);
   const tt=C?.title||DT,ss=C?.sub??DS;
   if(names.join("|")!==G.roster.join("|")||devs!==G.devs||(C&&G.slots!==C.slots)||G.title!==tt||G.sub!==ss){G.roster=names;G.devs=devs;G.manual=man;G.slots=C.slots;G.title=tt;G.sub=ss;commit()}
@@ -1011,7 +1014,7 @@ async function poll(){
     const t0=Date.now();const s=await api("state?pid="+pid);if(!s.game&&s.title)SITE={title:s.title,sub:s.sub};offset=s.now-Math.round((t0+Date.now())/2);
     weak=false;fails=0;
     if(s.game&&(!admin||(!gw&&!busy&&(s.game.rev||0)>=(G.rev||0))))G=Object.assign(newG(),s.game);
-    slots=admin?(C?.slots||8):(G.slots||s.slots||slots);me=s.me?{name:s.me.name}:null;
+    slots=admin?(C?.slots||6):(G.slots||s.slots||slots);me=s.me?{name:s.me.name}:null;
     const sg=s.game||{};S={answered:s.answered||[],tried:s.tried||[],winner:s.winner||null,done:!!s.done,rated:s.rated||[],seats:s.seats||0,qid:sg.quiz?.q?.qid,rid:sg.fast?.q?.rid,tid:sg.talk?.tid};
     const key=(QUIZZES[G.mode]&&G.quiz?.q?.rev?G.quiz.q.qid:"")+(G.mode==="fast"&&G.fast?.q?.done?G.fast.q.rid:"")+(G.talk?.phase==="rate"?G.talk.tid:"");
     if(!admin&&key&&key!==lastBeep){lastBeep=key;beep()}

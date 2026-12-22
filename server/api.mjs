@@ -43,7 +43,7 @@ const num = (v, lo, hi, d) => { const n = Math.round(+v); return Number.isFinite
 // تنظيف قيم إعدادات الغرفة قبل الحفظ
 function cleanCfg(k, v) {
   switch (k) {
-    case "slots": return num(v, 2, MAXSEATS, 8);
+    case "slots": return num(v, 2, MAXSEATS, 6);
     case "dur": return num(v, 10, 600, 60);
     case "rtime": return num(v, 5, 120, 10);
     case "qtime": return num(v, 5, 300, 30);
