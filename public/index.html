@@ -18,16 +18,24 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_SA">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(/assets/fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(/assets/fonts/plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(/assets/fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;font-weight:500;font-display:swap;src:url(/assets/fonts/plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Plex;font-weight:700;font-display:swap;src:url(/assets/fonts/plex-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Plex;font-weight:700;font-display:swap;src:url(/assets/fonts/plex-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Lalezar;font-display:swap;src:url(/assets/fonts/lalezar-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Lalezar;font-display:swap;src:url(/assets/fonts/lalezar-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"KFGQPC Hafs";src:url(/assets/fonts/kfgqpc-hafs.ttf) format("truetype");font-display:swap}
 .qr{font-family:"KFGQPC Hafs",serif;font-size:1.2em;line-height:1.9;font-weight:normal}
 :root{color-scheme:dark;--bg:#1b1320;--bg2:#271b2c;--card:#30223a;--ink:#f6ecdc;--mute:#cdb9a6;--sand:#e8c58a;--ember:#ff6a2e;--ok:#8fd17a;--bad:#ff8a8a;--line:#4a3654}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Reem Kufi",Tajawal,sans-serif;line-height:1.1;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 Plex,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Plex,system-ui,sans-serif;font-weight:700;line-height:1.3;margin:0}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;cursor:pointer;background:var(--card);font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,label.up:focus-within{outline:3px solid var(--sand);outline-offset:2px}
@@ -40,7 +48,7 @@ input[type=text],select{min-height:44px;font-size:16px;background:var(--bg);bord
 header{position:relative;background:linear-gradient(#120c18,#2b1a2c 70%,#3a2330);overflow:hidden}
 header svg{display:block;width:100%;height:clamp(170px,22vw,210px)}
 header .t{position:absolute;inset-inline:0;top:0;padding:clamp(14px,3vw,28px) max(5vw,16px)}
-header h1{font:400 clamp(36px,6.6vw,58px)/1.05 Lalezar,"Reem Kufi",sans-serif;color:var(--sand)}
+header h1{font:400 clamp(36px,6.6vw,58px)/1.15 Lalezar,Plex,sans-serif;color:var(--sand)}
 header .brand{display:flex;align-items:center;gap:clamp(10px,2vw,18px)}header .brand img{width:clamp(58px,10vw,86px);height:auto;flex:none;filter:drop-shadow(0 4px 12px rgba(0,0,0,.35))}
 header p{margin:6px 0 0;color:var(--mute);font-size:16px;max-width:44ch}
 nav{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px max(5vw,16px);border-bottom:1px solid var(--line);align-items:center}
@@ -54,14 +62,14 @@ section[hidden],[hidden]{display:none!important}
 .card{background:var(--bg2);border-radius:18px;padding:18px}
 .card+.card{margin-top:20px}
 .stage{display:grid;gap:14px;justify-items:center;text-align:center}
-.who{font-size:clamp(24px,5vw,34px);font-family:"Reem Kufi",sans-serif;color:var(--sand)}
+.who{font-size:clamp(24px,5vw,32px);font-weight:700;line-height:1.35;color:var(--sand)}
 .pic{width:100%;aspect-ratio:4/3;border-radius:14px;background:#120c18;display:grid;place-items:center;overflow:hidden;padding:18px}
 .pic img{width:100%;height:100%;object-fit:contain}
 .pic .topic{font-size:clamp(22px,4.4vw,32px);font-weight:800;line-height:1.35}
 .hint{color:var(--mute);font-size:16px}
 .timer{position:relative;width:128px;height:128px}
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
-.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-family:"Reem Kufi",sans-serif}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;font-weight:700}
 .timer.end b{color:var(--ember)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row.c{justify-content:center}
@@ -104,12 +112,38 @@ ol{margin:8px 0;padding-inline-start:22px}
 details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px;display:flex;align-items:center}
 .buzz{width:100%;min-height:120px;font-size:30px;border-radius:20px;background:var(--ember);color:#1b0d05}
 .buzz:disabled{background:var(--card);color:var(--mute)}
-.bname{font-size:26px;font-family:"Reem Kufi",sans-serif;color:var(--sand)}
+.bname{font-size:26px;font-weight:700;color:var(--sand)}
 .opts.six{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .rate{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}
 .rate button{min-height:52px;font-size:20px;background:var(--card)}
 .rate button.on{background:var(--sand);color:#2a1a0c}
 .cd{font-size:22px;font-weight:800;color:var(--ember)}
+.stage>.stage{width:100%}
+.stage>.stage>.row{width:100%}
+body.inroom header svg{display:none}
+body.inroom header .t{position:static;padding-block:12px}
+body.inroom header .tag{display:none}
+body.inroom header .brand img{width:clamp(44px,8vw,64px)}
+body.inroom header h1{font-size:clamp(30px,5.4vw,46px)}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.panel-h h3{margin:0}
+#modeBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#modeBtns .chip{padding:6px 4px;font-size:15px;line-height:1.3;min-height:48px}
+#cTalk,#cQuiz,#cFast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cTalk button,#cQuiz button,#cFast button{width:100%}
+#qGo,#fGo{grid-column:1/-1}
+.cat:empty{display:none}
+.grid>.card+.card{margin-top:0}
+.how{width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-inline-start:4px solid var(--sand);border-radius:12px;padding:10px 14px;margin:0;font-size:15px;line-height:1.75;color:var(--ink)}
+.how b{color:var(--sand)}
+details.guide{width:100%;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:2px 14px}
+details.guide[open]{padding-bottom:12px}
+ol.steps{list-style:none;margin:4px 0 0;padding:0;counter-reset:s;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.7}
+ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;border-radius:50%;background:var(--sand);color:#2a1a0c;font-weight:700;display:grid;place-items:center;font-size:14px;margin-top:1px}
+.land-steps{width:100%;text-align:start;margin-top:22px}
+.land-steps h3{margin-top:0}
+.card h2+.small{margin-top:-4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -125,7 +159,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <g transform="translate(520 168)"><ellipse cx="0" cy="22" rx="60" ry="10" fill="#ff6a2e" opacity=".25"/><path d="M-18 22 Q-14 -6 0 -26 Q6 -6 18 22Z" fill="#ff6a2e"/><path d="M-8 22 Q-6 2 2 -10 Q8 6 8 22Z" fill="#ffd27a"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#3a2418" transform="rotate(8)"/><rect x="-26" y="20" width="52" height="6" rx="3" fill="#4a2e1e" transform="rotate(-8)"/></g>
 <path d="M0 205 Q300 185 700 205 T1200 200 V220 H0Z" fill="#1b1320"/>
 </svg>
-<div class="t"><div class="brand"><img src="/assets/mark.svg" alt="" width="86" height="86"><h1 id="hTitle">ملح اللمّة</h1></div><p><b style="color:var(--ink)" id="hSub">منافسة ووناسة في جمعاتكم وطلعاتكم</b><br>أسئلة وسوالف وقيم، للأهل والربع.</p></div>
+<div class="t"><div class="brand"><img src="/assets/mark.svg" alt="" width="86" height="86"><h1 id="hTitle">ملح اللمّة</h1></div><p><b style="color:var(--ink)" id="hSub">منافسة ووناسة في جمعاتكم وطلعاتكم</b><span class="tag"><br>أسئلة وسوالف وقيم، للأهل والربع.</span></p></div>
 </header>
 
 <nav role="tablist">
@@ -136,10 +170,11 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 
 <section id="play" class="band"><div class="wrap grid">
 <div class="card stage" id="stage">
+<p class="how" id="howTo" hidden></p>
 
 <div id="sIdle" class="stage">
 <div class="who" id="idleTitle">حيّاكم الله</div>
-<p class="hint" id="idleMsg">انتظروا المضيف يبدأ الفقرة.</p>
+<p class="hint" id="idleMsg">انتظروا المدير يبدأ الفقرة.</p>
 <div id="landing" hidden style="width:100%;max-width:460px">
 <p class="online" id="onlineNow" hidden></p>
 <button class="pri" id="newRoom" style="width:100%;min-height:58px;font-size:20px">ابدأ لعبة جديدة وأنت المدير</button>
@@ -148,6 +183,16 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <form class="row" id="codeForm"><input type="text" id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="رمز اللعبة" style="flex:1;text-transform:uppercase;text-align:center;letter-spacing:3px"><button class="sec">ادخل</button></form>
 <p class="small" id="landMsg"></p>
 <div id="myRooms"></div>
+<div class="land-steps">
+<h3>كيف تلعبون؟</h3>
+<ol class="steps">
+<li><span>واحد منكم يضغط <b>«ابدأ لعبة جديدة»</b> ويصير هو مدير اللعبة.</span></li>
+<li><span>المدير يرسل رابط اللعبة للربع، وكل واحد يفتحه من جواله ويسجّل اسمه.</span></li>
+<li><span>المدير يختار الفقرة ويضغط «ابدأ»، والأسئلة والمواضيع تطلع للكل على جوالاتهم.</span></li>
+<li><span>النقاط تنحسب تلقائي وتطلع للكل أول بأول، والأعلى نقاط هو الفايز.</span></li>
+</ol>
+<p class="small" style="margin-top:12px">الفقرات: اسحب وسولف، المسابقة، أسرع إجابة، أكمل الآية، قصة وعبرة، وش تسوي لو؟، كلمة طيبة، حكمة ومعنى.</p>
+</div>
 </div>
 </div>
 
@@ -181,6 +226,18 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 
 <div class="ctrl" id="hostCtrl" hidden>
+<div class="panel-h"><h3>لوحة مدير اللعبة</h3><span class="small">تظهر لك بس</span></div>
+<details class="guide" id="hostGuide"><summary>كيف تدير اللعبة؟</summary>
+<ol class="steps">
+<li><span>أرسل رابط اللعبة لربعك: <button type="button" class="sec" id="gShare" style="min-height:36px;padding:4px 12px">شارك الرابط</button></span></li>
+<li><span>انتظرهم يسجّلون أسماءهم، وتشوفهم تحت في «النقاط». واللي ما معه جوال، أضفه من تبويب «الإدارة».</span></li>
+<li><span>اختر فقرة من الأزرار تحت، وتطلع لك طريقتها، ثم اضغط «ابدأ».</span></li>
+<li><span>النقاط تنحسب تلقائي. وفي الأسئلة تقدر تعطي ١٠ نقاط يدوي للي جاوب بصوته، ولو غلطت اضغط «تراجع عن آخر نقاط».</span></li>
+<li><span>من تبويب «الإدارة» تغيّر عدد اللاعبين، ووقت الأسئلة وعددها وصعوبتها وفئاتها.</span></li>
+<li><span>خلّ جوالك مفتوح على هذي الصفحة طول اللعب، لأنه هو اللي يدير اللعبة. وفي الأخير احفظ النتائج كصورة من «الإدارة».</span></li>
+</ol>
+</details>
+<h3 style="margin:4px 0 0">اختر الفقرة</h3>
 <div class="row" id="modeBtns">
 <button class="chip" data-m="talk" aria-pressed="false">اسحب وسولف</button>
 <button class="chip" data-m="quiz" aria-pressed="false">المسابقة</button>
@@ -192,6 +249,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 <button class="chip" data-m="wisdom" aria-pressed="false">حكمة ومعنى</button>
 <button class="chip" data-m="idle" aria-pressed="false">استراحة</button>
 </div>
+<p class="how" id="modeHelp" hidden></p>
 <div id="cTalk" class="row" hidden>
 <button class="sec" id="tNext">اسحب للي بعده</button>
 <button class="pri" id="tStart">ابدأ</button>
@@ -217,9 +275,9 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 
 <div class="ctrl" id="joinBox" hidden>
 <div id="joinForm">
-<h3 style="margin:0 0 8px">سجّل اسمك عشان تلعب</h3>
+<h3 style="margin:0 0 8px" id="jTitle">سجّل اسمك عشان تلعب</h3>
 <form class="row" id="jForm"><input type="text" id="jName" maxlength="30" placeholder="اكتب اسمك" style="flex:1"><button class="pri">سجّل</button></form>
-<p class="small">اسمك ينقفل على جوالك، وما يقدر أحد ثاني ياخذه. إذا ما أنت من اللاعبين، لا تسجّل وتابع كمشاهد.</p>
+<p class="small" id="jNote">اسمك ينقفل على جوالك، وما يقدر أحد ثاني ياخذه. إذا ما أنت من اللاعبين، لا تسجّل وتابع كمشاهد.</p>
 </div>
 <p class="note" id="joinMsg"></p>
 </div>
@@ -235,7 +293,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 
 <section id="admin" class="band" hidden>
 <div class="wrap card" id="pinCard" style="margin-bottom:20px" hidden>
-<h2>دخول المضيف</h2>
+<h2>دخول مدير التطبيق</h2>
 <p class="small">هذي لمدير التطبيق: اكتب رمز ADMIN_PIN اللي في إعدادات Netlify. إذا تبي تدير لعبة مع ربعك، ارجع للعب واضغط «ابدأ لعبة جديدة».</p>
 <form class="row" id="pinForm"><input type="password" id="pin" autocomplete="off" placeholder="الرمز السري" style="flex:1"><button class="pri">دخول</button></form>
 <p class="small" id="pinMsg"></p>
@@ -268,6 +326,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 <div class="card room">
 <h2>اللاعبين</h2>
+<p class="small">تابع مين سجّل، وأضف اللي ما معه جوال، واحفظ النتائج في نهاية الجلسة.</p>
 <div class="row"><button class="sec" id="shotBtn">📸 احفظ النتائج كصورة</button><button class="pri" id="newGame">بدء لعبة جديدة</button></div>
 <p class="small">احفظ صورة النتائج قبل ما تبدأ لعبة جديدة، لأن «بدء لعبة جديدة» يمسح كل اللاعبين والنقاط ويفتح التسجيل من جديد. الأسئلة والمواضيع والصور والإعدادات تبقى مثل ما هي.</p>
 <h3>عدد اللاعبين</h3>
@@ -280,6 +339,7 @@ details summary{cursor:pointer;color:var(--sand);font-weight:700;min-height:44px
 </div>
 <div class="card room">
 <h2>إعدادات الفقرات</h2>
+<p class="small">أي اختيار هنا ينحفظ على طول، ويمشي على لعبتك من الفقرة الجاية.</p>
 <h3>اسحب وسولف: مدة الكلام</h3>
 <div class="row" id="sDur"><button class="chip" data-v="30">٣٠ ثانية</button><button class="chip" data-v="60">دقيقة</button><button class="chip" data-v="90">دقيقة ونص</button></div>
 <h3>اسحب وسولف: وقت التقييم</h3>
@@ -397,6 +457,16 @@ const left=end=>Math.max(0,Math.ceil((end-now())/1000));
 const Q=()=>C?.questions||[];
 const VC="أكمل الآية";
 const cats=()=>[...new Set(Q().map(q=>q[0]))].filter(c=>c!==VC);
+const HOW={
+ idle:["اختر فقرة من الأزرار تحت عشان تبدأ. والجوالات تنتظر لين تختار.","خلّ هذي الصفحة مفتوحة. أول ما يبدأ المدير فقرة، تطلع لك هنا على طول."],
+ talk:["اضغط <b>«اسحب للي بعده»</b> يطلع اسم لاعب مع صورة أو موضوع، ثم <b>«ابدأ»</b> يبدأ وقت الكلام. بعد الوقت، الباقين يقيّمونه من ١٠، ومتوسط تقييمهم ينضاف لنقاطه.","إذا طلع اسمك، تكلّم عن الصورة أو الموضوع لين يخلص الوقت، أو اضغط «انتهيت». وإذا تكلّم غيرك، قيّمه من ٠ إلى ١٠ بعد ما يخلص."],
+ story:["مثل «اسحب وسولف»: يطلع للاعب قصة، يرويها ويقول وش العبرة منها، والباقين يقيّمونه من ١٠.","إذا طلع اسمك، ارو القصة وقل وش العبرة منها. وإذا تكلّم غيرك، قيّمه من ٠ إلى ١٠."],
+ wisdom:["يطلع للاعب حكمة أو مثل أو حديث، يشرح معناه ووش نستفيد منه، والباقين يقيّمونه من ١٠.","إذا طلع اسمك، اشرح معنى الحكمة ووش نستفيد منها. وإذا تكلّم غيرك، قيّمه من ٠ إلى ١٠."],
+ kind:["يطلع لكل لاعب اسم واحد من الربع، ويقول فيه كلمة طيبة. هذي الفقرة بدون تقييم وبدون نقاط.","إذا طلع اسمك، قل كلمة طيبة في الشخص اللي طلع لك."],
+ quiz:["اضغط <b>«ابدأ المسابقة»</b>. كل سؤال يطلع للكل على جوالاتهم وله وقت، واللي يجاوب صح ياخذ ١٠ نقاط. الجواب ينكشف إذا خلص الوقت أو جاوب الكل، وبعدها ينتقل للسؤال اللي بعده تلقائي.","اختر الجواب قبل ما يخلص الوقت. لك محاولة وحدة بس، والجواب الصح بـ١٠ نقاط."],
+ verse:["مثل المسابقة، بس يطلع مطلع آية ويختارون تكملتها الصحيحة. الصح بـ١٠ نقاط.","اختر تكملة الآية الصحيحة قبل ما يخلص الوقت. الصح بـ١٠ نقاط."],
+ fast:["اضغط <b>«ابدأ أسرع إجابة»</b>. أول واحد يجاوب صح ياخذ ١٠ نقاط وينتهي السؤال، واللي يغلط ينقفل عليه السؤال.","أسرع واحد يجاوب صح ياخذ ١٠ نقاط. وإذا غلطت ينقفل عليك السؤال، فلا تستعجل زيادة."],
+ poll:["يطلع موقف وخيارات، وكل واحد يختار وش بيسوي. بعدها اضغط <b>«اعرض النتيجة»</b> وتناقشوا. هذي الفقرة بدون نقاط.","اختر وش بتسوي لو صار لك الموقف. بعد ما يصوّت الكل تطلع آراءكم وتتناقشون."]};
 const TALKS={talk:"اسحب وسولف",story:"قصة وعبرة",wisdom:"حكمة ومعنى",kind:"كلمة طيبة"},QUIZZES={quiz:"المسابقة",verse:"أكمل الآية",poll:"وش تسوي لو؟"};
 const stageOf=m=>TALKS[m]?"talk":QUIZZES[m]?"quiz":m;
 function activeCats(){const c=cats();const a=(C?.cats||[]).filter(x=>c.includes(x));return a.length?a:c}
@@ -477,7 +547,7 @@ function applyStamp(st){if(!st)return;
 function addPts(n,p){G.scores[n]=r1((G.scores[n]||0)+p);G.hist.push([n,p])}
 
 /* ---------- العرض ---------- */
-function setTab(t){tab=t;["play","admin"].forEach(id=>{$(id).hidden=id!==t;$("tab-"+id).setAttribute("aria-selected",id===t)})}
+function setTab(t){if(tab!==t)scrollTo(0,0);tab=t;["play","admin"].forEach(id=>{$(id).hidden=id!==t;$("tab-"+id).setAttribute("aria-selected",id===t)})}
 $("tab-play").onclick=()=>setTab("play");$("tab-admin").onclick=()=>{setTab("admin");loadStats()};
 const imgSrc=id=>localImgs[id]||(mode==="server"?"/api/img/"+encodeURIComponent(id):"");
 const isPlayer=()=>mode==="server"&&!!me;
@@ -495,10 +565,16 @@ function render(){
   document.querySelectorAll("#adminBody .own").forEach(e=>e.hidden=role!=="admin");
   ["Idle","Talk","Quiz","Fast"].forEach(k=>$("s"+k).hidden=stageOf(G.mode)!==k.toLowerCase());
   $("idleTitle").textContent=lost?"اللعبة مو موجودة":land?"حيّاكم الله":"حيّاكم الله";
-  $("idleMsg").textContent=lost?"تأكد من الرمز، أو ابدأ لعبة جديدة.":land?"ابدأ لعبة جديدة، أو ادخل برمز لعبة ربعك.":admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":"انتظروا المضيف يبدأ الفقرة.";
+  $("idleMsg").textContent=lost?"تأكد من الرمز، أو ابدأ لعبة جديدة.":land?"ابدأ لعبة جديدة، أو ادخل برمز لعبة ربعك.":admin?"اختر الفقرة من تحت وابدأ.":mode==="local"?"هذا الرابط ما وصل للسيرفر. انتظر لين يرجع الاتصال وتتحدث الصفحة بنفسها.":me?"حيّاك يا "+me.name+"! انتظر المدير يبدأ الفقرة.":"انتظروا المدير يبدأ الفقرة.";
+  document.body.classList.toggle("inroom",!!ROOM&&!lost);
+  const hw=HOW[G.mode]||HOW.idle,host=admin&&!(mode==="server"&&(!ROOM||lost));
+  $("howTo").hidden=land||host||lost;if(!$("howTo").hidden)$("howTo").innerHTML="<b>طريقة اللعب:</b> "+(isPlayer()||mode!=="server"?hw[1]:(G.roster.length>=slots||S.seats>=slots?"أنت تتفرج على اللعبة. ":"سجّل اسمك تحت عشان تلعب. ")+hw[1]);
+  $("modeHelp").hidden=!host;if(host)$("modeHelp").innerHTML=hw[0];
+  if(host&&!guideInit){guideInit=true;$("hostGuide").open=!G.roster.length}
   renderTitle();renderTalk();renderQuiz();renderFast();renderHost();renderJoin();renderScore();
   if(admin)renderAdmin();
 }
+let guideInit=false;
 const DT="ملح اللمّة",DS="منافسة ووناسة في جمعاتكم وطلعاتكم";
 function renderTitle(){
   const t=G.title||C?.title||SITE.title||DT,sb=G.sub??C?.sub??SITE.sub??DS;
@@ -565,7 +641,7 @@ function renderTalk(){
   const canRate=t&&!noRate&&t.phase==="rate"&&((isPlayer()&&!mine)||(admin&&mode==="local"));
   $("tRate").hidden=!canRate;
   if(canRate){const v=myR[t.tid];$("tRate").innerHTML=Array.from({length:11},(_,i)=>'<button data-v="'+i+'" class="'+(v===i?"on":"")+'">'+ar(i)+'</button>').join("");$("tRate").querySelectorAll("button").forEach(b=>b.onclick=()=>rate(+b.dataset.v))}
-  $("tPhase").textContent=!t?"":t.phase==="ready"?"جاهز، ننتظر المضيف يبدأ":t.phase==="talk"?(mine?"تكلّم! وإذا خلصت اضغط «انتهيت»":"يتكلم الحين"):t.phase==="rate"?(mine?"الشباب يقيّمونك...":canRate?"قيّم من ١٠ "+(myR[t.tid]!=null?"· قيّمت "+ar(myR[t.tid]):""):"وقت التقييم")+(mode==="server"?" · قيّم "+ar(S.rated.length):""):"";
+  $("tPhase").textContent=!t?"":t.phase==="ready"?"جاهز، ننتظر المدير يبدأ":t.phase==="talk"?(mine?"تكلّم! وإذا خلصت اضغط «انتهيت»":"يتكلم الحين"):t.phase==="rate"?(mine?"الشباب يقيّمونك...":canRate?"قيّم من ١٠ "+(myR[t.tid]!=null?"· قيّمت "+ar(myR[t.tid]):""):"وقت التقييم")+(mode==="server"?" · قيّم "+ar(S.rated.length):""):"";
   $("tRes").textContent=t&&t.phase==="done"?(noRate?"جزاك الله خير 🌷":t.n?"متوسط التقييم "+ar(t.avg)+" من ١٠ ← +"+ar(t.avg)+" لـ"+t.name+" ("+ar(t.n)+" تقييم)":"ما أحد قيّم"):"";
   tickTalk();
 }
@@ -583,7 +659,7 @@ function showRef(id,r){const e=$(id);e.hidden=!r;e.innerHTML=r?"📖 المرج�
 function renderQuiz(){
   const kind=QUIZZES[G.mode]?G.mode:"quiz",R=G.quiz&&(G.quiz.kind||"quiz")===kind?G.quiz:null,q=R?.q;
   $("qNo").textContent=R?(kind==="poll"?"موقف ":"سؤال ")+ar(R.n)+" من "+ar(R.total):"";
-  if(!q){$("qCat").textContent=QUIZZES[kind];$("qText").textContent=R&&!R.active?"انتهت الفقرة 🎉":admin?"اضغط «ابدأ»":"انتظروا المضيف يبدأ...";$("qOpts").innerHTML="";$("qWin").textContent=R&&!R.active?endLine():"";showRef("qRef","");$("qTime").textContent="";$("qCount").textContent="";return}
+  if(!q){$("qCat").textContent=QUIZZES[kind];$("qText").textContent=R&&!R.active?"انتهت الفقرة 🎉":admin?"اضغط «ابدأ»":"انتظروا المدير يبدأ...";$("qOpts").innerHTML="";$("qWin").textContent=R&&!R.active?endLine():"";showRef("qRef","");$("qTime").textContent="";$("qCount").textContent="";return}
   $("qCat").textContent=q.c;$("qText").innerHTML=qhtml(q.q);
   const mi=myQ[q.qid];const can=isPlayer()&&!q.rev&&mi==null&&now()<q.end;
   const tot=q.counts?q.counts.reduce((a,b)=>a+b,0):0;
@@ -641,6 +717,8 @@ function renderJoin(){
   const show=mode==="server"&&!!ROOM&&!lost;$("joinBox").hidden=!show;if(!show)return;
   const full=G.roster.length>=slots||S.seats>=slots;
   $("joinForm").hidden=!!me||full;
+  $("jTitle").textContent=admin?"تبي تلعب معهم؟ سجّل اسمك":"سجّل اسمك عشان تلعب";
+  $("jNote").textContent=admin?"إذا بتدير اللعبة بس، لا تسجّل. وإذا سجّلت، تجاوب مثل الباقين من نفس الجوال.":"اسمك ينقفل على جوالك، وما يقدر أحد ثاني ياخذه. إذا ما أنت من اللاعبين، لا تسجّل وتابع كمشاهد.";
   $("joinMsg").textContent=me?"أنت «"+me.name+"» واسمك مقفول على هذا الجوال.":full?"اكتمل عدد اللاعبين. أنت تتفرج على اللعبة والنتائج تتحدث قدامك أول بأول.":"باقي "+ar(Math.max(0,slots-S.seats))+" أماكن للاعبين.";
 }
 
@@ -648,7 +726,7 @@ function renderJoin(){
 $("modeBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;
   if(TALKS[m]&&G.talk&&(G.talk.deck||"talk")!==m&&G.talk.phase!=="talk"&&G.talk.phase!=="rate")G.talk={no:G.talk.no,deck:m,phase:"none"};
   if(QUIZZES[m]&&G.quiz&&(G.quiz.kind||"quiz")!==m&&!(G.quiz.active&&G.quiz.q&&!G.quiz.q.rev))G.quiz=null;
-  G.mode=m;commit()});
+  G.mode=m;if(m!=="idle")$("hostGuide").open=false;commit()});
 
 // اسحب وسولف: الدور يمشي بالترتيب على الكل، فكل واحد ياخذ نفس عدد الأدوار
 function drawItem(deck,name){
@@ -911,6 +989,7 @@ $("newRoom").onclick=async()=>{$("newRoom").disabled=true;$("landMsg").textConte
 $("codeForm").onsubmit=e=>{e.preventDefault();const c=$("codeIn").value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$("landMsg").textContent="رمز اللعبة ٥ حروف وأرقام";return}location.href="?g="+c};
 const roomLink=()=>location.origin+location.pathname+"?g="+ROOM;
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(roomLink());flash("انسخ الرابط ✓")}catch(e){flash("ما قدرت أنسخ، انسخه من تحت")}};
+$("gShare").onclick=()=>$("shareBtn").click();
 $("shareBtn").onclick=async()=>{const t=$("hTitle").textContent;if(navigator.share){try{await navigator.share({title:t,text:"تعال العب معنا في «"+t+"». رمز اللعبة: "+ROOM,url:roomLink()});return}catch(e){if(e.name==="AbortError")return}}$("copyBtn").click()};
 let ONLINE=null;
 function renderOnline(){const e=$("onlineNow");e.hidden=ONLINE==null;if(ONLINE!=null)e.textContent="متصلين الآن: "+ar(ONLINE)}
