@@ -232,7 +232,7 @@ ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;borde
 <li><span>أرسل رابط اللعبة لربعك: <button type="button" class="sec" id="gShare" style="min-height:36px;padding:4px 12px">شارك الرابط</button></span></li>
 <li><span>انتظرهم يسجّلون أسماءهم، وتشوفهم تحت في «النقاط». واللي ما معه جوال، أضفه من تبويب «الإدارة».</span></li>
 <li><span>اختر فقرة من الأزرار تحت، وتطلع لك طريقتها، ثم اضغط «ابدأ».</span></li>
-<li><span>النقاط تنحسب تلقائي. وفي الأسئلة تقدر تعطي ١٠ نقاط يدوي للي جاوب بصوته، ولو غلطت اضغط «تراجع عن آخر نقاط».</span></li>
+<li><span>النقاط تنحسب تلقائي. ولو تبي تعطي أحد نقاط يدوي، مثلاً جاوب بصوته، تلقاها في تبويب «الإدارة».</span></li>
 <li><span>من تبويب «الإدارة» تغيّر عدد اللاعبين، ووقت الأسئلة وعددها وصعوبتها وفئاتها.</span></li>
 <li><span>خلّ جوالك مفتوح على هذي الصفحة طول اللعب، لأنه هو اللي يدير اللعبة. وفي الأخير احفظ النتائج كصورة من «الإدارة».</span></li>
 </ol>
@@ -267,10 +267,6 @@ ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;borde
 <button id="fReveal">اكشف الآن</button>
 <button id="fEnd">أوقف الفقرة</button>
 </div>
-<div id="cManual" hidden>
-<p class="small" style="margin:6px 0" id="manualLbl">١٠ نقاط يدوية للي جاوب بصوته:</p>
-<div class="row" id="manual"></div>
-</div>
 </div>
 
 <div class="ctrl" id="joinBox" hidden>
@@ -287,7 +283,6 @@ ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;borde
 <h2>النقاط</h2>
 <ul class="score" id="score"></ul>
 <p class="small" id="watchers"></p>
-<div class="row" id="scoreCtrl" style="margin-top:12px" hidden><button id="undo">تراجع عن آخر نقاط</button><button id="reset">صفّر النقاط</button></div>
 </div>
 </div></section>
 
@@ -328,6 +323,12 @@ ol.steps li::before{content:counter(s,arabic-indic);width:28px;height:28px;borde
 <h2>عدد اللاعبين</h2>
 <p class="small" id="slotHelp"></p>
 <div class="row"><select id="slots" style="max-width:140px"></select><span class="small" id="slotMsg"></span></div>
+</div>
+<div class="card room" id="ptsCard">
+<h2>النقاط اليدوية</h2>
+<p class="small">اضغط اسم اللاعب عشان تعطيه ١٠ نقاط، مثلاً إذا جاوب بصوته. ولو غلطت اضغط «تراجع عن آخر نقاط».</p>
+<div class="row" id="manual"></div>
+<div class="row" style="margin-top:12px"><button id="undo">تراجع عن آخر نقاط</button><button id="reset">صفّر النقاط</button></div>
 </div>
 <div class="card room">
 <h2>اللاعبين</h2>
@@ -548,7 +549,7 @@ async function commit(){
 // السيرفر يرجع أوقات النهاية اللي ختمها بساعته، ونعتمدها إذا كانت لنفس السؤال أو الدور
 function applyStamp(st){if(!st)return;
   if(st.q&&G.quiz?.q?.qid===st.q.qid&&st.q.end)G.quiz.q.end=st.q.end;
-  if(st.f&&G.fast?.q?.rid===st.f.rid&&st.f.end)G.fast.q.end=st.f.end;
+  if(st.f&&G.fast?.q?.rid===st.f.rid&&st.f.end){G.fast.q.end=st.f.end;if(st.f.go)G.fast.q.go=st.f.go}
   if(st.t&&G.talk?.tid===st.t.tid){if(st.t.end)G.talk.end=st.t.end;if(st.t.rateEnd)G.talk.rateEnd=st.t.rateEnd}}
 function addPts(n,p){G.scores[n]=r1((G.scores[n]||0)+p);G.hist.push([n,p])}
 
@@ -677,16 +678,20 @@ function renderQuiz(){
   $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح (+١٠): "+q.win.join("، "):"ما أحد جاوب صح")+(R.active&&R.n<R.total?" · السؤال اللي بعده بعد شوي":!R.active||R.n>=R.total?" · "+endLine():""):(mi!=null?"وصل جوابك":"");
   tickQ();
 }
-function tickQ(){const q=G.quiz?.q;$("qTime").textContent=q&&!q.rev?"⏱ "+ar(left(q.end)):"";const f=G.fast?.q;$("fTime").textContent=f&&!f.done?"⏱ "+ar(left(f.end)):""}
+function tickQ(){const q=G.quiz?.q;$("qTime").textContent=q&&!q.rev?"⏱ "+ar(left(q.end)):"";const f=G.fast?.q;$("fTime").textContent=f&&!f.done&&!(f.go&&now()<f.go)?"⏱ "+ar(left(f.end)):"";if(f&&(fWait===f.rid||(f.go&&now()<f.go)))renderFast()}
 function endLine(){const r=Object.entries(G.scores).sort((a,b)=>b[1]-a[1]);return r.length?"المتصدر: "+r[0][0]+" ("+ar(r[0][1])+")":""}
 
 /* أسرع إجابة */
+let fWait=null;
 function renderFast(){
   const R=G.fast,f=R?.q;
   $("fNo").textContent=R?"سؤال "+ar(R.n)+" من "+ar(R.total):"";
   if(!f){$("fCat").textContent="";$("fText").textContent=R&&!R.active?"انتهت أسرع إجابة 🎉":admin?"اضغط «ابدأ أسرع إجابة»":"انتظروا السؤال...";$("fOpts").innerHTML="";$("fMsg").textContent=R&&!R.active?endLine():"";showRef("fRef","");return}
+  // عدّ تنازلي: السؤال مخفي عن الكل (والمدير معهم) لين يبدأ بنفس اللحظة
+  if(f.go&&now()<f.go){$("fCat").textContent="";$("fText").innerHTML='<span class="cd">استعدوا… '+ar(Math.ceil((f.go-now())/1000))+'</span>';$("fOpts").innerHTML="";$("fMsg").textContent="";showRef("fRef","");fWait=f.rid;return}
+  fWait=null;
   $("fCat").textContent=f.c;$("fText").innerHTML=qhtml(f.q);
-  const mi=myF[f.rid];const can=isPlayer()&&!f.done&&mi==null&&now()<f.end&&!(S.winner&&S.rid===f.rid);
+  const mi=myF[f.rid];const can=isPlayer()&&!f.done&&mi==null&&now()<f.end&&!(f.go&&now()<f.go)&&!(S.winner&&S.rid===f.rid);
   $("fOpts").className="opts six";
   $("fOpts").innerHTML=f.opts.map((o,i)=>{let c="";if(f.done)c=o===f.a?"right":"wrong";if(mi&&mi.i===i)c+=" mine";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+qhtml(o,f.c===VC)+'</button>'}).join("");
   $("fOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>fastAns(+b.dataset.i));
@@ -702,7 +707,7 @@ function renderFast(){
 /* المضيف */
 function renderHost(){
   const host=admin&&!(mode==="server"&&(!ROOM||lost));
-  $("hostCtrl").hidden=!host;$("scoreCtrl").hidden=!host;
+  $("hostCtrl").hidden=!host;
   if(!host)return;
   $("modeBtns").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===G.mode));
   $("cTalk").hidden=!TALKS[G.mode];$("cQuiz").hidden=!QUIZZES[G.mode];$("cFast").hidden=G.mode!=="fast";
@@ -713,9 +718,7 @@ function renderHost(){
   $("qGo").hidden=!!qa;$("qGo").textContent="ابدأ "+(QUIZZES[G.mode]||"المسابقة")+" ("+ar(C?.qcount||10)+(G.mode==="poll"?" مواقف)":" أسئلة)");$("qReveal").hidden=$("qEnd").hidden=!qa;$("qReveal").disabled=!R?.q||R.q.rev;
   $("qReveal").textContent=G.mode==="poll"?"اعرض النتيجة":"اكشف الآن";$("qNext").hidden=!(qa&&R.q?.poll&&R.q.rev);
   $("fGo").hidden=!!fa;$("fGo").textContent="ابدأ أسرع إجابة ("+ar(C?.fcount||10)+" أسئلة)";$("fReveal").hidden=$("fEnd").hidden=!fa;$("fReveal").disabled=!G.fast?.q||G.fast.q.done;
-  const show=((G.mode==="quiz"||G.mode==="verse")&&G.quiz?.q&&!G.quiz.q.poll)||(G.mode==="fast"&&G.fast?.q);
-  $("cManual").hidden=!show;
-  if(show){$("manual").innerHTML=G.roster.map(n=>'<button class="chip" data-n="'+esc(n)+'">'+esc(n)+'</button>').join("");$("manual").querySelectorAll("button").forEach(b=>b.onclick=()=>{addPts(b.dataset.n,10);commit()})}
+  {$("manual").innerHTML=G.roster.length?G.roster.map(n=>'<button class="chip" data-n="'+esc(n)+'">'+esc(n)+'</button>').join(""):'<span class="small">ما سجّل أحد للحين.</span>';$("manual").querySelectorAll("button").forEach(b=>b.onclick=()=>{addPts(b.dataset.n,10);commit()})}
 }
 
 /* التسجيل */
@@ -820,7 +823,7 @@ async function fastQ(){
   const R=G.fast,k=nextK();if(k==null){R.active=false;R.q=null;return}
   const q=Q()[k];R.n++;
   const opts=shuffle([q[2],...shuffle(q[3]||[]).slice(0,5)]);
-  const f={rid:rid(),k,c:q[0],q:q[1],opts,secs:+C.qtime||30,end:now()+(+C.qtime||30)*1000,done:false,a:null,winner:null};
+  const f={rid:rid(),k,c:q[0],q:q[1],opts,secs:+C.qtime||30,go:now()+3000,end:now()+3000+(+C.qtime||30)*1000,done:false,a:null,winner:null};
   if(mode==="server"){try{await api("secret",{method:"PUT",body:{rid:f.rid,i:opts.indexOf(q[2])}})}catch(e){flash("ما قدرت أجهز السؤال");R.n--;return}}
   R.q=f;
 }

@@ -71,11 +71,13 @@ try {
   // أسرع إجابة: خالد يجاوب صح أول
   await H.click('#modeBtns [data-m="fast"]');
   await H.click("#fGo");
+  await H.waitForFunction(() => document.querySelector("#fText").textContent.includes("استعدوا"), null, { timeout: 5000 });
+  assert.equal(await H.locator("#fOpts button").count(), 0, "المدير ما يشوف الخيارات قبل الكل");
   await B.waitForSelector("#fOpts button:not([disabled])");
   const fq = await B.textContent("#fText");
   await B.locator("#fOpts button", { hasText: answerOf(fq) }).first().click();
   await A.waitForFunction(() => document.querySelector("#fMsg").textContent.includes("خالد"), null, { timeout: 8000 });
-  step("أسرع إجابة: خالد الأسرع وطلع اسمه عند الكل");
+  step("أسرع إجابة: عد تنازلي للكل، وخالد الأسرع وطلع اسمه عند الكل");
   await H.click("#fEnd");
 
   // اسحب وسولف: المتكلم يضغط انتهيت، والثاني يقيّم

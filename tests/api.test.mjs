@@ -115,6 +115,17 @@ test("أسرع إجابة: الجواب الصح سرّي، وأول صح بس �
   assert.equal((await call("state", { room: code })).data.winner.name, "ب");
 });
 
+test("أسرع إجابة: السؤال يبدأ للكل بعد العد التنازلي، وما أحد يجاوب قبله", async () => {
+  const { code, key } = await newRoom();
+  await join(code, "a", "أ");
+  await call("secret", { method: "PUT", room: code, key, body: { rid: "f2", i: 0 } });
+  await put(code, key, { mode: "fast", fast: { q: { rid: "f2", secs: 30, done: false } } });
+  const q = (await call("state", { room: code })).data.game.fast.q;
+  assert.ok(q.go > Date.now() + 1000, "وقت البداية بعد العد التنازلي");
+  assert.equal(q.end, q.go + 30e3, "الوقت يبدأ من بعد العد");
+  assert.equal((await call("fast", { method: "POST", room: code, body: { pid: "a", rid: "f2", i: 0 } })).status, 409, "ما يجاوب قبل البداية");
+});
+
 test("التقييم: المتكلم بس يقول انتهيت، وما يقيّم نفسه", async () => {
   const { code, key } = await newRoom();
   await join(code, "a", "أحمد");

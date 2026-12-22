@@ -19,6 +19,8 @@ const okRoom = (r) => /^[A-HJ-NP-Z2-9]{5}$/.test(String(r || ""));
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const randStr = (n, a = ALPHA) => { const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => a[x % a.length]).join(""); };
 const GRACE = 1500;
+// أسرع إجابة: السؤال يطلع للكل بنفس اللحظة بعد عدّ تنازلي، عشان جوال المدير ما يسبق
+const LEAD = 3000;
 // الإحصائيات: اليوم بتوقيت السعودية، والمتصل الآن اللي أرسل نبضة آخر دقيقتين
 const dayOf = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
 const mark = (s, key) => s.setJSON(key, 1, { onlyIfNew: true }).catch(() => {});
@@ -74,11 +76,15 @@ function stamp(g, old, now) {
   const q = g.quiz?.q, oq = old?.quiz?.q;
   if (q?.qid && q.secs != null) q.end = oq?.qid === q.qid && oq.end ? oq.end : now + num(q.secs, 5, 300, 30) * 1000;
   const f = g.fast?.q, of = old?.fast?.q;
-  if (f?.rid && f.secs != null) f.end = of?.rid === f.rid && of.end ? of.end : now + num(f.secs, 5, 300, 30) * 1000;
+  if (f?.rid && f.secs != null) {
+    const keep = of?.rid === f.rid && of.end;
+    f.go = keep ? of.go || 0 : now + LEAD;
+    f.end = keep ? of.end : f.go + num(f.secs, 5, 300, 30) * 1000;
+  }
   const t = g.talk, ot = old?.talk, same = !!t?.tid && ot?.tid === t.tid;
   if (t?.tid && t.phase === "talk") t.end = same && ot.phase === "talk" && ot.end ? ot.end : now + num(t.dur, 10, 600, 60) * 1000;
   if (t?.tid && t.phase === "rate") t.rateEnd = same && ot.phase === "rate" && ot.rateEnd ? ot.rateEnd : now + num(t.rtime, 5, 120, 10) * 1000;
-  return { q: q && { qid: q.qid, end: q.end }, f: f && { rid: f.rid, end: f.end }, t: t && { tid: t.tid, end: t.end, rateEnd: t.rateEnd } };
+  return { q: q && { qid: q.qid, end: q.end }, f: f && { rid: f.rid, go: f.go, end: f.end }, t: t && { tid: t.tid, end: t.end, rateEnd: t.rateEnd } };
 }
 
 // تسجيل لاعب: الاسم لا يتكرر، والمقاعد محدودة بعدد اللاعبين
@@ -225,6 +231,7 @@ export default async (req, context, sIn) => {
     const g = await s.get(rk("game"), { type: "json" });
     const f = g?.fast?.q;
     if (!f || f.rid !== rid || f.done || now > f.end + GRACE) return bad("انتهى الوقت", 409);
+    if (f.go && now < f.go) return bad("استنى، السؤال ما بدأ", 409);
     const p = await player(s, rk, pid);
     if (!p) return bad("سجّل اسمك أول", 403);
     const first = await s.setJSON(rk("fa/" + rid + "/" + pid), { i, name: p.name, at: now }, { onlyIfNew: true });
