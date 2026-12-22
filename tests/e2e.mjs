@@ -24,6 +24,8 @@ try {
   await H.waitForURL(/\?g=/);
   const code = new URL(H.url()).searchParams.get("g");
   await H.waitForSelector("#hostCtrl:not([hidden])");
+  // على الموقع الحقيقي عدد اللاعبين الافتراضي ممكن يكون قليل، فالمدير يرفعه لـ٨
+  if (process.env.E2E_URL) { await H.click("#tab-admin"); await H.selectOption("#slots", "8"); await H.waitForTimeout(1500); await H.click("#tab-play"); }
   step("المدير سوّى لعبة " + code);
 
   // نفس المدير يفتح اللعبة في تبويب ثاني: التبويب الثاني ما يصير مدير
@@ -91,6 +93,8 @@ try {
   step("اسحب وسولف: " + who + " تكلم وأخذ تقييم ٨");
 
   // مدير التطبيق: يغيّر العنوان من الصفحة الرئيسية بدون خطأ، وما يصير مدير لعبة غيره
+  // على الموقع الحقيقي الرمز سري، فهالخطوة تنتخطى إذا E2E_SKIP_ADMIN=1
+  if (!process.env.E2E_SKIP_ADMIN) {
   const ADM = await phone();
   await ADM.goto(URL0 + "/#admin");
   await ADM.fill("#pin", "1234");
@@ -105,6 +109,7 @@ try {
   assert.equal(await ADM.isHidden("#hostCtrl"), true, "مدير التطبيق ما يتحكم بلعبة غيره");
   assert.equal(await ADM.isHidden("#tab-admin"), true);
   step("مدير التطبيق: حفظ العنوان شغال، وما يصير مدير ثاني للعبة");
+  }
 
   // صورة النتائج ولعبة جديدة
   await H.click("#tab-admin");
