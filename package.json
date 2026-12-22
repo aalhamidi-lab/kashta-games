@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "node dev/server.mjs",
     "test": "node --test tests/api.test.mjs",
-    "test:e2e": "node tests/e2e.mjs"
+    "test:e2e": "node tests/e2e.mjs",
+    "cf:dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy"
   },
-  "dependencies": {
-    "@netlify/blobs": "^11.1.15"
+  "devDependencies": {
+    "wrangler": "^4"
   }
 }

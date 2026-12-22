@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-const PORT = 8799, URL0 = "http://localhost:" + PORT;
-const srv = spawn(process.execPath, [new URL("../dev/server.mjs", import.meta.url).pathname], { env: { ...process.env, PORT: String(PORT), ADMIN_PIN: "1234" }, stdio: "pipe" });
-await new Promise((r) => srv.stdout.once("data", r));
+// E2E_URL: يختبر سيرفر شغال (مثلاً wrangler pages dev) بدل السيرفر المحلي
+const PORT = 8799, URL0 = process.env.E2E_URL || "http://localhost:" + PORT;
+const srv = process.env.E2E_URL ? { kill() {} } : spawn(process.execPath, [new URL("../dev/server.mjs", import.meta.url).pathname], { env: { ...process.env, PORT: String(PORT), ADMIN_PIN: "1234" }, stdio: "pipe" });
+if (!process.env.E2E_URL) await new Promise((r) => srv.stdout.once("data", r));
 const step = (m) => console.log("✓", m);
 const errors = [];
 const b = await chromium.launch();

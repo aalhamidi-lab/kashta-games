@@ -3,13 +3,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { memStore } from "../dev/memstore.mjs";
-import { cleanup } from "../netlify/functions/cleanup.mjs";
+import { cleanup } from "../server/cleanup.mjs";
 
 process.env.ADMIN_PIN = "4321";
 const store = memStore();
 globalThis.__kashtaStore = store;
 await store.setJSON("content", JSON.parse(fs.readFileSync(new URL("../public/content.json", import.meta.url), "utf8")));
-const { default: handler } = await import("../netlify/functions/api.mjs");
+const { default: handler } = await import("../server/api.mjs");
 
 let ipN = 0;
 async function call(path, { method = "GET", body, room, key, pin, ip = "1.1.1.1" } = {}) {

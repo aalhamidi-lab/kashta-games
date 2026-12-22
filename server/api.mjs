@@ -1,15 +1,14 @@
-// سيرفر «ملح اللمّة» على Netlify: يحفظ حالة كل لعبة في Netlify Blobs.
+// سيرفر «ملح اللمّة»: يحفظ حالة كل لعبة في مخزن مفاتيح (D1 على Cloudflare، أو الذاكرة محليًا).
 // جوال مدير اللعبة يدير اللعبة، وهذا السيرفر يحفظ الحالة ويستقبل اللاعبين وأجوبتهم.
 // التوثيق الكامل: DOCS.md
-import { getStore } from "@netlify/blobs";
-
-const store = () => globalThis.__kashtaStore || getStore({ name: "kashta", consistency: "strong" });
+// المخزن يجي من الغلاف (functions/api/[[path]].js على Cloudflare، أو dev/server.mjs محليًا)
+const store = () => globalThis.__kashtaStore;
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const bad = (msg, status = 400) => json({ error: msg }, status);
 const okId = (s) => /^[A-Za-z0-9_-]{1,64}$/.test(String(s));
 const norm = (v) => String(v || "").trim().replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-const pin = () => norm(globalThis.Netlify?.env?.get?.("ADMIN_PIN") ?? process.env.ADMIN_PIN ?? "");
+const pin = () => norm(globalThis.__kashtaPin ?? globalThis.process?.env?.ADMIN_PIN ?? "");
 const given = (req) => { try { return norm(decodeURIComponent(req.headers.get("x-pin") || "")); } catch { return ""; } };
 const cleanName = (s) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
 const nameKey = (n) => "nm/" + encodeURIComponent(n.toLowerCase());
@@ -58,7 +57,7 @@ function cleanCfg(k, v) {
 async function content(s, req) {
   const c = await s.get("content", { type: "json" });
   if (c) return c;
-  try { const r = await fetch(new URL("/content.json", req.url)); if (r.ok) return await r.json(); } catch {}
+  try { const u = new URL("/content.json", req.url), A = globalThis.__kashtaAssets; const r = await (A ? A.fetch(u) : fetch(u)); if (r.ok) return await r.json(); } catch {}
   return { slots: 8, topics: [], questions: [], images: [] };
 }
 const keys = async (s, prefix) => (await s.list({ prefix })).blobs.map((b) => b.key.slice(prefix.length));
@@ -119,17 +118,17 @@ async function unseat(s, rk, pid) {
   await s.delete(rk("p/" + pid));
 }
 
-export default async (req, context) => {
+export default async (req, context, sIn) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, "");
-  const s = store();
+  const s = sIn || store();
   const m = req.method;
   const now = Date.now();
   const room = String(req.headers.get("x-room") || url.searchParams.get("g") || "").toUpperCase();
   const rk = (k) => "r/" + room + "/" + k;
   const meta = okRoom(room) ? await s.get(rk("meta"), { type: "json" }) : null;
   const noRoom = () => bad("اللعبة مو موجودة. تأكد من الرمز أو ابدأ لعبة جديدة", 404);
-  const ipRaw = context?.ip || req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
+  const ipRaw = context?.ip || req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
   const ip = (await sha("ip:" + ipRaw)).slice(0, 24); // ما نحفظ الـIP نفسه
   const len = +req.headers.get("content-length") || 0;
   if (len > (path === "content" ? LIMIT.content : path === "img" ? LIMIT.img : LIMIT.other)) return bad("الطلب كبير", 413);
@@ -366,4 +365,3 @@ export default async (req, context) => {
   return bad("not found", 404);
 };
 
-export const config = { path: "/api/*" };

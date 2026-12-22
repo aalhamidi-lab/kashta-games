@@ -11,7 +11,7 @@ const pub = path.join(root, "public");
 const PORT = +process.env.PORT || 8766;
 process.env.ADMIN_PIN ??= "1234";
 globalThis.__kashtaStore = memStore();
-const { default: handler } = await import(path.join(root, "netlify/functions/api.mjs"));
+const { default: handler } = await import(path.join(root, "server/api.mjs"));
 const TYPES = { ".html": "text/html; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 
 http.createServer(async (req, res) => {

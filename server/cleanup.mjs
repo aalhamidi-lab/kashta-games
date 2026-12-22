@@ -1,9 +1,6 @@
-// تنظيف يومي (Netlify Scheduled Function): يحذف الألعاب اللي ما انلعبت من ٣٠ يوم،
-// ونبضات «المتصلين» وعدّادات المحاولات القديمة. الإحصائيات والمحتوى والصور ما تنلمس.
-import { getStore } from "@netlify/blobs";
-
+// تنظيف: يحذف الألعاب اللي ما انلعبت من ٣٠ يوم، ونبضات «المتصلين» وعدّادات المحاولات القديمة.
+// الإحصائيات والمحتوى والصور ما تنلمس. على Cloudflare يشتغل من الغلاف مرة كل فترة.
 const DAY = 864e5, ROOM_DAYS = 30;
-const store = () => globalThis.__kashtaStore || getStore({ name: "kashta", consistency: "strong" });
 
 export async function cleanup(s, now = Date.now()) {
   let rooms = 0, keys = 0;
@@ -24,10 +21,3 @@ export async function cleanup(s, now = Date.now()) {
   await del((await s.list({ prefix: "rl/" })).blobs.filter((b) => +b.key.split("/")[2] < win - 1));
   return { rooms, keys };
 }
-
-export default async () => {
-  const r = await cleanup(store());
-  console.log("cleanup", r);
-};
-
-export const config = { schedule: "@daily" };
