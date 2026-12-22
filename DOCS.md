@@ -1,7 +1,7 @@
 # ملح اللمّة: الوثيقة الفنية
 
 > النسخة: 1.1 · آخر تحديث: ٢١ ديسمبر ٢٠٢٦ (بعد ملاحظات المراجع المستقل الأول)
-> الموقع: https://allamma.pages.dev (رابط مختصر يحوّل إلى https://allamma.allamma.workers.dev) · المستودع: https://github.com/aalhamidi-lab/kashta-games
+> الموقع: https://allamma.pages.dev (رابط مختصر يحوّل إلى https://1.allamma.workers.dev) · المستودع: https://github.com/aalhamidi-lab/kashta-games
 
 هذي الوثيقة للمراجع الفني المستقل. فيها:
 - وش تسوي المنصة.

@@ -1,6 +1,6 @@
 # Cloudflare Workers: الصفحات من public، والسيرفر من worker/index.js
 # الاسم لازم يطابق اسم الـWorker في لوحة Cloudflare
-name = "allamma"
+name = "1"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
