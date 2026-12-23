@@ -490,8 +490,8 @@ const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){retur
 let mode="wait",admin=false,role="admin",pin=ss.get("k_pin")||ls.get("k_pin")||"";
 if(ls.get("k_pin")){ss.set("k_pin",pin);ls.del("k_pin")}
 const ROOM=(new URLSearchParams(location.search).get("g")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5);
-// على رابط Workers الطويل نشارك الرابط المختصر allamma.pages.dev (يحوّل لنفس الموقع)
-const BASE=location.hostname.endsWith(".workers.dev")?"https://allamma.pages.dev/":location.origin+location.pathname;
+// على رابط الموقع الحقيقي نشارك الرابط المختصر allamma.pages.dev (يحوّل لنفس الموقع)، والنسخة التجريبية تشارك رابطها
+const BASE=location.hostname==="1.allamma.workers.dev"?"https://allamma.pages.dev/":location.origin+location.pathname;
 const roomLink=()=>BASE+"?g="+ROOM;
 const ROOM_KEYS=["slots","cats","dur","rtime","src","qtime","qcount","fcount","title","sub","lvl"];
 const LVN={1:"سهل",2:"متوسط",3:"صعب"},lvOf=q=>+q[5]||2;

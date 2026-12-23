@@ -18,3 +18,18 @@ run_worker_first = ["/api/*"]
 binding = "DB"
 database_name = "allamma"
 database_id = "03eca86f-85ff-4110-a971-575319fd55fa"
+
+# النسخة التجريبية: فرع stage ينشر بأمر `npx wrangler deploy --env stage`
+# على Worker اسمه 1-stage، وله قاعدة بيانات مستقلة، فالتجارب ما تلمس النسخة الحقيقية
+[env.stage]
+workers_dev = true
+
+[env.stage.assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[env.stage.d1_databases]]
+binding = "DB"
+database_name = "allamma-stage"
+database_id = "874c595e-7170-4595-be2b-1169c4e5360c"
