@@ -73,7 +73,7 @@ describe("the owner's page", () => {
     const owner = await signIn();
     expect((await owner.call("POST", "owner/import", { pin: "wrong" })).status).toBe(403);
     const first = await owner.call("POST", "owner/import", { pin: OLD_PIN });
-    expect(await first.json()).toMatchObject({ items: 2, skipped: 0, images: 1, imagesLeft: 1 });
+    expect(await first.json()).toMatchObject({ items: 2, skipped: [], images: 1, imagesLeft: 1 });
     const again = await owner.call("POST", "owner/import", { pin: OLD_PIN });
     expect(await again.json()).toMatchObject({ images: 0 });
     const { bank, settings } = await overview(owner);

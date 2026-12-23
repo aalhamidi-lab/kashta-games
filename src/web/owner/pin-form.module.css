@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  width: min(100%, 460px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 18px;
+}
+
+.mascot {
+  width: 130px;
+  height: 135px;
+}
+
+.title {
+  composes: display from "../styles/type.module.css";
+}
+
+.form {
+  display: grid;
+  width: 100%;
+  gap: 16px;
+  padding: 20px 18px 24px;
+  border-radius: var(--round);
+  background: var(--salt);
+}

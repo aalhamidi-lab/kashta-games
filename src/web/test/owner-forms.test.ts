@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+
+import { bundledBank } from "#content/bundled.ts";
+import { DECKS } from "#content/edits.ts";
+import { DECK_FORMS } from "#web/owner/decks.ts";
+import { editsFrom } from "#web/owner/edits-from.ts";
+
+describe("the owner's forms", () => {
+  it.each(DECKS)("reads every item of %s back exactly as it was", deck => {
+    const rows = DECK_FORMS[deck].rows(bundledBank);
+    const items = rows.map(({ id, draft }) => editsFrom(deck, draft, id)?.[0]?.item);
+    expect(items).toEqual(bundledBank[deck]);
+  });
+
+  it("turns a pasted list into one item for each line", () => {
+    const edits = editsFrom("topics", { text: " أول \n\nثاني\n" }, null) ?? [];
+    expect(edits.map(({ item }) => item)).toMatchObject([{ text: "أول" }, { text: "ثاني" }]);
+    expect(new Set(edits.map(({ item }) => item.id)).size).toBe(2);
+  });
+
+  it("keeps a line break inside an item that is being changed", () => {
+    expect(editsFrom("wisdom", { text: "سطر\nوسطر" }, "w-aaaa")).toHaveLength(1);
+  });
+
+  it("refuses a repeated option and an empty form", () => {
+    const draft = DECK_FORMS.questions.rows(bundledBank)[0]?.draft ?? {};
+    expect(editsFrom("questions", { ...draft, wrong1: draft.answer ?? "" }, null)).toBeNull();
+    expect(editsFrom("polls", { text: "موقف", option1: "خيار واحد" }, null)).toBeNull();
+    expect(editsFrom("topics", { text: " \n " }, null)).toBeNull();
+  });
+});

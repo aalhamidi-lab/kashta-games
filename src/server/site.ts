@@ -4,6 +4,7 @@ import * as v from "valibot";
 import type { Edit, SavedEdit } from "#content/edits.ts";
 import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts";
 import type { Home } from "#protocol/messages.ts";
+import type { DayStats } from "#protocol/owner.ts";
 import type { Env } from "#server/env.ts";
 import { TABLES } from "#server/schema.sql.ts";
 
@@ -28,13 +29,6 @@ export interface OwnerContent {
   version: number;
   edits: SavedEdit[];
   images: string[];
-}
-
-export interface DayStats {
-  day: string;
-  visitors: number;
-  games: number;
-  players: number;
 }
 
 // why: a day in the owner's table starts at midnight in Saudi Arabia, not in London.

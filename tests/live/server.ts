@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,7 +40,7 @@ export default async function startServer(project: TestProject) {
   const flags = ["--port", String(PORT), "--persist-to", data, "--show-interactive-dev-session=false"];
   const vars = ["--var", `ADMIN_PIN:${OWNER_PIN}`, "--var", `OLD_SITE:http://127.0.0.1:${OLD_SITE_PORT}`];
   const server = spawn("npx", ["wrangler", "dev", ...flags, ...vars], {
-    env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+    env: { ...process.env, CI: "1", CLOUDFLARE_CF_FETCH_ENABLED: "false", WRANGLER_SEND_METRICS: "false" },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
   });
@@ -49,15 +50,18 @@ export default async function startServer(project: TestProject) {
 
   const address = `http://127.0.0.1:${PORT}`;
   const stopOldSite = await startOldSite();
-  const stop = () => {
+  // why: the server writes its last files while it closes, so its folder goes only after it has.
+  const stop = async () => {
     stopOldSite();
+    const isClosed = once(server, "exit");
     if (server.pid !== undefined) process.kill(-server.pid, "SIGTERM");
-    rmSync(data, { recursive: true, force: true });
+    await isClosed;
+    rmSync(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
   try {
     await waitFor(address);
   } catch (error) {
-    stop();
+    await stop();
     throw new Error(log.join(""), { cause: error });
   }
   project.provide("address", address);

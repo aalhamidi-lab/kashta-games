@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 import { bundledBank } from "#content/bundled.ts";
 import { fromOldSite, type OldSite } from "#content/old-site.ts";
+import type { Imported } from "#protocol/owner.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { plainPin } from "#server/owner-session.ts";
@@ -58,7 +59,8 @@ export const importOldSite = async (request: Request, env: Env) => {
     const old = fromOldSite(v.parse(OldAnswerSchema, await response.json()).content, bundledBank);
     await keep(old, env);
     const pictures = await importImages(OLD_SITE, old.images, env);
-    return reply({ items: old.edits.length, skipped: old.skipped, ...pictures });
+    const imported: Imported = { items: old.edits.length, skipped: old.skipped, ...pictures };
+    return reply(imported);
   } catch (error) {
     console.error("the old site could not be read", error);
     return fail("oldSiteSilent");

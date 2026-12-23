@@ -7,14 +7,16 @@ import styles from "#web/ui/sheet.module.css";
 
 interface SheetProps {
   title: string;
+  // why: a stray tap beside a half-written form must not throw the writing away.
+  isForm?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
-export const Sheet = ({ title, onClose, children }: SheetProps) => {
+export const Sheet = ({ title, isForm = false, onClose, children }: SheetProps) => {
   const ref = useModal();
   const closeFromOutside = ({ target, currentTarget }: MouseEvent) => {
-    if (target === currentTarget) onClose();
+    if (target === currentTarget && !isForm) onClose();
   };
   return (
     <dialog ref={ref} className={styles.sheet} aria-label={title} onCancel={onClose} onClick={closeFromOutside}>

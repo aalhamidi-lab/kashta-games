@@ -19,6 +19,11 @@
   font-weight: 700;
 }
 
+.hint {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
 .input:focus {
   border-color: var(--ink);
 }

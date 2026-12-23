@@ -43,7 +43,7 @@ describe("bringing the owner's content from the old site", () => {
   it("finds nothing to bring when the old site has no edits", () => {
     const old = fromOldSite(oldCopy(), bundledBank);
     expect(old.edits).toEqual([]);
-    expect(old.skipped).toBe(0);
+    expect(old.skipped).toEqual([]);
     expect(Object.values(old.removed).flat()).toEqual([]);
     expect(old.images).toEqual(["abc123"]);
   });
@@ -88,9 +88,13 @@ describe("bringing the owner's content from the old site", () => {
     expect(Object.values(fromOldSite(old, bundledBank).removed).flat()).toEqual([]);
   });
 
-  it("skips broken rows and says how many", () => {
+  it("skips broken rows and names them", () => {
     const old = oldCopy();
     const broken = [["تاريخ", "سؤال بخيارين مكررين", "أ", ["ب", "ب", "ج", "د", "هـ"], "", 0], null, "نص"];
-    expect(fromOldSite({ ...old, questions: [...old.questions, ...broken] }, bundledBank).skipped).toBe(3);
+    expect(fromOldSite({ ...old, questions: [...old.questions, ...broken] }, bundledBank).skipped).toEqual([
+      "سؤال بخيارين مكررين",
+      "سطر فاضي",
+      "سطر فاضي",
+    ]);
   });
 });

@@ -1,0 +1,148 @@
+.page {
+  display: grid;
+  width: min(100%, 860px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  align-content: start;
+  gap: 22px;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.head h1 {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.logo {
+  width: 116px;
+  height: 38px;
+}
+
+.panel {
+  display: grid;
+  gap: 20px;
+  padding: 20px 18px 24px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.panel h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.search {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 18px 4px;
+  border: 3px solid var(--salt-shade);
+  border-radius: 16px;
+  background: var(--salt);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.search:focus {
+  border-color: var(--ink);
+}
+
+.count {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.rows {
+  display: grid;
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 2px 11px;
+  border: 0;
+  border-top: 2px solid var(--mist);
+  background: none;
+  text-align: start;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.words strong {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.words small {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.words small:empty {
+  display: none;
+}
+
+.upload {
+  position: relative;
+  display: inline-flex;
+  min-height: 66px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px 9px;
+  border-radius: 22px;
+  background: var(--chili);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--chili-shade);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.upload input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.upload:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.images {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.images li {
+  display: grid;
+  gap: 8px;
+}
+
+.images img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: var(--mist);
+  object-fit: cover;
+}

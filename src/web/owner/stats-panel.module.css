@@ -1,0 +1,73 @@
+.stats {
+  display: grid;
+  gap: 22px;
+}
+
+.tiles {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin: 0;
+}
+
+.tiles div {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 10px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.tiles dt {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.tiles dd {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.table {
+  width: 100%;
+  overflow: hidden;
+  border-collapse: collapse;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.table caption {
+  padding: 0 4px 10px;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: start;
+}
+
+.table th,
+.table td {
+  padding: 11px 8px 8px;
+  border-top: 2px solid var(--mist);
+  text-align: center;
+}
+
+.table thead th {
+  border-top: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.table th:first-child {
+  padding-inline-start: 18px;
+  text-align: start;
+}
+
+.table tbody th {
+  font-weight: 700;
+}
+
+.table td {
+  font-size: 19px;
+  font-weight: 800;
+}

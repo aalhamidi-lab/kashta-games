@@ -1,0 +1,27 @@
+import * as v from "valibot";
+
+import { BankSchema } from "#content/schema.ts";
+import { SettingsSchema } from "#game/index.ts";
+
+const DaySchema = v.object({ day: v.string(), visitors: v.number(), games: v.number(), players: v.number() });
+
+export type DayStats = v.InferOutput<typeof DaySchema>;
+
+// what: everything the owner's page shows. Every change answers with a fresh one, so the page never guesses.
+export const OverviewSchema = v.object({
+  bank: BankSchema,
+  settings: SettingsSchema,
+  stats: v.object({ online: v.number(), days: v.array(DaySchema) }),
+  canImport: v.boolean(),
+});
+
+export type Overview = v.InferOutput<typeof OverviewSchema>;
+
+export const ImportedSchema = v.object({
+  items: v.number(),
+  skipped: v.array(v.string()),
+  images: v.number(),
+  imagesLeft: v.number(),
+});
+
+export type Imported = v.InferOutput<typeof ImportedSchema>;

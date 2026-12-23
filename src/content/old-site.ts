@@ -28,6 +28,8 @@ const nameFor = (source: string) => {
   return hash.toString(36).padStart(6, "0");
 };
 
+const EMPTY_ROW = "سطر فاضي";
+
 const LETTER: Record<Deck, string> = {
   questions: "q",
   topics: "t",
@@ -39,9 +41,9 @@ const LETTER: Record<Deck, string> = {
 };
 
 const labelOf = (item: object) => {
-  if ("word" in item) return String(item.word);
   if ("halves" in item && Array.isArray(item.halves)) return item.halves.join(" | ");
-  return "text" in item ? String(item.text) : "";
+  const label = "word" in item ? item.word : "text" in item && item.text;
+  return typeof label === "string" ? label : "";
 };
 
 const tuple = (raw: unknown) => (Array.isArray(raw) ? (raw as unknown[]) : []);
@@ -98,7 +100,7 @@ const readDeck = (deck: Deck, raws: unknown[], bank: Bank) => {
   return {
     deck,
     edits: rows.flatMap(({ edit, isSame }) => (edit === null || isSame ? [] : [edit])),
-    skipped: rows.filter(({ edit }) => edit === null).length,
+    skipped: rows.filter(({ edit }) => edit === null).map(({ label }) => label || EMPTY_ROW),
     gone: [...bundled].filter(([label]) => !labels.has(label)).map(([, { id }]) => id),
   };
 };
@@ -126,7 +128,8 @@ const readSettings = (raw: unknown): Settings => {
 export interface OldSite {
   edits: Edit[];
   removed: Record<string, string[]>;
-  skipped: number;
+  // what: the items that break a rule here, by their text, so the owner can add them again by hand.
+  skipped: string[];
   images: string[];
   settings: Settings;
 }
@@ -139,7 +142,7 @@ export const fromOldSite = (raw: unknown, bank: Bank): OldSite => {
   return {
     edits: decks.flatMap(({ edits }) => edits),
     removed: Object.fromEntries(decks.map(({ deck, gone }) => [deck, isComplete ? gone : []])),
-    skipped: decks.reduce((sum, { skipped }) => sum + skipped, 0),
+    skipped: decks.flatMap(({ skipped }) => skipped),
     images: old.images,
     settings: readSettings(raw),
   };

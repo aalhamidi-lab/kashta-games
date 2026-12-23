@@ -4,6 +4,7 @@ import { bundledBank } from "#content/bundled.ts";
 import { DECKS, EditSchema, withEdits } from "#content/edits.ts";
 import { ItemIdSchema } from "#content/schema.ts";
 import { SettingsSchema } from "#game/index.ts";
+import type { Overview } from "#protocol/owner.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, randomHex } from "#server/identity.ts";
@@ -40,7 +41,8 @@ const overview = async (env: Env) => {
   const site = siteOf(env);
   const [content, settings, stats] = await Promise.all([site.content(), site.settings(), site.stats()]);
   const bank = { ...withEdits(bundledBank, content.edits), images: content.images };
-  return reply({ bank, settings, stats, canImport: (env.OLD_SITE ?? "") !== "" });
+  const page: Overview = { bank, settings, stats, canImport: (env.OLD_SITE ?? "") !== "" };
+  return reply(page);
 };
 
 const saveItems = async (request: Request, env: Env) => {

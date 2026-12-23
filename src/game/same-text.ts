@@ -28,4 +28,8 @@ export const isSameName = (a: string, b: string) => {
   return plain(a) === plain(b);
 };
 
+// what: whether a text holds what someone typed to look for it, however they spell it.
+export const holdsText = (text: string, wanted: string) =>
+  sameLetters(text).join(" ").toLowerCase().includes(sameLetters(wanted).join(" ").toLowerCase());
+
 export const tidyName = (name: string) => name.trim().replaceAll(/\s+/g, " ");

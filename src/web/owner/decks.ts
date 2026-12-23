@@ -1,0 +1,149 @@
+import type { Deck } from "#content/edits.ts";
+import { MAX_POLL_OPTIONS, WRONG_OPTIONS, type Bank, type Prompt } from "#content/schema.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+
+export type Draft = Record<string, string>;
+
+export interface Row {
+  id: string;
+  title: string;
+  note: string;
+  draft: Draft;
+}
+
+export interface FieldSpec {
+  name: string;
+  label: string;
+  max: number;
+  isLong?: boolean;
+  isOptional?: boolean;
+}
+
+interface DeckForm {
+  title: string;
+  one: string;
+  letter: string;
+  fields: FieldSpec[];
+  rows: (bank: Bank) => Row[];
+  item: (draft: Draft) => object;
+  // why: short texts come in lists, so a list pasted into an empty form becomes many items at once.
+  isOnePerLine?: boolean;
+}
+
+const LONG = 400;
+const SHORT = 80;
+
+const numbered = (count: number, name: string) => Array.from({ length: count }, (_, place) => `${name}${place + 1}`);
+const WRONG = numbered(WRONG_OPTIONS, "wrong");
+const OPTIONS = numbered(MAX_POLL_OPTIONS, "option");
+const FEWEST_OPTIONS = 2;
+
+const LEVELS: Record<string, string> = { 1: "سهل", 2: "متوسط", 3: "صعب" };
+
+const filled = (draft: Draft, names: string[]) => names.map(name => (draft[name] ?? "").trim()).filter(Boolean);
+const spread = (names: string[], values: string[]) =>
+  Object.fromEntries(names.map((name, place) => [name, values[place] ?? ""]));
+
+const promptRow = ({ id, text }: Prompt): Row => ({ id, title: text, note: "", draft: { text } });
+
+const promptDeck = (title: string, one: string, letter: string, deck: "topics" | "stories" | "wisdom"): DeckForm => ({
+  title,
+  one,
+  letter,
+  fields: [{ name: "text", label: "النص", max: LONG, isLong: true }],
+  rows: bank => bank[deck].map(promptRow),
+  item: ({ text }) => ({ text }),
+  isOnePerLine: true,
+});
+
+// what: how each kind of content is listed, filled in and read back. A new kind of content is one more entry here.
+export const DECK_FORMS: Record<Deck, DeckForm> = {
+  questions: {
+    title: "الأسئلة",
+    one: "سؤال",
+    letter: "q",
+    fields: [
+      { name: "category", label: "الفئة", max: SHORT },
+      { name: "text", label: "السؤال", max: LONG, isLong: true },
+      { name: "answer", label: "الجواب الصح", max: LONG },
+      ...WRONG.map((name, place) => ({ name, label: `خيار غلط ${arabicNumber(place + 1)}`, max: LONG })),
+      { name: "reference", label: "المرجع أو التوضيح", max: LONG, isLong: true, isOptional: true },
+    ],
+    rows: ({ questions }) =>
+      questions.map(({ id, category, text, answer, wrong, reference, level }) => ({
+        id,
+        title: text,
+        note: [category, LEVELS[level ?? ""], answer].filter(Boolean).join("، "),
+        draft: { category, text, answer, reference, level: String(level ?? ""), ...spread(WRONG, wrong) },
+      })),
+    item: draft => ({
+      category: draft.category,
+      text: draft.text,
+      answer: draft.answer,
+      wrong: filled(draft, WRONG),
+      reference: draft.reference ?? "",
+      level: Number(draft.level) || null,
+    }),
+  },
+  topics: promptDeck("المواضيع", "موضوع", "t", "topics"),
+  stories: promptDeck("السوالف", "سالفة", "s", "stories"),
+  wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
+  polls: {
+    title: "وش تسوي لو؟",
+    one: "موقف",
+    letter: "p",
+    fields: [
+      { name: "text", label: "الموقف", max: LONG, isLong: true },
+      ...OPTIONS.map((name, place) => ({
+        name,
+        label: `خيار ${arabicNumber(place + 1)}`,
+        max: LONG,
+        isOptional: place >= FEWEST_OPTIONS,
+      })),
+    ],
+    rows: ({ polls }) =>
+      polls.map(({ id, text, options }) => ({
+        id,
+        title: text,
+        note: options.join("، "),
+        draft: { text, ...spread(OPTIONS, options) },
+      })),
+    item: draft => ({ text: draft.text, options: filled(draft, OPTIONS) }),
+  },
+  words: {
+    title: "الكلمات",
+    one: "كلمة",
+    letter: "c",
+    fields: [
+      { name: "word", label: "الكلمة", max: SHORT },
+      { name: "hint", label: "التلميح", max: SHORT },
+    ],
+    rows: ({ words }) => words.map(({ id, hint, word }) => ({ id, title: word, note: hint, draft: { hint, word } })),
+    item: ({ hint, word }) => ({ hint, word }),
+  },
+  lines: {
+    title: "الأبيات",
+    one: "بيت",
+    letter: "l",
+    fields: [
+      { name: "first", label: "الشطر الأول", max: LONG },
+      { name: "second", label: "الشطر الثاني", max: LONG },
+      { name: "poet", label: "الشاعر", max: SHORT, isOptional: true },
+    ],
+    rows: ({ lines }) =>
+      lines.map(({ id, halves, poet }) => ({
+        id,
+        title: halves.join(" … "),
+        note: poet,
+        draft: { first: halves[0], second: halves[1], poet },
+      })),
+    item: ({ first, second, poet = "" }) => ({ halves: [first, second], poet }),
+  },
+};
+
+export const LEVEL_CHOICES = [
+  { value: "", label: "بدون" },
+  { value: "1", label: "سهل" },
+  { value: "2", label: "متوسط" },
+  { value: "3", label: "صعب" },
+] as const;

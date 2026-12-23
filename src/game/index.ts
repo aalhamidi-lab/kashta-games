@@ -4,12 +4,14 @@ export { newGame } from "#game/new-game.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";
 export * from "#game/rules.ts";
+export { holdsText } from "#game/same-text.ts";
 export {
   DEFAULT_SETTINGS,
   LIMITS,
   MAX_TITLE,
   SettingsPatchSchema,
   SettingsSchema,
+  withPatch,
   type Settings,
   type SettingsPatch,
 } from "#game/settings.ts";
