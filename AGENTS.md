@@ -1,0 +1,122 @@
+# ملح اللمّة: guide for whoever changes the code
+
+A party game in Saudi Arabic. One person opens a room, the rest join with a five-letter code, and everyone plays from
+their own phone. It is one Cloudflare Worker with a React page. The owner's document is [DOCS.md](DOCS.md), in Arabic:
+what the game does, how it is published, what is known to be limited.
+
+## Commands
+
+```bash
+npm ci
+echo 'ADMIN_PIN=1234' > .dev.vars   # the owner's PIN on this machine
+npm run dev                         # http://localhost:8787, with its real storage and sockets
+npm run verify                      # every check there is, about a minute and a half
+npm run fix                         # format, and fix what the linter can
+npx vitest run --project rules      # the rules of the game alone, about a second
+```
+
+`npm run verify` must end with "Everything holds." before a push. GitHub runs the same on a clean machine
+(`.github/workflows/verify.yml`).
+
+## One tap, from a finger to every phone
+
+1. A screen calls `act(command)` (`src/web/table/use-table.ts`).
+2. `Outbox` gives the command an id and keeps it until it is answered, so a lost connection loses nothing.
+3. `Room` (`src/server/room.ts`, one Durable Object for each room) checks its shape and hands it to `receive`, which
+   passes over an id it has already handled.
+4. `play(game, actor, command, context)` returns a new game, or a word that says why not. It is pure.
+5. `advance` moves the game to where it should be now: closes a question, shows a letter, gives the points.
+6. The room saves the game, sets its alarm to `nextWake`, and sends each phone its own `viewFor(...)`.
+
+The page never works out a point or a right answer. It draws the view it was sent. One phone alone (`/solo`) runs the
+same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.ts`), and that is why the rules are pure.
+
+## Map
+
+| Folder         | What it holds                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `src/game`     | The rules: people, points, turns, rounds, answers. No network, no clock, no storage                 |
+| `src/content`  | `bank.json` with every question, its schema, and the owner's edits laid over it                     |
+| `src/protocol` | The shape of what goes over the socket and the owner's API                                          |
+| `src/server`   | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
+| `src/web`      | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
+| `src/web/copy` | Every sentence that is used in more than one place, and how Arabic counts                           |
+| `src/web/art`  | The drawings, as symbols in SVG files                                                               |
+| `src/offline`  | The service worker that opens the page without a connection                                         |
+| `tests/live`   | Tests against the real Worker with its real storage, sockets and alarms                             |
+| `tests/phones` | Tests on pretend phones in a real browser                                                           |
+
+## Rules
+
+- **The game's rules stay pure.** `src/game`, `src/content` and `src/protocol` get time and chance through `Context`.
+  The linter refuses `Date.now`, `Math.random` and friends there.
+- **A phone is told only what it may know.** Whatever a player could cheat with (the right option before the reveal, the
+  hidden letters, the order of a line, someone's rating) never enters `viewFor`. `src/game/test/secrets.test.ts` guards it.
+- **Whatever comes from outside is parsed** with its valibot schema before use: messages, requests, storage, old saves.
+- **Time comes from the server.** Draw a clock with the hooks in `src/web/table/use-clock.ts`, never with `Date.now()`.
+- **Small files.** One component in a file, hooks in `.ts` files, 250 lines at most. The linter enforces it.
+- **Comments say why**, start with `// why:` or `// what:`, and are rare.
+- **Styling** takes its colours and sizes from `src/web/styles/tokens.css`.
+- **Arabic**: Saudi dialect, short, direct. Digits go through `arabicNumber`, counted things through `counted`, points
+  through `scoreText`. Never put «·» or a tatweel next to a digit: they look like a zero.
+- **Verses** are shown through `Scripture`, in the Mushaf font, with no jokes and no mascot beside them. Never retype a
+  verse or a hadith: copy it from its source, and record the source in `docs/religious-review.csv`.
+
+## Recipes
+
+**Add or fix a question.** Edit `src/content/bank.json`. An id never changes and is never used again, because the owner's
+edits and removals point to it. Religious content also needs a line in `docs/religious-review.csv`.
+
+**Add a setting.** `src/game/settings.ts` (schema, `withPatch`, default), then a row in `src/web/host/setting-chips.ts`.
+It shows up in the host's sheet and in the owner's page by itself. A room saved before it needs a default: see "Change what
+a saved game looks like".
+
+**Add a segment of an existing kind** (a new deck to talk about, or a new sort of question with options). Add its name to
+`TalkDeck` or `ChoiceKind` in `src/game/types.ts` and follow the compiler: rules, wording, colour and drawing are all
+records with one entry for each segment. Then add it to `SEGMENTS` (the order of the menu) and to the list in
+`src/game/commands.ts`, give it a drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`.
+
+**Add a new kind of question.** `word` is a good example to follow. The rules are in `src/game/asks/word.ts`, its command
+is `guess`, its part of the view is `WordView`, and its screen is `src/web/stage/word/`. Start with tests in
+`src/game/test/puzzle.test.ts`.
+
+**Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
+`src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.
+
+**Change a message or a view in a way an open page would misread.** Raise `PROTOCOL` in `src/protocol/messages.ts`. Open
+pages then reload by themselves.
+
+**Change a drawing.** Edit its symbol in `src/web/art/*.svg`. After changing the logo or the characters, run
+`node scripts/draw-pictures.ts` to redraw the icons and the picture of a shared link.
+
+## Traps
+
+- `wrangler dev` builds into `dist/`. Two of them building at once break each other's page, so `verify` runs its two
+  server suites one after the other.
+- `exports` in `wrangler.jsonc` ties the Durable Object classes to their stored data. Cloudflare refuses to publish when one
+  goes missing, `"state": "deleted"` wipes what it stored, and a new name needs `"state": "renamed"`.
+- A push to `main` publishes the live site. A push to any other branch publishes a trial copy at an address of its own
+  (DOCS.md, «النشر»). A binding that the trial copy needs goes in `previews` too.
+- A wrong answer in `fast` stays with that person until the question ends. Tests that tap must know the right option:
+  look it up in the bank.
+- Two taps within 400 ms on the host's main button or on "are you sure?" count as one (`use-single-press.ts`). Tests have
+  to wait between them.
+- Playwright here has Chromium only. A change that Safari might see differently needs a look on a real iPhone.
+
+## Words
+
+| Word    | Means                                                                   |
+| ------- | ----------------------------------------------------------------------- |
+| room    | One running game with its code. A table seen from the server            |
+| host    | The phone, or phones, that run the game. A host may also play           |
+| person  | Someone at the table, with a name, a face and points. May have no phone |
+| device  | A phone, known by a random cookie                                       |
+| segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break     |
+| stage   | What is on now: a turn, a round, or nothing                             |
+| turn    | One person talks about a topic, and the rest rate it                    |
+| round   | A row of questions, with results at the end                             |
+| ask     | One question of a round: `choice`, `word` or `line`                     |
+| view    | What one phone is allowed to see of the game                            |
+| bank    | All the content. A deck is one kind of it                               |
+| edit    | One thing the owner added, changed or removed, kept apart from the bank |
+| owner   | Whoever has the PIN of `/admin`                                         |
