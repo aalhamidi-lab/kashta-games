@@ -5,10 +5,10 @@ import segments from "#web/art/segments.svg?raw";
 
 const mount = (source: string) => {
   const { documentElement } = new DOMParser().parseFromString(source, "image/svg+xml");
-  documentElement.setAttribute("aria-hidden", "true");
-  // why: patterns and shapes inside a hidden drawing are not painted, so it is kept but given no size.
-  documentElement.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
-  document.body.prepend(document.importNode(documentElement, true));
+  const drawing = document.importNode(documentElement, true);
+  drawing.setAttribute("aria-hidden", "true");
+  drawing.classList.add("drawings");
+  document.body.prepend(drawing);
 };
 
 // what: puts every drawing in the page once, and each use of it only points there.

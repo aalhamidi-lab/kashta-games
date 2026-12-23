@@ -3,7 +3,7 @@ import * as v from "valibot";
 import type { Deck, Edit } from "#content/edits.ts";
 import type { Settings } from "#game/index.ts";
 import { ImportedSchema, OverviewSchema } from "#protocol/owner.ts";
-import { send, upload } from "#web/api.ts";
+import { send, sendSlowly, upload } from "#web/api.ts";
 
 const overview = async (answer: Promise<unknown>) => v.parse(OverviewSchema, await answer);
 
@@ -15,5 +15,4 @@ export const removeItem = (deck: Deck, id: string) => overview(send("DELETE", "o
 export const saveSettings = (settings: Settings) => overview(send("PUT", "owner/settings", settings));
 export const addImage = (image: Blob) => overview(upload("owner/images", image));
 export const removeImage = (id: string) => overview(send("DELETE", `owner/images/${id}`));
-export const importOldSite = async (pin: string) =>
-  v.parse(ImportedSchema, await send("POST", "owner/import", { pin }));
+export const importOldSite = async (pin: string) => v.parse(ImportedSchema, await sendSlowly("owner/import", { pin }));

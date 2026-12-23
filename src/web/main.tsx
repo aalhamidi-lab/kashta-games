@@ -10,6 +10,11 @@ import { openSoundOnFirstTouch } from "#web/sound/cues.ts";
 mountArt();
 openSoundOnFirstTouch();
 
+window.addEventListener("load", () => {
+  // why: some browsers forbid it in private windows, and the game works without it while there is a connection.
+  if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => null);
+});
+
 const root = document.querySelector("#root");
 if (root !== null) {
   createRoot(root).render(

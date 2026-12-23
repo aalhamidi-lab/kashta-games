@@ -16,8 +16,15 @@ export class RequestError extends Error {
 
 const FailureSchema = v.fallback(v.object({ error: v.string() }), { error: "unknown" });
 
-const request = async (path: string, init: RequestInit) => {
-  const response = await fetch(`/api/${path}`, { cache: "no-store", ...init }).catch(() => {
+const PATIENCE_MS = 15_000;
+// why: pictures travel slowly over a weak connection, and moving the old site's content means moving its pictures.
+const LONG_PATIENCE_MS = 120_000;
+// why: the questions that came with the page are ready, so one phone in the desert waits only a little for newer ones.
+const SHORT_PATIENCE_MS = 5000;
+
+const request = async (path: string, init: RequestInit, patience = PATIENCE_MS) => {
+  const limits: RequestInit = { cache: "no-store", signal: AbortSignal.timeout(patience) };
+  const response = await fetch(`/api/${path}`, { ...limits, ...init }).catch(() => {
     throw new RequestError("offline");
   });
   const answer: unknown = await response.json().catch(() => null);
@@ -30,8 +37,11 @@ const asJson = (body: unknown): RequestInit =>
 
 export const send = (method: string, path: string, body?: unknown) => request(path, { method, ...asJson(body) });
 
+export const sendSlowly = (path: string, body: unknown) =>
+  request(path, { method: "POST", ...asJson(body) }, LONG_PATIENCE_MS);
+
 export const upload = (path: string, file: Blob) =>
-  request(path, { method: "POST", body: file, headers: { "content-type": file.type } });
+  request(path, { method: "POST", body: file, headers: { "content-type": file.type } }, LONG_PATIENCE_MS);
 
 export const visit = async (isPlaying: boolean) => v.parse(HomeSchema, await send("POST", "visit", { isPlaying }));
 
@@ -41,4 +51,4 @@ export const openRoom = async () => v.parse(RoomSchema, await send("POST", "room
 
 const PlayableSchema = v.object({ bank: BankSchema, settings: SettingsSchema });
 
-export const fetchBank = async () => v.parse(PlayableSchema, await send("GET", "bank"));
+export const fetchBank = async () => v.parse(PlayableSchema, await request("bank", {}, SHORT_PATIENCE_MS));

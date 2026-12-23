@@ -98,6 +98,14 @@ svg {
   display: none !important;
 }
 
+/* why: patterns and shapes inside a hidden drawing are not painted, so it is kept but given no size. */
+.drawings {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .hiddenText {
   position: absolute;
   width: 1px;
