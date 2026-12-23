@@ -24,3 +24,23 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run verify
+
+  # An iPhone draws the page with Apple's engine and lays out Arabic with Apple's text system. Only a Mac has both.
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npx playwright test --project iphone --trace off
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone-screens
+          path: test-results
+          retention-days: 7

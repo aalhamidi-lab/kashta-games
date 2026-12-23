@@ -31,7 +31,7 @@ const QUICK: Check[] = [
 // why: both build the page into the same folder, so they take turns.
 const SLOW: Check[] = [
   ["real server", "vitest", "run", "--project", "live"],
-  ["phones", "playwright", "test", "--trace", "off"],
+  ["phones", "playwright", "test", "--project", "android", "--trace", "off"],
 ];
 
 const passed = await Promise.all(QUICK.map(run));

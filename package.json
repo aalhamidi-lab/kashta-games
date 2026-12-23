@@ -15,7 +15,7 @@
     "verify": "node scripts/verify.ts",
     "fix": "oxfmt . && oxlint --type-aware --fix .",
     "test": "vitest run",
-    "test:phones": "playwright test --trace off",
+    "test:phones": "playwright test --project android --trace off",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
