@@ -1,12 +1,22 @@
 .invite {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 20px 18px 22px;
+  container-type: inline-size;
   border-radius: var(--round);
   background: var(--salt);
   color: var(--ink);
   text-align: center;
+}
+
+.inside {
+  display: grid;
+  gap: 16px;
+  padding: 20px 18px 22px;
+}
+
+.words {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
 }
 
 .label {
@@ -22,13 +32,13 @@
 
 .code span {
   display: grid;
-  width: clamp(44px, 14vw, 62px);
-  height: clamp(54px, 16vw, 74px);
+  width: min(62px, 14.5cqi);
+  height: min(74px, 17.5cqi);
   place-items: center;
   border-radius: 14px;
   background: var(--ink);
   color: var(--sun);
-  font-size: clamp(30px, 9vw, 44px);
+  font-size: min(44px, 9.6cqi);
   font-weight: 800;
   line-height: 1;
 }
@@ -40,12 +50,37 @@
   grid-template-columns: 1fr auto;
 }
 
+.scan {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
 .qr {
-  width: min(56vw, 210px);
+  width: min(62cqi, 210px);
   height: auto;
 }
 
 .hint {
   color: var(--ink-soft);
   font-size: 16px;
+  line-height: 1.4;
+}
+
+@container (min-width: 620px) {
+  .inside {
+    align-items: center;
+    padding: 24px 26px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .scan {
+    width: 230px;
+  }
+
+  .code span {
+    width: 56px;
+    height: 68px;
+    font-size: 40px;
+  }
 }

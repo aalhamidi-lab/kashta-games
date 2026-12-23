@@ -1,4 +1,4 @@
-import { arabicNumber } from "#web/copy/arabic.ts";
+import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { signed } from "#web/stage/awards.ts";
 import type { Standing } from "#web/stage/results/standings.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
@@ -30,7 +30,7 @@ export const ScoreRow = ({ standing: { person, place }, gain }: ScoreRowProps) =
         {id === me && !isSolo && <small>أنت</small>}
       </span>
       {gain > 0 && <span className={styles.gain}>{signed(gain)}</span>}
-      <span className={styles.points}>{arabicNumber(points)}</span>
+      <span className={styles.points}>{scoreText(points)}</span>
     </li>
   );
 };

@@ -1,6 +1,11 @@
 import type { Command, GameView, Refusal } from "#game/index.ts";
 
-export type Link = "connecting" | "live" | "weak" | "noRoom" | "noCookies" | "crowded";
+export const PROBLEMS = ["noRoom", "noCookies", "crowded", "oldPage"] as const;
+export type Problem = (typeof PROBLEMS)[number];
+export type Link = "connecting" | "live" | "weak" | Problem;
+
+// what: a link that trying again by itself will not mend.
+export const isProblem = (link: Link): link is Problem => PROBLEMS.some(problem => problem === link);
 
 export interface TableState {
   link: Link;

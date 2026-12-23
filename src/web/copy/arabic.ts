@@ -5,6 +5,9 @@ export const arabicNumber = (value: number) =>
     .replaceAll(/\d/g, digit => DIGITS.charAt(Number(digit)))
     .replace(".", "٫");
 
+// why: this face draws the Arabic zero as a small dot, which reads as a bullet when it stands alone.
+export const scoreText = (points: number) => (points === 0 ? "صفر" : arabicNumber(points));
+
 export interface CountedNoun {
   one: string;
   two: string;

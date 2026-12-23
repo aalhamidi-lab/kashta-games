@@ -1,6 +1,5 @@
 import type { Segment } from "#game/index.ts";
 import { HOST_GUIDE, PLAYER_GUIDE, SEGMENT_NAME, SOLO_GUIDE } from "#web/copy/segments.ts";
-import { Scores } from "#web/room/scores.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -17,7 +16,6 @@ export const SegmentIntro = ({ segment }: { segment: Segment }) => {
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
         <p className={styles.guide}>{(isHost ? hostGuide : PLAYER_GUIDE)[segment]}</p>
       </div>
-      <Scores />
     </section>
   );
 };

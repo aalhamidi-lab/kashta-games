@@ -1,0 +1,21 @@
+/* why: it takes the spare height, so it follows the stage closely instead of sinking to the bottom. */
+.standing {
+  flex: 999 0 auto;
+  padding-bottom: 28px;
+}
+
+/* why: while something is on stage the standing only fits beside it, and the trophy button opens it elsewhere. */
+.beside {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .standing {
+    position: sticky;
+    top: 24px;
+    display: block;
+    align-self: start;
+    padding-top: 10px;
+    grid-area: 2 / 2 / -1 / 3;
+  }
+}

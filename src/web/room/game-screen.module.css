@@ -1,11 +1,11 @@
 .screen {
-  display: grid;
+  display: flex;
   width: min(100%, 720px);
   min-height: 100dvh;
+  flex-direction: column;
   margin: 0 auto;
   padding: 0 16px;
   color: var(--on-ground);
-  grid-template: auto 1fr auto / minmax(0, 1fr);
 }
 
 .hosting {
@@ -15,8 +15,11 @@
 .stage {
   display: flex;
   min-width: 0;
+  flex: 1 0 auto;
   flex-direction: column;
-  padding: 10px 0 28px;
+  padding: 10px 0 var(--rest);
+
+  --rest: 28px;
 }
 
 .notice {
@@ -32,27 +35,23 @@
   font-weight: 700;
 }
 
-.side {
-  display: none;
+@media (max-height: 740px) {
+  .stage {
+    padding-top: 6px;
+
+    --rest: 14px;
+  }
 }
 
 @media (min-width: 1100px) {
-  .playing {
+  .screen:has(> aside) {
+    display: grid;
     width: min(100%, 1120px);
     column-gap: 40px;
     grid-template: auto 1fr auto / minmax(0, 1fr) 350px;
   }
 
-  .playing > header {
+  .screen:has(> aside) > header {
     grid-column: 1 / -1;
-  }
-
-  .playing .side {
-    position: sticky;
-    top: 24px;
-    display: block;
-    align-self: start;
-    padding-top: 10px;
-    grid-area: 2 / 2 / -1 / 3;
   }
 }

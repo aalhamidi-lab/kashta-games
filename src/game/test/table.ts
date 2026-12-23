@@ -38,6 +38,7 @@ export const setTable = ({ seed = 7, settings = {} }: Options = {}) => {
       return `id${table.ids}`;
     },
     present,
+    connected: present,
     isHostAway: table.isHostAway,
   });
   const actor = (device: string) => ({ device, isHost: table.game.hosts.includes(device) });

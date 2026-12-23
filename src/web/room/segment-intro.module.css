@@ -35,3 +35,15 @@
     opacity: 0;
   }
 }
+
+@media (max-height: 740px) {
+  .art {
+    width: min(66vw, 260px);
+    margin-bottom: 0;
+  }
+
+  .guide {
+    font-size: 17.5px;
+    line-height: 1.65;
+  }
+}

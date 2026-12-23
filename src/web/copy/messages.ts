@@ -5,7 +5,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   notSeated: "سجّل اسمك أول",
   alreadySeated: "أنت مسجّل من قبل",
   nameEmpty: "اكتب اسمك",
-  nameTaken: "الاسم مأخوذ، اكتب اسم ثاني",
+  nameTaken: "الاسم عند لاعب متصل الحين. اكتب اسم ثاني أو سكّر اللعبة من جوالك الثاني",
   nameAway: "فيه لاعب بنفس الاسم",
   tableFull: "اكتمل عدد اللاعبين، تقدر تتفرج",
   unknownPerson: "هذا اللاعب مو موجود",

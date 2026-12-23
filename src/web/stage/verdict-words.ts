@@ -11,7 +11,7 @@ interface Around {
   isSolo: boolean;
 }
 
-const MANY = 4;
+const LONGEST_LIST = 32;
 
 const TITLE: Record<Outcome, string> = {
   won: "كفو عليك!",
@@ -21,9 +21,13 @@ const TITLE: Record<Outcome, string> = {
   watched: "انكشف الجواب",
 };
 
+// why: the verdict lies over the question, so a long list of names becomes a number.
 const winnersText = (names: string[]) => {
   if (names.length === 0) return "ما أحد جابها صح";
-  return names.length > MANY ? `${arabicNumber(names.length)} جابوها صح` : `جابها صح: ${inWords(names)}`;
+  const list = inWords(names);
+  return names.length > 1 && list.length > LONGEST_LIST
+    ? `${arabicNumber(names.length)} جابوها صح`
+    : `جابها صح: ${list}`;
 };
 
 const didTry = (ask: AskView) => {

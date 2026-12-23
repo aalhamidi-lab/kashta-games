@@ -20,6 +20,7 @@
 }
 
 .detail {
+  max-width: 30em;
   font-size: 19px;
   font-weight: 700;
 }
@@ -31,5 +32,12 @@
 
   75% {
     transform: rotate(9deg) translateY(-8px);
+  }
+}
+
+@media (max-height: 740px) {
+  .mascot {
+    width: 112px;
+    height: 116px;
   }
 }

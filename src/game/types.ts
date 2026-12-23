@@ -117,6 +117,8 @@ export interface Context {
   newId: () => string;
   // why: questions wait only for phones that are really here, so a closed phone never holds the table.
   present: ReadonlySet<string>;
+  // why: someone who opens the game again in another browser wants their seat now, not when the wait for the old one ends.
+  connected: ReadonlySet<string>;
   isHostAway: boolean;
 }
 

@@ -2,6 +2,8 @@ import type { PersonView, RoundView } from "#game/index.ts";
 import { counted, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
+const LONGEST_TITLE = 18;
+
 export const roundWords = ({ gains, segment }: RoundView, people: PersonView[]) => {
   if (segment === "poll") return { isWon: false, title: "خلصت المواقف", detail: "المدير يختار الفقرة اللي بعدها" };
 
@@ -13,7 +15,10 @@ export const roundWords = ({ gains, segment }: RoundView, people: PersonView[]) 
   if (best === 0 || winners.length === 0) {
     return { isWon: false, title: "ولا أحد!", detail: "هالجولة بدون نقاط، نعوّضها باللي بعدها" };
   }
-  const detail =
-    winners.length === 1 ? `بطل الجولة بـ${counted(best, POINTS)}` : `أبطال الجولة بـ${counted(best, POINTS)}`;
-  return { isWon: true, title: inWords(winners), detail };
+  const names = inWords(winners);
+  const points = counted(best, POINTS);
+  if (winners.length === 1) return { isWon: true, title: names, detail: `بطل الجولة بـ${points}` };
+  return names.length > LONGEST_TITLE
+    ? { isWon: true, title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
+    : { isWon: true, title: names, detail: `أبطال الجولة بـ${points}` };
 };

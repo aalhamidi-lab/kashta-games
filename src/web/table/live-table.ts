@@ -3,10 +3,11 @@ import * as v from "valibot";
 import type { Command, GameView } from "#game/index.ts";
 import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
+import { readSaved, save } from "#web/saved.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
-import type { Link, Table, TableState } from "#web/table/table.ts";
+import { isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
 
 const RETRY_MS = [150, 600, 1500, 3000, 5000, 8000] as const;
 const LONGEST_RETRY_MS = 8000;
@@ -19,6 +20,7 @@ const TIME_EVERY_MS = 60_000;
 const FIRST_SAMPLES_MS = [0, 150, 500] as const;
 const ASLEEP_MS = 5000;
 const COOKIE_TRIES = 2;
+const RELOAD_AGAIN_MS = 600_000;
 
 const addressOf = (code: string) => {
   const { protocol, host } = window.location;
@@ -87,6 +89,7 @@ export class LiveTable implements Table {
 
   private readonly reconnect = () => {
     this.tries = 0;
+    this.cookieTries = 0;
     this.hangUp();
     this.clock.reset();
     this.connect();
@@ -140,12 +143,11 @@ export class LiveTable implements Table {
   private async lose(reason: number) {
     this.socket = null;
     this.lostAt ??= Date.now();
-    if (reason === CLOSE.oldPage) window.location.reload();
-    if (reason === CLOSE.noRoom) this.settle("noRoom");
-    if (reason === CLOSE.crowded) this.settle("crowded");
+    if (reason === CLOSE.oldPage) this.renew();
+    if (reason === CLOSE.noRoom) this.giveUp("noRoom");
+    if (reason === CLOSE.crowded) this.giveUp("crowded");
     if (reason === CLOSE.noDevice) await this.introduce();
-    const isOver = reason === CLOSE.noRoom || reason === CLOSE.crowded || reason === CLOSE.oldPage;
-    if (isOver || this.store.get().link === "noCookies") return;
+    if (isProblem(this.store.get().link)) return;
 
     const wait = RETRY_MS[this.tries] ?? LONGEST_RETRY_MS;
     this.tries += 1;
@@ -154,18 +156,27 @@ export class LiveTable implements Table {
 
   private async introduce() {
     this.cookieTries += 1;
-    if (this.cookieTries > COOKIE_TRIES) this.settle("noCookies");
+    if (this.cookieTries > COOKIE_TRIES) this.giveUp("noCookies");
     else await visit(true).catch(() => null);
   }
 
-  private settle(link: Link) {
-    window.clearInterval(this.watch);
+  // why: a page that stays old after one reload comes from a cache, and reloading it forever would never end.
+  private renew() {
+    const reloadedAt = readSaved("reloaded-at", v.number()) ?? 0;
+    this.giveUp("oldPage");
+    if (Date.now() - reloadedAt < RELOAD_AGAIN_MS) return;
+    save("reloaded-at", Date.now());
+    window.location.reload();
+  }
+
+  private giveUp(link: Problem) {
     this.store.set({ ...this.store.get(), link });
   }
 
   private readonly check = () => {
     const now = Date.now();
     const { link, view } = this.store.get();
+    if (isProblem(link)) return;
     if (this.lostAt !== null && now - this.lostAt > WEAK_AFTER_MS && link !== "weak") {
       this.store.set({ link: "weak", view });
     }

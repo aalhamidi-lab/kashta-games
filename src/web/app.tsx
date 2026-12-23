@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { HomePage } from "#web/home/home-page.tsx";
 import { RoomPage } from "#web/room/room-page.tsx";
 import { useRoute, type Route } from "#web/route.ts";
+import { CrashGuard } from "#web/ui/crash-guard.tsx";
 import { Loading } from "#web/ui/loading.tsx";
 import { Message } from "#web/ui/message.tsx";
 import { NoticeBox } from "#web/ui/notice.tsx";
@@ -27,7 +28,9 @@ const pageFor = (route: Route) => {
 
 export const App = () => (
   <>
-    <Suspense fallback={<Loading />}>{pageFor(useRoute())}</Suspense>
+    <CrashGuard>
+      <Suspense fallback={<Loading />}>{pageFor(useRoute())}</Suspense>
+    </CrashGuard>
     <NoticeBox />
   </>
 );

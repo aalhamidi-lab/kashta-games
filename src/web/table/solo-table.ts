@@ -77,6 +77,7 @@ export class SoloTable implements Table {
       random: Math.random,
       newId: newKey,
       present: new Set<string>(),
+      connected: new Set<string>(),
       isHostAway: false,
     };
   }

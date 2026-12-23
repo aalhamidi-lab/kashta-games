@@ -37,3 +37,14 @@
     transform: rotate(3deg);
   }
 }
+
+@media (max-height: 740px) {
+  .lobby {
+    gap: 14px;
+  }
+
+  .mascot {
+    width: 92px;
+    height: 96px;
+  }
+}

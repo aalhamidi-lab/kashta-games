@@ -66,7 +66,15 @@ describe("what a phone receives before the answer is out", () => {
     const view = viewFor(
       { ...table.game, people },
       { device: "secret-one", isHost: false },
-      { now: table.now, bank: table.bank, random: () => 0, newId: () => "", present: table.present, isHostAway: false }
+      {
+        now: table.now,
+        bank: table.bank,
+        random: () => 0,
+        newId: () => "",
+        present: table.present,
+        connected: table.present,
+        isHostAway: false,
+      }
     );
     expect(JSON.stringify(view)).not.toMatch(/secret|host-phone/);
   });

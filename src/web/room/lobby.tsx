@@ -1,7 +1,6 @@
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
 import { Invite } from "#web/room/invite.tsx";
-import { Scores } from "#web/room/scores.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -19,7 +18,6 @@ export const Lobby = () => {
         <p className={styles.note}>{(isHost ? hostGuide : PLAYER_GUIDE).idle}</p>
       </div>
       {isSolo ? <AddGuest /> : <Invite />}
-      <Scores />
     </section>
   );
 };

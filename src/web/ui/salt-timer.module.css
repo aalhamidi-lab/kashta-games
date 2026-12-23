@@ -22,7 +22,7 @@
     radial-gradient(circle at 70% 60%, rgb(14 27 44 / 12%) 1px, transparent 1.6px) 4px 3px / 11px 9px,
     var(--salt);
   transform-origin: right;
-  animation: drain linear both;
+  transition: transform 140ms linear;
 }
 
 .label {
@@ -41,18 +41,8 @@
   background-color: #ffb3ae;
 }
 
-.hurry .label {
-  font-weight: 800;
-}
-
-.count {
+.hurry .count {
   animation: beat 1s infinite;
-}
-
-@keyframes drain {
-  to {
-    transform: scaleX(0);
-  }
 }
 
 @keyframes beat {

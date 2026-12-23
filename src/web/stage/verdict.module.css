@@ -13,8 +13,6 @@
   box-shadow: 0 -5px 0 rgb(14 27 44 / 20%);
   color: var(--ink);
   animation: rise 420ms var(--bounce);
-
-  --rest: 28px;
 }
 
 .mascot {
@@ -91,5 +89,39 @@
   from {
     transform: scale(2.4) rotate(-40deg);
     opacity: 0;
+  }
+}
+
+@media (max-height: 740px) {
+  .verdict {
+    column-gap: 12px;
+    padding: 8px 18px calc(var(--rest) + 2px);
+  }
+
+  .mascot {
+    width: 60px;
+    height: 63px;
+  }
+
+  .title {
+    font-size: 23px;
+  }
+
+  .detail {
+    font-size: 15px;
+  }
+
+  .reference {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .badge {
+    width: 64px;
+    height: 64px;
+  }
+
+  .badge span {
+    font-size: 22px;
   }
 }

@@ -55,6 +55,7 @@ const isHostAmong = ({ game }: RoomRecord, devices: ReadonlySet<string>) => game
 export const contextFor = (record: RoomRecord, { now, connected }: Moment, tools: Tools): Context => ({
   ...tools,
   now,
+  connected,
   present: new Set([...connected, ...Object.keys(record.leftAt)]),
   isHostAway: !isHostAmong(record, connected) && now >= record.hostSeenAt + HOST_AWAY_MS,
 });

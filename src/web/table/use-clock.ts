@@ -27,6 +27,16 @@ export const useSecondsLeft = (at: number | null) => {
   return useSyncExternalStore(subscribe, () => (at === null ? 0 : Math.max(0, Math.ceil((at - now()) / SECOND_MS))));
 };
 
+const STEPS = 240;
+
+export const useShareLeft = (startsAt: number, endsAt: number) => {
+  const { now } = useTable();
+  return useSyncExternalStore(subscribe, () => {
+    const share = (endsAt - now()) / (endsAt - startsAt);
+    return Math.round(Math.min(1, Math.max(0, share)) * STEPS) / STEPS;
+  });
+};
+
 export const useHasPassed = (at: number) => {
   const { now } = useTable();
   return useSyncExternalStore(subscribe, () => now() >= at);

@@ -1,5 +1,5 @@
 import type { PersonView } from "#game/index.ts";
-import { arabicNumber } from "#web/copy/arabic.ts";
+import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { useAct, useTable } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
@@ -26,7 +26,7 @@ export const PersonRow = ({ person }: { person: PersonView }) => {
         {name}
         {note !== "" && <small>{note}</small>}
       </span>
-      <span className={styles.points}>{arabicNumber(points)}</span>
+      <span className={styles.points}>{scoreText(points)}</span>
       <span className={styles.actions}>
         <Button size="small" tone="sun" onClick={() => void act({ type: "award", person: id })}>
           {`+${arabicNumber(10)}`}

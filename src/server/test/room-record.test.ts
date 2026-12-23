@@ -101,6 +101,17 @@ describe("a room", () => {
     expect(room.view("host").people[0]?.isHere).toBe(true);
   });
 
+  it("lets someone who reopens the game in another browser have their seat back at once", () => {
+    const { room } = box;
+    const name = room.view("a").people[0]?.name ?? "";
+    room.connect("other-browser");
+    expect(room.send("other-browser", "j1", { type: "join", name, isReturning: true })).toBe("nameTaken");
+    room.drop("a");
+    expect(room.send("other-browser", "j2", { type: "join", name, isReturning: false })).toBe("nameAway");
+    expect(room.send("other-browser", "j3", { type: "join", name, isReturning: true })).toBeNull();
+    expect(room.view("other-browser").me).toBe("id1");
+  });
+
   it("holds everyone's place when the server itself restarts", () => {
     const { room } = box;
     room.send("host", "s", { type: "segment", segment: "quiz" });

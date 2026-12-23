@@ -1,5 +1,5 @@
 import type { PersonView } from "#game/index.ts";
-import { arabicNumber } from "#web/copy/arabic.ts";
+import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { standings, type Standing } from "#web/stage/results/standings.ts";
 import { say } from "#web/ui/notices.ts";
 
@@ -25,7 +25,7 @@ const drawRow = (brush: CanvasRenderingContext2D, { place, person }: Standing, y
   brush.fillText(`${arabicNumber(place)}. ${person.name}`, WIDTH - EDGE - 40, y, WIDTH - 420);
   brush.font = `400 58px ${DISPLAY}`;
   brush.textAlign = "left";
-  brush.fillText(arabicNumber(person.points), EDGE + 40, y + 6);
+  brush.fillText(scoreText(person.points), EDGE + 40, y + 6);
   brush.fillRect(EDGE + 40, y + 40, WIDTH - 2 * (EDGE + 40), 4);
 };
 

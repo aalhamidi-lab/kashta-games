@@ -38,7 +38,7 @@ interface Newcomer {
   isReturning: boolean;
 }
 
-const isAway = ({ device }: Person, { present }: Context) => device === null || !present.has(device);
+const isAway = ({ device }: Person, { connected }: Context) => device === null || !connected.has(device);
 
 const takeSeat = (game: Game, newcomer: Newcomer, sitting: Person, context: Context): Outcome => {
   const canBeThem = newcomer.device !== null && isAway(sitting, context);

@@ -14,21 +14,27 @@ export const Invite = () => {
   const { settings } = useView();
   return (
     <section className={styles.invite}>
-      <h2 className={styles.label}>رمز اللعبة</h2>
-      <p role="img" className={styles.code} aria-label={`رمز اللعبة ${code}`}>
-        {lettersOf(code).map(({ letter, key }) => (
-          <span key={key}>{letter}</span>
-        ))}
-      </p>
-      <div className={styles.actions}>
-        <Button tone="chili" onClick={() => void shareLink(code, settings.title)}>
-          <Icon name="share" />
-          أرسل الرابط للربع
-        </Button>
-        <IconButton icon="copy" label="انسخ الرابط" tone="mist" onClick={() => void copyLink(code)} />
+      <div className={styles.inside}>
+        <div className={styles.words}>
+          <h2 className={styles.label}>رمز اللعبة</h2>
+          <p role="img" className={styles.code} aria-label={`رمز اللعبة ${code}`}>
+            {lettersOf(code).map(({ letter, key }) => (
+              <span key={key}>{letter}</span>
+            ))}
+          </p>
+          <div className={styles.actions}>
+            <Button tone="chili" onClick={() => void shareLink(code, settings.title)}>
+              <Icon name="share" />
+              أرسل الرابط للربع
+            </Button>
+            <IconButton icon="copy" label="انسخ الرابط" tone="mist" onClick={() => void copyLink(code)} />
+          </div>
+        </div>
+        <figure className={styles.scan}>
+          <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />
+          <figcaption className={styles.hint}>صوّر الباركود وادخل على طول</figcaption>
+        </figure>
       </div>
-      <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />
-      <p className={styles.hint}>اللي جنبك يصوّر الباركود ويدخل على طول</p>
     </section>
   );
 };
