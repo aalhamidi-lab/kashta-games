@@ -49,7 +49,7 @@ const num = (v, lo, hi, d) => { const n = Math.round(+v); return Number.isFinite
 // تنظيف قيم إعدادات الغرفة قبل الحفظ
 function cleanCfg(k, v) {
   switch (k) {
-    case "slots": return num(v, 2, MAXSEATS, 6);
+    case "slots": return num(v, 3, MAXSEATS, 6);
     case "dur": return num(v, 10, 600, 60);
     case "rtime": return num(v, 5, 120, 10);
     case "qtime": return num(v, 5, 300, 30);
@@ -103,7 +103,7 @@ async function seat(s, req, rk, pid, name, manual = false) {
   if (!okId(pid) || !n) return [400, { error: "اكتب اسمك" }];
   const mine = await player(s, rk, pid);
   if (mine) return [200, { ok: true, name: mine.name, seat: mine.seat }];
-  const slots = Math.min(MAXSEATS, Math.max(1, +(await roomCfg(s, req, rk)).slots || 8));
+  const slots = Math.min(MAXSEATS, Math.max(3, +(await roomCfg(s, req, rk)).slots || 6));
   const nm = await s.setJSON(rk(nameKey(n)), { pid }, { onlyIfNew: true });
   if (!nm?.modified) return [409, { error: "الاسم مأخوذ، اكتب اسم ثاني" }];
   for (let i = 0; i < slots; i++) {

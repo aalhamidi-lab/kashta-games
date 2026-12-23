@@ -41,11 +41,13 @@ test("إنشاء لعبة، ورمز غلط يرجع 404", async () => {
 
 test("الأسماء ما تتكرر، والمقاعد محدودة، والجهاز يحتفظ باسمه", async () => {
   const { code, key } = await newRoom();
-  await call("cfg", { method: "PUT", room: code, key, body: { cfg: { slots: 2 } } });
+  await call("cfg", { method: "PUT", room: code, key, body: { cfg: { slots: 2 } } }); // أقل شي ٣
+  assert.equal((await call("cfg", { room: code, key })).data.cfg?.slots ?? 3, 3);
   assert.equal((await join(code, "p1", "أحمد")).status, 200);
   assert.equal((await join(code, "p2", "أحمد")).status, 409, "نفس الاسم من جهاز ثاني");
   assert.equal((await join(code, "p1", "اسم ثاني")).data.name, "أحمد", "الجهاز نفسه يرجع اسمه");
   assert.equal((await join(code, "p2", "خالد")).status, 200);
+  assert.equal((await join(code, "p4", "فهد")).status, 200);
   const full = await join(code, "p3", "سعد");
   assert.equal(full.status, 409);
   assert.equal(full.data.full, true);

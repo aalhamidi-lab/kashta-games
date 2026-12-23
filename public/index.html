@@ -1074,8 +1074,8 @@ function chipSet(box,val,fn){box.querySelectorAll(".chip").forEach(b=>{b.setAttr
 function renderAdmin(){
   if(!C)return;
   if(!ttlInit){ttlInit=true;$("aTitle").value=C.title??DT;$("aSub").value=C.sub??DS}
-  if(!$("slots").options.length)$("slots").innerHTML=Array.from({length:19},(_,i)=>'<option value="'+(i+2)+'">'+ar(i+2)+' لاعبين</option>').join("");
-  $("slots").value=String(C.slots||6);$("slotHelp").textContent=ROOM?"كم لاعب يقدر يسجّل في هذي اللعبة. الباقين يدخلون مشاهدين.":"العدد الافتراضي لكل لعبة جديدة، ومدير كل لعبة يقدر يغيّره للعبته.";
+  if(!$("slots").options.length)$("slots").innerHTML=Array.from({length:18},(_,i)=>'<option value="'+(i+3)+'">'+ar(i+3)+' لاعبين</option>').join("");
+  $("slots").value=String(Math.max(3,C.slots||6));$("slotHelp").textContent=ROOM?"كم لاعب يقدر يسجّل في هذي اللعبة. الباقين يدخلون مشاهدين.":"العدد الافتراضي لكل لعبة جديدة، ومدير كل لعبة يقدر يغيّره للعبته.";
   $("slotMsg").textContent=mode==="server"?"سجّل "+ar(SEATS.length)+" من "+ar(C.slots||6):"";
   $("seatList").innerHTML=mode!=="server"?(G.roster.length?G.roster.map((n,i)=>'<li><span>'+esc(n)+'</span><button data-i="'+i+'">شيله</button></li>').join(""):'<li><span class="small">بدون اتصال: أضف الأسماء من تحت</span></li>'):SEATS.length?SEATS.map(x=>'<li><span>'+esc(x.name)+(x.manual?' <span class="small">(بدون جوال)</span>':'')+'</span><button data-p="'+esc(x.pid)+'">شيله</button></li>').join(""):'<li><span class="small">ما سجّل أحد بعد</span></li>';
   if(mode!=="server")$("seatList").querySelectorAll("button").forEach(b=>b.onclick=()=>{G.roster.splice(+b.dataset.i,1);commit()});
