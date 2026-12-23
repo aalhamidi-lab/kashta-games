@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+
+import type { Browser, Page } from "@playwright/test";
+import * as v from "valibot";
+
+import { BankSchema } from "#content/schema.ts";
+
+export const bank = v.parse(BankSchema, JSON.parse(readFileSync("src/content/bank.json", "utf8")));
+
+export const newPhone = async (browser: Browser, path = "/") => {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(path);
+  return page;
+};
+
+export const sitDown = async (page: Page, name: string) => {
+  await page.getByRole("textbox", { name: "اسمك" }).fill(name);
+  await page.getByRole("button", { name: "ادخل اللعبة" }).click();
+  await page.getByRole("button", { name: "أنت", exact: true }).waitFor();
+};
+
+// what: the first name opens the game and hosts it, and everyone else joins by the link.
+export const openGame = async (browser: Browser, [hostName = "سعد", ...names]: string[]) => {
+  const host = await newPhone(browser);
+  await host.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await sitDown(host, hostName);
+  const link = host.url();
+  const players = await Promise.all(
+    names.map(async name => {
+      const page = await newPhone(browser, link);
+      await sitDown(page, name);
+      return page;
+    })
+  );
+  return { host, players, link };
+};
+
+const dock = (page: Page) => page.getByRole("navigation");
+export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
+
+export const choose = async (page: Page, segment: string) => {
+  await press(page, "الفقرات");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp(segment) })
+    .click();
+};
+
+export const optionsOf = (page: Page) => page.getByRole("group", { name: "الخيارات" }).getByRole("button");
+
+const plain = (text: string) => text.replaceAll(/\s+/g, " ").trim();
+export const questionOn = async (page: Page) => plain(await page.locator("main h2").first().innerText());
+
+// what: where the right answer stands on this phone, and one wrong option beside it.
+export const answersOn = async (page: Page) => {
+  const asked = await questionOn(page);
+  const answer = bank.questions.find(({ text }) => plain(text) === asked)?.answer;
+  if (answer === undefined) throw new Error(`the bank has no question like «${asked}»`);
+  const texts = await optionsOf(page).evaluateAll(all => all.map(option => option.textContent));
+  // why: each option starts with its letter.
+  const right = texts.findIndex(text => plain(text).endsWith(plain(answer)));
+  return { right: optionsOf(page).nth(right), wrong: optionsOf(page).nth(right === 0 ? 1 : 0) };
+};

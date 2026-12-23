@@ -1,0 +1,70 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { bank, choose, openGame, optionsOf, press } from "./game.ts";
+
+const plain = (text: string) => text.replaceAll(/\s+/g, " ").trim();
+
+const noteWhenOpen = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>(done => {
+        const watcher = new MutationObserver(() => {
+          const option = document.querySelector("[aria-label='الخيارات'] button:not([disabled])");
+          if (option === null) return;
+          watcher.disconnect();
+          done(performance.timeOrigin + performance.now());
+        });
+        watcher.observe(document.body, { subtree: true, childList: true, attributes: true });
+      })
+  );
+
+test("a fast question opens on every phone at the same moment", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد", "منيرة"]);
+  await choose(host, "أسرع إجابة");
+  const opened = Promise.all([host, ...players].map(noteWhenOpen));
+  await press(host, /ابدأ/);
+  const moments = await opened;
+  expect(Math.max(...moments) - Math.min(...moments)).toBeLessThan(250);
+  await Promise.all(players.map(page => expect(optionsOf(page)).toHaveCount(6)));
+});
+
+test("the first to guess the word takes the points", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "تخمين الكلمة");
+  await press(host, /ابدأ/);
+  const box = noura.getByRole("textbox", { name: "اكتب الكلمة" });
+  await box.waitFor();
+  const hint = plain(await noura.locator("main h2").innerText());
+  const shown = await noura.getByRole("img", { name: /الكلمة:/ }).getAttribute("aria-label");
+  const length = (shown ?? "").replace("الكلمة: ", "").split(" ").length;
+  const found = bank.words.find(word => plain(word.hint) === hint && Array.from(word.word).length === length);
+
+  await box.fill("غلط");
+  await noura.getByRole("button", { name: "أرسل" }).click();
+  await expect(box).toHaveValue("");
+  await box.fill(found?.word ?? "");
+  await noura.getByRole("button", { name: "أرسل" }).click();
+  await expect(noura.getByText("كفو عليك!")).toBeVisible();
+});
+
+test("a line of poetry is put back in order by tapping", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "رتّب البيت");
+  await press(host, /ابدأ/);
+  const tiles = noura.getByRole("group", { name: "الكلمات" }).getByRole("button");
+  await tiles.first().waitFor();
+  const sorted = (words: string[]) => words.toSorted().join("|");
+  const given = sorted(await tiles.allInnerTexts());
+  const line = bank.lines.map(({ halves }) => halves.join(" ").split(/\s+/)).find(words => sorted(words) === given);
+  await (line ?? []).reduce(async (before, word) => {
+    await before;
+    await tiles
+      .filter({ hasText: new RegExp(`^${word}$`) })
+      .first()
+      .click();
+  }, Promise.resolve());
+  await noura.getByRole("button", { name: "تأكيد الترتيب" }).click();
+  await expect(noura.getByText("صح عليك!")).toBeVisible();
+});

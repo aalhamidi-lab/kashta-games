@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { answersOn, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
+
+const MARK = "isTheSameButton";
+
+const markOptions = (page: Page) =>
+  optionsOf(page).evaluateAll((all, mark) => {
+    for (const option of all) Object.assign(option, { [mark]: true });
+  }, MARK);
+
+const markedOptions = (page: Page) =>
+  optionsOf(page).evaluateAll((all, mark) => all.filter(option => mark in option).length, MARK);
+
+const pointsOf = async (page: Page, name: string) => {
+  await page.getByRole("button", { name: "النقاط" }).click();
+  const row = page.getByRole("dialog").getByRole("listitem").filter({ hasText: name });
+  const text = await row.innerText();
+  await page.getByRole("button", { name: "إغلاق" }).click();
+  return text;
+};
+
+test("three phones play a question together", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
+  const [noura, khalid] = players;
+  if (noura === undefined || khalid === undefined) throw new Error("the players did not arrive");
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await Promise.all([host, noura, khalid].map(page => expect(optionsOf(page)).toHaveCount(4)));
+  expect(await questionOn(noura)).toBe(await questionOn(khalid));
+
+  await markOptions(khalid);
+  await (await answersOn(noura)).right.click();
+  await expect(optionsOf(noura).and(noura.getByRole("button", { pressed: true }))).toHaveCount(1);
+  await khalid.waitForTimeout(2500);
+  expect(await markedOptions(khalid), "a waiting phone keeps the same buttons under the finger").toBe(4);
+
+  await (await answersOn(khalid)).wrong.click();
+  await expect(noura.getByText("كفو عليك!")).toBeVisible();
+  await expect(khalid.getByText("كفو عليك!")).toBeHidden();
+  await expect.poll(() => pointsOf(khalid, "نورة")).toContain("١٠");
+});
+
+const DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const numberIn = (text: string) => Number(text.replaceAll(/[٠-٩]/g, digit => String(DIGITS.indexOf(digit))));
+
+const expectBarToMatch = async (page: Page, seconds: number) => {
+  const { bar, count } = await page.getByRole("timer").evaluate(timer => ({
+    bar: timer.querySelector<HTMLElement>("[style*='scaleX']")?.style.transform ?? "",
+    count: timer.textContent,
+  }));
+  const left = Number(/scaleX\((?<share>[\d.]+)\)/.exec(bar)?.groups?.share) * seconds;
+  expect(Math.abs(left - numberIn(count)), `the bar says ${left} and the number says ${count}`).toBeLessThan(1.2);
+};
+
+test("the time bar and the number agree", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  await expectBarToMatch(host, 30);
+  await host.waitForTimeout(3000);
+  await expectBarToMatch(host, 30);
+  await host.waitForTimeout(3000);
+  await expectBarToMatch(host, 30);
+});
+
+test("the game goes on after the host's page is closed", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
+  const [noura, khalid] = players;
+  if (noura === undefined || khalid === undefined) throw new Error("the players did not arrive");
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura).first()).toBeEnabled();
+  const first = await questionOn(noura);
+  await host.close();
+
+  await (await answersOn(noura)).right.click();
+  await (await answersOn(khalid)).wrong.click();
+  await expect(noura.getByText("كفو عليك!")).toBeVisible({ timeout: 25_000 });
+  await expect.poll(() => questionOn(noura), { timeout: 15_000 }).not.toBe(first);
+});
