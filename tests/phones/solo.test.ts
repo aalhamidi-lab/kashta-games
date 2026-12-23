@@ -23,6 +23,15 @@ test("one phone runs the whole game", async ({ page }) => {
   await expect(page.getByRole("listitem").filter({ hasText: "منيرة" })).toContainText("١٠");
 });
 
+test("a game saved by an older page does not keep the new one from opening", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("milh:solo-game", JSON.stringify({ version: 1, game: { people: "none" } }));
+  });
+  await page.goto("/solo");
+  await addPeople(page, ["خالد"]);
+  await expect(page.getByText("خالد").first()).toBeVisible();
+});
+
 test.describe("in the desert", () => {
   test.use({ serviceWorkers: "allow" });
 

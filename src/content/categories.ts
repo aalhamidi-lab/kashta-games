@@ -11,11 +11,3 @@ export const activeCategories = (questions: Question[], chosen: string[]) => {
   const active = all.filter(category => chosen.includes(category));
   return active.length > 0 ? active : all;
 };
-
-export const toggleCategory = (questions: Question[], chosen: string[], category: string) => {
-  const active = activeCategories(questions, chosen);
-  if (!active.includes(category)) return [...active, category];
-
-  const rest = active.filter(other => other !== category);
-  return rest.length > 0 ? rest : [category];
-};

@@ -28,7 +28,7 @@ const segmentSchema = v.picklist([
   "line",
 ]);
 
-export const PlayerCommandSchema = v.variant("type", [
+const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("join"), name: v.string(), isReturning: v.optional(v.boolean(), false) }),
   v.object({ type: v.literal("leave") }),
   v.object({ type: v.literal("face"), face: placeSchema(FACES) }),
@@ -46,7 +46,7 @@ export const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("takeOver") }),
 ]);
 
-export const HostCommandSchema = v.variant("type", [
+const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("segment"), segment: segmentSchema }),
   v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
   v.object({ type: v.literal("changeTopic"), turn: idSchema }),

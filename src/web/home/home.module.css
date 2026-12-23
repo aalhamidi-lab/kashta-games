@@ -143,6 +143,12 @@
   composes: display from "../styles/type.module.css";
 }
 
+@media (min-width: 1100px) {
+  .wide {
+    margin-inline: -166px;
+  }
+}
+
 @keyframes arrive {
   from {
     transform: scale(0.72) rotate(-5deg);

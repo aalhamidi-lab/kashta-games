@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press, sitDown } from "./game.ts";
@@ -6,13 +8,14 @@ const WEAK = "الاتصال ضعيف";
 
 // what: a phone line that can go dead without telling anybody, the way it does between two hills.
 const lineOf = async (page: Page) => {
-  const line = { isDead: false };
+  const line = { isDead: false, opensAfter: 0 };
   const sockets = new Set<WebSocketRoute>();
   await page.routeWebSocket(/\/live/, async socket => {
     if (line.isDead) {
       await socket.close();
       return;
     }
+    await sleep(line.opensAfter);
     const server = socket.connectToServer();
     socket.onMessage(message => {
       if (!line.isDead) server.send(message);
@@ -22,8 +25,8 @@ const lineOf = async (page: Page) => {
     });
     sockets.add(socket);
   });
-  const comeBack = async () => {
-    line.isDead = false;
+  const comeBack = async (opensAfter = 0) => {
+    Object.assign(line, { isDead: false, opensAfter });
     await Promise.all([...sockets].map(socket => socket.close()));
   };
   return { goDead: () => Object.assign(line, { isDead: true }), comeBack };
@@ -46,6 +49,24 @@ test("an answer given without a connection still counts", async ({ browser, page
 
   const [khalid = host] = players;
   await (await answersOn(khalid)).wrong.click();
+  await expect(noura.getByText("كفو عليك!")).toBeVisible();
+});
+
+test("a connection that needs many seconds to open is given them", async ({ browser, page: noura }) => {
+  const { host, link } = await openGame(browser, ["سعد", "خالد"]);
+  const line = await lineOf(noura);
+  await noura.goto(link);
+  await sitDown(noura, "نورة");
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura).first()).toBeEnabled();
+
+  line.goDead();
+  await (await answersOn(noura)).right.click();
+  await line.comeBack(6500);
+  await expect(noura.getByText(WEAK)).toBeVisible();
+  await expect(noura.getByText(WEAK)).toBeHidden({ timeout: 12_000 });
+  await press(host, "اكشف الجواب");
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
 });
 

@@ -18,7 +18,7 @@ export interface Step {
   isOff?: boolean;
 }
 
-export interface Steps {
+interface Steps {
   main: Step | null;
   other?: Step;
   stop?: Step;

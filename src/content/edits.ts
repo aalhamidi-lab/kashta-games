@@ -39,9 +39,16 @@ const merged = <T extends { id: string }>(items: T[], put: T[], removed: Readonl
   return [...kept, ...put.filter(item => !known.has(item.id))];
 };
 
+// why: an item saved under older rules may not fit the ones of today, and it must not stop every game.
+const readItem = ({ deck, item }: SavedEdit): Edit[] => {
+  if (item === null) return [];
+  const read = v.safeParse(EditSchema, { deck, item: JSON.parse(item) as unknown });
+  return read.success ? [read.output] : [];
+};
+
 const putItems = (edits: SavedEdit[]): Bank => {
-  const itemsOf = (deck: Deck): unknown[] =>
-    edits.flatMap(edit => (edit.deck === deck && edit.item !== null ? [JSON.parse(edit.item) as unknown] : []));
+  const saved = edits.flatMap(readItem);
+  const itemsOf = (deck: Deck) => saved.filter(edit => edit.deck === deck).map(({ item }) => item);
   return v.parse(BankSchema, Object.fromEntries(DECKS.map(deck => [deck, itemsOf(deck)])));
 };
 

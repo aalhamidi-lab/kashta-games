@@ -1,7 +1,7 @@
 const MUSHAF_MARKS = /[\u0670\u06D6-\u06ED\u08F0-\u08F3\u0671]/;
 const QUOTE_MARK_OR_RUN = /[﴿﴾]|[^﴿﴾]+/g;
 
-export interface TextRun {
+interface TextRun {
   start: number;
   text: string;
   isMushaf: boolean;

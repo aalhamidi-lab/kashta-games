@@ -1,4 +1,5 @@
 import type { Topic } from "#game/index.ts";
+import { Photo } from "#web/stage/talk/photo.tsx";
 import { useView } from "#web/table/use-table.ts";
 import { Face } from "#web/ui/face.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
@@ -11,7 +12,7 @@ export const TopicCard = ({ topic }: { topic: Topic }) => {
   if (topic.kind === "image") {
     return (
       <div className={stage.card}>
-        <img className={styles.photo} src={`/api/images/${topic.image}`} alt="الصورة اللي يتكلم عنها اللاعب" />
+        <Photo key={topic.image} id={topic.image} />
       </div>
     );
   }

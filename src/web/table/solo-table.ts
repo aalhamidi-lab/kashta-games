@@ -19,8 +19,6 @@ const SavedGameSchema = v.object({
 
 const savedGame = () => readSaved(SAVED_AS, SavedGameSchema)?.game ?? null;
 
-export const hasSoloGame = () => (savedGame()?.people.length ?? 0) > 0;
-
 // what: the same rules as a room, run by this phone alone and kept on it.
 export class SoloTable implements Table {
   readonly isSolo = true;
@@ -32,8 +30,9 @@ export class SoloTable implements Table {
 
   constructor(bank: Bank, settings: Settings) {
     this.bank = bank;
-    this.game = savedGame() ?? newGame(settings, [THIS_PHONE]);
-    this.store = new Store<TableState>({ link: "live", view: viewFor(this.game, HOST, this.context()) });
+    const saved = savedGame();
+    this.game = saved !== null && this.isReadable(saved) ? saved : newGame(settings, [THIS_PHONE]);
+    this.store = new Store<TableState>({ link: "live", view: this.view() });
   }
 
   readonly subscribe = (listener: () => void) => this.store.subscribe(listener);
@@ -64,10 +63,24 @@ export class SoloTable implements Table {
   private update(game: Game) {
     this.game = game;
     save(SAVED_AS, { version: SAVED_VERSION, game });
-    this.store.set({ link: "live", view: viewFor(game, HOST, this.context()) });
+    this.store.set({ link: "live", view: this.view() });
     window.clearTimeout(this.alarm);
     const wake = nextWake(game);
     if (wake !== null) this.alarm = window.setTimeout(this.wake, Math.max(0, wake - Date.now()));
+  }
+
+  // why: a game saved by an older page may no longer fit, and a new one is better than a page that never opens.
+  private isReadable(game: Game) {
+    try {
+      viewFor(game, HOST, this.context());
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private view() {
+    return viewFor(this.game, HOST, this.context());
   }
 
   private context() {

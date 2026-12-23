@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
-import { activeCategories, quizCategories, toggleCategory, VERSE_CATEGORY } from "#content/categories.ts";
+import { activeCategories, quizCategories, VERSE_CATEGORY } from "#content/categories.ts";
 import { withEdits } from "#content/edits.ts";
 
 const { images, ...decks } = bundledBank;
@@ -28,8 +28,6 @@ describe("the bundled bank", () => {
     expect(quizCategories(bundledBank.questions)).not.toContain(VERSE_CATEGORY);
     expect(activeCategories(bundledBank.questions, [])).toHaveLength(9);
     expect(activeCategories(bundledBank.questions, ["فئة محذوفة"])).toHaveLength(9);
-    expect(toggleCategory(bundledBank.questions, ["تاريخ"], "تاريخ")).toEqual(["تاريخ"]);
-    expect(toggleCategory(bundledBank.questions, ["تاريخ"], "جغرافيا")).toEqual(["تاريخ", "جغرافيا"]);
   });
 });
 
@@ -47,12 +45,12 @@ describe("the owner's edits", () => {
     expect(edited.questions).toEqual(bundledBank.questions);
   });
 
-  it("refuses a saved item that is not complete", () => {
-    const broken = {
-      id: "q-broken",
-      deck: "questions",
-      item: JSON.stringify({ id: "q-broken", text: "سؤال بدون جواب" }),
-    };
-    expect(() => withEdits(bundledBank, [broken])).toThrow();
+  it("leaves out a saved item that no longer fits, and keeps the rest", () => {
+    const [first] = bundledBank.questions;
+    const incomplete = (id = "") => ({ id, deck: "questions", item: JSON.stringify({ id, text: "سؤال بدون جواب" }) });
+    const good = { id: "t-mine", deck: "topics", item: JSON.stringify({ id: "t-mine", text: "موضوع جديد" }) };
+    const edited = withEdits(bundledBank, [incomplete("q-broken"), incomplete(first?.id), good]);
+    expect(edited.questions).toEqual(bundledBank.questions);
+    expect(edited.topics.at(-1)?.id).toBe("t-mine");
   });
 });

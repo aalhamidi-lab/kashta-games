@@ -56,8 +56,4 @@ export const BankSchema = v.object({
 
 export type Question = v.InferOutput<typeof QuestionSchema>;
 export type Prompt = v.InferOutput<typeof PromptSchema>;
-export type Poll = v.InferOutput<typeof PollSchema>;
-export type Word = v.InferOutput<typeof WordSchema>;
-export type Line = v.InferOutput<typeof LineSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;
-export type Level = 1 | 2 | 3;

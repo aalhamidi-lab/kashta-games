@@ -16,7 +16,7 @@ export const Countdown = ({ round }: { round: RoundView }) => {
     <div className={styles.box}>
       {isFirst || seconds > 1 ? (
         <>
-          <p className={styles.hint}>{isFirst ? "استعدوا" : `ال${itemName(round)} اللي بعده`}</p>
+          <p className={styles.hint}>{isFirst ? "استعدوا" : "جاهزين؟"}</p>
           <p key={seconds} className={styles.number}>
             <Art name="badge" />
             <span>{arabicNumber(Math.max(1, seconds))}</span>

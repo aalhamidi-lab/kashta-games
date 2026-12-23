@@ -8,7 +8,7 @@ const BASE_SECONDS = 25;
 const SECONDS_PER_WORD = 4;
 const MAX_SHUFFLES = 6;
 
-export const wordsOf = (halves: [string, string]) => halves.join(" ").split(/\s+/).filter(Boolean);
+const wordsOf = (halves: [string, string]) => halves.join(" ").split(/\s+/).filter(Boolean);
 
 const outOfOrder = (words: string[], random: Random, left = MAX_SHUFFLES): string[] => {
   const mixed = shuffle(words, random);

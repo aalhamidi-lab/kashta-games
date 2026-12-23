@@ -41,6 +41,18 @@ test("three phones play a question together", async ({ browser }) => {
   await expect.poll(() => pointsOf(khalid, "نورة")).toContain("١٠");
 });
 
+test("stopping a round asks first, even when the finger lands twice", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  await host.getByRole("navigation").getByRole("button", { name: "أوقف" }).dblclick();
+  await host.waitForTimeout(600);
+  await expect(optionsOf(host).first()).toBeVisible();
+  await press(host, "أكيد؟");
+  await expect(optionsOf(host)).toHaveCount(0);
+});
+
 const DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const numberIn = (text: string) => Number(text.replaceAll(/[٠-٩]/g, digit => String(DIGITS.indexOf(digit))));
 

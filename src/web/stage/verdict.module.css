@@ -10,7 +10,9 @@
   padding: 10px 20px calc(var(--rest) + 6px);
   border-radius: var(--round-l) var(--round-l) 0 0;
   background: var(--salt);
-  box-shadow: 0 -5px 0 rgb(14 27 44 / 20%);
+  box-shadow:
+    0 -5px 0 rgb(14 27 44 / 20%),
+    0 24px 0 var(--salt);
   color: var(--ink);
   animation: rise 420ms var(--bounce);
 }

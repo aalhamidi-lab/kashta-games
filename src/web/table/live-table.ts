@@ -108,6 +108,7 @@ export class LiveTable implements Table {
     this.heardAt = Date.now();
     this.lostAt ??= Date.now();
     socket.addEventListener("open", () => {
+      this.heardAt = Date.now();
       for (const wait of FIRST_SAMPLES_MS) window.setTimeout(() => this.askTime(), wait);
     });
     socket.addEventListener("message", ({ data }) => {
@@ -182,12 +183,16 @@ export class LiveTable implements Table {
     }
     if (this.socket === null) return;
 
-    const isSilent = now - this.heardAt > SILENCE_MS;
-    const isStuck = this.outbox.isStuck(ANSWER_PATIENCE_MS) && now - this.heardAt > ANSWER_PATIENCE_MS;
-    if (isSilent || isStuck) this.reconnect();
+    if (this.isDead(this.socket, now - this.heardAt)) this.reconnect();
     else if (now - this.pingedAt > PING_EVERY_MS) this.ping(now);
     if (now - this.timedAt > TIME_EVERY_MS) this.askTime();
   };
+
+  // why: a weak connection may need many seconds to open, and starting over each time would never let it finish.
+  private isDead({ readyState }: WebSocket, silence: number) {
+    const isUnanswered = readyState === WebSocket.OPEN && this.outbox.isStuck(ANSWER_PATIENCE_MS);
+    return silence > (isUnanswered ? ANSWER_PATIENCE_MS : SILENCE_MS);
+  }
 
   private ping(now: number) {
     this.pingedAt = now;
