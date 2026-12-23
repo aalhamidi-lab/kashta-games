@@ -60,12 +60,11 @@ try {
   const q = await A.textContent("#qText"), right = answerOf(q);
   assert.ok(right, "لقينا جواب السؤال");
   await A.locator("#qOpts button", { hasText: right }).first().click();
-  await B.waitForSelector("#qOpts button:not([disabled])");
-  const wrongBtn = B.locator("#qOpts button").filter({ hasNotText: right }).first();
-  await wrongBtn.click();
+  // لاعبين اثنين: السؤال يتقفل بعد أول جواب (الكل إلا واحد)، فخالد ما يلحق
   await A.waitForFunction(() => document.querySelector("#qWin").textContent.includes("أحمد"), null, { timeout: 8000 });
+  await B.waitForFunction(() => document.querySelector("#qOpts button") && !document.querySelector("#qOpts button:not([disabled])"), null, { timeout: 8000 });
   await B.waitForFunction(() => /أحمد[\s\S]*١٠/.test(document.querySelector("#score").textContent), null, { timeout: 8000 });
-  step("المسابقة: الكشف تلقائي بعد ما جاوب الكل، وأحمد أخذ ١٠");
+  step("المسابقة: تقفلت بعد ما جاوب الكل إلا واحد، وأحمد أخذ ١٠");
   await H.click("#qEnd");
 
   // أسرع إجابة: خالد يجاوب صح أول

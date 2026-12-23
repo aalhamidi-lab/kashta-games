@@ -527,8 +527,8 @@ const HOW={
  story:["مثل «اسحب وسولف»: يطلع للاعب قصة، يرويها ويقول وش العبرة منها، والباقين يقيّمونه من ١٠.","إذا طلع اسمك، ارو القصة وقل وش العبرة منها. وإذا تكلّم غيرك، قيّمه من ٠ إلى ١٠."],
  wisdom:["يطلع للاعب حكمة أو مثل أو حديث، يشرح معناه ووش نستفيد منه، والباقين يقيّمونه من ١٠.","إذا طلع اسمك، اشرح معنى الحكمة ووش نستفيد منها. وإذا تكلّم غيرك، قيّمه من ٠ إلى ١٠."],
  kind:["يطلع لكل لاعب اسم واحد من الربع، ويقول فيه كلمة طيبة. هذي الفقرة بدون تقييم وبدون نقاط.","إذا طلع اسمك، قل كلمة طيبة في الشخص اللي طلع لك."],
- quiz:["اضغط <b>«ابدأ المسابقة»</b>. كل سؤال يطلع للكل على جوالاتهم وله وقت، واللي يجاوب صح ياخذ ١٠ نقاط. الجواب ينكشف إذا خلص الوقت أو جاوب الكل، وبعدها ينتقل للسؤال اللي بعده تلقائي.","اختر الجواب قبل ما يخلص الوقت. لك محاولة وحدة بس، والجواب الصح بـ١٠ نقاط."],
- verse:["مثل المسابقة، بس يطلع مطلع آية ويختارون تكملتها الصحيحة. الصح بـ١٠ نقاط.","اختر تكملة الآية الصحيحة قبل ما يخلص الوقت. الصح بـ١٠ نقاط."],
+ quiz:["اضغط <b>«ابدأ المسابقة»</b>. كل سؤال يطلع للكل على جوالاتهم وله وقت، واللي يجاوب صح ياخذ ١٠ نقاط. السؤال يتقفل إذا جاوب الكل إلا واحد أو خلص الوقت، فالمتأخر ما ياخذ شي. وبعدها ينتقل للسؤال اللي بعده تلقائي.","اختر الجواب بسرعة: السؤال يتقفل إذا جاوب الكل إلا واحد، فالمتأخر يطير عليه السؤال. لك محاولة وحدة بس، والجواب الصح بـ١٠ نقاط."],
+ verse:["مثل المسابقة، بس يطلع مطلع آية ويختارون تكملتها الصحيحة، ويتقفل السؤال إذا جاوب الكل إلا واحد. الصح بـ١٠ نقاط.","اختر تكملة الآية الصحيحة بسرعة، لأن السؤال يتقفل إذا جاوب الكل إلا واحد. الصح بـ١٠ نقاط."],
  fast:["اضغط <b>«ابدأ أسرع إجابة»</b>. أول واحد يجاوب صح ياخذ ١٠ نقاط وينتهي السؤال، واللي يغلط ينقفل عليه السؤال.","أسرع واحد يجاوب صح ياخذ ١٠ نقاط. وإذا غلطت ينقفل عليك السؤال، فلا تستعجل زيادة."],
  word:["اضغط <b>«ابدأ»</b>. يطلع تلميح ومربعات الكلمة، وكل ٦ ثواني ينكشف حرف. أول واحد يكتب الكلمة صح ياخذ النقاط، وكل ما انكشفت حروف أكثر قلّت النقاط.","اقرأ التلميح وراقب الحروف وهي تنكشف، واكتب الكلمة. أول صح ياخذ النقاط، وكل ما تأخرت قلّت. لك ٣ محاولات في كل كلمة."],
  line:["اضغط <b>«ابدأ»</b>. يطلع بيت شعر كلماته مخربطة، وكل واحد يرتبه على جواله. أول واحد يرتبه صح ياخذ ١٠ نقاط، والباقين اللي رتبوه صح ياخذون ٥.","اضغط الكلمات بالترتيب الصحيح، ولو غلطت اضغط الكلمة اللي فوق ترجع. إذا خلصت اضغط «تأكيد الترتيب». لك محاولة وحدة، وأول صح ياخذ ١٠ نقاط."],
@@ -737,10 +737,10 @@ function renderQuiz(){
   const tot=q.counts?q.counts.reduce((a,b)=>a+b,0):0;
   $("qOpts").innerHTML=q.opts.map((o,i)=>{let c="";if(q.rev&&!q.poll)c=o===q.a?"right":"wrong";if(mi===i)c+=" mine";const n=q.poll&&q.rev?' <span class="small">('+ar(q.counts[i])+(tot?" · "+ar(Math.round(q.counts[i]/tot*100))+"٪":"")+')</span>':"";return'<button data-i="'+i+'" class="'+c+'" '+(can?"":"disabled")+'>'+qhtml(o,q.c===VC)+n+'</button>'}).join("");
   $("qOpts").querySelectorAll("button").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-  $("qCount").textContent=mode==="server"?"جاوب "+ar(S.answered.length)+" من "+ar(G.devs):"";
+  $("qCount").textContent=mode==="server"?(q.poll||G.devs<2?"جاوب "+ar(S.answered.length)+" من "+ar(G.devs):"جاوب "+ar(S.answered.length)+" · يتقفل عند "+ar(quizCap(q))):"";
   showRef("qRef",q.rev?q.ref:"");
   if(q.poll){$("qWin").textContent=q.rev?"هذي آراءكم، تناقشوا 👀"+(!R.active?" · انتهت الفقرة":""):(mi!=null?"وصل صوتك":"");return}
-  $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح (+١٠): "+q.win.join("، "):"ما أحد جاوب صح")+(R.active&&R.n<R.total?" · السؤال اللي بعده بعد شوي":!R.active||R.n>=R.total?" · "+endLine():""):(mi!=null?"وصل جوابك":"");
+  $("qWin").textContent=q.rev?(q.win.length?"جاوبوا صح (+١٠): "+q.win.join("، "):"ما أحد جاوب صح")+(R.active&&R.n<R.total?" · السؤال اللي بعده بعد شوي":!R.active||R.n>=R.total?" · "+endLine():""):(mi===-1?"اتقفل السؤال قبل جوابك، المرة الجاية أسرع 😅":mi!=null?"وصل جوابك":"");
   tickQ();
 }
 function tickQ(){tickPuz();const q=G.quiz?.q;$("qTime").textContent=q&&!q.rev?"⏱ "+ar(left(q.end)):"";const f=G.fast?.q;$("fTime").textContent=f&&!f.done&&!(f.go&&now()<f.go)?"⏱ "+ar(left(f.end)):"";if(f&&(fWait===f.rid||(f.go&&now()<f.go)))renderFast()}
@@ -1022,7 +1022,7 @@ setInterval(async()=>{
   }
   const R=G.quiz;
   if(QUIZZES[G.mode]&&R?.q&&(R.kind||"quiz")===G.mode){
-    if(!R.q.rev&&(now()>=R.q.end||(S.qid===R.q.qid&&G.devs>0&&S.answered.length>=G.devs)))quizReveal();
+    if(!R.q.rev&&(now()>=R.q.end||(S.qid===R.q.qid&&G.devs>0&&S.answered.length>=quizCap(R.q))))quizReveal();
     else if(R.q.rev&&R.active&&!R.q.poll&&now()>=R.next){quizQ();commit()}
   }
   const F=G.fast;
@@ -1049,10 +1049,12 @@ $("reset").onclick=()=>{if(!armed){armed=true;$("reset").textContent="متأكد
 $("jForm").onsubmit=async e=>{e.preventDefault();const n=$("jName").value.trim();if(!n)return;
   try{const r=await api("join",{method:"POST",body:{pid,name:n}});me={name:r.name};$("jName").value="";render()}
   catch(x){$("joinMsg").textContent=x.message}};
+// المسابقة وأكمل الآية تتقفل إذا جاوب الكل إلا واحد (لو اللاعبين ٢ أو أكثر)
+const quizCap=q=>!q.poll&&G.devs>=2?G.devs-1:G.devs;
 async function answer(i){
   const q=G.quiz?.q;if(!q||q.rev||!me||myQ[q.qid]!=null)return;
   myQ[q.qid]=i;ls.set("k_q",myQ);render();
-  try{await api("answer",{method:"POST",body:{pid,qid:q.qid,i}})}catch(e){delete myQ[q.qid];ls.set("k_q",myQ);flash(e.message);render()}
+  try{await api("answer",{method:"POST",body:{pid,qid:q.qid,i}})}catch(e){if(e.status===409&&/اتقفل/.test(e.message))myQ[q.qid]=-1;else delete myQ[q.qid];ls.set("k_q",myQ);flash(e.message);render()}
 }
 async function fastAns(i){
   const f=G.fast?.q;if(!f||f.done||!me||myF[f.rid])return;

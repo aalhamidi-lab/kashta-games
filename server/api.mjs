@@ -238,6 +238,14 @@ export default async (req, context, sIn) => {
     if (!q || q.qid !== qid || q.rev || now > q.end + GRACE) return bad("انتهى الوقت", 409);
     const p = await player(s, rk, pid);
     if (!p) return bad("سجّل اسمك أول", 403);
+    // المسابقة وأكمل الآية: السؤال يتقفل إذا جاوب الكل إلا واحد، فالمتأخر ما ياخذ شي
+    const cap = ["quiz", "verse"].includes(g.mode) && g.devs >= 2 ? g.devs - 1 : 0;
+    if (cap) {
+      if (await s.get(rk("ans/" + qid + "/" + pid), { type: "json" })) return json({ ok: false });
+      let got = false;
+      for (let n = 0; n < cap && !got; n++) got = !!(await s.setJSON(rk("qs/" + qid + "/" + n), { pid }, { onlyIfNew: true }))?.modified;
+      if (!got) return bad("اتقفل السؤال، سبقوك", 409);
+    }
     const r = await s.setJSON(rk("ans/" + qid + "/" + pid), { i, name: p.name, at: now }, { onlyIfNew: true });
     return json({ ok: !!r?.modified });
   }

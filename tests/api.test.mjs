@@ -153,6 +153,18 @@ test("رتّب البيت: محاولة وحدة، والصح كلهم بالت�
   assert.deepEqual([st.right, st.tried.length], [["أ", "ج"], 3]);
 });
 
+test("المسابقة: تتقفل إذا جاوب الكل إلا واحد", async () => {
+  const { code, key } = await newRoom();
+  for (const [p, n] of [["a", "أ"], ["b", "ب"], ["c", "ج"]]) await join(code, p, n);
+  await put(code, key, { mode: "quiz", devs: 3, quiz: { q: { qid: "c1", end: Date.now() + 30e3 } } });
+  assert.equal((await call("answer", { method: "POST", room: code, body: { pid: "a", qid: "c1", i: 0 } })).data.ok, true);
+  assert.equal((await call("answer", { method: "POST", room: code, body: { pid: "a", qid: "c1", i: 1 } })).data.ok, false, "ما يجاوب مرتين ولا ياخذ مكان");
+  assert.equal((await call("answer", { method: "POST", room: code, body: { pid: "b", qid: "c1", i: 0 } })).data.ok, true);
+  assert.equal((await call("answer", { method: "POST", room: code, body: { pid: "c", qid: "c1", i: 0 } })).status, 409, "المتأخر ينقفل عليه");
+  await put(code, key, { mode: "poll", devs: 3, quiz: { q: { qid: "c2", end: Date.now() + 30e3, poll: true } } });
+  for (const p of ["a", "b", "c"]) assert.equal((await call("answer", { method: "POST", room: code, body: { pid: p, qid: "c2", i: 0 } })).data.ok, true, "التصويت للكل");
+});
+
 test("التقييم: المتكلم بس يقول انتهيت، وما يقيّم نفسه", async () => {
   const { code, key } = await newRoom();
   await join(code, "a", "أحمد");
