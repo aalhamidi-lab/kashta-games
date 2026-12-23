@@ -1,0 +1,98 @@
+{
+  "expo": {
+    "name": "ملح اللمّة",
+    "slug": "milh-allamma",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "milhallamma",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1b1320",
+    "ios": {
+      "bundleIdentifier": "com.allamma.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleLocalizations": ["ar"],
+        "NSPhotoLibraryAddUsageDescription": "عشان تقدر تحفظ صورة النتائج في ألبومك."
+      }
+    },
+    "android": {
+      "package": "com.allamma.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1b1320",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "./plugins/with-right-to-left",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1b1320",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "./assets/fonts/IBMPlexSansArabic_400Regular.ttf",
+              "./assets/fonts/IBMPlexSansArabic_500Medium.ttf",
+              "./assets/fonts/IBMPlexSansArabic_700Bold.ttf",
+              "./assets/fonts/Lalezar_400Regular.ttf",
+              "./assets/fonts/KFGQPCHafs_400Regular.ttf"
+            ]
+          },
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "IBM Plex Sans Arabic",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/IBMPlexSansArabic_400Regular.ttf", "weight": 400 },
+                  { "path": "./assets/fonts/IBMPlexSansArabic_500Medium.ttf", "weight": 500 },
+                  { "path": "./assets/fonts/IBMPlexSansArabic_700Bold.ttf", "weight": 700 }
+                ]
+              },
+              {
+                "fontFamily": "Lalezar",
+                "fontDefinitions": [{ "path": "./assets/fonts/Lalezar_400Regular.ttf", "weight": 400 }]
+              },
+              {
+                "fontFamily": "KFGQPC Hafs V3",
+                "fontDefinitions": [{ "path": "./assets/fonts/KFGQPCHafs_400Regular.ttf", "weight": 400 }]
+              }
+            ]
+          }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "react-native-nitro-fetch",
+      "expo-build-properties"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

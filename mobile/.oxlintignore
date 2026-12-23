@@ -1,0 +1,10 @@
+# react-doctor reads this file. oxlint does not — it reads `.eslintignore` — so
+# `scripts/` stays linted by the gate's own `oxlint` step, under the rules
+# `oxlint.config.mts` sets for it.
+#
+# `scripts/` is Node code that implements the gate, not app code. react-doctor
+# runs its own bundled copies of React Native rules over it, and gate code gets
+# flagged for patterns that only mean anything inside a component: the rule that
+# bans `keyboardWillShow` fails on the string "keyboardWillShow" inside a script
+# that greps for it. Trailing `/**` is required; a bare `scripts/` matches nothing.
+scripts/**
