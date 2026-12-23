@@ -302,7 +302,7 @@ export default async (req, context, sIn) => {
   }
   if (path === "rate" && m === "POST") {
     const { pid, tid, v } = await body(req);
-    if (!Number.isInteger(v) || v < 0 || v > 10) return bad("bad input");
+    if (!Number.isInteger(v) || v < 1 || v > 10) return bad("bad input");
     const g = await s.get(rk("game"), { type: "json" });
     const t = g?.talk;
     if (!t || t.tid !== tid || t.phase !== "rate" || now > t.rateEnd + GRACE) return bad("انتهى وقت التقييم", 409);
