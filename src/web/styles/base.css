@@ -1,0 +1,118 @@
+@font-face {
+  font-family: "Oi";
+  src: url("../fonts/oi-arabic.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF, U+20, U+A0;
+}
+
+@font-face {
+  font-family: "Oi";
+  src: url("../fonts/oi-marks.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+21, U+25, U+28-29, U+2B, U+2D-2E, U+30-3A, U+D7;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("../fonts/baloo-arabic.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("../fonts/baloo-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0, U+AB, U+B7, U+BB, U+D7, U+2013-2014, U+2026;
+}
+
+@font-face {
+  font-family: "KFGQPC Hafs";
+  src: url("../fonts/kfgqpc-hafs.ttf") format("truetype");
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 600 17px/1.5 var(--body);
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--salt);
+}
+
+img,
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.hiddenText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

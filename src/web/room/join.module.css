@@ -1,0 +1,55 @@
+.join {
+  display: grid;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mascot {
+  width: 176px;
+  height: 184px;
+}
+
+.title {
+  composes: display from "../styles/type.module.css";
+}
+
+.note {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.input {
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 20px 6px;
+  border: 5px solid var(--ink);
+  border-radius: 22px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.same {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--round);
+  background: var(--salt);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}

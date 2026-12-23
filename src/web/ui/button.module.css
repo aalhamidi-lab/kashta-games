@@ -1,0 +1,104 @@
+.button {
+  --face: var(--salt);
+  --edge: var(--salt-shade);
+  --text: var(--ink);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 20px 6px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--face);
+  color: var(--text);
+  box-shadow: 0 5px 0 var(--edge);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform var(--quick),
+    box-shadow var(--quick);
+  user-select: none;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.button:focus-visible {
+  box-shadow:
+    0 5px 0 var(--edge),
+    0 0 0 6px var(--salt);
+}
+
+.chili {
+  --face: var(--chili);
+  --edge: var(--chili-shade);
+  --text: #fff;
+}
+
+.sun {
+  --face: var(--sun);
+  --edge: var(--sun-shade);
+}
+
+.ink {
+  --face: var(--ink);
+  --edge: #000;
+  --text: #fff;
+}
+
+.mist {
+  --face: var(--mist);
+  --edge: var(--salt-shade);
+}
+
+.plain {
+  min-height: 44px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.plain:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.big {
+  min-height: 66px;
+  padding: 12px 26px 9px;
+  border-radius: 22px;
+  font-size: 23px;
+}
+
+.small {
+  min-height: 44px;
+  padding: 5px 14px 3px;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--edge);
+  font-size: 16px;
+}
+
+.wide {
+  width: 100%;
+}
+
+.square {
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+}

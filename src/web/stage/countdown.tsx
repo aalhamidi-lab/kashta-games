@@ -1,0 +1,31 @@
+import type { RoundView } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { ROUND_ITEM } from "#web/copy/segments.ts";
+import { useSecondsLeft } from "#web/table/use-clock.ts";
+import { Art } from "#web/ui/art.tsx";
+
+import styles from "#web/stage/countdown.module.css";
+
+const itemName = ({ segment }: RoundView) => ROUND_ITEM[segment].many;
+
+export const Countdown = ({ round }: { round: RoundView }) => {
+  const { no, total, ask } = round;
+  const seconds = useSecondsLeft(ask.opensAt);
+  const isFirst = no === 1;
+  return (
+    <div className={styles.box}>
+      {isFirst || seconds > 1 ? (
+        <>
+          <p className={styles.hint}>{isFirst ? "استعدوا" : `ال${itemName(round)} اللي بعده`}</p>
+          <p key={seconds} className={styles.number}>
+            <Art name="badge" />
+            <span>{arabicNumber(Math.max(1, seconds))}</span>
+          </p>
+        </>
+      ) : (
+        <p className={styles.label}>{`${itemName(round)} ${arabicNumber(no)}`}</p>
+      )}
+      <p className={styles.hint}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</p>
+    </div>
+  );
+};

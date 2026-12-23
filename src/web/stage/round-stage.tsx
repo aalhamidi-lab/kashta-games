@@ -1,0 +1,41 @@
+import type { AskView, RoundView } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
+import { Countdown } from "#web/stage/countdown.tsx";
+import { LineStage } from "#web/stage/line/line-stage.tsx";
+import { RoundClock } from "#web/stage/round-clock.tsx";
+import { WordStage } from "#web/stage/word/word-stage.tsx";
+import { useHasPassed } from "#web/table/use-clock.ts";
+import { Art } from "#web/ui/art.tsx";
+
+import styles from "#web/stage/stage.module.css";
+
+const stageFor = (ask: AskView, segment: RoundView["segment"]) => {
+  switch (ask.kind) {
+    case "choice":
+      return <ChoiceStage key={ask.id} ask={ask} segment={segment} />;
+    case "word":
+      return <WordStage key={ask.id} ask={ask} />;
+    case "line":
+      return <LineStage key={ask.id} ask={ask} />;
+  }
+};
+
+export const RoundStage = ({ round }: { round: RoundView }) => {
+  const { ask, segment, no, total } = round;
+  const isOpen = useHasPassed(ask.opensAt);
+  if (!isOpen) return <Countdown round={round} />;
+
+  return (
+    <section className={styles.round}>
+      <header className={styles.head}>
+        <Art name={`segment-${segment}`} className={styles.art} />
+        <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
+        <span className={styles.count}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</span>
+      </header>
+      <RoundClock round={round} />
+      {stageFor(ask, segment)}
+    </section>
+  );
+};

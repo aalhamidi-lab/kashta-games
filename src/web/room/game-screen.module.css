@@ -1,0 +1,58 @@
+.screen {
+  display: grid;
+  width: min(100%, 720px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 16px;
+  color: var(--on-ground);
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+}
+
+.hosting {
+  --dock: 88px;
+}
+
+.stage {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 10px 0 28px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 11px 16px 9px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
+.side {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .playing {
+    width: min(100%, 1120px);
+    column-gap: 40px;
+    grid-template: auto 1fr auto / minmax(0, 1fr) 350px;
+  }
+
+  .playing > header {
+    grid-column: 1 / -1;
+  }
+
+  .playing .side {
+    position: sticky;
+    top: 24px;
+    display: block;
+    align-self: start;
+    padding-top: 10px;
+    grid-area: 2 / 2 / -1 / 3;
+  }
+}

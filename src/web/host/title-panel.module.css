@@ -1,0 +1,10 @@
+.form,
+.fresh {
+  display: grid;
+  gap: 14px;
+}
+
+.fresh {
+  padding-top: 18px;
+  border-top: 2px solid var(--mist);
+}

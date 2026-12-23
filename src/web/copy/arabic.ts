@@ -1,0 +1,30 @@
+const DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+export const arabicNumber = (value: number) =>
+  String(Math.round(value * 10) / 10)
+    .replaceAll(/\d/g, digit => DIGITS.charAt(Number(digit)))
+    .replace(".", "٫");
+
+export interface CountedNoun {
+  one: string;
+  two: string;
+  few: string;
+  many: string;
+}
+
+const FEW_FROM = 3;
+const FEW_TO = 10;
+
+export const counted = (count: number, { one, two, few, many }: CountedNoun) => {
+  if (count === 1) return one;
+  if (count === 2) return two;
+  const lastTwo = count % 100;
+  return `${arabicNumber(count)} ${lastTwo >= FEW_FROM && lastTwo <= FEW_TO ? few : many}`;
+};
+
+export const PLAYERS: CountedNoun = { one: "لاعب واحد", two: "لاعبين", few: "لاعبين", many: "لاعب" };
+export const POINTS: CountedNoun = { one: "نقطة", two: "نقطتين", few: "نقاط", many: "نقطة" };
+export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };
+export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };
+
+export const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"] as const;

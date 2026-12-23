@@ -1,7 +1,7 @@
 import { pickOne } from "#game/chance.ts";
 import { FACES, MAX_NAME } from "#game/rules.ts";
 import { isSameName, tidyName } from "#game/same-text.ts";
-import type { Award, Context, Game, Outcome, Person } from "#game/types.ts";
+import type { Award, Context, Game, Outcome, Person, Round } from "#game/types.ts";
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 
@@ -94,18 +94,29 @@ const LEDGER_LENGTH = 500;
 const withPoints = (people: Person[], { person: id, points }: Award) =>
   people.map(person => (person.id === id ? { ...person, points: oneDecimal(person.points + points) } : person));
 
+const addGain = (gains: Round["gains"], { person, points }: Award) => ({
+  ...gains,
+  [person]: Math.max(0, (gains[person] ?? 0) + points),
+});
+
+// what: a round remembers what each person took in it, whether the game gave the points or the host did by hand.
+const withGains = ({ stage }: Game, awards: Award[]) =>
+  stage?.kind === "round" ? { ...stage, gains: awards.reduce(addGain, stage.gains) } : stage;
+
 export const award = (game: Game, awards: Award[]): Game => ({
   ...game,
   people: awards.reduce(withPoints, game.people),
   ledger: [...game.ledger, ...awards].slice(-LEDGER_LENGTH),
+  stage: withGains(game, awards),
 });
 
 export const undoAward = (game: Game): Game => {
   const last = game.ledger.at(-1);
   if (last === undefined) return game;
 
-  const people = withPoints(game.people, { person: last.person, points: -last.points });
-  return { ...game, people, ledger: game.ledger.slice(0, -1) };
+  const back = { person: last.person, points: -last.points };
+  const people = withPoints(game.people, back);
+  return { ...game, people, ledger: game.ledger.slice(0, -1), stage: withGains(game, [back]) };
 };
 
 export const clearPoints = (game: Game): Game =>

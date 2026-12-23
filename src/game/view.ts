@@ -1,3 +1,4 @@
+import { quizCategories } from "#content/categories.ts";
 import { isDone } from "#game/answers.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
 import { personOn, phonesHere } from "#game/people.ts";
@@ -102,6 +103,7 @@ export interface GameView {
   isHost: boolean;
   isHostAway: boolean;
   lastAward: Award | null;
+  categories: string[];
 }
 
 const personView = (game: Game, person: Person, { present }: Context): PersonView => {
@@ -209,5 +211,6 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isHost: actor.isHost,
     isHostAway: context.isHostAway,
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
+    categories: actor.isHost ? quizCategories(context.bank.questions) : [],
   };
 };

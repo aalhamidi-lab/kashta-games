@@ -1,0 +1,39 @@
+.lobby {
+  display: grid;
+  gap: 20px;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mascot {
+  width: 116px;
+  height: 121px;
+  animation: sway 3.4s infinite ease-in-out;
+  transform-origin: 50% 92%;
+}
+
+.title {
+  composes: display from "../styles/type.module.css";
+}
+
+.note {
+  max-width: 32em;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}

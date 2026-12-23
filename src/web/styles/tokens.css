@@ -1,0 +1,86 @@
+:root {
+  --ink: #0e1b2c;
+  --ink-soft: #4a5b72;
+  --salt: #fff;
+  --salt-shade: #d5e0ec;
+  --mist: #eef3f8;
+  --sun: #ffc414;
+  --sun-shade: #d18f00;
+  --chili: #d92a25;
+  --chili-shade: #9e1713;
+  --mint: #0b7f53;
+  --mint-shade: #075a3a;
+  --mint-light: #c9f2de;
+  --rose-light: #ffdedc;
+
+  --ground: var(--sun);
+  --on-ground: var(--ink);
+  --ground-shade: #e9ad00;
+
+  --display: "Oi", "Baloo Bhaijaan 2", system-ui, sans-serif;
+  --body: "Baloo Bhaijaan 2", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --mushaf: "KFGQPC Hafs", "Amiri", "Geeza Pro", serif;
+
+  --round-s: 14px;
+  --round: 24px;
+  --round-l: 34px;
+
+  --quick: 140ms;
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-segment="talk"] {
+  --ground: #ff8fb8;
+  --ground-shade: #ec6f9d;
+}
+
+[data-segment="quiz"] {
+  --ground: #1f6beb;
+  --ground-shade: #1656c4;
+  --on-ground: #fff;
+}
+
+[data-segment="fast"] {
+  --ground: #dd2e23;
+  --ground-shade: #b81f16;
+  --on-ground: #fff;
+}
+
+[data-segment="word"] {
+  --ground: #ff8a1f;
+  --ground-shade: #e77207;
+}
+
+[data-segment="line"] {
+  --ground: #16b5a6;
+  --ground-shade: #0f9a8d;
+}
+
+[data-segment="verse"] {
+  --ground: #0e7a55;
+  --ground-shade: #0a6143;
+  --on-ground: #fff;
+}
+
+[data-segment="story"] {
+  --ground: #7450f0;
+  --ground-shade: #5b38d3;
+  --on-ground: #fff;
+}
+
+[data-segment="poll"] {
+  --ground: #b6d936;
+  --ground-shade: #9bbd1f;
+}
+
+[data-segment="kind"] {
+  --ground: #7cc8ff;
+  --ground-shade: #55aff0;
+}
+
+[data-segment="wisdom"] {
+  --ground: #1c3a6b;
+  --ground-shade: #122a52;
+  --on-ground: #fff;
+}

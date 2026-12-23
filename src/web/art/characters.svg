@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="eye" viewBox="0 0 12 18">
+    <ellipse cx="6" cy="9" rx="5.4" ry="8.2" fill="#0E1B2C" />
+    <path d="M6 9 L12 3.4 L12.4 9.4Z" fill="#fff" />
+  </symbol>
+
+  <symbol id="character-0" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M84 54C108 46 112 84 86 88" fill="none" stroke-width="13" />
+      <path d="M84 54C108 46 112 84 86 88" fill="none" stroke="#F7B51B" stroke-width="5.5" />
+      <path d="M44 60C30 60 24 46 8 40C22 30 40 34 52 48Z" fill="#F7B51B" />
+      <path d="M42 109H86L79 95H49Z" fill="#DE8F0A" />
+      <path d="M50 46H78C100 60 98 86 80 97H48C30 86 28 60 50 46Z" fill="#F7B51B" />
+      <path d="M52 34H76L80 48H48Z" fill="#DE8F0A" />
+      <path d="M49 34C51 20 77 20 79 34Z" fill="#F7B51B" />
+      <path d="M64 23V13" />
+      <circle cx="64" cy="10.500" r="4" fill="#E5322D" />
+    </g>
+    <path d="M86 62C90 72 88 82 81 90" fill="none" stroke="#DE8F0A" stroke-width="5" stroke-linecap="round" />
+    <path d="M43 61C39 67 38 73 40 79" fill="none" stroke="#FFE7A0" stroke-width="5" stroke-linecap="round" />
+    <use href="#eye" x="49" y="57" width="10" height="15" />
+    <use href="#eye" x="68" y="57" width="10" height="15" />
+    <path d="M53 77C57 87 70 87 74 77Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-1" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M46 26C40 20 52 16 46 8M62 26C56 20 68 14 62 6M78 26C72 20 84 16 78 8" fill="none" stroke-width="3.500" />
+      <path d="M44 110H76L72 99H48Z" fill="#C9DBEE" />
+      <path d="M24 42H96C97 76 84 101 60 101C36 101 23 76 24 42Z" fill="#fff" />
+      <path d="M24 44C25 50 26 55 27 58H93C94 55 95 50 96 44Z" fill="#12A06B" stroke="none" />
+      <path d="M30 58L36 48L42 58L48 48L54 58L60 48L66 58L72 48L78 58L84 48L90 58" fill="none" stroke="#FFC414" stroke-width="3" />
+      <path d="M24 42H96C97 76 84 101 60 101C36 101 23 76 24 42Z" fill="none" />
+      <ellipse cx="60" cy="42" rx="36" ry="9" fill="#C98631" />
+    </g>
+    <path d="M85 72C82 82 77 89 70 93" fill="none" stroke="#C9DBEE" stroke-width="5" stroke-linecap="round" />
+    <use href="#eye" x="44" y="62" width="10" height="15" />
+    <use href="#eye" x="66" y="62" width="10" height="15" />
+    <path d="M54 83C57 88 63 88 66 83" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <ellipse cx="38" cy="79" rx="5" ry="3.500" fill="#FF9DB8" />
+    <ellipse cx="82" cy="79" rx="5" ry="3.500" fill="#FF9DB8" />
+  </symbol>
+
+  <symbol id="character-2" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 50C8 44 6 86 32 88" fill="none" stroke-width="13" />
+      <path d="M32 50C8 44 6 86 32 88" fill="none" stroke="#2D7FF9" stroke-width="5.500" />
+      <path d="M86 80C100 78 98 56 113 48L104 40C92 46 90 58 82 62Z" fill="#2D7FF9" />
+      <path d="M58 38C84 38 96 54 96 74C96 92 86 105 72 105H44C30 105 21 92 21 74C21 54 33 38 58 38Z" fill="#2D7FF9" />
+      <path d="M36 41C38 25 80 25 82 41C70 46 48 46 36 41Z" fill="#1B57C4" />
+      <circle cx="59" cy="22" r="6" fill="#FFC414" />
+    </g>
+    <path d="M88 72C88 84 84 92 77 97" fill="none" stroke="#1B57C4" stroke-width="5" stroke-linecap="round" />
+    <g fill="#fff">
+      <circle cx="33" cy="62" r="2.600" />
+      <circle cx="40" cy="52" r="1.900" />
+      <circle cx="80" cy="54" r="2.400" />
+      <circle cx="32" cy="88" r="2" />
+      <circle cx="51" cy="50" r="1.600" />
+    </g>
+    <use href="#eye" x="44" y="56" width="10" height="15" />
+    <use href="#eye" x="66" y="56" width="10" height="15" />
+    <path d="M60 76C54 72 44 74 40 82C48 86 56 84 60 80C64 84 72 86 80 82C76 74 66 72 60 76Z" fill="#0E1B2C" />
+    <path d="M56 89C58 92 62 92 64 89" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="character-3" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M68 22C66 8 78 4 86 6C86 16 80 22 70 24Z" fill="#3DBB5E" />
+      <path d="M64 24C54 20 52 10 56 4C66 8 68 14 66 24Z" fill="#12A06B" />
+      <ellipse cx="60" cy="105" rx="42" ry="8" fill="#fff" />
+      <path d="M36 22H84C84 36 76 42 78 52C92 62 90 102 60 102C30 102 28 62 42 52C44 42 36 36 36 22Z" fill="#E9F4FF" />
+      <path d="M42 34C46 42 43 47 42 52C28 62 30 102 60 102C90 102 92 62 78 52C77 47 74 42 78 34Z" fill="#D7471F" stroke="none" />
+      <path d="M42 34H78" stroke="#8E2A10" stroke-width="3" />
+      <path d="M36 22H84C84 36 76 42 78 52C92 62 90 102 60 102C30 102 28 62 42 52C44 42 36 36 36 22Z" fill="none" />
+    </g>
+    <path d="M40 66C37 74 38 82 41 87" fill="none" stroke="#FFB199" stroke-width="5" stroke-linecap="round" />
+    <use href="#eye" x="45" y="61" width="10" height="15" />
+    <use href="#eye" x="65" y="61" width="10" height="15" />
+    <path d="M50 81H70C70 90 65 93 60 93C55 93 50 90 50 81Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+    <path d="M54 90C56 87 64 87 66 90C64 92 56 92 54 90Z" fill="#FF9DB8" />
+  </symbol>
+
+  <symbol id="character-4" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 18V6" stroke-width="6" />
+      <path d="M60 16C86 16 94 44 92 68C90 94 78 112 60 112C42 112 30 94 28 68C26 44 34 16 60 16Z" fill="#8A4220" />
+      <path d="M38 26C44 14 76 14 82 26C78 32 72 26 68 32C64 28 58 28 54 32C50 26 42 32 38 26Z" fill="#FFC414" />
+    </g>
+    <path d="M84 52C86 74 80 92 70 101" fill="none" stroke="#5E2A12" stroke-width="5" stroke-linecap="round" />
+    <path d="M37 46C35 54 35 62 36 70" fill="none" stroke="#D08A5C" stroke-width="5" stroke-linecap="round" />
+    <path d="M46 101C50 104 54 105 58 105" fill="none" stroke="#5E2A12" stroke-width="3" stroke-linecap="round" />
+    <path d="M28 54H92" stroke="#0E1B2C" stroke-width="4" />
+    <path d="M34 53H57C58 66 53 72 46 72C38 72 34 65 34 53ZM63 53H86C86 65 82 72 74 72C67 72 62 66 63 53Z" fill="#0E1B2C" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+    <path d="M40 57L48 57L42 66ZM69 57L77 57L71 66Z" fill="#7FB4FF" />
+    <path d="M51 84C58 91 68 90 74 82" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="character-5" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 38C8 78 30 106 60 106C90 106 112 78 112 38Z" fill="#1E9E54" />
+      <path d="M17 38C18 72 36 96 60 96C84 96 102 72 103 38Z" fill="#E8F7C9" stroke="none" />
+      <path d="M22 38C23 68 40 90 60 90C80 90 97 68 98 38Z" fill="#FF4F4F" stroke="none" />
+      <path d="M8 38C8 78 30 106 60 106C90 106 112 78 112 38Z" fill="none" />
+    </g>
+    <g fill="#0E1B2C">
+      <path d="M33 48C37 48 37 55 33 57C30 55 30 49 33 48Z" />
+      <path d="M87 48C91 48 91 55 87 57C84 55 84 49 87 48Z" />
+      <path d="M60 41C63 41 63 47 60 49C57 47 57 41 60 41Z" />
+    </g>
+    <use href="#eye" x="43" y="50" width="10" height="15" />
+    <use href="#eye" x="67" y="50" width="10" height="15" />
+    <path d="M47 71H73C73 82 67 86 60 86C53 86 47 82 47 71Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+    <path d="M50 72.500H70V76H50Z" fill="#fff" />
+  </symbol>
+
+  <symbol id="character-6" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M53 18C56 11 64 11 67 18L108 90C112 98 108 105 99 105H21C12 105 8 98 12 90Z" fill="#F5A72E" />
+    </g>
+    <path d="M100 91C102 96 100 98 96 98H24" fill="none" stroke="#D67B10" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M52 34L30 73" stroke="#FFD98A" stroke-width="5" stroke-linecap="round" />
+    <g fill="none" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round">
+      <path d="M22 105V98M35 105V98M48 105V98M61 105V98M74 105V98M87 105V98M98 105V98" />
+    </g>
+    <g fill="#D67B10">
+      <circle cx="60" cy="33" r="2.400" />
+      <circle cx="68" cy="43" r="1.900" />
+      <circle cx="86" cy="80" r="2.400" />
+      <circle cx="35" cy="86" r="2" />
+    </g>
+    <use href="#eye" x="45" y="53" width="10" height="15" />
+    <use href="#eye" x="65" y="53" width="10" height="15" />
+    <path d="M49 74C54 84 66 84 71 74" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <path d="M58 81C58 90 68 90 68 79" fill="#FF6B7D" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-7" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 32L38 8L52 18L60 6L68 18L82 8L76 32Z" fill="#B3123A" />
+      <path d="M60 28C88 26 102 46 102 68C102 92 84 110 60 110C36 110 18 92 18 68C18 46 32 26 60 28Z" fill="#E0264D" />
+    </g>
+    <path d="M94 66C94 82 84 96 70 101" fill="none" stroke="#B3123A" stroke-width="6" stroke-linecap="round" />
+    <path d="M28 66C28 54 34 44 42 39" fill="none" stroke="#FF97AB" stroke-width="6" stroke-linecap="round" />
+    <path d="M42 57L54 61M78 57L66 61" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <use href="#eye" x="44" y="62" width="10" height="15" />
+    <use href="#eye" x="66" y="62" width="10" height="15" />
+    <path d="M49 86C54 81 66 81 71 86L69 92C64 88 56 88 51 92Z" fill="#fff" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-8" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M74 24C78 8 96 4 108 10C104 24 90 30 76 28Z" fill="#3DBB5E" />
+      <path d="M78 25L96 14" stroke-width="3" />
+      <path d="M70 24C90 24 100 40 101 58C102 64 112 68 110 74C108 80 98 78 94 84C86 98 74 106 58 106C34 106 16 90 14 68C12 42 34 24 58 26C62 26 66 24 70 24Z" fill="#FFDB3A" />
+    </g>
+    <path d="M91 72C84 88 72 96 58 97" fill="none" stroke="#E8AE0C" stroke-width="6" stroke-linecap="round" />
+    <path d="M24 62C26 50 32 42 42 37" fill="none" stroke="#FFF6BF" stroke-width="6" stroke-linecap="round" />
+    <path d="M37 56L49 62L37 68M79 56L67 62L79 68" fill="none" stroke="#0E1B2C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M42 82C46 77 50 87 54 82C58 77 62 87 66 82C69 78 72 80 74 82" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-9" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M40 26C36 16 28 14 24 6" fill="none" stroke-width="7" />
+      <path d="M36 26C70 10 100 36 98 66C96 92 78 112 44 112C40 112 38 107 42 105C54 98 56 88 50 78C42 66 20 58 22 42C22 34 28 28 36 26Z" fill="#EE3D2F" />
+      <path d="M22 44C16 26 34 16 58 20C62 28 54 34 48 32C46 40 38 42 34 38C32 44 26 46 22 44Z" fill="#12A06B" />
+    </g>
+    <path d="M90 62C90 84 78 100 60 105" fill="none" stroke="#B51F17" stroke-width="6" stroke-linecap="round" />
+    <use href="#eye" x="49" y="43" width="10" height="15" />
+    <use href="#eye" x="70" y="43" width="10" height="15" />
+    <path d="M46 38L57 41M84 37L73 41" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <path d="M55 66C60 62 72 62 77 65C78 76 72 81 66 81C60 81 56 76 55 66Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+    <path d="M60 76C62 88 73 87 72 75C68 73 63 73 60 76Z" fill="#FF9DB8" stroke="#0E1B2C" stroke-width="2.500" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-10" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M50 104L46 114M60 106V116M70 104L74 114" />
+      <path d="M60 6C58 28 104 38 104 72C104 94 84 107 60 107C36 107 16 94 16 72C16 38 62 28 60 6Z" fill="#B45AD6" />
+    </g>
+    <g fill="none" stroke="#8737A8" stroke-width="3.500" stroke-linecap="round">
+      <path d="M58 30C40 42 28 54 27 72C27 80 30 87 35 92" />
+      <path d="M62 30C80 42 92 54 93 72C93 80 90 87 85 92" />
+      <path d="M60 34V48" />
+    </g>
+    <use href="#eye" x="43" y="59" width="10" height="15" />
+    <use href="#eye" x="67" y="59" width="10" height="15" />
+    <path d="M41 56C44 53 48 52 52 54M79 56C76 53 72 52 68 54" fill="none" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round" />
+    <path d="M52 87C56 81 64 81 68 87" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <path d="M42 77C36 86 36 92 41 93C46 93 46 86 42 77Z" fill="#8FD3FF" stroke="#0E1B2C" stroke-width="2.500" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-11" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 10C80 8 90 14 98 28C108 40 114 56 108 74C104 92 90 106 70 109C50 112 32 108 20 92C8 78 6 56 14 40C22 22 40 12 60 10Z" fill="#EFBE74" />
+    </g>
+    <path d="M60 19C76 18 84 23 91 34C99 44 103 58 99 72C95 86 84 97 69 100C52 102 38 99 28 87C18 75 16 58 23 44C29 30 44 20 60 19Z" fill="#F9D79B" />
+    <g fill="#C98238">
+      <ellipse cx="41" cy="33" rx="7" ry="4" transform="rotate(-24 41 33)" />
+      <ellipse cx="78" cy="32" rx="6" ry="4" transform="rotate(26 78 32)" />
+      <ellipse cx="94" cy="60" rx="4" ry="6" />
+      <ellipse cx="28" cy="70" rx="4" ry="6" />
+      <ellipse cx="46" cy="93" rx="6" ry="3.500" />
+      <ellipse cx="79" cy="90" rx="6" ry="3.500" transform="rotate(-20 79 90)" />
+      <ellipse cx="60" cy="27" rx="4" ry="2.600" />
+    </g>
+    <path d="M39 58C42 64 50 64 53 58M67 58C70 64 78 64 81 58" fill="none" stroke="#0E1B2C" stroke-width="4" stroke-linecap="round" />
+    <ellipse cx="60" cy="78" rx="6" ry="7" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" />
+    <path d="M88 20H98L88 31H98M102 6H109L102 14H109" fill="none" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-12" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M20 58C16 40 34 38 36 28C44 16 58 20 62 14C74 12 84 22 86 32C98 36 104 46 100 58Z" fill="#FFE29A" />
+      <path d="M66 24C74 10 92 12 94 24C96 34 84 40 76 34L64 42" fill="#C4702A" />
+      <path d="M20 66H8M100 66H112" stroke-width="13" />
+      <path d="M20 66H9M100 66H111" stroke="#7E93A8" stroke-width="5" />
+      <path d="M18 56H102V84C102 100 94 108 82 108H38C26 108 18 100 18 84Z" fill="#A9BCCE" />
+      <path d="M13 56H107" stroke-width="8" />
+    </g>
+    <path d="M92 72V84C92 92 88 98 80 98" fill="none" stroke="#7E93A8" stroke-width="6" stroke-linecap="round" />
+    <path d="M28 70V84" stroke="#E4EEF7" stroke-width="6" stroke-linecap="round" />
+    <g fill="none" stroke="#D99A1C" stroke-width="3" stroke-linecap="round">
+      <path d="M34 46L38 41M46 34L51 31M56 44L61 47M44 50L49 48M84 48L89 45" />
+    </g>
+    <use href="#eye" x="44" y="66" width="10" height="15" />
+    <use href="#eye" x="66" y="66" width="10" height="15" />
+    <path d="M50 87H70C70 96 65 99 60 99C55 99 50 96 50 87Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="character-13" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M56 12C74 8 80 22 92 26C108 30 114 46 106 60C102 70 112 80 100 92C90 102 78 94 68 104C56 114 42 106 38 96C32 86 14 90 10 74C6 60 20 54 20 42C20 28 38 30 42 22C46 16 50 13 56 12Z" fill="#fff" />
+      <circle cx="60" cy="59" r="28" fill="#FFB414" />
+    </g>
+    <path d="M100 70C98 78 102 80 94 86" fill="none" stroke="#C9DBEE" stroke-width="5" stroke-linecap="round" />
+    <path d="M40 58C40 49 46 41 54 38" fill="none" stroke="#FFE9A8" stroke-width="5" stroke-linecap="round" />
+    <circle cx="50" cy="56" r="6.500" fill="#fff" stroke="#0E1B2C" stroke-width="3" />
+    <circle cx="71" cy="56" r="6.500" fill="#fff" stroke="#0E1B2C" stroke-width="3" />
+    <circle cx="50" cy="56" r="2.600" fill="#0E1B2C" />
+    <circle cx="71" cy="56" r="2.600" fill="#0E1B2C" />
+    <ellipse cx="60.500" cy="73" rx="4.500" ry="6" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" />
+  </symbol>
+
+  <symbol id="character-14" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M56 34C40 28 34 14 38 6C48 8 54 16 58 28C56 14 60 6 66 3C72 12 70 22 66 30C72 20 80 14 90 14C90 26 80 34 66 36Z" fill="#12A06B" />
+      <path d="M60 32C82 30 94 40 92 58C90 84 76 104 62 115C60 117 58 117 56 115C42 104 30 84 28 58C26 40 40 30 60 32Z" fill="#FF8A1F" />
+    </g>
+    <path d="M83 58C82 76 74 90 64 101" fill="none" stroke="#DB6200" stroke-width="6" stroke-linecap="round" />
+    <path d="M32 74L42 73M40 92L50 91M88 78L81 77" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round" />
+    <use href="#eye" x="44" y="46" width="10" height="15" />
+    <use href="#eye" x="66" y="46" width="10" height="15" />
+    <path d="M48 68H72C71 79 66 83 60 83C54 83 49 79 48 68Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round" />
+    <path d="M55 69H60V75H55ZM60 69H65V75H60Z" fill="#fff" stroke="#0E1B2C" stroke-width="1.500" />
+  </symbol>
+
+  <symbol id="character-15" viewBox="0 0 120 120">
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 16C62 10 60 6 56 4" fill="none" stroke-width="6" />
+      <path d="M60 12C84 28 96 48 94 72C92 94 78 108 60 113C42 108 28 94 26 72C24 48 36 28 60 12Z" fill="#9CCB4A" />
+    </g>
+    <g fill="none" stroke="#6C9A22" stroke-width="3.500" stroke-linecap="round">
+      <path d="M58 24C46 36 38 50 37 66M62 24C74 36 82 50 83 66M60 26V40M42 92C46 97 50 101 55 104M78 92C74 97 70 101 65 104" />
+    </g>
+    <circle cx="47" cy="66" r="12" fill="#EAF6FF" stroke="#0E1B2C" stroke-width="3.500" />
+    <circle cx="74" cy="66" r="12" fill="#EAF6FF" stroke="#0E1B2C" stroke-width="3.500" />
+    <path d="M59 65C60 63 61 63 62 65" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+    <use href="#eye" x="43" y="60" width="8" height="12" />
+    <use href="#eye" x="70" y="60" width="8" height="12" />
+    <path d="M53 86C57 91 64 91 68 86" fill="none" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+  </symbol>
+</svg>

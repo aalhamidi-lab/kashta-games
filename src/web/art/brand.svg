@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="shemagh" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0H12V12H0Z" fill="#fff" />
+      <path d="M0 0H6V6H0ZM6 6H12V12H6Z" fill="#E5322D" />
+    </pattern>
+  </defs>
+
+  <symbol id="glove-open" viewBox="0 0 44 44">
+    <path
+      d="M13 40C8 34 6 29 3 24C1 19 6 16 10 20L12 23C10 17 8 11 10 7C12 3 17 4 18 9L20 17C20 11 20 6 23 4C27 2 30 5 30 10V18C32 14 34 11 37 12C41 13 41 18 39 22C37 30 35 36 31 40Z"
+      fill="#fff" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M12 41H32" stroke="#0E1B2C" stroke-width="7" stroke-linecap="round" />
+    <path d="M13 41H31" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="glove-fist" viewBox="0 0 44 44">
+    <path
+      d="M8 24C5 14 12 7 20 9C30 6 39 12 38 22C38 32 30 37 21 36C14 36 9 31 8 24Z"
+      fill="#fff" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M18 18C21 16 24 16 26 18M17 25C21 23 25 23 28 25" fill="none" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="shaker" viewBox="0 0 200 250">
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M82 206V232M118 206V232" stroke-width="8" />
+      <path d="M88 243H56C52 231 66 224 88 229ZM112 243H144C148 231 134 224 112 229Z" fill="#E5322D" />
+      <path d="M50 74C34 98 24 134 18 172L34 180L50 172C56 146 60 122 64 98ZM150 74C166 98 176 134 182 172L166 180L150 172C144 146 140 122 136 98Z" fill="url(#shemagh)" />
+      <path d="M58 92H142L153 196C154 208 147 215 136 215H64C53 215 46 208 47 196Z" fill="#CFE4F8" />
+      <path d="M55 122C68 114 78 130 94 122C110 114 124 130 145 121L153 196C154 208 147 215 136 215H64C53 215 46 208 47 196Z" fill="#fff" stroke="none" />
+      <path d="M58 92H142L153 196C154 208 147 215 136 215H64C53 215 46 208 47 196Z" fill="none" />
+      <path d="M46 84C42 22 158 22 154 84C130 96 70 96 46 84Z" fill="url(#shemagh)" />
+    </g>
+    <path d="M138 134L143 190C144 199 139 203 131 204" fill="none" stroke="#CFE4F8" stroke-width="7" stroke-linecap="round" />
+    <g fill="#0E1B2C">
+      <ellipse cx="100" cy="47" rx="5" ry="3.600" />
+      <ellipse cx="83" cy="52" rx="5" ry="3.600" />
+      <ellipse cx="117" cy="52" rx="5" ry="3.600" />
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M45 72C70 88 130 88 155 72M44 85C70 101 130 101 156 85" stroke="#0E1B2C" stroke-width="12" />
+      <path d="M58 77C82 86 112 87 134 80M58 90C82 99 112 100 134 93" stroke="#4A5C75" stroke-width="2.500" />
+    </g>
+  </symbol>
+
+  <symbol id="face-happy" viewBox="0 0 80 60">
+    <use href="#eye" x="16" y="0" width="16" height="25" />
+    <use href="#eye" x="48" y="0" width="16" height="25" />
+    <path d="M20 31H60C60 46 51 53 40 53C29 53 20 46 20 31Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M29 48C33 42 47 42 51 48C45 53 35 53 29 48Z" fill="#FF8FB8" />
+    <ellipse cx="7" cy="31" rx="7" ry="5" fill="#FFB3CC" />
+    <ellipse cx="73" cy="31" rx="7" ry="5" fill="#FFB3CC" />
+  </symbol>
+
+  <symbol id="face-wow" viewBox="0 0 80 60">
+    <path d="M14 8C18 -4 30 -4 33 8M47 8C50 -4 62 -4 66 8" fill="none" stroke="#0E1B2C" stroke-width="5" stroke-linecap="round" transform="translate(0 12)" />
+    <path d="M18 31H62C62 48 52 56 40 56C28 56 18 48 18 31Z" fill="#7A1526" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M28 51C32 44 48 44 52 51C46 56 34 56 28 51Z" fill="#FF8FB8" />
+    <ellipse cx="6" cy="31" rx="7" ry="5" fill="#FFB3CC" />
+    <ellipse cx="74" cy="31" rx="7" ry="5" fill="#FFB3CC" />
+  </symbol>
+
+  <symbol id="face-oops" viewBox="0 0 80 60">
+    <use href="#eye" x="16" y="6" width="16" height="25" />
+    <use href="#eye" x="48" y="6" width="16" height="25" />
+    <path d="M12 5L28 0M68 5L52 0" stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round" />
+    <path d="M24 47C28 40 33 51 40 45C47 39 51 51 56 44" fill="none" stroke="#0E1B2C" stroke-width="5" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="mascot-hello" viewBox="0 0 240 250">
+    <path d="M70 150C44 148 30 130 30 108M170 150C192 154 200 168 192 184" fill="none" stroke="#0E1B2C" stroke-width="8" stroke-linecap="round" />
+    <use href="#shaker" x="20" y="0" width="200" height="250" />
+    <use href="#glove-open" x="6" y="66" width="48" height="48" />
+    <use href="#glove-fist" x="166" y="168" width="44" height="44" />
+    <use href="#face-happy" x="80" y="134" width="80" height="60" />
+  </symbol>
+
+  <symbol id="mascot-cheer" viewBox="0 0 240 250">
+    <path d="M70 150C44 144 28 122 32 96M170 150C196 144 212 122 208 96" fill="none" stroke="#0E1B2C" stroke-width="8" stroke-linecap="round" />
+    <use href="#shaker" x="20" y="0" width="200" height="250" />
+    <use href="#glove-open" x="8" y="54" width="48" height="48" />
+    <use href="#glove-open" x="184" y="54" width="48" height="48" transform="matrix(-1 0 0 1 416 0)" />
+    <use href="#face-wow" x="80" y="132" width="80" height="60" />
+  </symbol>
+
+  <symbol id="mascot-oops" viewBox="0 0 240 250">
+    <path d="M70 152C40 160 34 184 58 190M170 152C200 160 206 184 182 190" fill="none" stroke="#0E1B2C" stroke-width="8" stroke-linecap="round" />
+    <use href="#shaker" x="20" y="0" width="200" height="250" />
+    <use href="#glove-fist" x="40" y="168" width="44" height="44" />
+    <use href="#glove-fist" x="156" y="168" width="44" height="44" transform="matrix(-1 0 0 1 356 0)" />
+    <use href="#face-oops" x="80" y="126" width="80" height="60" />
+  </symbol>
+
+  <defs>
+    <path id="word-milh" d="M45.8 38.8Q33.5 38.8 24.8 36Q16.1 33.3 10.6 28.5Q5.1 23.7 2.5 17.6Q0 11.4 0 4.6Q0 -5.1 4.3 -12.9Q8.7 -20.6 17.4 -25.4Q26.1 -30.1 39.3 -30.6V-33.6H27.9Q26.6 -32.3 25.3 -32.1Q22 -31.6 18 -31.4Q14 -31.2 10.7 -31.5Q7.3 -31.8 5.6 -32.8Q5.2 -34.5 5 -36.8Q4.8 -39 4.8 -40.9Q4.8 -52.6 10.8 -59Q16.9 -65.5 27.9 -65.5Q33.3 -65.5 38.3 -63.9Q43.3 -62.2 48.1 -59.6Q52.9 -57 57.8 -54.1Q62.6 -51.2 67.8 -48.7Q73.7 -45.9 78.8 -44.6Q83.8 -43.3 86.9 -42.5Q86.9 -40.3 86.8 -37.4Q86.6 -34.5 86.3 -31.2H88.6Q90 -31.2 90.8 -33.8Q91.6 -36.4 91.9 -40.9Q92.2 -45.3 92.1 -50.9Q92 -56.5 91.7 -62.5Q91.4 -68.5 90.9 -74.1Q94.4 -75.6 99.5 -76.7Q104.7 -77.8 110.5 -78.5Q116.4 -79.1 122.1 -79.3Q127.8 -79.5 132.4 -79.1Q133 -66.2 132.9 -54.3Q132.8 -42.4 131.6 -31.2H134.8Q136.2 -31.2 137.2 -33Q138.2 -34.7 139.3 -37.6Q140.5 -40.5 142.3 -44Q144.1 -47.4 147 -50.9Q149.9 -54.3 154.4 -57.2Q159 -60.1 165.6 -61.8Q172.2 -63.6 181.5 -63.6Q193.7 -63.6 202.5 -59.4Q211.3 -55.3 216.1 -47.7Q220.9 -40.1 220.9 -29.7Q220.9 -17.5 215.7 -10.2Q210.5 -2.9 201.3 0.3Q192.2 3.5 180.3 3.5Q171.4 3.5 166 2.3Q160.7 1.1 158.4 -2.2Q156.2 -5.5 156.5 -11.7L154.6 -12.1Q153.6 -6 151.1 -2.8Q148.6 0.5 144.5 1.7Q140.5 2.9 135 2.9V2.9Q134.9 2.9 134.8 2.9Q134.8 2.9 134.7 2.9V2.9Q131 2.9 126.9 2.5Q122.6 2 118.4 0.6Q114.2 -0.9 110.5 -4Q106.8 -7.1 104.1 -12.3Q104.3 -7.9 105.8 -5Q107.3 -2 109.2 -0.1Q104.8 1.4 99 2.2Q93.4 2.9 88.8 2.9V2.9Q88.7 2.9 88.7 2.9Q88.6 2.9 88.5 2.9L88.5 2.9Q87.4 2.9 85.6 2.8Q83.6 2.6 82 2.2Q82 0.8 82 -1Q81.9 -2.7 81.7 -4.2Q75 -4.2 67.6 -4Q60.3 -3.9 52.9 -3.5Q45.4 -3 38.5 -1.9Q31.5 -0.9 25.7 0.9L26.6 3.8Q37.9 0.4 51.3 -0.6Q64.7 -1.6 77.8 -1.5Q77.9 3.6 77.7 9.9Q77.4 16.3 76.9 22.6Q76.4 28.9 75.7 33.9Q71.5 35.6 67.5 36.7Q63.4 37.8 58.3 38.3Q53.2 38.8 45.8 38.8ZM176.5 -27.8H183.6V-32.8H176.5Z" />
+    <path id="word-lamma" d="M81.6 2.9Q72.8 3 66.1 2.8Q59.4 2.5 54.2 1.5Q50.2 0.7 47.4 -0.7Q44.6 -2 43.2 -3.6Q46.5 -6.3 48.2 -9.1Q50 -11.8 50.9 -15.8Q46.2 -9.5 40.2 -6.2Q34.1 -3 25.3 -3Q17.9 -3 12.2 -6Q6.4 -9 3.2 -14.9Q0 -20.9 0 -29.5Q0 -41.9 5.4 -49Q10.8 -56 24.1 -58.7Q21.1 -59.4 17.9 -58.9Q14.7 -58.4 12.3 -57.4Q10.1 -59 8.5 -61Q6.9 -62.9 6.5 -64.5Q6.6 -67.1 8 -70.3Q9.3 -73.6 11.4 -76.8Q13.5 -79.9 15.9 -82.2Q18.2 -84.5 20.3 -85.3Q23.1 -84.8 26.3 -83.5Q29.6 -82.1 32.7 -80.1Q35.8 -78.1 38 -75.8Q40.1 -79.1 42.7 -81.8Q45.2 -84.5 47.5 -85.3Q50.2 -84.9 53.4 -83.5Q56.6 -82.2 59.7 -80.2Q62.7 -78.3 65 -76Q67.3 -73.7 68.2 -71.4Q67.8 -68.6 66.6 -65.5Q65.4 -62.5 63.6 -59.7Q66.4 -61.6 68 -64Q69.5 -66.4 70.2 -69.1H72.6Q74.1 -69.1 75.7 -69.1Q77.3 -69.2 78 -69.1Q78.5 -58.6 78.6 -49.3Q78.7 -40 78.4 -31.2H81.4Q82.8 -31.2 83.8 -33Q84.8 -34.7 86 -37.6Q87.1 -40.5 88.9 -44Q90.7 -47.4 93.6 -50.9Q96.5 -54.3 101.1 -57.2Q105.6 -60.1 112.2 -61.8Q118.8 -63.6 128.1 -63.6Q140.3 -63.6 149.1 -60.2Q157.9 -56.8 162.7 -49.9Q167.5 -43.1 167.5 -32.7V-31.2H169.6Q171 -31.2 171.8 -33.8Q172.6 -36.4 172.9 -40.9Q173.2 -45.3 173.1 -50.9Q173 -56.5 172.7 -62.5Q172.4 -68.5 171.9 -74.1Q175.4 -75.6 180.5 -76.7Q185.7 -77.8 191.5 -78.5Q197.4 -79.1 203.1 -79.3Q208.8 -79.5 213.4 -79.1Q214 -66.2 213.9 -54.3Q213.8 -42.4 212.6 -31.2H215.8Q217.3 -31.2 218 -33.2Q218.7 -35.2 218.8 -40Q218.9 -44.8 218.6 -53.1Q218.4 -61.4 218.1 -74.1Q221.6 -75.6 226.7 -76.7Q231.9 -77.8 237.7 -78.5Q243.6 -79.1 249.3 -79.3Q255 -79.5 259.6 -79.1Q260.4 -64 260.1 -49.5Q259.7 -34.9 257.8 -22.4Q256.6 -14.6 253.8 -9.9Q251.1 -5.1 247.1 -2.6Q243.1 -0.2 238.1 0.9Q232.9 2.1 227.3 2.5Q221.9 2.9 216 2.9V2.9Q215.9 2.9 215.9 2.9Q215.8 2.9 215.7 2.9V2.9Q212 2.9 207.9 2.5Q203.6 2 199.4 0.6Q195.2 -0.9 191.5 -4Q187.8 -7.1 185.1 -12.3Q185.3 -7.9 186.8 -5Q188.3 -2 190.2 -0.1Q185.8 1.4 180 2.2Q174.4 2.9 169.8 2.9V2.9Q169.7 2.9 169.7 2.9Q169.6 2.9 169.5 2.9V2.9Q166.5 2.9 162.6 2.5Q158.5 2.1 154.3 0.6Q150.1 -0.8 146.6 -3.9Q143.1 -6.9 141.4 -12.1Q141.4 -7.9 142.6 -4.6Q143.9 -1.3 145.7 0.7Q142.3 2.1 137 2.8Q131.7 3.5 126.9 3.5Q118 3.5 112.7 2.3Q107.3 1.1 105 -2.2Q102.8 -5.5 103.1 -11.7L101.2 -12.1Q100.2 -6 97.7 -2.8Q95.2 0.5 91.1 1.7Q87.1 2.9 81.6 2.9ZM264.1 0.7Q264.6 -5.3 264.9 -12.9Q265.2 -20.5 265.3 -28.9Q265.3 -37.2 265.2 -45.5Q265.1 -53.7 264.8 -61.1Q264.6 -68.5 264.1 -74.1Q269.8 -76.1 277.1 -77.4Q284.4 -78.7 292 -79.1Q299.5 -79.6 305.6 -79.1Q306.1 -72.7 306.3 -64.6Q306.5 -56.6 306.5 -47.8Q306.6 -38.9 306.5 -30.1Q306.4 -21.3 306.2 -13.4Q305.9 -5.5 305.6 0.7Q300.7 1.6 295.8 1.9Q290.8 2.2 285.5 2.2Q280.3 2.2 274.9 1.9Q269.4 1.5 264.1 0.7ZM119.4 -68.6Q115.4 -68.6 113 -71Q110.6 -73.4 110.6 -79.3Q110.6 -80.2 110.7 -82.2Q110.8 -84.3 110.9 -85.3Q113.5 -86.1 116.5 -86.6Q119.5 -87.2 121.9 -87.5Q122 -85.8 122 -83.7V-79.5L123.3 -79.6Q123.3 -82 123.2 -84.2Q123.2 -86.5 123.1 -87.8Q124.9 -88.3 127.7 -88.9Q130.5 -89.4 132.3 -89.6Q132.5 -87.2 132.5 -85.3Q132.6 -83.4 132.6 -80.9L133.9 -81Q133.9 -84 133.9 -85.9Q133.8 -87.8 133.6 -90Q135.4 -90.5 138.6 -91.1Q141.8 -91.7 143.8 -92Q144.1 -90 144.2 -87.8Q144.3 -85.7 144.3 -84.2Q144.3 -79 142.8 -76.2Q141.2 -73.3 139 -72.2Q136.7 -71.1 134.5 -71.1Q132.5 -71.1 131.3 -71.5Q130 -71.9 129.2 -72.4Q130.2 -75.1 129.1 -77.9Q128.9 -75.6 127.9 -73.5Q126.9 -71.3 124.8 -70Q122.8 -68.6 119.4 -68.6ZM29.8 -31.8H36.9V-36.8H29.8ZM123.1 -27.8H130.2V-32.8H123.1Z" />
+  </defs>
+
+  <symbol id="logo" viewBox="-24 -24 402 270">
+    <g fill="#0E1B2C" stroke="#0E1B2C" stroke-width="13" stroke-linejoin="round">
+      <g transform="translate(0 9)"><use href="#word-milh" transform="translate(138 86)" /><use href="#word-lamma" transform="translate(10 212)" /></g>
+      <g transform="translate(0 5)"><use href="#word-milh" transform="translate(138 86)" /><use href="#word-lamma" transform="translate(10 212)" /></g>
+      <use href="#word-milh" transform="translate(138 86)" /><use href="#word-lamma" transform="translate(10 212)" />
+    </g>
+    <g fill="#fff"><use href="#word-milh" transform="translate(138 86)" /><use href="#word-lamma" transform="translate(10 212)" /></g>
+    <g fill="#fff" stroke="#0E1B2C" stroke-width="2.600">
+      <rect x="-4" y="34" width="7" height="7" rx="1.600" transform="rotate(14 -0.5 37.5)" />
+      <rect x="-14" y="58" width="7" height="7" rx="1.600" transform="rotate(40 -10.5 61.5)" />
+      <rect x="4" y="80" width="7" height="7" rx="1.600" transform="rotate(-20 7.5 83.5)" />
+      <rect x="128" y="34" width="7" height="7" rx="1.600" transform="rotate(30 131.5 37.5)" />
+      <rect x="140" y="12" width="7" height="7" rx="1.600" transform="rotate(60 143.5 15.5)" />
+      <rect x="118" y="8" width="7" height="7" rx="1.600" transform="rotate(10 121.5 11.5)" />
+    </g>
+    <use href="#mascot-hello" x="-14" y="-22" width="150" height="156" transform="rotate(-6 60 60)" />
+  </symbol>
+
+  <symbol id="logo-line" viewBox="-10 -8 576 154">
+    <g fill="#0E1B2C" stroke="#0E1B2C" stroke-width="13" stroke-linejoin="round">
+      <g transform="translate(0 9)"><use href="#word-milh" transform="translate(336 96)" /><use href="#word-lamma" transform="translate(8 96)" /></g>
+      <g transform="translate(0 5)"><use href="#word-milh" transform="translate(336 96)" /><use href="#word-lamma" transform="translate(8 96)" /></g>
+      <use href="#word-milh" transform="translate(336 96)" /><use href="#word-lamma" transform="translate(8 96)" />
+    </g>
+    <g fill="#fff"><use href="#word-milh" transform="translate(336 96)" /><use href="#word-lamma" transform="translate(8 96)" /></g>
+  </symbol>
+
+  <symbol id="badge" viewBox="0 0 120 120">
+    <path
+      d="M60 3L70 17L85 8L89 25L106 23L103 40L118 46L108 60L118 74L103 80L106 97L89 95L85 112L70 103L60 117L50 103L35 112L31 95L14 97L17 80L2 74L12 60L2 46L17 40L14 23L31 25L35 8L50 17Z"
+      stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+  </symbol>
+
+  <symbol id="crown" viewBox="0 0 60 44">
+    <path d="M6 38L3 12L17 22L30 4L43 22L57 12L54 38Z" fill="#FFC414" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
+    <path d="M8 31H52" stroke="#E5322D" stroke-width="5" />
+  </symbol>
+</svg>

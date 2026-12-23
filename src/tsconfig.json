@@ -1,4 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["game", "content", "protocol"]
+  "include": ["game", "content", "protocol"],
+  "compilerOptions": {
+    "lib": ["es2022"]
+  }
 }

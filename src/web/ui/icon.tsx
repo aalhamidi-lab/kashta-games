@@ -1,0 +1,27 @@
+import styles from "#web/ui/icon.module.css";
+
+export type IconName =
+  | "share"
+  | "copy"
+  | "sound"
+  | "muted"
+  | "close"
+  | "check"
+  | "plus"
+  | "minus"
+  | "people"
+  | "settings"
+  | "segments"
+  | "trophy"
+  | "undo"
+  | "remove"
+  | "edit"
+  | "back"
+  | "phone"
+  | "stop";
+
+export const Icon = ({ name }: { name: IconName }) => (
+  <svg aria-hidden="true" className={styles.icon}>
+    <use href={`#icon-${name}`} />
+  </svg>
+);

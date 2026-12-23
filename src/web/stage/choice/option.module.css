@@ -1,0 +1,145 @@
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  overflow: hidden;
+  scroll-margin: 96px 0 calc(var(--dock, 0px) + 190px);
+  padding: 6px 10px 4px;
+  border: 4px solid transparent;
+  background-clip: border-box;
+  border-radius: 20px;
+  background: var(--salt);
+  box-shadow: 0 5px 0 rgb(14 27 44 / 28%);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: start;
+  transition:
+    transform var(--quick),
+    box-shadow var(--quick),
+    background 240ms,
+    opacity 240ms;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.option:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgb(14 27 44 / 28%);
+}
+
+.letter {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--badge);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.text {
+  position: relative;
+  flex: 1;
+}
+
+.picked {
+  background: var(--ink);
+  color: #fff;
+}
+
+.right,
+.wrong {
+  border: 4px solid #fff;
+}
+
+.right {
+  background: var(--mint);
+  color: #fff;
+  animation: cheer 520ms var(--bounce);
+}
+
+.wrong {
+  background: var(--chili);
+  color: #fff;
+  animation: shake 420ms;
+}
+
+.right .letter,
+.wrong .letter {
+  background: #fff;
+}
+
+.right .letter {
+  color: var(--mint);
+}
+
+.wrong .letter {
+  color: var(--chili);
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--share);
+  background: var(--ground);
+  opacity: 0.42;
+  animation: grow 700ms var(--settle);
+}
+
+.share {
+  position: relative;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@keyframes cheer {
+  40% {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+
+@media (max-height: 740px) {
+  .option {
+    min-height: 57px;
+    padding-block: 3px;
+    font-size: 18px;
+  }
+
+  .letter {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+}

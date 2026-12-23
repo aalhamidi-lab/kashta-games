@@ -14,7 +14,7 @@ const outOfOrder = (words: string[], random: Random, left = MAX_SHUFFLES): strin
   const mixed = shuffle(words, random);
   const isSame = mixed.join(" ") === words.join(" ");
   if (isSame && left > 1) return outOfOrder(words, random, left - 1);
-  return isSame ? words.toReversed() : mixed;
+  return isSame ? [...words].reverse() : mixed;
 };
 
 export const newLine = (game: Game, { bank, random, newId }: Context): NewAsk | null => {

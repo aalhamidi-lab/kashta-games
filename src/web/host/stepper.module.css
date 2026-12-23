@@ -1,0 +1,24 @@
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.label {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.value {
+  min-width: 2.2ch;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+}

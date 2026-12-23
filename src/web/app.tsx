@@ -1,0 +1,33 @@
+import { lazy, Suspense } from "react";
+
+import { HomePage } from "#web/home/home-page.tsx";
+import { RoomPage } from "#web/room/room-page.tsx";
+import { useRoute, type Route } from "#web/route.ts";
+import { Loading } from "#web/ui/loading.tsx";
+import { Message } from "#web/ui/message.tsx";
+import { NoticeBox } from "#web/ui/notice.tsx";
+
+const SoloPage = lazy(async () => ({ default: (await import("#web/solo/solo-page.tsx")).SoloPage }));
+const OwnerPage = lazy(async () => ({ default: (await import("#web/owner/owner-page.tsx")).OwnerPage }));
+
+const pageFor = (route: Route) => {
+  switch (route.page) {
+    case "home":
+      return <HomePage />;
+    case "room":
+      return <RoomPage key={route.code} code={route.code} />;
+    case "solo":
+      return <SoloPage />;
+    case "owner":
+      return <OwnerPage />;
+    case "badCode":
+      return <Message title="الرمز ناقص" text="رمز اللعبة ٥ حروف وأرقام. اطلب من المدير يرسل لك الرابط مرة ثانية." />;
+  }
+};
+
+export const App = () => (
+  <>
+    <Suspense fallback={<Loading />}>{pageFor(useRoute())}</Suspense>
+    <NoticeBox />
+  </>
+);

@@ -39,13 +39,21 @@ export const ClientMessageSchema = v.variant("type", [
 
 export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;
 
-export type ServerMessage =
-  | { type: "view"; view: GameView }
-  | { type: "ack"; id: string; refusal: Refusal | null }
-  | { type: "time"; sentAt: number; now: number };
+// why: the server builds these from the same types and the protocol number matched, so the outline is enough.
+const isObject = (value: unknown) => typeof value === "object" && value !== null;
 
-export interface Home {
-  online: number;
-  title: string;
-  tagline: string;
-}
+export const ServerMessageSchema = v.variant("type", [
+  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject) }),
+  v.object({
+    type: v.literal("ack"),
+    id: v.string(),
+    refusal: v.custom<Refusal | null>(value => value === null || typeof value === "string"),
+  }),
+  v.object({ type: v.literal("time"), sentAt: v.number(), now: v.number() }),
+]);
+
+export type ServerMessage = v.InferOutput<typeof ServerMessageSchema>;
+
+export const HomeSchema = v.object({ online: v.number(), title: v.string(), tagline: v.string() });
+
+export type Home = v.InferOutput<typeof HomeSchema>;

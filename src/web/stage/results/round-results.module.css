@@ -1,0 +1,35 @@
+.results {
+  display: grid;
+  gap: 18px;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.mascot {
+  width: 150px;
+  height: 156px;
+  animation: dance 1.1s 3 var(--settle);
+}
+
+.title {
+  composes: display from "../../styles/type.module.css";
+}
+
+.detail {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+@keyframes dance {
+  25% {
+    transform: rotate(-9deg) translateY(-8px);
+  }
+
+  75% {
+    transform: rotate(9deg) translateY(-8px);
+  }
+}

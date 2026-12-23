@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border: 3px dashed currentcolor;
+  border-radius: var(--round);
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}

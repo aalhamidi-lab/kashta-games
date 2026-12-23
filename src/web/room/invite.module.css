@@ -1,0 +1,51 @@
+.invite {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 20px 18px 22px;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.label {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.code {
+  direction: ltr;
+  display: flex;
+  gap: 7px;
+}
+
+.code span {
+  display: grid;
+  width: clamp(44px, 14vw, 62px);
+  height: clamp(54px, 16vw, 74px);
+  place-items: center;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.actions {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+}
+
+.qr {
+  width: min(56vw, 210px);
+  height: auto;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 16px;
+}

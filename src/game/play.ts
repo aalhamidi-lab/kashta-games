@@ -76,8 +76,6 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
       return sit(game, { name: command.name, device: null, isReturning: false }, context);
     case "unseat":
       return leave(game, command.person);
-    case "clearPeople":
-      return { ...game, people: [], ledger: [], stage: null };
     case "newGame":
       // why: the same group plays again, so questions they already saw stay out.
       return { ...newGame(game.settings, game.hosts), used: game.used };

@@ -1,0 +1,28 @@
+.grid {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.value {
+  min-width: 0;
+  padding: 8px 0 5px;
+  font-size: 25px;
+}
+
+.note {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pending {
+  opacity: 0.4;
+}

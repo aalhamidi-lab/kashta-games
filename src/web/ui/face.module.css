@@ -1,0 +1,20 @@
+.face {
+  display: grid;
+  flex: none;
+  width: var(--face-size, 48px);
+  height: var(--face-size, 48px);
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--disc);
+}
+
+.face svg {
+  width: 78%;
+  height: 78%;
+}
+
+.away {
+  filter: grayscale(1);
+  opacity: 0.55;
+}

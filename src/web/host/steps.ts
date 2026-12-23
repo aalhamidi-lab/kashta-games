@@ -1,0 +1,74 @@
+import {
+  isPuzzleKind,
+  isRoundKind,
+  isTalkDeck,
+  PUZZLES_PER_ROUND,
+  type Command,
+  type GameView,
+  type RoundKind,
+  type RoundView,
+  type TurnView,
+} from "#game/index.ts";
+import { counted } from "#web/copy/arabic.ts";
+import { ROUND_ITEM } from "#web/copy/segments.ts";
+
+export interface Step {
+  label: string;
+  command: Command;
+  isOff?: boolean;
+}
+
+export interface Steps {
+  main: Step | null;
+  other?: Step;
+  stop?: Step;
+}
+
+const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
+
+const turnSteps = ({ id, phase, raters }: TurnView): Steps => {
+  switch (phase) {
+    case "ready":
+      return {
+        main: { label: "ابدأ", command: { type: "begin", turn: id } },
+        other: { label: "غيّر الموضوع", command: { type: "changeTopic", turn: id } },
+      };
+    case "talking":
+      return { main: { label: "انتهى الكلام", command: { type: "finish", turn: id } } };
+    case "rating":
+      return {
+        main: {
+          label: raters.length > 0 ? "اقفل التقييم" : "بدون تقييم",
+          command: { type: "judge", turn: id, value: null },
+        },
+      };
+    case "done":
+      return { main: drawStep("اسحب اللي بعده", id) };
+  }
+};
+
+const itemsIn = (segment: RoundKind, { quizCount, fastCount }: GameView["settings"]) => {
+  if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
+  return segment === "fast" ? fastCount : quizCount;
+};
+
+const startStep = (segment: RoundKind, { settings }: GameView, isAgain: boolean): Step => ({
+  label: isAgain ? "جولة ثانية" : `ابدأ ${counted(itemsIn(segment, settings), ROUND_ITEM[segment])}`,
+  command: { type: "startRound" },
+});
+
+const roundSteps = ({ id, segment, ask }: RoundView, isOpen: boolean): Steps => {
+  const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
+  if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
+  const label = segment === "poll" ? "اعرض النتيجة" : "اكشف الجواب";
+  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff: !isOpen }, stop };
+};
+
+// what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
+export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
+  const { segment, stage } = view;
+  if (stage?.kind === "turn") return turnSteps(stage);
+  if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, isOpen);
+  if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
+  return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
+};

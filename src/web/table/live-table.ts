@@ -1,0 +1,194 @@
+import * as v from "valibot";
+
+import type { Command, GameView } from "#game/index.ts";
+import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
+import { visit } from "#web/api.ts";
+import { Outbox } from "#web/table/outbox.ts";
+import { ServerClock } from "#web/table/server-clock.ts";
+import { Store } from "#web/table/store.ts";
+import type { Link, Table, TableState } from "#web/table/table.ts";
+
+const RETRY_MS = [150, 600, 1500, 3000, 5000, 8000] as const;
+const LONGEST_RETRY_MS = 8000;
+const WEAK_AFTER_MS = 1500;
+const CHECK_MS = 1000;
+const PING_EVERY_MS = 12_000;
+const SILENCE_MS = 17_000;
+const ANSWER_PATIENCE_MS = 5000;
+const TIME_EVERY_MS = 60_000;
+const FIRST_SAMPLES_MS = [0, 150, 500] as const;
+const ASLEEP_MS = 5000;
+const COOKIE_TRIES = 2;
+
+const addressOf = (code: string) => {
+  const { protocol, host } = window.location;
+  return `${protocol === "https:" ? "wss" : "ws"}://${host}/api/rooms/${code}/live?protocol=${PROTOCOL}`;
+};
+
+export class LiveTable implements Table {
+  readonly isSolo = false;
+  readonly code: string;
+  private readonly store = new Store<TableState>({ link: "connecting", view: null });
+  private readonly clock = new ServerClock();
+  private readonly outbox = new Outbox();
+  private socket: WebSocket | null = null;
+  private latest: GameView | null = null;
+  private tries = 0;
+  private cookieTries = 0;
+  private lostAt: number | null = null;
+  private heardAt = 0;
+  private pingedAt = 0;
+  private timedAt = 0;
+  private hiddenAt: number | null = null;
+  private watch: number | undefined;
+  private retry: number | undefined;
+
+  constructor(code: string) {
+    this.code = code;
+  }
+
+  readonly subscribe = this.store.subscribe;
+  readonly getState = this.store.get;
+  readonly now = this.clock.now;
+
+  readonly act = (command: Command) => {
+    const { id, answer } = this.outbox.add(command);
+    if (this.store.get().link === "live") this.transmit({ type: "do", id, command });
+    return answer;
+  };
+
+  readonly open = () => {
+    document.addEventListener("visibilitychange", this.onVisibility);
+    window.addEventListener("online", this.reconnect);
+    window.addEventListener("pageshow", this.onVisibility);
+    this.watch = window.setInterval(this.check, CHECK_MS);
+    this.connect();
+  };
+
+  readonly close = () => {
+    document.removeEventListener("visibilitychange", this.onVisibility);
+    window.removeEventListener("online", this.reconnect);
+    window.removeEventListener("pageshow", this.onVisibility);
+    window.clearInterval(this.watch);
+    this.hangUp();
+  };
+
+  private readonly onVisibility = () => {
+    if (document.visibilityState === "hidden") {
+      this.hiddenAt = Date.now();
+      return;
+    }
+
+    // why: a phone that was locked keeps a dead connection that still looks open, so a new one is the sure way back.
+    const wasAsleep = this.hiddenAt !== null && Date.now() - this.hiddenAt > ASLEEP_MS;
+    this.hiddenAt = null;
+    if (wasAsleep || this.socket?.readyState !== WebSocket.OPEN) this.reconnect();
+  };
+
+  private readonly reconnect = () => {
+    this.tries = 0;
+    this.hangUp();
+    this.clock.reset();
+    this.connect();
+  };
+
+  private hangUp() {
+    window.clearTimeout(this.retry);
+    const { socket } = this;
+    this.socket = null;
+    socket?.close();
+  }
+
+  private connect() {
+    const socket = new WebSocket(addressOf(this.code));
+    this.socket = socket;
+    this.heardAt = Date.now();
+    this.lostAt ??= Date.now();
+    socket.addEventListener("open", () => {
+      for (const wait of FIRST_SAMPLES_MS) window.setTimeout(() => this.askTime(), wait);
+    });
+    socket.addEventListener("message", ({ data }) => {
+      if (socket === this.socket) this.hear(String(data));
+    });
+    socket.addEventListener("close", ({ code }) => {
+      if (socket === this.socket) void this.lose(code);
+    });
+  }
+
+  private hear(text: string) {
+    this.heardAt = Date.now();
+    if (text === PONG) return;
+    const message = v.parse(ServerMessageSchema, JSON.parse(text));
+
+    if (message.type === "ack") this.outbox.settle(message.id, message.refusal);
+    if (message.type === "view") this.latest = message.view;
+    if (message.type === "time") this.clock.hear(message.sentAt, message.now);
+    if (message.type !== "ack") this.show();
+  }
+
+  // why: a question shown before the clocks agree would count down from the wrong moment.
+  private show() {
+    if (this.latest === null || !this.clock.isSet) return;
+    const isBack = this.store.get().link !== "live";
+    this.lostAt = null;
+    this.tries = 0;
+    this.cookieTries = 0;
+    this.store.set({ link: "live", view: this.latest });
+    if (isBack) for (const { id, command } of this.outbox.waiting()) this.transmit({ type: "do", id, command });
+  }
+
+  private async lose(reason: number) {
+    this.socket = null;
+    this.lostAt ??= Date.now();
+    if (reason === CLOSE.oldPage) window.location.reload();
+    if (reason === CLOSE.noRoom) this.settle("noRoom");
+    if (reason === CLOSE.crowded) this.settle("crowded");
+    if (reason === CLOSE.noDevice) await this.introduce();
+    const isOver = reason === CLOSE.noRoom || reason === CLOSE.crowded || reason === CLOSE.oldPage;
+    if (isOver || this.store.get().link === "noCookies") return;
+
+    const wait = RETRY_MS[this.tries] ?? LONGEST_RETRY_MS;
+    this.tries += 1;
+    this.retry = window.setTimeout(() => this.connect(), wait);
+  }
+
+  private async introduce() {
+    this.cookieTries += 1;
+    if (this.cookieTries > COOKIE_TRIES) this.settle("noCookies");
+    else await visit(true).catch(() => null);
+  }
+
+  private settle(link: Link) {
+    window.clearInterval(this.watch);
+    this.store.set({ ...this.store.get(), link });
+  }
+
+  private readonly check = () => {
+    const now = Date.now();
+    const { link, view } = this.store.get();
+    if (this.lostAt !== null && now - this.lostAt > WEAK_AFTER_MS && link !== "weak") {
+      this.store.set({ link: "weak", view });
+    }
+    if (this.socket === null) return;
+
+    const isSilent = now - this.heardAt > SILENCE_MS;
+    const isStuck = this.outbox.isStuck(ANSWER_PATIENCE_MS) && now - this.heardAt > ANSWER_PATIENCE_MS;
+    if (isSilent || isStuck) this.reconnect();
+    else if (now - this.pingedAt > PING_EVERY_MS) this.ping(now);
+    if (now - this.timedAt > TIME_EVERY_MS) this.askTime();
+  };
+
+  private ping(now: number) {
+    this.pingedAt = now;
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(PING);
+  }
+
+  private askTime() {
+    this.timedAt = Date.now();
+    this.transmit({ type: "time", sentAt: Date.now() });
+  }
+
+  private transmit(message: ClientMessage) {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message));
+  }
+}

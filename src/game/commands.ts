@@ -61,7 +61,6 @@ export const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("clearPoints") }),
   v.object({ type: v.literal("seat"), name: v.string() }),
   v.object({ type: v.literal("unseat"), person: idSchema }),
-  v.object({ type: v.literal("clearPeople") }),
   v.object({ type: v.literal("newGame") }),
   v.object({ type: v.literal("promote"), person: idSchema }),
 ]);

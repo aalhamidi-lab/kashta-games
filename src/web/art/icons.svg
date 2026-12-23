@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-share" viewBox="0 0 24 24">
+    <path d="M12 15V3M7 7.500L12 3L17 7.500M5 12V19C5 20 6 21 7 21H17C18 21 19 20 19 19V12" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24">
+    <path d="M9 9H19V21H9ZM15 9V3H5V15H9" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-sound" viewBox="0 0 24 24">
+    <path d="M4 9.500H7.500L12 5V19L7.500 14.500H4ZM15.500 9C17 10.500 17 13.500 15.500 15M18.500 6C21.500 9 21.500 15 18.500 18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-muted" viewBox="0 0 24 24">
+    <path d="M4 9.500H7.500L12 5V19L7.500 14.500H4ZM16 9.500L21 14.500M21 9.500L16 14.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24">
+    <path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" />
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24">
+    <path d="M4.500 12.500L10 18L19.500 6.500" fill="none" stroke="currentColor" stroke-width="3.800" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24">
+    <path d="M12 5V19M5 12H19" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" />
+  </symbol>
+  <symbol id="icon-minus" viewBox="0 0 24 24">
+    <path d="M5 12H19" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" />
+  </symbol>
+  <symbol id="icon-people" viewBox="0 0 24 24">
+    <path d="M9 11.500C11 11.500 12.500 10 12.500 8C12.500 6 11 4.500 9 4.500C7 4.500 5.500 6 5.500 8C5.500 10 7 11.500 9 11.500ZM2.500 20C2.500 16.500 5 14.500 9 14.500C13 14.500 15.500 16.500 15.500 20M16 5C18 5.200 19 6.500 19 8C19 9.500 18 10.800 16 11M18 15C20.200 15.700 21.500 17.500 21.500 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24">
+    <path d="M4 7H13M19 7H20M4 17H5M11 17H20" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" />
+    <circle cx="16" cy="7" r="2.800" fill="none" stroke="currentColor" stroke-width="2.600" />
+    <circle cx="8" cy="17" r="2.800" fill="none" stroke="currentColor" stroke-width="2.600" />
+  </symbol>
+  <symbol id="icon-segments" viewBox="0 0 24 24">
+    <path d="M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-trophy" viewBox="0 0 24 24">
+    <path d="M7 4H17V10C17 13.500 15 15 12 15C9 15 7 13.500 7 10ZM7 6H3.500C3.500 9 5 10.500 7 10.500M17 6H20.500C20.500 9 19 10.500 17 10.500M12 15V20M8 20.500H16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-undo" viewBox="0 0 24 24">
+    <path d="M8 4L4 8L8 12M4 8H14C18 8 20 10.500 20 14C20 17.500 18 20 14 20H8" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-remove" viewBox="0 0 24 24">
+    <path d="M4 7H20M9 7V4H15V7M6.500 7L7.500 20H16.500L17.500 7M10.500 11V16M13.500 11V16" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-edit" viewBox="0 0 24 24">
+    <path d="M4 20L5 15.500L16 4.500L19.500 8L8.500 19ZM13.500 7L17 10.500" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-stop" viewBox="0 0 24 24">
+    <path d="M6 6H18V18H6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24">
+    <path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-phone" viewBox="0 0 24 24">
+    <path d="M7 3H17V21H7ZM11 18H13" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+</svg>

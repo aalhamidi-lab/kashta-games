@@ -88,7 +88,7 @@ describe("arrange the line", () => {
     table.join("أ", "ب", "ج");
     openRound(table, "line");
     const order = rightOrder(lineOn(table));
-    arrange(table, "أ", order.toReversed());
+    arrange(table, "أ", [...order].reverse());
     table.wait(500);
     arrange(table, "ب", order);
     table.wait(500);

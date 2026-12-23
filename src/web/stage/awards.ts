@@ -1,0 +1,12 @@
+import type { AskView, PersonView } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+
+export const namesOf = (people: PersonView[], ids: string[]) =>
+  ids.flatMap(id => people.find(person => person.id === id)?.name ?? []);
+
+export const pointsOf = ({ awards }: AskView, person: string | null) =>
+  awards.find(award => award.person === person)?.points ?? 0;
+
+export const inWords = (names: string[]) => new Intl.ListFormat("ar", { type: "conjunction" }).format(names);
+
+export const signed = (points: number) => `+${arabicNumber(points)}`;

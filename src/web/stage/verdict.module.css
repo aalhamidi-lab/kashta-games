@@ -1,0 +1,95 @@
+.verdict {
+  position: sticky;
+  z-index: 3;
+  bottom: var(--dock, 0);
+  display: grid;
+  align-items: center;
+  gap: 4px 14px;
+  grid-template-columns: auto 1fr auto;
+  margin: auto -16px calc(var(--rest) * -1);
+  padding: 10px 20px calc(var(--rest) + 6px);
+  border-radius: var(--round-l) var(--round-l) 0 0;
+  background: var(--salt);
+  box-shadow: 0 -5px 0 rgb(14 27 44 / 20%);
+  color: var(--ink);
+  animation: rise 420ms var(--bounce);
+
+  --rest: 28px;
+}
+
+.mascot {
+  width: 78px;
+  height: 82px;
+}
+
+.words {
+  display: grid;
+  gap: 1px;
+}
+
+.title {
+  font-size: clamp(25px, 7vw, 32px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cheer .title {
+  color: var(--mint);
+}
+
+.oops .title {
+  color: var(--chili);
+}
+
+.detail {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.reference {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  grid-column: 1 / -1;
+  line-height: 1.5;
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  animation: stamp 520ms 160ms var(--bounce) both;
+}
+
+.badge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--chili);
+}
+
+.badge span {
+  position: relative;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(2.4) rotate(-40deg);
+    opacity: 0;
+  }
+}

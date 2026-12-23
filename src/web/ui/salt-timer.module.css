@@ -1,0 +1,62 @@
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tube {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  background: rgb(14 27 44 / 45%);
+}
+
+.salt {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgb(14 27 44 / 16%) 1px, transparent 1.6px) 0 0 / 9px 8px,
+    radial-gradient(circle at 70% 60%, rgb(14 27 44 / 12%) 1px, transparent 1.6px) 4px 3px / 11px 9px,
+    var(--salt);
+  transform-origin: right;
+  animation: drain linear both;
+}
+
+.label {
+  font-weight: 800;
+}
+
+.count {
+  min-width: 2.1ch;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.hurry .salt {
+  background-color: #ffb3ae;
+}
+
+.hurry .label {
+  font-weight: 800;
+}
+
+.count {
+  animation: beat 1s infinite;
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes beat {
+  15% {
+    transform: scale(1.28);
+  }
+}

@@ -92,6 +92,18 @@ describe("points by hand", () => {
     expect(table.points()).toEqual([0, 0]);
     expect(table.host({ type: "undo" })).toBeNull();
   });
+
+  it("counts in the round that is on, and leaves it when taken back", () => {
+    const table = setTable();
+    table.join("أ");
+    const person = table.game.people[0]?.id ?? "";
+    table.host({ type: "segment", segment: "quiz" });
+    table.host({ type: "startRound" });
+    table.host({ type: "award", person });
+    expect(table.game.stage).toMatchObject({ gains: { [person]: 10 } });
+    table.host({ type: "undo" });
+    expect(table.game.stage).toMatchObject({ gains: { [person]: 0 } });
+  });
 });
 
 describe("the host", () => {

@@ -2,7 +2,7 @@ import { choiceAwards, newChoice } from "#game/asks/choice.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
-import { atTable, award, withoutEmptySeats } from "#game/people.ts";
+import { atTable, award, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
   COUNTDOWN_MS,
   isChoiceKind,
@@ -61,21 +61,19 @@ const awardsOf = (round: Round): Award[] => {
   return isChoiceKind(round.segment) ? choiceAwards(round.ask, round.segment) : [];
 };
 
-const addGain = (gains: Round["gains"], { person, points }: Award) => ({
-  ...gains,
-  [person]: (gains[person] ?? 0) + points,
-});
-
 const revealPause = (segment: RoundKind) => (isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS);
 
-export const reveal = (game: Game, round: Round, { now }: Context): Game => {
+// why: people discuss a poll, and with no phones the host still has names to press, so there the host moves on.
+const isHostPaced = (game: Game, { segment }: Round, context: Context) =>
+  segment === "poll" || phonesHere(game, context).length === 0;
+
+export const reveal = (game: Game, round: Round, context: Context): Game => {
+  const { now } = context;
   const sitting = new Set(atTable(game).map(({ id }) => id));
   const awards = awardsOf(round).filter(({ person }) => sitting.has(person));
-  // why: people discuss a poll, so only the host decides when to move on.
-  const nextAt = round.segment === "poll" ? null : now + revealPause(round.segment);
+  const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(round.segment);
   const revealed: Ask = { ...round.ask, isRevealed: true, closedAt: round.ask.closedAt ?? now, nextAt, awards };
-  const gains = awards.reduce(addGain, round.gains);
-  return { ...award(game, awards), stage: { ...round, gains, ask: revealed } };
+  return award(withAsk(game, round, revealed), awards);
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.

@@ -1,0 +1,51 @@
+import { MAX_NAME } from "#game/index.ts";
+import { useJoin } from "#web/room/use-join.ts";
+import { useView } from "#web/table/use-table.ts";
+import { Art } from "#web/ui/art.tsx";
+import { Button } from "#web/ui/button.tsx";
+
+import styles from "#web/room/join.module.css";
+
+export const Join = ({ onWatch }: { onWatch: () => void }) => {
+  const { settings, isHost } = useView();
+  const { name, setName, submit, isSending, awayName, sayItIsMe, sayItIsNotMe } = useJoin();
+  return (
+    <section className={styles.join}>
+      <div className={styles.hero}>
+        <Art name="mascot-hello" className={styles.mascot} />
+        <h1 className={styles.title}>{isHost ? "أنت المدير!" : settings.title}</h1>
+        <p className={styles.note}>{isHost ? "تبي تلعب معهم؟ اكتب اسمك" : "اكتب اسمك وادخل مع الربع"}</p>
+      </div>
+      {awayName === null ? (
+        <form className={styles.form} onSubmit={submit}>
+          <input
+            className={styles.input}
+            value={name}
+            onChange={({ target }) => setName(target.value)}
+            maxLength={MAX_NAME}
+            aria-label="اسمك"
+            placeholder="اسمك"
+            autoComplete="name"
+            enterKeyHint="go"
+          />
+          <Button type="submit" tone="chili" size="big" isWide disabled={isSending}>
+            ادخل اللعبة
+          </Button>
+          <Button tone="plain" onClick={onWatch}>
+            {isHost ? "أدير بس، ما ألعب" : "أتفرج بس"}
+          </Button>
+        </form>
+      ) : (
+        <div className={styles.same}>
+          <p>{`فيه لاعب اسمه «${awayName}» جواله مو متصل. هو أنت؟`}</p>
+          <Button tone="chili" onClick={sayItIsMe}>
+            إيه، أنا هو
+          </Button>
+          <Button tone="mist" onClick={sayItIsNotMe}>
+            لا، بكتب اسم ثاني
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+};

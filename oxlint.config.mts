@@ -18,6 +18,8 @@ export default defineConfig({
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "eslint/preserve-caught-error": "error",
+    // why: the compiler checks the same with noImplicitReturns, and it knows when a switch covers every case.
+    "typescript/consistent-return": "off",
   },
   overrides: [
     {

@@ -1,0 +1,13 @@
+.tile {
+  display: grid;
+  min-height: 52px;
+  padding: 8px 20px 6px;
+  border-radius: 18px;
+  background: var(--salt);
+  box-shadow: 0 5px 0 var(--salt-shade);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  place-items: center;
+}

@@ -1,0 +1,10 @@
+.row {
+  display: grid;
+  min-height: 34px;
+  align-items: center;
+}
+
+.text {
+  font-weight: 700;
+  text-align: center;
+}

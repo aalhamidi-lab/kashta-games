@@ -109,6 +109,18 @@ describe("the quiz", () => {
     expect(table.host({ type: "startRound" })).toBeNull();
   });
 
+  it("stays on the answer until the host moves on when nobody has a phone", () => {
+    const table = setTable();
+    table.host({ type: "seat", name: "أ" });
+    openRound(table, "quiz");
+    table.untilNext();
+    expect(table.untilNext()).toBe(true);
+    expect(askOn(table)).toMatchObject({ isRevealed: true, nextAt: null });
+    expect(table.untilNext()).toBe(false);
+    expect(table.host({ type: "next", ask: askOn(table).id })).toBeNull();
+    expect(table.game.stage).toMatchObject({ no: 2 });
+  });
+
   it("keeps running to the end after the host's phone closes", () => {
     const table = setTable({ settings: { quizCount: 5 } });
     table.join("أ", "ب");

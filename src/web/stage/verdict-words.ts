@@ -1,0 +1,51 @@
+import { WORD_TRIES, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
+
+type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
+
+interface Around {
+  people: PersonView[];
+  me: string | null;
+  segment: RoundKind;
+  isSolo: boolean;
+}
+
+const MANY = 4;
+
+const TITLE: Record<Outcome, string> = {
+  won: "كفو عليك!",
+  late: "صح، بس سبقوك",
+  wrong: "ما صابت",
+  missed: "فاتك السؤال",
+  watched: "انكشف الجواب",
+};
+
+const winnersText = (names: string[]) => {
+  if (names.length === 0) return "ما أحد جابها صح";
+  return names.length > MANY ? `${arabicNumber(names.length)} جابوها صح` : `جابها صح: ${inWords(names)}`;
+};
+
+const didTry = (ask: AskView) => {
+  if (ask.kind === "choice") return ask.mine !== null;
+  return ask.kind === "word" ? ask.triesLeft < WORD_TRIES : ask.isMineRight !== null;
+};
+
+const outcomeFor = (ask: AskView, me: string | null): Outcome => {
+  if (me === null) return "watched";
+  if (pointsOf(ask, me) > 0) return "won";
+  if (ask.isMineRight === true) return "late";
+  return didTry(ask) ? "wrong" : "missed";
+};
+
+const MOOD = { won: "cheer", late: "hello", wrong: "oops", missed: "oops", watched: "hello" } as const;
+
+// what: the line that ends a question: what happened to me, and who took the points.
+export const verdictWords = (ask: AskView, { people, me, segment, isSolo }: Around) => {
+  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" } as const;
+  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "اللي جاوب صح، اضغط اسمه" } as const;
+
+  const winners = ask.awards.map(({ person }) => person);
+  const outcome = outcomeFor(ask, me);
+  return { mood: MOOD[outcome], title: TITLE[outcome], detail: winnersText(namesOf(people, winners)) };
+};

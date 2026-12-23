@@ -1,0 +1,48 @@
+.directions {
+  display: grid;
+  gap: 12px;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+}
+
+.step {
+  display: grid;
+  align-items: center;
+  gap: 2px 16px;
+  grid-template-columns: auto 1fr;
+  padding: 16px 18px 14px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.number {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  grid-row: span 2;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--chili);
+  color: #fff;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.text {
+  font-size: 16.5px;
+}
+
+@media (min-width: 640px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}

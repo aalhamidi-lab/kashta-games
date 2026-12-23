@@ -1,0 +1,151 @@
+.home {
+  display: grid;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  gap: 30px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: calc(14px + env(safe-area-inset-top)) 16px 44px;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.logo {
+  width: min(100%, 500px);
+  height: auto;
+  aspect-ratio: 402 / 270;
+  animation: arrive 700ms var(--bounce);
+}
+
+.tagline {
+  font-size: clamp(20px, 5.6vw, 27px);
+  font-weight: 800;
+}
+
+.online {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.online::before {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--mint);
+  content: "";
+}
+
+.start {
+  display: grid;
+  gap: 14px;
+}
+
+.under {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.join {
+  display: grid;
+  gap: 12px;
+  padding: 20px 18px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.joinRow {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+}
+
+.joinTitle {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.code {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 12px 4px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--salt);
+  direction: ltr;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.code::placeholder {
+  color: #8696aa;
+}
+
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.recent a {
+  display: grid;
+  min-height: 46px;
+  padding: 7px 15px 4px;
+  border: 3px solid var(--salt-shade);
+  border-radius: 15px;
+  color: inherit;
+  font-weight: 700;
+  place-items: center;
+  text-decoration: none;
+}
+
+.solo {
+  display: grid;
+  align-items: center;
+  gap: 4px 14px;
+  grid-template-columns: auto 1fr;
+  padding: 16px 18px;
+  border-radius: var(--round);
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.solo svg {
+  width: 34px;
+  height: 34px;
+  grid-row: span 2;
+}
+
+.solo strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.solo span {
+  font-size: 16px;
+}
+
+.heading {
+  composes: display from "../styles/type.module.css";
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.72) rotate(-5deg);
+    opacity: 0;
+  }
+}

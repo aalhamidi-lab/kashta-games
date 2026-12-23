@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="sadu" width="32" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 0H32V22H0Z" fill="#E5322D" />
+      <path d="M0 0H32V4H0ZM0 18H32V22H0Z" fill="#0E1B2C" />
+      <path d="M0 17L8 5L16 17L24 5L32 17Z" fill="#fff" />
+      <path d="M4 17L8 11L12 17ZM20 17L24 11L28 17Z" fill="#0E1B2C" />
+      <path d="M16 5L20 5L16 10L12 5Z" fill="#FFC414" />
+    </pattern>
+  </defs>
+
+  <symbol id="letter-ask" viewBox="0 0 84 98">
+    <path transform="translate(0 87.3)" d="M49.3 10.7Q45 10.5 40.6 8.8Q36.2 7.1 32.2 4.4Q28.2 1.7 25.2 -1.5Q22.3 -4.7 20.9 -7.9Q20.9 -12.1 22.4 -16Q23.8 -19.9 25.8 -23.1Q27.7 -26.3 29.1 -28.2Q29.1 -30.9 27 -32.9Q24.9 -35 21.6 -37Q18.3 -39 14.6 -41.3Q10.8 -43.6 7.5 -46.6Q4.2 -49.7 2.1 -54Q0 -58.3 0 -64.3Q0 -72.8 4.1 -77.8Q8.2 -82.8 17.8 -85.1Q27.4 -87.3 43.9 -87.3Q47 -87.3 52.9 -87.2Q58.9 -87.1 66.6 -86.6Q74.3 -86.1 82.3 -84.7Q82.9 -80.8 83.3 -75.3Q83.8 -69.8 83.9 -63.7Q84.1 -57.5 83.9 -51.5Q83.6 -45.4 82.8 -40.5Q76.1 -40.6 71.2 -42Q66.4 -43.5 62.5 -46.9Q58.6 -50.3 54.7 -56.1L52.2 -54.7Q55.7 -49.7 57.9 -46.4Q60.1 -43 61.2 -40.1Q62.3 -37.3 62.3 -33.6Q62.3 -28.3 57.7 -24.3Q53.2 -20.3 44.8 -19.9Q47.2 -18.6 50.7 -18.6Q54.2 -18.5 57.6 -20.1Q61 -21.7 63.1 -25.2Q64.8 -23.3 66 -21.6Q67.3 -20 68 -18.3Q68.1 -14.5 66.4 -10.2Q64.7 -5.8 61.8 -1.7Q59 2.5 55.7 5.8Q52.4 9 49.3 10.7Z" />
+  </symbol>
+  <symbol id="letter-meem" viewBox="0 0 111 82">
+    <path transform="translate(0 63.6)" d="M25.9 17.6Q22.6 16.8 18.5 14.1Q14.5 11.4 10.6 7.6Q6.7 3.8 3.8 -0.4Q1 -4.5 0 -8.1Q6.6 -12.2 12.7 -16.5Q18.9 -20.9 24.4 -26.2Q25.2 -28.8 26.1 -32.5Q27.1 -36.3 28.8 -40.5Q30.5 -44.8 33.5 -48.9Q36.5 -52.9 41.3 -56.2Q46.2 -59.6 53.4 -61.6Q60.7 -63.6 71 -63.6Q83.2 -63.6 92 -59.4Q100.8 -55.3 105.6 -47.7Q110.4 -40.1 110.4 -29.7Q110.4 -17.5 105.2 -10.2Q100 -2.9 90.9 0.3Q81.7 3.5 69.8 3.5Q60.8 3.5 55.5 2.2Q50.1 1 47.9 -2.3Q45.6 -5.7 46 -12.1L44.1 -12.4Q43.3 -5.9 41.2 0.2Q39.1 6.4 35.4 11Q31.7 15.7 25.9 17.6ZM66 -27.8H73.1V-32.8H66Z" />
+  </symbol>
+  <symbol id="letter-haa" viewBox="0 0 87 105">
+    <path transform="translate(0 71.9)" d="M45.8 32.4Q33.5 32.4 24.8 29.7Q16.1 26.9 10.6 22.1Q5.1 17.3 2.5 11.1Q0 5 0 -1.8Q0 -11.5 4.3 -19.2Q8.7 -27 17.4 -31.8Q26.1 -36.5 39.3 -37V-40H27.9Q26.6 -38.7 25.3 -38.5Q22 -38 18 -37.8Q14 -37.6 10.7 -37.9Q7.3 -38.2 5.6 -39.2Q5.2 -40.9 5 -43.2Q4.8 -45.4 4.8 -47.3Q4.8 -59 10.8 -65.5Q16.9 -71.9 27.9 -71.9Q33.3 -71.9 38.3 -70.2Q43.3 -68.6 48.1 -66Q52.9 -63.4 57.8 -60.5Q62.6 -57.6 67.8 -55.1Q73.7 -52.3 78.8 -51Q83.8 -49.7 86.9 -48.9Q86.9 -45.4 86.5 -40.4Q86.1 -35.3 85.5 -29.8Q84.9 -24.3 84.2 -19.2Q83.6 -14.2 83.1 -10.6Q76.4 -10.6 68.9 -10.5Q61.3 -10.4 53.6 -9.9Q46 -9.5 38.9 -8.5Q31.7 -7.4 25.7 -5.5L26.6 -2.6Q32.3 -4.3 39.2 -5.3Q46.2 -6.3 53.8 -6.8Q61.4 -7.3 68.8 -7.5Q76.2 -7.6 82.8 -7.6Q82.9 -2.5 82.6 3.4Q82.3 9.4 81.8 15.2Q81.3 21.1 80.7 26.1Q74.4 29.1 65.7 30.8Q56.9 32.4 45.8 32.4Z" />
+  </symbol>
+
+  <symbol id="segment-talk" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M52 84L38 30L66 24L78 78Z" fill="#fff" />
+      <path d="M72 80L76 18L106 22L100 84Z" fill="#FFF2B8" />
+      <path d="M46 46L62 43M49 58L65 55" stroke-width="3.500" />
+      <path d="M36 76C24 108 16 140 26 164C52 174 98 174 122 164C132 140 122 108 112 76C90 86 58 86 36 76Z" fill="#E5322D" />
+    </g>
+    <path d="M27 112C54 122 94 122 121 112L125 134C96 144 52 144 23 134Z" fill="url(#sadu)" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M36 76C58 86 90 86 112 76" fill="none" stroke="#FFC414" stroke-width="6" stroke-linecap="round" />
+    <path d="M36 76C58 86 90 86 112 76" fill="none" stroke="#0E1B2C" stroke-width="2" stroke-linecap="round" />
+    <use href="#letter-ask" x="78" y="28" width="22" height="26" fill="#E5322D" />
+    <use href="#character-1" x="128" y="68" width="108" height="108" />
+    <path
+      d="M140 10H214C224 10 230 16 230 26V42C230 52 224 58 214 58H196L184 72L180 58H140C130 58 124 52 124 42V26C124 16 130 10 140 10Z"
+      fill="#fff" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
+    <path d="M142 28H212M142 41H190" stroke="#0E1B2C" stroke-width="5" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="segment-quiz" viewBox="0 0 240 180">
+    <use href="#character-4" x="4" y="38" width="98" height="98" transform="rotate(-8 53 87)" />
+    <use href="#character-7" x="140" y="42" width="96" height="96" transform="rotate(8 188 90)" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M62 142C62 134 70 130 80 130H160C170 130 178 134 178 142V160C178 168 170 172 160 172H80C70 172 62 168 62 160Z" fill="#FFC414" />
+      <path d="M82 134V116C82 98 158 98 158 116V134C140 142 100 142 82 134Z" fill="#E5322D" />
+      <path d="M92 114C98 106 112 104 122 104" fill="none" stroke="#FF9A94" stroke-width="5" />
+    </g>
+    <use href="#glove-open" x="96" y="56" width="52" height="52" transform="rotate(180 122 82)" />
+    <path d="M122 60V30" stroke="#0E1B2C" stroke-width="8" stroke-linecap="round" />
+    <path d="M54 158H42M56 170L46 176M186 158H198M184 170L194 176" stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="segment-fast" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="7" stroke-linecap="round" fill="none">
+      <path d="M144 130C146 146 160 150 172 144M118 132C110 150 96 150 84 160" />
+      <path d="M162 78C178 74 188 84 184 98M100 84C84 88 78 100 86 110" />
+    </g>
+    <path d="M168 132C182 128 190 138 184 148C178 156 164 154 162 146ZM92 152C96 166 84 176 74 168C68 162 74 152 84 150Z" fill="#fff" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
+    <use href="#character-9" x="68" y="14" width="124" height="124" transform="rotate(10 130 76)" />
+    <use href="#glove-fist" x="168" y="88" width="34" height="34" />
+    <use href="#glove-fist" x="72" y="98" width="34" height="34" />
+    <g stroke="#fff" stroke-width="6" stroke-linecap="round">
+      <path d="M8 62H52M22 84H62M4 108H48M20 132H56" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M208 22V12M198 10H218" stroke-width="6" />
+      <circle cx="208" cy="44" r="23" fill="#fff" />
+      <path d="M208 44V30M208 44L217 50" stroke="#E5322D" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-word" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round">
+      <rect x="172" y="104" width="58" height="62" rx="12" fill="#fff" transform="rotate(5 201 135)" />
+      <rect x="106" y="106" width="58" height="62" rx="12" fill="#FFC414" transform="rotate(-4 135 137)" />
+      <rect x="40" y="104" width="58" height="62" rx="12" fill="#fff" transform="rotate(3 69 135)" />
+    </g>
+    <g fill="#0E1B2C">
+      <use href="#letter-meem" x="183" y="120" width="38" height="28" transform="rotate(5 201 135)" />
+      <use href="#letter-ask" x="120" y="120" width="30" height="35" transform="rotate(-4 135 137)" />
+      <use href="#letter-haa" x="52" y="118" width="32" height="38" transform="rotate(3 69 135)" />
+    </g>
+    <use href="#character-15" x="64" y="-2" width="104" height="104" />
+    <path d="M164 60C180 66 188 62 194 54" fill="none" stroke="#0E1B2C" stroke-width="7" stroke-linecap="round" />
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linecap="round">
+      <path d="M192 62L180 82" stroke-width="11" />
+      <circle cx="204" cy="40" r="22" fill="#CFE9FF" />
+      <path d="M192 40C192 32 197 28 204 28" fill="none" stroke="#fff" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-line" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 126L22 70L74 34L120 52L166 34L218 70L232 126Z" fill="#0E1B2C" />
+      <path d="M22 70L74 34L120 52L166 34L218 70L222 84C190 76 170 66 166 56C150 72 132 74 120 70C108 74 90 72 74 56C70 66 50 76 18 84Z" fill="#3B2A2A" />
+      <path d="M18 84C50 76 70 66 74 56C90 72 108 74 120 70C132 74 150 72 166 56C170 66 190 76 222 84L225 98C190 92 168 84 160 76C146 86 132 88 120 84C108 88 94 86 80 76C72 84 50 92 15 98Z" fill="url(#sadu)" />
+      <path d="M74 34V20M166 34V20" stroke-width="7" />
+      <path d="M52 100H188L196 150H44Z" fill="#FFE9B8" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round">
+      <rect x="150" y="136" width="64" height="32" rx="9" fill="#fff" transform="rotate(-5 182 152)" />
+      <rect x="82" y="140" width="62" height="32" rx="9" fill="#FFC414" transform="rotate(4 113 156)" />
+      <rect x="22" y="134" width="54" height="32" rx="9" fill="#fff" transform="rotate(-7 49 150)" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linecap="round">
+      <path d="M166 155L198 151M98 154L128 158M36 153L62 149" />
+    </g>
+    <use href="#character-14" x="83" y="62" width="74" height="74" />
+  </symbol>
+
+  <symbol id="segment-verse" viewBox="0 0 240 180">
+    <g fill="none" stroke="#FFE08A" stroke-width="3" stroke-linejoin="round">
+      <path d="M120 6L136 22H158V44L174 60L158 76V98H136L120 114L104 98H82V76L66 60L82 44V22H104Z" />
+      <path d="M120 20L131 33L148 32L147 49L160 60L147 71L148 88L131 87L120 100L109 87L92 88L93 71L80 60L93 49L92 32L109 33Z" />
+    </g>
+    <circle cx="120" cy="60" r="13" fill="#FFE08A" />
+    <g stroke="#0B3D2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M76 172L150 116M164 172L90 116" stroke="#C98631" stroke-width="13" />
+      <path d="M120 126C98 108 62 106 34 112V148C62 142 98 146 120 162C142 146 178 142 206 148V112C178 106 142 108 120 126Z" fill="#FFF8E4" />
+      <path d="M120 126V162" />
+      <path d="M50 124C70 121 90 124 104 132M50 135C70 132 90 135 104 143M190 124C170 121 150 124 136 132M190 135C170 132 150 135 136 143" fill="none" stroke="#D8C48E" stroke-width="3.500" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-story" viewBox="0 0 240 180">
+    <use href="#character-0" x="6" y="58" width="100" height="100" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M168 60C176 84 200 92 200 124C200 144 186 156 168 156C150 156 136 144 136 124C136 108 146 102 148 88C156 92 158 98 158 104C168 94 170 76 168 60Z" fill="#FF7A1A" />
+      <path d="M170 102C174 116 186 120 186 134C186 146 178 154 168 154C158 154 150 146 150 134C150 126 156 122 158 114C164 118 170 112 170 102Z" fill="#FFD83D" />
+      <path d="M130 162L206 144M130 144L206 162" stroke-width="15" />
+      <path d="M130 162L206 144M130 144L206 162" stroke="#9A5528" stroke-width="7" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M104 14C92 6 74 6 62 12V52C74 46 92 46 104 54C116 46 134 46 146 52V12C134 6 116 6 104 14Z" fill="#fff" />
+      <path d="M104 14V54M74 22C82 20 88 21 94 24M74 33C82 31 88 32 94 35M134 22C126 20 120 21 114 24M134 33C126 31 120 32 114 35" fill="none" stroke-width="3" />
+    </g>
+    <g fill="#FFD83D">
+      <circle cx="196" cy="42" r="3.500" />
+      <circle cx="214" cy="72" r="3" />
+      <circle cx="184" cy="22" r="2.600" />
+      <circle cx="222" cy="28" r="3" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-poll" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M170 24V172" stroke-width="16" />
+      <path d="M170 24V172" stroke="#9A5528" stroke-width="7" />
+      <path d="M136 26H206L228 44L206 62H136Z" fill="#fff" />
+      <path d="M206 74H138L116 92L138 110H206Z" fill="#FF8FB8" />
+      <path d="M140 122H202L220 137L202 152H140Z" fill="#2D7FF9" />
+      <path d="M150 44H190M150 92H190M154 137H188" stroke-width="5" />
+    </g>
+    <use href="#character-13" x="2" y="46" width="124" height="124" />
+    <use href="#letter-ask" x="50" y="2" width="36" height="42" fill="#0E1B2C" />
+    <use href="#letter-ask" x="16" y="26" width="22" height="26" fill="#E5322D" transform="rotate(16 27 39)" />
+    <use href="#letter-ask" x="96" y="20" width="22" height="26" fill="#fff" transform="rotate(-14 107 33)" />
+  </symbol>
+
+  <symbol id="segment-kind" viewBox="0 0 240 180">
+    <use href="#character-0" x="104" y="0" width="132" height="132" transform="rotate(-18 170 66)" />
+    <use href="#character-1" x="16" y="78" width="96" height="96" />
+    <g fill="#E5322D" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round">
+      <path d="M88 72C78 62 74 54 80 49C84 46 88 49 88 53C89 49 94 46 97 49C102 54 98 62 88 72Z" />
+      <path d="M66 100C52 86 46 74 55 67C61 63 66 67 66 72C67 67 73 63 78 67C86 74 80 86 66 100Z" />
+      <path d="M46 56C38 48 35 42 40 38C43 36 46 38 46 41C47 38 50 36 53 38C57 42 54 48 46 56Z" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-wisdom" viewBox="0 0 240 180">
+    <circle cx="84" cy="96" r="78" fill="#FFD83D" opacity=".16" />
+    <circle cx="84" cy="96" r="56" fill="#FFD83D" opacity=".22" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M68 24C68 4 100 4 100 24" fill="none" stroke-width="12" />
+      <path d="M68 24C68 4 100 4 100 24" fill="none" stroke="#FFC414" stroke-width="4" />
+      <path d="M56 50C60 28 108 28 112 50Z" fill="#E5322D" />
+      <path d="M48 50H120V62H48Z" fill="#FFC414" />
+      <path d="M54 62H114L122 136H46Z" fill="#FFF2B8" />
+      <path d="M84 78C92 92 102 98 102 112C102 124 94 130 84 130C74 130 66 124 66 112C66 98 76 92 84 78Z" fill="#FF7A1A" />
+      <path d="M84 100C88 108 94 110 94 118C94 126 90 130 84 130C78 130 74 126 74 118C74 110 80 108 84 100Z" fill="#FFD83D" stroke="none" />
+      <path d="M72 62L66 136M96 62L102 136" stroke-width="3.500" />
+      <path d="M40 136H128V152H40Z" fill="#FFC414" />
+      <path d="M52 152H116L124 168H44Z" fill="#E5322D" />
+    </g>
+    <use href="#character-2" x="126" y="62" width="110" height="110" />
+    <g fill="#FFE9A8">
+      <path d="M182 14L186 26L198 30L186 34L182 46L178 34L166 30L178 26Z" />
+      <circle cx="214" cy="44" r="3" />
+      <circle cx="146" cy="24" r="2.600" />
+      <circle cx="16" cy="28" r="3" />
+    </g>
+  </symbol>
+
+  <symbol id="segment-idle" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M8 138H232V168H8Z" fill="url(#sadu)" />
+      <path d="M170 92H222C230 92 232 98 230 104V138H168V104C164 98 164 92 170 92Z" fill="#E5322D" />
+      <path d="M172 106H226" stroke="#FFC414" stroke-width="5" />
+    </g>
+    <use href="#character-11" x="70" y="38" width="104" height="104" transform="rotate(12 122 90)" />
+    <use href="#character-3" x="6" y="58" width="82" height="82" />
+  </symbol>
+</svg>

@@ -1,0 +1,37 @@
+.waiting {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+
+.one {
+  position: relative;
+  transition: opacity 240ms;
+}
+
+.pending {
+  opacity: 0.4;
+}
+
+.tick {
+  position: absolute;
+  inset: auto auto -4px -4px;
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #fff;
+  font-size: 9px;
+  animation: pop 320ms var(--bounce);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}

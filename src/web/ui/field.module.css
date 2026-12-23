@@ -1,0 +1,31 @@
+.field {
+  display: grid;
+  gap: 7px;
+}
+
+.label {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.input {
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 16px 4px;
+  border: 3px solid var(--salt-shade);
+  border-radius: 16px;
+  background: var(--salt);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.input:focus {
+  border-color: var(--ink);
+}
+
+textarea.input {
+  min-height: 92px;
+  padding-top: 11px;
+  line-height: 1.6;
+  resize: vertical;
+}

@@ -1,0 +1,44 @@
+import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { CodeForm } from "#web/home/code-form.tsx";
+import { Directions } from "#web/home/directions.tsx";
+import { Ingredients } from "#web/home/ingredients.tsx";
+import { StartButton } from "#web/home/start-button.tsx";
+import { useHome } from "#web/home/use-home.ts";
+import { Art } from "#web/ui/art.tsx";
+import { Icon } from "#web/ui/icon.tsx";
+
+import styles from "#web/home/home.module.css";
+
+const PLAYING: CountedNoun = {
+  one: "واحد يلعب الحين",
+  two: "اثنين يلعبون الحين",
+  few: "يلعبون الحين",
+  many: "يلعبون الحين",
+};
+
+export const HomePage = () => {
+  const { online, tagline } = useHome();
+  return (
+    <main className={styles.home}>
+      <header className={styles.hero}>
+        <h1>
+          <Art name="logo" label="ملح اللمّة" className={styles.logo} />
+        </h1>
+        <p className={styles.tagline}>{tagline}</p>
+        {online > 0 && <p className={styles.online}>{counted(online, PLAYING)}</p>}
+      </header>
+      <section className={styles.start}>
+        <StartButton />
+        <p className={styles.under}>تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
+      </section>
+      <CodeForm />
+      <a href="/solo" className={styles.solo}>
+        <Icon name="phone" />
+        <strong>نلعب من جوال واحد</strong>
+        <span>بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت</span>
+      </a>
+      <Directions />
+      <Ingredients />
+    </main>
+  );
+};
