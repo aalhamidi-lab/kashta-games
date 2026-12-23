@@ -1,0 +1,165 @@
+import { DurableObject } from "cloudflare:workers";
+
+import { atTable, viewFor, type Command, type Settings } from "#game/index.ts";
+import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
+import { BankKeeper } from "#server/bank-keeper.ts";
+import { siteOf, type Env } from "#server/env.ts";
+import { randomHex } from "#server/identity.ts";
+import { deviceOn, parseMessage, Phones, send } from "#server/phones.ts";
+import {
+  catchUp,
+  contextFor,
+  expiresAt,
+  isReadable,
+  newRecord,
+  receive,
+  wakeAt,
+  type Moment,
+  type RoomRecord,
+  type Tools,
+} from "#server/room-record.ts";
+
+export const DEVICE_HEADER = "x-device";
+const ID_BYTES = 6;
+
+const DRAWING: ReadonlySet<string> = new Set<Command["type"]>(["segment", "startRound", "draw"]);
+
+type MoveMessage = Extract<ClientMessage, { type: "do" }>;
+
+export class Room extends DurableObject<Env> {
+  private readonly phones: Phones;
+  private readonly keeper: BankKeeper;
+  private record: RoomRecord | null;
+  private alarmAt = 0;
+  private reported = 0;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.phones = new Phones(ctx);
+    this.keeper = new BankKeeper(ctx.storage, env);
+    const saved = ctx.storage.kv.get<RoomRecord>("record");
+    this.record = isReadable(saved) ? saved : null;
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+  }
+
+  async open(code: string, device: string, settings: Settings) {
+    if (this.record !== null) return false;
+    await this.save(newRecord(code, settings, device, Date.now()), this.moment());
+    return true;
+  }
+
+  override async fetch(request: Request) {
+    const { 0: client, 1: server } = new WebSocketPair();
+    const response = new Response(null, { status: 101, webSocket: client });
+    const device = request.headers.get(DEVICE_HEADER) ?? "";
+    if (this.record === null || this.phones.isFull()) {
+      server.accept();
+      server.close(this.record === null ? CLOSE.noRoom : CLOSE.crowded);
+      return response;
+    }
+
+    this.phones.accept(server, device);
+    await this.change({ ...this.record, touchedAt: Date.now() }, this.moment());
+    return response;
+  }
+
+  override async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer) {
+    if (this.phones.isFlooding(socket)) {
+      socket.close(CLOSE.tooFast);
+      return;
+    }
+
+    const message = parseMessage(raw);
+    if (message?.type === "do") await this.move(socket, message);
+    if (message?.type === "time") await this.tellTime(socket, message.sentAt);
+  }
+
+  override async webSocketClose(socket: WebSocket) {
+    await this.hangUp(socket);
+  }
+
+  override async webSocketError(socket: WebSocket) {
+    await this.hangUp(socket);
+  }
+
+  override async alarm() {
+    this.alarmAt = 0;
+    if (this.record === null) return;
+    if (Date.now() < expiresAt(this.record)) {
+      await this.change(this.record, this.moment());
+      return;
+    }
+
+    this.record = null;
+    for (const socket of this.phones.all()) socket.close(CLOSE.noRoom);
+    await this.ctx.storage.deleteAll();
+  }
+
+  private async move(socket: WebSocket, { id, command }: MoveMessage) {
+    if (DRAWING.has(command.type)) await this.keeper.refresh();
+    if (this.record === null) return;
+
+    const moment = this.moment();
+    const before = this.record;
+    const { record, refusal } = receive(before, { id, device: deviceOn(socket), command }, moment, this.tools());
+    if (record !== before) await this.change(record, moment);
+    send(socket, { type: "ack", id, refusal });
+
+    const isNewPlayer = command.type === "join" && atTable(record.game).length > atTable(before.game).length;
+    if (isNewPlayer) this.inBackground(siteOf(this.env).count("players"));
+  }
+
+  // why: a silent phone leaves no event behind, so each clock check also looks at who is still here.
+  private async tellTime(socket: WebSocket, sentAt: number) {
+    send(socket, { type: "time", sentAt, now: Date.now() });
+    if (this.record === null) return;
+    const moment = this.moment();
+    const isSame = this.record.here.length === moment.connected.size;
+    if (!isSame) await this.change(this.record, moment);
+  }
+
+  private async hangUp(socket: WebSocket) {
+    this.phones.forget(socket);
+    if (this.record !== null) await this.change(this.record, this.moment(socket));
+  }
+
+  // why: every change passes here, so the clock, the saved copy and every phone always agree.
+  private async change(record: RoomRecord, moment: Moment) {
+    const current = catchUp(record, moment, this.tools());
+    await this.save(current, moment);
+    const context = contextFor(current, moment, this.tools());
+    for (const socket of this.phones.all()) {
+      const device = deviceOn(socket);
+      const actor = { device, isHost: current.game.hosts.includes(device) };
+      send(socket, { type: "view", view: viewFor(current.game, actor, context) });
+    }
+    this.report(current.code, moment.connected.size);
+  }
+
+  private async save(record: RoomRecord, moment: Moment) {
+    this.record = record;
+    this.ctx.storage.kv.put("record", record);
+    const wake = wakeAt(record, moment);
+    if (wake === this.alarmAt) return;
+    this.alarmAt = wake;
+    await this.ctx.storage.setAlarm(wake);
+  }
+
+  private moment(leaving?: WebSocket): Moment {
+    return { now: Date.now(), connected: this.phones.live(leaving) };
+  }
+
+  private tools(): Tools {
+    return { bank: this.keeper.bank, random: Math.random, newId: () => randomHex(ID_BYTES) };
+  }
+
+  private report(code: string, count: number) {
+    if (count === this.reported) return;
+    this.reported = count;
+    this.inBackground(siteOf(this.env).reportRoom(code, count));
+  }
+
+  private inBackground(work: Promise<unknown>) {
+    this.ctx.waitUntil(work.catch((error: unknown) => console.error("the site did not hear from a room", error)));
+  }
+}

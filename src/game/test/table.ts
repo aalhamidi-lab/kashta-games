@@ -1,0 +1,132 @@
+import { bundledBank } from "#content/bundled.ts";
+import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, viewFor } from "#game/index.ts";
+import type { Command, GameView, Refusal, Settings } from "#game/index.ts";
+
+const HOST = "host-phone";
+const START = 1_800_000_000_000;
+
+const seededRandom = (seed: number) => {
+  const state = { value: seed };
+  return () => {
+    state.value = (state.value * 48_271 + 1) % 2_147_483_647;
+    return state.value / 2_147_483_647;
+  };
+};
+
+interface Options {
+  seed?: number;
+  settings?: Partial<Settings>;
+}
+
+// what: a table of pretend phones around the real engine, with a clock the test moves by hand.
+export const setTable = ({ seed = 7, settings = {} }: Options = {}) => {
+  const random = seededRandom(seed);
+  const present = new Set<string>([HOST]);
+  const table = {
+    game: newGame({ ...DEFAULT_SETTINGS, ...settings }, [HOST]),
+    now: START,
+    ids: 0,
+    isHostAway: false,
+  };
+
+  const context = () => ({
+    now: table.now,
+    bank: bundledBank,
+    random,
+    newId: () => {
+      table.ids += 1;
+      return `id${table.ids}`;
+    },
+    present,
+    isHostAway: table.isHostAway,
+  });
+  const actor = (device: string) => ({ device, isHost: table.game.hosts.includes(device) });
+
+  const act = (device: string, command: Command): Refusal | null => {
+    const outcome = play(table.game, actor(device), command, context());
+    if (typeof outcome === "string") return outcome;
+    table.game = outcome;
+    return null;
+  };
+
+  const settle = () => {
+    table.game = advance(table.game, context());
+  };
+
+  return {
+    bank: bundledBank,
+    present,
+    act,
+    settle,
+    host: (command: Command) => act(HOST, command),
+    get game() {
+      return table.game;
+    },
+    get now() {
+      return table.now;
+    },
+    set isHostAway(isAway: boolean) {
+      table.isHostAway = isAway;
+    },
+    // why: the server wakes at every moment something is due, so waiting has to pass through each of them.
+    wait: (ms: number) => {
+      const end = table.now + ms;
+      for (let at = nextWake(table.game); at !== null && at <= end; at = nextWake(table.game)) {
+        table.now = Math.max(table.now, at);
+        settle();
+      }
+      table.now = end;
+      settle();
+    },
+    sleep: (ms: number) => {
+      table.now += ms;
+      settle();
+    },
+    // what: jumps to the next moment something happens by itself, and returns false once nothing will.
+    untilNext: () => {
+      const at = nextWake(table.game);
+      if (at === null) return false;
+      table.now = Math.max(table.now, at);
+      settle();
+      return true;
+    },
+    join: (...names: string[]) => {
+      for (const name of names) {
+        present.add(name);
+        act(name, { type: "join", name, isReturning: false });
+      }
+    },
+    drop: (device: string) => {
+      present.delete(device);
+      settle();
+    },
+    view: (device: string): GameView => viewFor(table.game, actor(device), context()),
+    points: () => table.game.people.map(({ points }) => points),
+  };
+};
+
+export type Table = ReturnType<typeof setTable>;
+
+export const askOn = (table: Table) => {
+  const { stage } = table.game;
+  if (stage?.kind !== "round") throw new Error("no round on stage");
+  return stage.ask;
+};
+
+export const choiceOn = (table: Table) => {
+  const ask = askOn(table);
+  if (ask.kind !== "choice" || ask.right === null) throw new Error("no question on stage");
+  return { ...ask, right: ask.right, wrong: ask.right === 0 ? 1 : 0 };
+};
+
+export const turnOn = (table: Table) => {
+  const { stage } = table.game;
+  if (stage?.kind !== "turn") throw new Error("no turn on stage");
+  return stage;
+};
+
+export const openRound = (table: Table, segment: "quiz" | "verse" | "poll" | "fast" | "word" | "line") => {
+  table.host({ type: "segment", segment });
+  table.host({ type: "startRound" });
+  table.wait(askOn(table).opensAt - table.now);
+};

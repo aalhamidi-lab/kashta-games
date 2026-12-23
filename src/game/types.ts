@@ -1,0 +1,149 @@
+import type { Bank } from "#content/schema.ts";
+import type { Settings } from "#game/settings.ts";
+
+export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
+export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
+export type PuzzleKind = "word" | "line";
+export type RoundKind = ChoiceKind | PuzzleKind;
+export type Segment = "idle" | TalkDeck | RoundKind;
+
+export interface Person {
+  id: string;
+  name: string;
+  face: number;
+  // why: whoever holds this phone plays this seat. A person the host added by name has none.
+  device: string | null;
+  isGone: boolean;
+  points: number;
+  turns: number;
+}
+
+export interface Award {
+  person: string;
+  points: number;
+}
+
+export type Topic =
+  | { kind: "text"; text: string }
+  | { kind: "image"; image: string }
+  | { kind: "friend"; person: string };
+
+export interface Turn {
+  kind: "turn";
+  id: string;
+  deck: TalkDeck;
+  speaker: string;
+  topic: Topic;
+  phase: "ready" | "talking" | "rating" | "done";
+  endsAt: number | null;
+  ratings: Record<string, number>;
+  average: number | null;
+}
+
+interface Timed {
+  id: string;
+  opensAt: number;
+  endsAt: number;
+  // why: taps after this moment are late, and taps before it still count while they travel until `revealsAt`.
+  closedAt: number | null;
+  revealsAt: number | null;
+  isRevealed: boolean;
+  nextAt: number | null;
+  awards: Award[];
+}
+
+export interface Pick {
+  option: number;
+  at: number;
+}
+
+export interface ChoiceAsk extends Timed {
+  kind: "choice";
+  category: string;
+  text: string;
+  options: string[];
+  right: number | null;
+  reference: string;
+  picks: Record<string, Pick>;
+}
+
+export interface WordAsk extends Timed {
+  kind: "word";
+  hint: string;
+  word: string;
+  order: number[];
+  shown: number;
+  tries: Record<string, number>;
+  solved: Record<string, number>;
+}
+
+export interface LineAsk extends Timed {
+  kind: "line";
+  halves: [string, string];
+  poet: string;
+  tiles: string[];
+  tried: Record<string, { at: number; isRight: boolean }>;
+}
+
+export type Ask = ChoiceAsk | WordAsk | LineAsk;
+
+export interface Round {
+  kind: "round";
+  id: string;
+  segment: RoundKind;
+  no: number;
+  total: number;
+  isOver: boolean;
+  gains: Record<string, number>;
+  ask: Ask;
+}
+
+export type Pool = "questions" | "talk" | "stories" | "wisdom" | "friends" | "polls" | "words" | "lines";
+
+export interface Game {
+  settings: Settings;
+  hosts: string[];
+  people: Person[];
+  segment: Segment;
+  stage: Turn | Round | null;
+  used: Record<Pool, string[]>;
+  ledger: Award[];
+}
+
+export interface Context {
+  now: number;
+  bank: Bank;
+  random: () => number;
+  newId: () => string;
+  // why: questions wait only for phones that are really here, so a closed phone never holds the table.
+  present: ReadonlySet<string>;
+  isHostAway: boolean;
+}
+
+export interface Actor {
+  device: string;
+  isHost: boolean;
+}
+
+export type Refusal =
+  | "notHost"
+  | "notSeated"
+  | "alreadySeated"
+  | "nameEmpty"
+  | "nameTaken"
+  | "nameAway"
+  | "tableFull"
+  | "unknownPerson"
+  | "faceTaken"
+  | "noPlayers"
+  | "needsTwoPlayers"
+  | "nothingLeft"
+  | "noSegment"
+  | "tooEarly"
+  | "late"
+  | "alreadyAnswered"
+  | "notYourTurn"
+  | "movedOn"
+  | "hostIsHere";
+
+export type Outcome = Game | Refusal;

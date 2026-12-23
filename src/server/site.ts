@@ -1,0 +1,180 @@
+import { DurableObject } from "cloudflare:workers";
+import * as v from "valibot";
+
+import type { Edit, SavedEdit } from "#content/edits.ts";
+import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts";
+import type { Home } from "#protocol/messages.ts";
+import type { Env } from "#server/env.ts";
+import { TABLES } from "#server/schema.sql.ts";
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+const SAUDI_MS = 3 * 60 * MINUTE_MS;
+const BROWSING_MS = 2 * MINUTE_MS;
+const ROOM_REPORT_MS = 6 * 60 * MINUTE_MS;
+export const STATS_DAYS = 14;
+
+const LIMITS = {
+  room: { most: 15, within: 15 * MINUTE_MS },
+  roomAddress: { most: 60, within: 15 * MINUTE_MS },
+  pin: { most: 8, within: 15 * MINUTE_MS },
+  pinAnywhere: { most: 100, within: 60 * MINUTE_MS },
+} as const;
+
+export type Counted = "visitors" | "games" | "players";
+export type Limited = keyof typeof LIMITS;
+
+export interface OwnerContent {
+  version: number;
+  edits: SavedEdit[];
+  images: string[];
+}
+
+export interface DayStats {
+  day: string;
+  visitors: number;
+  games: number;
+  players: number;
+}
+
+// why: a day in the owner's table starts at midnight in Saudi Arabia, not in London.
+const saudiDay = (at: number) => new Date(at + SAUDI_MS).toISOString().slice(0, 10);
+
+export class Site extends DurableObject<Env> {
+  private browsing = new Map<string, number>();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.storage.sql.exec(TABLES);
+  }
+
+  visit(device: string, isPlaying: boolean): Home {
+    const now = Date.now();
+    if (isPlaying) this.browsing.delete(device);
+    else this.browsing.set(device, now);
+    const added = this.sql("INSERT OR IGNORE INTO visitors (day, device) VALUES (?, ?)", saudiDay(now), device);
+    if (added.rowsWritten > 0) {
+      this.count("visitors");
+      this.sql("DELETE FROM visitors WHERE day < ?", saudiDay(now - DAY_MS));
+    }
+    const { title, tagline } = this.settings();
+    return { online: this.online(now), title, tagline };
+  }
+
+  count(what: Counted) {
+    const day = saudiDay(Date.now());
+    this.sql("INSERT INTO days VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET total = total + 1", day, what);
+  }
+
+  reportRoom(code: string, phones: number) {
+    if (phones === 0) this.sql("DELETE FROM rooms WHERE code = ?", code);
+    else this.sql("INSERT OR REPLACE INTO rooms VALUES (?, ?, ?)", code, phones, Date.now());
+  }
+
+  // what: counts one more try and says whether it is still within the limit.
+  allow(what: Limited, who: string) {
+    const { most, within } = LIMITS[what];
+    const now = Date.now();
+    this.sql("DELETE FROM attempts WHERE what = ? AND at < ?", what, now - within);
+    if (this.total("SELECT COUNT(*) AS total FROM attempts WHERE what = ? AND who = ?", what, who) >= most)
+      return false;
+    this.sql("INSERT INTO attempts VALUES (?, ?, ?)", what, who, now);
+    return true;
+  }
+
+  forgive(what: Limited, who: string) {
+    this.sql("DELETE FROM attempts WHERE what = ? AND who = ?", what, who);
+  }
+
+  settings(): Settings {
+    const saved = v.safeParse(SettingsSchema, this.ctx.storage.kv.get("settings"));
+    return saved.success ? saved.output : DEFAULT_SETTINGS;
+  }
+
+  saveSettings(settings: Settings) {
+    this.ctx.storage.kv.put("settings", settings);
+  }
+
+  contentAfter(version: number | null): OwnerContent | null {
+    return version === this.version() ? null : this.content();
+  }
+
+  content(): OwnerContent {
+    const edits = this.sql<{ id: string; deck: string; item: string | null }>("SELECT id, deck, item FROM edits");
+    const images = this.sql<{ id: string }>("SELECT id FROM images ORDER BY added_at");
+    return {
+      version: this.version(),
+      edits: edits.toArray(),
+      images: images.toArray().map(({ id }) => id),
+    };
+  }
+
+  saveItems(edits: Edit[]) {
+    for (const { deck, item } of edits) {
+      this.sql("INSERT OR REPLACE INTO edits VALUES (?, ?, ?)", item.id, deck, JSON.stringify(item));
+    }
+    this.raiseVersion();
+  }
+
+  // why: an item from the bundled bank must be remembered as removed, or it returns with the next release.
+  removeItems(deck: string, ids: string[]) {
+    for (const id of ids) this.sql("INSERT OR REPLACE INTO edits VALUES (?, ?, NULL)", id, deck);
+    this.raiseVersion();
+  }
+
+  image(id: string) {
+    const [image] = this.sql<{ type: string; bytes: ArrayBuffer }>("SELECT type, bytes FROM images WHERE id = ?", id);
+    return image ?? null;
+  }
+
+  saveImage(id: string, type: string, bytes: ArrayBuffer) {
+    this.sql("INSERT OR IGNORE INTO images VALUES (?, ?, ?, ?)", id, type, bytes, Date.now());
+    this.raiseVersion();
+  }
+
+  removeImage(id: string) {
+    this.sql("DELETE FROM images WHERE id = ?", id);
+    this.raiseVersion();
+  }
+
+  stats() {
+    const now = Date.now();
+    const rows = this.sql<{ day: string; what: Counted; total: number }>(
+      "SELECT day, what, total FROM days WHERE day > ?",
+      saudiDay(now - STATS_DAYS * DAY_MS)
+    ).toArray();
+    const totalOf = (day: string, what: Counted) => rows.find(row => row.day === day && row.what === what)?.total ?? 0;
+    const days = Array.from({ length: STATS_DAYS }, (_, back): DayStats => {
+      const day = saudiDay(now - back * DAY_MS);
+      return {
+        day,
+        visitors: totalOf(day, "visitors"),
+        games: totalOf(day, "games"),
+        players: totalOf(day, "players"),
+      };
+    });
+    return { online: this.online(now), days };
+  }
+
+  private sql<Row extends Record<string, SqlStorageValue>>(query: string, ...values: SqlStorageValue[]) {
+    return this.ctx.storage.sql.exec<Row>(query, ...values);
+  }
+
+  private total(query: string, ...values: SqlStorageValue[]) {
+    return this.sql<{ total: number | null }>(query, ...values).one().total ?? 0;
+  }
+
+  private online(now: number) {
+    for (const [device, at] of this.browsing) if (at < now - BROWSING_MS) this.browsing.delete(device);
+    const playing = this.total("SELECT SUM(phones) AS total FROM rooms WHERE reported_at > ?", now - ROOM_REPORT_MS);
+    return playing + this.browsing.size;
+  }
+
+  private version() {
+    return this.ctx.storage.kv.get<number>("version") ?? 0;
+  }
+
+  private raiseVersion() {
+    this.ctx.storage.kv.put("version", this.version() + 1);
+  }
+}

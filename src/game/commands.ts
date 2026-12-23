@@ -1,0 +1,73 @@
+import * as v from "valibot";
+
+import { FACES, MAX_RATING } from "#game/rules.ts";
+import { SettingsPatchSchema } from "#game/settings.ts";
+
+const LONGEST_ID = 40;
+const LONGEST_TEXT = 80;
+const MOST_OPTIONS = 6;
+const MOST_TILES = 60;
+
+const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
+const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LONGEST_TEXT));
+const momentSchema = v.pipe(v.number(), v.finite());
+const ratingSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING));
+const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(count - 1));
+
+const segmentSchema = v.picklist([
+  "idle",
+  "talk",
+  "story",
+  "wisdom",
+  "kind",
+  "quiz",
+  "verse",
+  "poll",
+  "fast",
+  "word",
+  "line",
+]);
+
+export const PlayerCommandSchema = v.variant("type", [
+  v.object({ type: v.literal("join"), name: v.string(), isReturning: v.optional(v.boolean(), false) }),
+  v.object({ type: v.literal("leave") }),
+  v.object({ type: v.literal("face"), face: placeSchema(FACES) }),
+  v.object({ type: v.literal("begin"), turn: idSchema }),
+  v.object({ type: v.literal("finish"), turn: idSchema }),
+  v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
+  v.object({ type: v.literal("answer"), ask: idSchema, option: placeSchema(MOST_OPTIONS), at: momentSchema }),
+  v.object({ type: v.literal("guess"), ask: idSchema, text: textSchema, at: momentSchema }),
+  v.object({
+    type: v.literal("arrange"),
+    ask: idSchema,
+    order: v.pipe(v.array(placeSchema(MOST_TILES)), v.maxLength(MOST_TILES)),
+    at: momentSchema,
+  }),
+  v.object({ type: v.literal("takeOver") }),
+]);
+
+export const HostCommandSchema = v.variant("type", [
+  v.object({ type: v.literal("segment"), segment: segmentSchema }),
+  v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
+  v.object({ type: v.literal("changeTopic"), turn: idSchema }),
+  v.object({ type: v.literal("judge"), turn: idSchema, value: v.nullable(ratingSchema) }),
+  v.object({ type: v.literal("startRound") }),
+  v.object({ type: v.literal("reveal"), ask: idSchema }),
+  v.object({ type: v.literal("next"), ask: idSchema }),
+  v.object({ type: v.literal("stopRound"), round: idSchema }),
+  v.object({ type: v.literal("settings"), patch: SettingsPatchSchema }),
+  v.object({ type: v.literal("award"), person: idSchema }),
+  v.object({ type: v.literal("undo") }),
+  v.object({ type: v.literal("clearPoints") }),
+  v.object({ type: v.literal("seat"), name: v.string() }),
+  v.object({ type: v.literal("unseat"), person: idSchema }),
+  v.object({ type: v.literal("clearPeople") }),
+  v.object({ type: v.literal("newGame") }),
+  v.object({ type: v.literal("promote"), person: idSchema }),
+]);
+
+export const CommandSchema = v.union([PlayerCommandSchema, HostCommandSchema]);
+
+export type PlayerCommand = v.InferOutput<typeof PlayerCommandSchema>;
+export type HostCommand = v.InferOutput<typeof HostCommandSchema>;
+export type Command = PlayerCommand | HostCommand;

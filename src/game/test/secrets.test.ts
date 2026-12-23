@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+
+import { viewFor } from "#game/index.ts";
+import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
+
+const seenBy = (table: Table, device: string) => JSON.stringify(table.view(device));
+
+const hiddenLetters = (table: Table) => {
+  const ask = askOn(table);
+  if (ask.kind !== "word") throw new Error("no word on stage");
+  return ask.order.length - ask.shown;
+};
+
+describe("what a phone receives before the answer is out", () => {
+  it.each(["quiz", "verse", "fast"] as const)("never says which option is right in %s", segment => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, segment);
+    for (const device of ["host-phone", "أ", "stranger"]) {
+      expect(table.view(device).stage).toMatchObject({
+        ask: { right: null, reference: "", counts: null, isMineRight: null, isRevealed: false },
+      });
+      expect(seenBy(table, device)).not.toMatch(/"picks"|"answer"/);
+    }
+  });
+
+  it("does not tell a quiz player they were right until everyone knows", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "quiz");
+    table.act("أ", { type: "answer", ask: askOn(table).id, option: 2, at: table.now });
+    expect(table.view("أ").stage).toMatchObject({ ask: { mine: 2, isMineRight: null } });
+    expect(table.view("ب").stage).toMatchObject({ ask: { mine: null } });
+  });
+
+  it("sends only the letters that are out", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "word");
+    const ask = askOn(table);
+    const word = ask.kind === "word" ? ask.word : "";
+    for (const _ of [1, 2, 3]) {
+      const { stage } = table.view("أ");
+      const cells = stage?.kind === "round" && stage.ask.kind === "word" ? stage.ask.cells : [];
+      expect(cells.filter(cell => cell === null)).toHaveLength(hiddenLetters(table));
+      expect(seenBy(table, "أ")).not.toContain(word);
+      expect(seenBy(table, "أ")).not.toMatch(/"order"|"solved"|"tries"/);
+      table.wait(6000);
+    }
+  });
+
+  it("does not send the line in its right order", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "line");
+    const ask = askOn(table);
+    const halves = ask.kind === "line" ? ask.halves : ["", ""];
+    expect(seenBy(table, "أ")).not.toContain(halves[0]);
+    expect(seenBy(table, "أ")).not.toContain(halves[1]);
+  });
+
+  it("never sends a phone's secret id to anyone", () => {
+    const table = setTable();
+    table.join("secret-one", "secret-two");
+    const people = table.game.people.map((person, place) => ({ ...person, name: `لاعب ${place}` }));
+    const view = viewFor(
+      { ...table.game, people },
+      { device: "secret-one", isHost: false },
+      { now: table.now, bank: table.bank, random: () => 0, newId: () => "", present: table.present, isHostAway: false }
+    );
+    expect(JSON.stringify(view)).not.toMatch(/secret|host-phone/);
+  });
+});

@@ -1,0 +1,160 @@
+import { advance } from "#game/advance.ts";
+import { arrangeLine, guessWord, pickOption } from "#game/answers.ts";
+import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
+import { newGame } from "#game/new-game.ts";
+import {
+  award,
+  chooseFace,
+  clearPoints,
+  leave,
+  personAt,
+  personOn,
+  sit,
+  undoAward,
+  withoutEmptySeats,
+} from "#game/people.ts";
+import { close, nextAsk, runningRound, startRound, stopRound } from "#game/round.ts";
+import { FULL_POINTS } from "#game/rules.ts";
+import { withPatch } from "#game/settings.ts";
+import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
+import type { Actor, Context, Game, Outcome, Person } from "#game/types.ts";
+
+const revealNow = (game: Game, ask: string, context: Context): Outcome => {
+  const round = runningRound(game);
+  const isWaiting = round?.ask.id === ask && round.ask.closedAt === null;
+  if (!isWaiting) return "movedOn";
+  return context.now < round.ask.opensAt ? "tooEarly" : close(game, round, context.now, context);
+};
+
+const moveOn = (game: Game, ask: string, context: Context): Outcome => {
+  const round = runningRound(game);
+  return round?.ask.id === ask && round.ask.isRevealed ? nextAsk(game, round, context) : "movedOn";
+};
+
+const awardByHand = (game: Game, person: string): Outcome =>
+  personAt(game, person) === undefined ? "unknownPerson" : award(game, [{ person, points: FULL_POINTS }]);
+
+const promote = (game: Game, person: string): Outcome => {
+  const device = personAt(game, person)?.device ?? null;
+  return device === null ? "unknownPerson" : { ...game, hosts: [...new Set([...game.hosts, device])] };
+};
+
+const playStage = (game: Game, command: HostCommand, context: Context): Outcome | null => {
+  switch (command.type) {
+    case "segment":
+      return { ...withoutEmptySeats(game), segment: command.segment, stage: null };
+    case "draw":
+      return drawTurn(game, command.after, context);
+    case "changeTopic":
+      return changeTopic(game, command.turn, context);
+    case "judge":
+      return judge(game, command.turn, command.value);
+    case "startRound":
+      return startRound(game, context);
+    case "reveal":
+      return revealNow(game, command.ask, context);
+    case "next":
+      return moveOn(game, command.ask, context);
+    case "stopRound":
+      return stopRound(game, command.round);
+    default:
+      return null;
+  }
+};
+
+const playTable = (game: Game, command: HostCommand, context: Context): Outcome => {
+  switch (command.type) {
+    case "settings":
+      return { ...game, settings: withPatch(game.settings, command.patch) };
+    case "award":
+      return awardByHand(game, command.person);
+    case "undo":
+      return undoAward(game);
+    case "clearPoints":
+      return clearPoints(game);
+    case "seat":
+      return sit(game, { name: command.name, device: null, isReturning: false }, context);
+    case "unseat":
+      return leave(game, command.person);
+    case "clearPeople":
+      return { ...game, people: [], ledger: [], stage: null };
+    case "newGame":
+      // why: the same group plays again, so questions they already saw stay out.
+      return { ...newGame(game.settings, game.hosts), used: game.used };
+    case "promote":
+      return promote(game, command.person);
+    default:
+      return "movedOn";
+  }
+};
+
+const takeOver = (game: Game, { device }: Actor, { isHostAway }: Context): Outcome =>
+  isHostAway ? { ...game, hosts: [device, ...game.hosts] } : "hostIsHere";
+
+const playSeat = (game: Game, person: Person, command: PlayerCommand, context: Context): Outcome => {
+  switch (command.type) {
+    case "leave":
+      return leave(game, person.id);
+    case "face":
+      return chooseFace(game, person.id, command.face);
+    case "rate":
+      return rate(game, command.turn, { rater: person.id, value: command.value });
+    case "answer":
+      return pickOption(game, { ...command, person: person.id }, command.option, context);
+    case "guess":
+      return guessWord(game, { ...command, person: person.id }, command.text, context);
+    case "arrange":
+      return arrangeLine(game, { ...command, person: person.id }, command.order, context);
+    default:
+      return "movedOn";
+  }
+};
+
+const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome | null => {
+  if (command.type !== "begin" && command.type !== "finish") return null;
+
+  const speaker = game.stage?.kind === "turn" ? game.stage.speaker : null;
+  const isSpeaker = speaker !== null && personOn(game, actor.device)?.id === speaker;
+  if (!actor.isHost && !isSpeaker) return "notYourTurn";
+  return command.type === "begin"
+    ? startTalking(game, command.turn, context)
+    : finishTalking(game, command.turn, context);
+};
+
+const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
+  if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
+
+  const talk = playTalk(game, actor, command, context);
+  if (talk !== null) return talk;
+
+  const person = personOn(game, actor.device);
+  if (person === undefined) return "notSeated";
+  return command.type === "takeOver" ? takeOver(game, actor, context) : playSeat(game, person, command, context);
+};
+
+const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
+  "join",
+  "leave",
+  "face",
+  "begin",
+  "finish",
+  "rate",
+  "answer",
+  "guess",
+  "arrange",
+  "takeOver",
+]);
+
+const isPlayerCommand = (command: Command): command is PlayerCommand => PLAYER_COMMANDS.has(command.type);
+
+const playAsHost = (game: Game, actor: Actor, command: HostCommand, context: Context): Outcome =>
+  actor.isHost ? (playStage(game, command, context) ?? playTable(game, command, context)) : "notHost";
+
+// what: one move by one phone. The game first catches up with the clock, so nobody plays on an old question.
+export const play = (game: Game, actor: Actor, command: Command, context: Context): Outcome => {
+  const current = advance(game, context);
+  const outcome = isPlayerCommand(command)
+    ? playAsPlayer(current, actor, command, context)
+    : playAsHost(current, actor, command, context);
+  return typeof outcome === "string" ? outcome : advance(outcome, context);
+};

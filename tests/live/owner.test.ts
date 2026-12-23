@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import type { Bank } from "#content/schema.ts";
+import type { Settings } from "#game/index.ts";
+
+import { OLD_PIN } from "./old-site.ts";
+import { newPhone, type Phone } from "./phone.ts";
+import { OWNER_PIN } from "./server.ts";
+
+interface Overview {
+  bank: Bank;
+  settings: Settings;
+  stats: { online: number; days: { visitors: number; games: number; players: number }[] };
+}
+
+const signIn = async () => {
+  const visitor = await newPhone();
+  const response = await visitor.call("POST", "owner/session", { pin: OWNER_PIN });
+  expect(response.status).toBe(200);
+  return visitor;
+};
+
+const overview = async (owner: Phone) => (await (await owner.call("GET", "owner/")).json()) as Overview;
+
+const topic = (id: string, text: string) => ({ deck: "topics", item: { id, text } });
+
+describe("the owner's page", () => {
+  it("opens only with the right PIN", async () => {
+    const visitor = await newPhone();
+    expect((await visitor.call("GET", "owner/")).status).toBe(401);
+    expect((await visitor.call("POST", "owner/session", { pin: "nope" })).status).toBe(403);
+    expect((await visitor.call("GET", "owner/")).status).toBe(401);
+    visitor.cookie = "owner=9999999999999.00";
+    expect((await visitor.call("GET", "owner/")).status).toBe(401);
+    expect((await (await signIn()).call("GET", "owner/")).status).toBe(200);
+  });
+
+  it("changes what everyone plays with, and remembers what was removed", async () => {
+    const owner = await signIn();
+    const before = await overview(owner);
+    const [first] = before.bank.topics;
+    await owner.call("POST", "owner/items", { edits: [topic("t-mine1", "موضوع جديد من المدير")] });
+    await owner.call("DELETE", "owner/items", { deck: "topics", ids: [first?.id] });
+    const { bank } = (await (await fetch(`${owner.address}/api/bank`)).json()) as { bank: Bank };
+    expect(bank.topics.map(({ id }) => id)).toContain("t-mine1");
+    expect(bank.topics.map(({ id }) => id)).not.toContain(first?.id);
+  });
+
+  it("refuses a question with a repeated option", async () => {
+    const owner = await signIn();
+    const item = { id: "q-dup1", category: "تاريخ", text: "؟", answer: "أ", reference: "", level: null };
+    const edits = [{ deck: "questions", item: { ...item, wrong: ["أ", "ب", "ج", "د", "هـ"] } }];
+    expect((await owner.call("POST", "owner/items", { edits })).status).toBe(400);
+  });
+
+  it("keeps pictures and serves them", async () => {
+    const owner = await signIn();
+    const sent = await fetch(`${owner.address}/api/owner/images`, {
+      method: "POST",
+      headers: { cookie: owner.cookie, "content-type": "image/png" },
+      body: new Uint8Array([137, 80, 78, 71]),
+    });
+    const { bank } = (await sent.json()) as Overview;
+    const id = bank.images.at(-1) ?? "";
+    const picture = await fetch(`${owner.address}/api/images/${id}`);
+    expect(picture.headers.get("content-type")).toBe("image/png");
+    expect((await picture.arrayBuffer()).byteLength).toBe(4);
+    await owner.call("DELETE", `owner/images/${id}`);
+    expect((await fetch(`${owner.address}/api/images/${id}`)).status).toBe(404);
+  });
+
+  it("brings the old site's content over once, however often it is asked", async () => {
+    const owner = await signIn();
+    expect((await owner.call("POST", "owner/import", { pin: "wrong" })).status).toBe(403);
+    const first = await owner.call("POST", "owner/import", { pin: OLD_PIN });
+    expect(await first.json()).toMatchObject({ items: 2, skipped: 0, images: 1, imagesLeft: 1 });
+    const again = await owner.call("POST", "owner/import", { pin: OLD_PIN });
+    expect(await again.json()).toMatchObject({ images: 0 });
+    const { bank, settings } = await overview(owner);
+    expect(bank.questions.filter(({ text }) => text === "سؤال أضافه المدير؟")).toHaveLength(1);
+    expect(bank.images).toContain("i-old-pic1");
+    expect(settings).toMatchObject({ seats: 14, tagline: "سطر من الموقع القديم" });
+  });
+
+  it("counts visitors, games and players for the day", async () => {
+    const owner = await signIn();
+    const today = async () => (await overview(owner)).stats.days[0] ?? { visitors: 0, games: 0, players: 0 };
+    const before = await today();
+    const visitor = await newPhone();
+    await visitor.visit();
+    const code = await visitor.openRoom();
+    await visitor.connect(code);
+    await visitor.send({ type: "join", name: "زائر", isReturning: false });
+    const after = await today();
+    expect(after.visitors).toBeGreaterThanOrEqual(before.visitors + 1);
+    expect(after.games).toBeGreaterThanOrEqual(before.games + 1);
+    expect(after.players).toBeGreaterThanOrEqual(before.players + 1);
+  });
+
+  it("does not listen to another website", async () => {
+    const owner = await signIn();
+    const response = await fetch(`${owner.address}/api/owner/`, {
+      headers: { cookie: owner.cookie, origin: "https://example.com" },
+    });
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("the lock on the owner's page", () => {
+  it("closes after eight wrong tries from one address, even for the right PIN", async () => {
+    const guesser = await newPhone();
+    const statuses: number[] = [];
+    for (let tries = 0; tries < 10; tries += 1) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      statuses.push((await guesser.call("POST", "owner/session", { pin: `guess-${tries}` })).status);
+    }
+    expect(statuses.at(-1)).toBe(429);
+    expect((await guesser.call("POST", "owner/session", { pin: OWNER_PIN })).status).toBe(429);
+  });
+});

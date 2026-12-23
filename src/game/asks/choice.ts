@@ -1,0 +1,79 @@
+import { activeCategories, VERSE_CATEGORY } from "#content/categories.ts";
+import type { Question } from "#content/schema.ts";
+import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
+import { drawFresh, shuffle, type Random } from "#game/chance.ts";
+import { FAST_OPTIONS, FULL_POINTS, QUIZ_OPTIONS } from "#game/rules.ts";
+import type { Award, ChoiceAsk, ChoiceKind, Context, Game, Pick } from "#game/types.ts";
+
+const UNGRADED = 2;
+
+const optionsOf = ({ answer, wrong }: Question, count: number, random: Random) =>
+  shuffle([answer, ...shuffle(wrong, random).slice(0, count - 1)], random);
+
+const drawQuestion = (game: Game, segment: ChoiceKind, { bank, random }: Context) => {
+  const { level, categories } = game.settings;
+  const isVerse = segment === "verse";
+  const allowed = isVerse ? [VERSE_CATEGORY] : activeCategories(bank.questions, categories);
+  return drawFresh({
+    items: bank.questions.filter(({ category }) => allowed.includes(category)),
+    used: game.used.questions,
+    prefer: question => isVerse || level === null || (question.level ?? UNGRADED) === level,
+    random,
+  });
+};
+
+const newQuestion = (game: Game, segment: ChoiceKind, context: Context): NewAsk | null => {
+  const drawn = drawQuestion(game, segment, context);
+  if (drawn === null) return null;
+
+  const { category, text, answer, reference } = drawn.item;
+  const options = optionsOf(drawn.item, segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS, context.random);
+  const right = options.indexOf(answer);
+  return {
+    used: { ...game.used, questions: drawn.used },
+    ask: { ...UNTIMED, kind: "choice", id: context.newId(), category, text, options, right, reference, picks: {} },
+    seconds: game.settings.answerSeconds,
+  };
+};
+
+const newPoll = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
+  const drawn = drawFresh({ items: bank.polls, used: game.used.polls, random });
+  if (drawn === null) return null;
+
+  const { text, options } = drawn.item;
+  return {
+    used: { ...game.used, polls: drawn.used },
+    ask: {
+      ...UNTIMED,
+      kind: "choice",
+      id: newId(),
+      category: "",
+      text,
+      options,
+      right: null,
+      reference: "",
+      picks: {},
+    },
+    seconds: game.settings.answerSeconds,
+  };
+};
+
+export const newChoice = (game: Game, segment: ChoiceKind, context: Context) =>
+  segment === "poll" ? newPoll(game, context) : newQuestion(game, segment, context);
+
+interface RightPick extends Pick {
+  person: string;
+}
+
+// what: everyone who picked the right option, fastest first.
+export const rightPicks = ({ picks, right }: ChoiceAsk): RightPick[] =>
+  Object.entries(picks)
+    .map(([person, { option, at }]) => ({ person, option, at }))
+    .filter(({ option }) => option === right)
+    .sort((a, b) => a.at - b.at);
+
+export const choiceAwards = (ask: ChoiceAsk, segment: ChoiceKind): Award[] => {
+  const right = rightPicks(ask);
+  const winners = segment === "fast" ? right.slice(0, 1) : right;
+  return winners.map(({ person }) => ({ person, points: FULL_POINTS }));
+};

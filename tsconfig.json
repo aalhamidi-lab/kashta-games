@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node"]
+  },
+  "include": ["*.ts", "*.mts", "scripts", "tests"],
+  "exclude": ["tests/live", "node_modules", "dist"]
+}

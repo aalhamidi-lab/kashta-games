@@ -1,0 +1,86 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
+import { describe, expect, it } from "vitest";
+
+import { setLiveTable, type Phone } from "./phone.ts";
+
+const pointsOf = ({ view }: Phone, name: string) => view?.people.find(person => person.name === name)?.points;
+
+describe.concurrent("a live room", () => {
+  it("shows a question to every phone at once and reveals it by itself", async () => {
+    const { host, players } = await setLiveTable("سارة", "فهد", "نورة");
+    const [sara, fahad, noura] = players;
+    await host.send({ type: "settings", patch: { quizCount: 2, answerSeconds: 20 } });
+    await host.send({ type: "segment", segment: "quiz" });
+    expect(await host.send({ type: "startRound" })).toBeNull();
+    await Promise.all(players.map(phone => phone.until(() => phone.ask !== null)));
+    const asks = new Set(players.map(phone => phone.ask?.id));
+    expect(asks.size).toBe(1);
+
+    const ask = sara?.ask;
+    if (!ask) throw new Error("no question");
+    await sleep(ask.opensAt - Date.now() + 30);
+    await sara.send({ type: "answer", ask: ask.id, option: 0, at: Date.now() });
+    await fahad?.send({ type: "answer", ask: ask.id, option: 1, at: Date.now() });
+    await noura?.until(() => noura.ask?.isRevealed === true);
+    expect(noura?.ask).toMatchObject({ kind: "choice", isRevealed: true });
+    expect(host.view?.stage).toMatchObject({ no: 1, total: 2 });
+  });
+
+  it("keeps the game going when the host's page is closed in the middle of a question", async () => {
+    const { host, players } = await setLiveTable("أ", "ب");
+    const [first] = players;
+    await host.send({ type: "settings", patch: { quizCount: 2, answerSeconds: 5 } });
+    await host.send({ type: "segment", segment: "quiz" });
+    await host.send({ type: "startRound" });
+    host.drop();
+    await first?.until(() => first.ask?.isRevealed === true, 12_000);
+    await first?.until(() => first.view?.stage?.kind === "round" && first.view.stage.no === 2, 9000);
+  }, 25_000);
+
+  it("counts points once, whatever the connection does", async () => {
+    const { code, host, players } = await setLiveTable("أ", "ب");
+    const person = host.view?.people.find(({ name }) => name === "أ")?.id ?? "";
+    host.raw(JSON.stringify({ type: "do", id: "same", command: { type: "award", person } }));
+    host.drop();
+    await sleep(100);
+    await host.connect(code);
+    await host.send({ type: "award", person }, "same");
+    await host.send({ type: "award", person }, "other");
+    await players[0]?.until(() => pointsOf(host, "أ") === 20);
+    expect(pointsOf(host, "ب")).toBe(0);
+  });
+
+  it("remembers a phone that comes back", async () => {
+    const { code, players } = await setLiveTable("أ", "ب");
+    const [first] = players;
+    const me = first?.view?.me;
+    first?.drop();
+    await sleep(50);
+    await first?.connect(code);
+    expect(first?.view?.me).toBe(me);
+  });
+
+  it("gives the race to the earliest tap, not to the best connection", async () => {
+    const { host, players } = await setLiveTable("بطيء", "سريع");
+    const [slow, quick] = players;
+    await host.send({ type: "settings", patch: { fastCount: 1, answerSeconds: 20 } });
+    await host.send({ type: "segment", segment: "fast" });
+    await host.send({ type: "startRound" });
+    await slow?.until(() => slow.ask !== null);
+    const ask = slow?.ask;
+    if (ask?.kind !== "choice") throw new Error("no question");
+    const text = ask.options;
+    const { bank } = (await (await fetch(`${host.address}/api/bank`)).json()) as {
+      bank: { questions: { text: string; answer: string }[] };
+    };
+    const right = text.indexOf(bank.questions.find(question => question.text === ask.text)?.answer ?? "");
+    await sleep(ask.opensAt - Date.now() + 400);
+    const tapped = Date.now() - 200;
+    await quick?.send({ type: "answer", ask: ask.id, option: right, at: Date.now() });
+    await sleep(150);
+    await slow?.send({ type: "answer", ask: ask.id, option: right, at: tapped });
+    await host.until(() => host.ask?.isRevealed === true);
+    expect([pointsOf(host, "بطيء"), pointsOf(host, "سريع")]).toEqual([10, 0]);
+  });
+});

@@ -1,0 +1,183 @@
+import { describe, expect, it } from "vitest";
+
+import { LEAD_MS, REVEAL_MS, SETTLE_MS } from "#game/index.ts";
+import { askOn, choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
+
+const answer = (table: Table, name: string, option: number, at = table.now) =>
+  table.act(name, { type: "answer", ask: askOn(table).id, option, at });
+
+describe("the quiz", () => {
+  it("closes on the slowest phone and gives ten to everyone who was right", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "quiz");
+    const { right, wrong, options } = choiceOn(table);
+    expect(options).toHaveLength(4);
+    table.wait(2000);
+    expect(answer(table, "أ", right)).toBeNull();
+    expect(answer(table, "أ", wrong)).toBe("alreadyAnswered");
+    expect(askOn(table).closedAt).toBeNull();
+    answer(table, "ب", right);
+    table.wait(SETTLE_MS / 2);
+    expect(answer(table, "ج", right)).toBe("late");
+    table.wait(SETTLE_MS / 2);
+    expect(askOn(table).isRevealed).toBe(true);
+    expect(table.points()).toEqual([10, 10, 0]);
+  });
+
+  it("still counts an answer tapped in time that arrives over a slow connection", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "quiz");
+    const { right } = choiceOn(table);
+    table.wait(5000);
+    const tappedAt = table.now;
+    table.wait(100);
+    answer(table, "أ", right);
+    answer(table, "ب", right);
+    table.wait(400);
+    expect(answer(table, "ج", right, tappedAt)).toBeNull();
+    expect(table.points()).toEqual([10, 10, 10]);
+  });
+
+  it("closes when the time is up and moves to the next question by itself", () => {
+    const table = setTable({ settings: { answerSeconds: 20, quizCount: 2 } });
+    table.join("أ", "ب", "ج");
+    openRound(table, "quiz");
+    const first = choiceOn(table);
+    table.wait(20_000 + SETTLE_MS);
+    expect(askOn(table).isRevealed).toBe(true);
+    table.wait(REVEAL_MS);
+    expect(choiceOn(table).id).not.toBe(first.id);
+    expect(askOn(table).opensAt).toBe(table.now + LEAD_MS);
+    table.wait(LEAD_MS + 20_000 + SETTLE_MS + REVEAL_MS);
+    expect(table.game.stage).toMatchObject({ isOver: true, no: 2, total: 2 });
+  });
+
+  it("picks up one step at a time after the server slept through a question", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "quiz");
+    table.sleep(3_600_000);
+    expect(table.game.stage).toMatchObject({ no: 1, ask: { isRevealed: true, nextAt: table.now + REVEAL_MS } });
+  });
+
+  it("does not wait for a phone that went away", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج", "د");
+    openRound(table, "quiz");
+    table.drop("ج");
+    table.drop("د");
+    answer(table, "أ", choiceOn(table).right);
+    expect(askOn(table).closedAt).toBe(table.now);
+  });
+
+  it("asks only for verses in the verse segment, whatever the level", () => {
+    const table = setTable({ settings: { level: 3, quizCount: 28 } });
+    table.join("أ");
+    openRound(table, "verse");
+    const seen = new Set<string>();
+    while (table.game.stage?.kind === "round" && !table.game.stage.isOver) {
+      const { category, text } = choiceOn(table);
+      expect(category).toBe("أكمل الآية");
+      seen.add(text);
+      table.untilNext();
+    }
+    expect(seen.size).toBe(28);
+  });
+
+  it("prefers the chosen level and stays inside the chosen categories", () => {
+    const table = setTable({ settings: { level: 3, categories: ["القرآن الكريم"], quizCount: 5 } });
+    table.join("أ");
+    openRound(table, "quiz");
+    expect(choiceOn(table).category).toBe("القرآن الكريم");
+  });
+
+  it("lets the host reveal, skip the pause and stop", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "quiz");
+    const ask = askOn(table).id;
+    expect(table.host({ type: "next", ask })).toBe("movedOn");
+    expect(table.host({ type: "reveal", ask })).toBeNull();
+    table.wait(SETTLE_MS);
+    expect(table.host({ type: "next", ask })).toBeNull();
+    expect(table.host({ type: "next", ask })).toBe("movedOn");
+    const round = table.game.stage?.id ?? "";
+    expect(table.host({ type: "stopRound", round })).toBeNull();
+    expect(table.game.stage).toMatchObject({ isOver: true });
+    expect(table.host({ type: "startRound" })).toBeNull();
+  });
+
+  it("keeps running to the end after the host's phone closes", () => {
+    const table = setTable({ settings: { quizCount: 5 } });
+    table.join("أ", "ب");
+    openRound(table, "quiz");
+    table.drop("host-phone");
+    while (table.untilNext());
+    expect(table.game.stage).toMatchObject({ isOver: true, no: 5 });
+  });
+});
+
+describe("what would you do", () => {
+  it("waits for every vote, shows the counts and lets the host move on", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "poll");
+    answer(table, "أ", 1);
+    expect(askOn(table).isRevealed).toBe(false);
+    answer(table, "ب", 1);
+    expect(askOn(table).isRevealed).toBe(true);
+    const { stage } = table.view("أ");
+    expect(stage).toMatchObject({ ask: { right: null, nextAt: null } });
+    expect(stage?.kind === "round" && stage.ask.kind === "choice" ? stage.ask.counts?.[1] : null).toBe(2);
+    expect(table.points()).toEqual([0, 0]);
+    expect(table.untilNext()).toBe(false);
+    expect(table.host({ type: "next", ask: askOn(table).id })).toBeNull();
+  });
+});
+
+describe("the fastest answer", () => {
+  it("goes to whoever tapped first, even when their answer arrives second", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "fast");
+    const { right, options } = choiceOn(table);
+    expect(options).toHaveLength(6);
+    table.wait(2000);
+    const slowTap = table.now;
+    table.wait(200);
+    answer(table, "أ", right);
+    table.wait(300);
+    expect(answer(table, "ب", right, slowTap)).toBeNull();
+    expect(answer(table, "ج", right)).toBe("late");
+    table.wait(SETTLE_MS);
+    expect(table.points()).toEqual([0, 10, 0]);
+  });
+
+  it("locks a phone after a wrong answer and tells it at once", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "fast");
+    const { right, wrong } = choiceOn(table);
+    answer(table, "أ", wrong);
+    expect(answer(table, "أ", right)).toBe("alreadyAnswered");
+    expect(table.view("أ").stage).toMatchObject({ ask: { isMineRight: false, right: null } });
+    expect(table.view("ب").stage).toMatchObject({ ask: { isMineRight: null, right: null } });
+    answer(table, "ب", wrong);
+    answer(table, "ج", wrong);
+    expect(askOn(table).isRevealed).toBe(true);
+    expect(table.points()).toEqual([0, 0, 0]);
+  });
+
+  it("refuses taps before the question opens and does not believe a tap from long ago", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    table.host({ type: "segment", segment: "fast" });
+    table.host({ type: "startRound" });
+    expect(answer(table, "أ", 0)).toBe("tooEarly");
+    table.wait(8000);
+    answer(table, "أ", choiceOn(table).right, 0);
+    expect(choiceOn(table).picks[table.game.people[0]?.id ?? ""]?.at).toBe(table.now - SETTLE_MS);
+  });
+});
