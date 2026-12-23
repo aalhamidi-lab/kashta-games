@@ -94,6 +94,24 @@ try {
   await H.waitForFunction(() => document.querySelector("#tRes").textContent.includes("٨"), null, { timeout: 8000 });
   step("اسحب وسولف: " + who + " تكلم وأخذ تقييم ٨");
 
+  // رتّب البيت: خالد يرتبه صح أول، وأحمد بعده
+  await H.click('#modeBtns [data-m="line"]');
+  await H.click("#zGo");
+  await A.waitForSelector("#zPool", { timeout: 9000 });
+  const toks = await A.$$eval("#zPool button", (bs) => bs.map((b) => b.textContent));
+  const split = (l) => l.replace("|", " ").split(/\s+/).filter(Boolean);
+  const order = split(content.lines.find((l) => split(l[0]).length === toks.length && [...split(l[0])].sort().join() === [...toks].sort().join())[0]);
+  for (const p of [B, A]) {
+    const used = new Set();
+    for (const w of order) { const i = toks.findIndex((t, j) => t === w && !used.has(j)); used.add(i); await p.click('#zPool button[data-i="' + i + '"]'); }
+    await p.click("#zSend");
+    await p.waitForTimeout(700);
+  }
+  await H.waitForFunction(() => document.querySelector("#zMsg").textContent.includes("الأول"), null, { timeout: 12000 });
+  assert.ok((await H.textContent("#zMsg")).includes("خالد"), "خالد الأول");
+  step("رتّب البيت: خالد رتّبه أول، وأحمد صح بعده");
+  await H.click("#zEnd");
+
   // مدير التطبيق: يغيّر العنوان من الصفحة الرئيسية بدون خطأ، وما يصير مدير لعبة غيره
   // على الموقع الحقيقي الرمز سري، فهالخطوة تنتخطى إذا E2E_SKIP_ADMIN=1
   if (!process.env.E2E_SKIP_ADMIN) {

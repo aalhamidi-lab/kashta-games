@@ -126,6 +126,33 @@ test("أسرع إجابة: السؤال يبدأ للكل بعد العد الت
   assert.equal((await call("fast", { method: "POST", room: code, body: { pid: "a", rid: "f2", i: 0 } })).status, 409, "ما يجاوب قبل البداية");
 });
 
+test("تخمين الكلمة: الكتابة تتوحد، ٣ محاولات، وأول صح يفوز", async () => {
+  const { code, key } = await newRoom();
+  for (const [p, n] of [["a", "أ"], ["b", "ب"]]) await join(code, p, n);
+  await call("secret", { method: "PUT", room: code, key, body: { rid: "z1", a: "الطائف" } });
+  await put(code, key, { mode: "word", puz: { kind: "word", q: { rid: "z1", end: Date.now() + 30e3, done: false } } });
+  assert.equal(JSON.stringify((await call("state", { room: code })).data).includes("طائف"), false, "الكلمة ما تطلع للاعبين");
+  const w1 = await call("puz", { method: "POST", room: code, body: { pid: "a", rid: "z1", a: "تبوك" } });
+  assert.deepEqual([w1.data.correct, w1.data.left], [false, 2]);
+  const ok = await call("puz", { method: "POST", room: code, body: { pid: "b", rid: "z1", a: "طايف" } });
+  assert.deepEqual([ok.data.correct, ok.data.won], [true, true], "طايف = الطائف");
+  assert.equal((await call("puz", { method: "POST", room: code, body: { pid: "a", rid: "z1", a: "الطائف" } })).status, 409, "بعد الفايز تنقفل");
+  assert.equal((await call("state", { room: code })).data.winner.name, "ب");
+});
+
+test("رتّب البيت: محاولة وحدة، والصح كلهم بالترتيب", async () => {
+  const { code, key } = await newRoom();
+  for (const [p, n] of [["a", "أ"], ["b", "ب"], ["c", "ج"]]) await join(code, p, n);
+  await call("secret", { method: "PUT", room: code, key, body: { rid: "z2", a: "قم للمعلم وفه التبجيلا" } });
+  await put(code, key, { mode: "line", puz: { kind: "line", q: { rid: "z2", end: Date.now() + 30e3, done: false } } });
+  assert.equal((await call("puz", { method: "POST", room: code, body: { pid: "a", rid: "z2", a: "قم للمعلم وفه التبجيلا" } })).data.won, true);
+  assert.equal((await call("puz", { method: "POST", room: code, body: { pid: "b", rid: "z2", a: "للمعلم قم وفه التبجيلا" } })).data.correct, false);
+  assert.equal((await call("puz", { method: "POST", room: code, body: { pid: "b", rid: "z2", a: "قم للمعلم وفه التبجيلا" } })).status, 409, "محاولة وحدة");
+  assert.equal((await call("puz", { method: "POST", room: code, body: { pid: "c", rid: "z2", a: "قم للمعلم وفه التبجيلا" } })).data.won, false);
+  const st = (await call("state", { room: code })).data;
+  assert.deepEqual([st.right, st.tried.length], [["أ", "ج"], 3]);
+});
+
 test("التقييم: المتكلم بس يقول انتهيت، وما يقيّم نفسه", async () => {
   const { code, key } = await newRoom();
   await join(code, "a", "أحمد");

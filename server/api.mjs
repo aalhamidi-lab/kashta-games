@@ -21,6 +21,10 @@ const randStr = (n, a = ALPHA) => { const b = crypto.getRandomValues(new Uint8Ar
 const GRACE = 1500;
 // أسرع إجابة: السؤال يطلع للكل بنفس اللحظة بعد عدّ تنازلي، عشان جوال المدير ما يسبق
 const LEAD = 3000;
+// توحيد الكتابة العربية للمقارنة: بدون تشكيل، والهمزات والتاء المربوطة والألف المقصورة موحدة، و«ال» في أول الكلمة ما تفرق
+const arNorm = (v) => String(v ?? "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+  .replace(/[^\u0621-\u064A0-9a-zA-Z ]/g, " ").split(/\s+/).filter(Boolean).map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w)).join(" ").toLowerCase();
+const PUZ = { word: 3, line: 1 }; // عدد المحاولات لكل لاعب في كل سؤال
 // الإحصائيات: اليوم بتوقيت السعودية، والمتصل الآن اللي أرسل نبضة آخر دقيقتين
 const dayOf = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
 const mark = (s, key) => s.setJSON(key, 1, { onlyIfNew: true }).catch(() => {});
@@ -81,10 +85,16 @@ function stamp(g, old, now) {
     f.go = keep ? of.go || 0 : now + LEAD;
     f.end = keep ? of.end : f.go + num(f.secs, 5, 300, 30) * 1000;
   }
+  const z = g.puz?.q, oz = old?.puz?.q;
+  if (z?.rid && z.secs != null) {
+    const keep = oz?.rid === z.rid && oz.end;
+    z.go = keep ? oz.go || 0 : now + LEAD;
+    z.end = keep ? oz.end : z.go + num(z.secs, 10, 300, 60) * 1000;
+  }
   const t = g.talk, ot = old?.talk, same = !!t?.tid && ot?.tid === t.tid;
   if (t?.tid && t.phase === "talk") t.end = same && ot.phase === "talk" && ot.end ? ot.end : now + num(t.dur, 10, 600, 60) * 1000;
   if (t?.tid && t.phase === "rate") t.rateEnd = same && ot.phase === "rate" && ot.rateEnd ? ot.rateEnd : now + num(t.rtime, 5, 120, 10) * 1000;
-  return { q: q && { qid: q.qid, end: q.end }, f: f && { rid: f.rid, go: f.go, end: f.end }, t: t && { tid: t.tid, end: t.end, rateEnd: t.rateEnd } };
+  return { q: q && { qid: q.qid, end: q.end }, f: f && { rid: f.rid, go: f.go, end: f.end }, z: z && { rid: z.rid, go: z.go, end: z.end }, t: t && { tid: t.tid, end: t.end, rateEnd: t.rateEnd } };
 }
 
 // تسجيل لاعب: الاسم لا يتكرر، والمقاعد محدودة بعدد اللاعبين
@@ -197,6 +207,12 @@ export default async (req, context, sIn) => {
       out.tried = await keys(s, rk("fa/" + f.rid + "/"));
       out.winner = await s.get(rk("fw/" + f.rid), { type: "json" });
     }
+    const z = g?.puz?.q;
+    if (PUZ[g?.mode] && z && okId(z.rid)) {
+      out.tried = await keys(s, rk("pd/" + z.rid + "/"));
+      out.winner = await s.get(rk("pw/" + z.rid), { type: "json" });
+      out.right = (await values(s, rk("pc/" + z.rid + "/"))).sort((a, b) => a.at - b.at).map((x) => x.name);
+    }
     if (["talk", "story", "wisdom", "kind"].includes(g?.mode) && t && okId(t.tid)) {
       if (t.phase === "talk") out.done = !!(await s.get(rk("td/" + t.tid), { type: "json" }));
       if (t.phase === "rate") out.rated = await keys(s, rk("rt/" + t.tid + "/"));
@@ -241,6 +257,31 @@ export default async (req, context, sIn) => {
     let won = false;
     if (correct) won = !!(await s.setJSON(rk("fw/" + rid), { pid, name: p.name, at: now }, { onlyIfNew: true }))?.modified;
     return json({ correct, won, winner: await s.get(rk("fw/" + rid), { type: "json" }) });
+  }
+  // تخمين الكلمة ورتّب البيت: الجواب نص يتقارن بعد التوحيد، وأول صح يفوز
+  if (path === "puz" && m === "POST") {
+    const { pid, rid, a } = await body(req);
+    if (!okId(rid) || typeof a !== "string" || a.length > 300) return bad("bad input");
+    const g = await s.get(rk("game"), { type: "json" });
+    const z = g?.puz?.q, max = PUZ[g?.mode];
+    if (!max || !z || z.rid !== rid || z.done || now > z.end + GRACE) return bad("انتهى الوقت", 409);
+    if (z.go && now < z.go) return bad("استنى، السؤال ما بدأ", 409);
+    if (g.mode === "word" && (await s.get(rk("pw/" + rid), { type: "json" }))) return bad("سبقك أحد", 409);
+    const p = await player(s, rk, pid);
+    if (!p) return bad("سجّل اسمك أول", 403);
+    if (await s.get(rk("pc/" + rid + "/" + pid), { type: "json" })) return bad("جاوبت صح قبل", 409);
+    let n = -1;
+    for (let i = 0; i < max; i++) if ((await s.setJSON(rk("pa/" + rid + "/" + pid + "/" + i), { a: a.slice(0, 120), at: now }, { onlyIfNew: true }))?.modified) { n = i; break; }
+    if (n < 0) return bad("خلصت محاولاتك", 409);
+    const sec = await s.get(rk("sec/" + rid), { type: "json" });
+    const correct = !!sec?.a && arNorm(a) === sec.a;
+    let won = false;
+    if (correct) {
+      await s.setJSON(rk("pc/" + rid + "/" + pid), { name: p.name, at: now });
+      won = !!(await s.setJSON(rk("pw/" + rid), { pid, name: p.name, at: now }, { onlyIfNew: true }))?.modified;
+    }
+    if (correct || n === max - 1) await s.setJSON(rk("pd/" + rid + "/" + pid), 1);
+    return json({ correct, won, left: correct ? 0 : max - 1 - n, winner: await s.get(rk("pw/" + rid), { type: "json" }) });
   }
   if (path === "done" && m === "POST") {
     const { pid, tid } = await body(req);
@@ -349,9 +390,11 @@ export default async (req, context, sIn) => {
     return json({ ok: true, now, rev: game.rev, stamp: st });
   }
   if (path === "secret" && m === "PUT") {
-    const { rid, i } = await body(req);
-    if (!okId(rid) || !Number.isInteger(i)) return bad("bad input");
-    await s.setJSON(rk("sec/" + rid), { i });
+    const { rid, i, a } = await body(req);
+    if (!okId(rid)) return bad("bad input");
+    if (typeof a === "string" && a.length <= 300) await s.setJSON(rk("sec/" + rid), { a: arNorm(a) });
+    else if (Number.isInteger(i)) await s.setJSON(rk("sec/" + rid), { i });
+    else return bad("bad input");
     return json({ ok: true });
   }
   if (path === "manual" && m === "POST") {
