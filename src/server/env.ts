@@ -7,6 +7,7 @@ export interface Env {
   ASSETS: Fetcher;
   ADMIN_PIN?: string;
   OLD_SITE?: string;
+  OLD_DATABASE?: D1Database;
 }
 
 export const siteOf = ({ SITE }: Pick<Env, "SITE">) => SITE.getByName("site");
