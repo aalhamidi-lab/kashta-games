@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { Bank } from "#content/schema.ts";
 import type { Settings } from "#game/index.ts";
 
-import { OLD_PIN } from "./old-site.ts";
 import { newPhone, type Phone } from "./phone.ts";
 import { OWNER_PIN } from "./server.ts";
 
@@ -71,10 +70,9 @@ describe("the owner's page", () => {
 
   it("brings the old site's content over once, however often it is asked", async () => {
     const owner = await signIn();
-    expect((await owner.call("POST", "owner/import", { pin: "wrong" })).status).toBe(403);
-    const first = await owner.call("POST", "owner/import", { pin: OLD_PIN });
-    expect(await first.json()).toMatchObject({ items: 2, skipped: [], images: 1, imagesLeft: 1 });
-    const again = await owner.call("POST", "owner/import", { pin: OLD_PIN });
+    const first = await owner.call("POST", "owner/import");
+    expect(await first.json()).toMatchObject({ items: 2, skipped: [], images: 1, imagesLeft: 2 });
+    const again = await owner.call("POST", "owner/import");
     expect(await again.json()).toMatchObject({ images: 0 });
     const { bank, settings } = await overview(owner);
     expect(bank.questions.filter(({ text }) => text === "سؤال أضافه المدير؟")).toHaveLength(1);

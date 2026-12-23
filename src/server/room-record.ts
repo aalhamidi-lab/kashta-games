@@ -80,13 +80,13 @@ export const catchUp = (record: RoomRecord, moment: Moment, tools: Tools): RoomR
   return { ...current, game: advance(current.game, contextFor(current, moment, tools)) };
 };
 
-export interface Move {
+interface Move {
   id: string;
   device: string;
   command: Command;
 }
 
-export interface Received {
+interface Received {
   record: RoomRecord;
   refusal: Refusal | null;
 }

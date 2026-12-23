@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts"
 import type { Home } from "#protocol/messages.ts";
 import type { DayStats } from "#protocol/owner.ts";
 import type { Env } from "#server/env.ts";
+import { importOldSite } from "#server/owner-import.ts";
 import { TABLES } from "#server/schema.sql.ts";
 
 const MINUTE_MS = 60_000;
@@ -13,7 +14,7 @@ const DAY_MS = 86_400_000;
 const SAUDI_MS = 3 * 60 * MINUTE_MS;
 const BROWSING_MS = 2 * MINUTE_MS;
 const ROOM_REPORT_MS = 6 * 60 * MINUTE_MS;
-export const STATS_DAYS = 14;
+const STATS_DAYS = 14;
 
 const LIMITS = {
   room: { most: 15, within: 15 * MINUTE_MS },
@@ -22,8 +23,8 @@ const LIMITS = {
   pinAnywhere: { most: 100, within: 60 * MINUTE_MS },
 } as const;
 
-export type Counted = "visitors" | "games" | "players";
-export type Limited = keyof typeof LIMITS;
+type Counted = "visitors" | "games" | "players";
+type Limited = keyof typeof LIMITS;
 
 export interface OwnerContent {
   version: number;
@@ -129,6 +130,11 @@ export class Site extends DurableObject<Env> {
   removeImage(id: string) {
     this.sql("DELETE FROM images WHERE id = ?", id);
     this.raiseVersion();
+  }
+
+  // why: reading a whole site takes more work than a free Worker may do for one request, and this object may do more.
+  importOldSite() {
+    return importOldSite(this, this.env.OLD_DATABASE);
   }
 
   stats() {

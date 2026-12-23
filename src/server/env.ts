@@ -6,7 +6,7 @@ export interface Env {
   SITE: DurableObjectNamespace<Site>;
   ASSETS: Fetcher;
   ADMIN_PIN?: string;
-  OLD_SITE?: string;
+  // why: the old site's database, read once to bring its content over. Without it the owner's page does not offer to.
   OLD_DATABASE?: D1Database;
 }
 

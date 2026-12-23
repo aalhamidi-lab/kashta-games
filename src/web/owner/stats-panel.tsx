@@ -1,5 +1,5 @@
 import type { Overview } from "#protocol/owner.ts";
-import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { scoreText } from "#web/copy/arabic.ts";
 
 import styles from "#web/owner/stats-panel.module.css";
 
@@ -42,9 +42,9 @@ export const StatsPanel = ({ stats: { online, days } }: { stats: Overview["stats
           {days.map(({ day, players, games, visitors }) => (
             <tr key={day}>
               <th scope="row">{dayName.format(new Date(day))}</th>
-              <td>{arabicNumber(players)}</td>
-              <td>{arabicNumber(games)}</td>
-              <td>{arabicNumber(visitors)}</td>
+              <td>{scoreText(players)}</td>
+              <td>{scoreText(games)}</td>
+              <td>{scoreText(visitors)}</td>
             </tr>
           ))}
         </tbody>

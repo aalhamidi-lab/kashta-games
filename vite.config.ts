@@ -7,14 +7,30 @@ import { defineConfig, type Plugin } from "vite";
 const WORKER = "sw.js";
 const fileAt = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// why: a shared link shows its picture only from a full address, and the address starts with the name in wrangler.jsonc.
-const siteAddress = (): Plugin => {
+const hostName = (branch: string) => {
   const [, name = "1"] = /"name": "([^"]+)"/.exec(readFileSync(fileAt("wrangler.jsonc"), "utf8")) ?? [];
-  return {
-    name: "site-address",
-    transformIndexHtml: html => html.replaceAll("%SITE%", `https://${name}.allamma.workers.dev`),
-  };
+  return branch === "main" ? name : `${branch.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}-${name}`;
 };
+
+// why: a shared link shows its picture only from a full address, and Cloudflare gives each branch an address of its own.
+const siteAddress = (): Plugin => ({
+  name: "site-address",
+  transformIndexHtml: html =>
+    html.replaceAll("%SITE%", `https://${hostName(process.env.WORKERS_CI_BRANCH ?? "main")}.allamma.workers.dev`),
+});
+
+// why: these addresses open the same page, and as real files they need no server and no rule that answers for everything.
+const PAGES = ["solo.html", "admin.html"];
+
+const copyPage = (): Plugin => ({
+  name: "copy-page",
+  enforce: "post",
+  generateBundle(_options, bundle) {
+    const page = bundle["index.html"];
+    if (page?.type !== "asset") throw new Error("the page was not built");
+    for (const fileName of PAGES) this.emitFile({ type: "asset", fileName, source: page.source });
+  },
+});
 
 const listFiles = (): Plugin => ({
   name: "list-files",
@@ -28,7 +44,7 @@ const listFiles = (): Plugin => ({
 
 export default defineConfig({
   root: "src/web",
-  plugins: [react(), siteAddress(), listFiles()],
+  plugins: [react(), siteAddress(), copyPage(), listFiles()],
   build: {
     outDir: "../../dist",
     emptyOutDir: true,

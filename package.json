@@ -10,7 +10,7 @@
     "#*": "./src/*"
   },
   "scripts": {
-    "dev": "vite build && wrangler dev",
+    "dev": "wrangler dev",
     "build": "vite build",
     "verify": "node scripts/verify.ts",
     "fix": "oxfmt . && oxlint --type-aware --fix .",

@@ -4,6 +4,30 @@ import { CLOSE } from "#protocol/messages.ts";
 
 import { newPhone, setLiveTable } from "./phone.ts";
 
+describe("the addresses of the site", () => {
+  it("opens the game at each of its own", async () => {
+    const { address } = await newPhone();
+    const pages = await Promise.all(["/", "/solo", "/admin", "/?g=ABCDE"].map(path => fetch(address + path)));
+    expect(pages.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
+    const texts = await Promise.all(pages.map(page => page.text()));
+    expect(texts.every(text => text.includes('id="root"'))).toBe(true);
+  });
+
+  it("never lets a browser keep an answer for a part that is gone", async () => {
+    const { address } = await newPhone();
+    const gone = await fetch(`${address}/assets/index-from-last-week.js`);
+    expect(gone.status).toBe(404);
+    expect(gone.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("leads any other address home", async () => {
+    const { address } = await newPhone();
+    const lost = await fetch(`${address}/no/such/page`, { redirect: "manual" });
+    expect(lost.status).toBe(302);
+    expect(new URL(lost.headers.get("location") ?? "").pathname).toBe("/");
+  });
+});
+
 describe("the door of a room", () => {
   it("says so when there is no such room, or the page is old, or the phone is unknown", async () => {
     const phone = await newPhone();

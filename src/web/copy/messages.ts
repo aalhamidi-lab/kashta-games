@@ -30,8 +30,8 @@ const REQUEST_TEXT: Record<string, string> = {
   notOwner: "انتهى دخولك، ادخل مرة ثانية",
   wrongPin: "الرمز غلط",
   noPin: "ما انحط رمز للمدير في إعدادات الموقع (ADMIN_PIN)",
-  noOldSite: "ما انحط عنوان الموقع القديم في الإعدادات (OLD_SITE)",
-  oldSiteSilent: "الموقع القديم ما يرد",
+  noOldSite: "قاعدة الموقع القديم مو مربوطة",
+  oldSiteSilent: "ما قدرنا نقرأ الموقع القديم، جرّب بعد شوي",
 };
 
 export const requestText = (reason: string) => REQUEST_TEXT[reason] ?? "صار خطأ، جرّب مرة ثانية";

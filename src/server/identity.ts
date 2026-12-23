@@ -16,7 +16,7 @@ export const cookieOf = (request: Request, name: string) => {
   return found?.slice(name.length + 1) ?? null;
 };
 
-export interface CookieRules {
+interface CookieRules {
   path: string;
   maxAge: number;
   sameSite: "Lax" | "Strict";
@@ -29,7 +29,7 @@ export const setCookie = (request: Request, name: string, value: string, { path,
 
 const isToken = (token: string | null): token is string => token !== null && /^[\da-f]{48}$/.test(token);
 
-export interface Device {
+interface Device {
   id: string;
   cookie: string | null;
 }

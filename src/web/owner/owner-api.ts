@@ -15,4 +15,4 @@ export const removeItem = (deck: Deck, id: string) => overview(send("DELETE", "o
 export const saveSettings = (settings: Settings) => overview(send("PUT", "owner/settings", settings));
 export const addImage = (image: Blob) => overview(upload("owner/images", image));
 export const removeImage = (id: string) => overview(send("DELETE", `owner/images/${id}`));
-export const importOldSite = async (pin: string) => v.parse(ImportedSchema, await sendSlowly("owner/import", { pin }));
+export const importOldSite = async () => v.parse(ImportedSchema, await sendSlowly("POST", "owner/import"));

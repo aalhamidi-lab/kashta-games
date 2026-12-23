@@ -1,15 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "milh-next",
+  "name": "1",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": true,
   "build": { "command": "npm run build", "watch_dir": "src/web" },
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*"],
   },
   "durable_objects": {
@@ -18,7 +17,28 @@
       { "name": "SITE", "class_name": "Site" },
     ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Site"] }],
-  "vars": { "OLD_SITE": "https://1.allamma.workers.dev" },
+  "exports": {
+    "Room": { "type": "durable-object", "storage": "sqlite" },
+    "Site": { "type": "durable-object", "storage": "sqlite" },
+  },
+  // The old site's database. It is only read, when the owner asks to bring its content over (src/server/old-site.ts).
+  "d1_databases": [
+    {
+      "binding": "OLD_DATABASE",
+      "database_name": "allamma",
+      "database_id": "03eca86f-85ff-4110-a971-575319fd55fa",
+    },
+  ],
+  "triggers": { "crons": [] },
   "observability": { "enabled": true },
+  // Every branch but main gets a trial copy of its own at its own address, with rooms and content of its own.
+  // It is not given the old site's database, so nothing tried there can reach the live site.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        { "name": "ROOM", "class_name": "Room" },
+        { "name": "SITE", "class_name": "Site" },
+      ],
+    },
+  },
 }

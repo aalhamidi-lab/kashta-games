@@ -37,8 +37,7 @@ const asJson = (body: unknown): RequestInit =>
 
 export const send = (method: string, path: string, body?: unknown) => request(path, { method, ...asJson(body) });
 
-export const sendSlowly = (path: string, body: unknown) =>
-  request(path, { method: "POST", ...asJson(body) }, LONG_PATIENCE_MS);
+export const sendSlowly = (method: string, path: string) => request(path, { method }, LONG_PATIENCE_MS);
 
 export const upload = (path: string, file: Blob) =>
   request(path, { method: "POST", body: file, headers: { "content-type": file.type } }, LONG_PATIENCE_MS);

@@ -8,8 +8,7 @@ import type { Overview } from "#protocol/owner.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, randomHex } from "#server/identity.ts";
-import { hasOldSite } from "#server/old-site.ts";
-import { importOldSite, MAX_IMAGE_BYTES } from "#server/owner-import.ts";
+import { MAX_IMAGE_BYTES } from "#server/owner-import.ts";
 import { isOwner, isRightPin, noOwnerCookie, ownerCookie } from "#server/owner-session.ts";
 
 const MOST_ITEMS = 500;
@@ -42,7 +41,7 @@ const overview = async (env: Env) => {
   const site = siteOf(env);
   const [content, settings, stats] = await Promise.all([site.content(), site.settings(), site.stats()]);
   const bank = { ...withEdits(bundledBank, content.edits), images: content.images };
-  const page: Overview = { bank, settings, stats, canImport: hasOldSite(env) };
+  const page: Overview = { bank, settings, stats, canImport: env.OLD_DATABASE !== undefined };
   return reply(page);
 };
 
@@ -81,6 +80,11 @@ const removeImage = async (id: string, env: Env) => {
   return overview(env);
 };
 
+const importFromOldSite = async (env: Env) => {
+  const outcome = await siteOf(env).importOldSite();
+  return typeof outcome === "string" ? fail(outcome) : reply(outcome);
+};
+
 type Route = (request: Request, env: Env) => Promise<Response>;
 
 const ROUTES: Record<string, Route> = {
@@ -89,7 +93,7 @@ const ROUTES: Record<string, Route> = {
   "DELETE /items": removeItems,
   "PUT /settings": saveSettings,
   "POST /images": addImage,
-  "POST /import": importOldSite,
+  "POST /import": (_, env) => importFromOldSite(env),
 };
 
 export const ownerRoutes = async (request: Request, path: string, env: Env): Promise<Response> => {

@@ -6,7 +6,7 @@ import { requestText } from "#web/copy/messages.ts";
 import { fetchOverview, signIn, signOut } from "#web/owner/owner-api.ts";
 import { say } from "#web/ui/notices.ts";
 
-export type Door = "opening" | "locked" | "noPin" | "broken" | "open";
+type Door = "opening" | "locked" | "noPin" | "broken" | "open";
 
 const DOORS: Record<string, Door> = { notOwner: "locked", noPin: "noPin" };
 

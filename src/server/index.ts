@@ -77,8 +77,13 @@ const image = async (id: string, env: Env) => {
   return new Response(found.bytes, { headers });
 };
 
+// why: a page from before a release may ask for a part that is gone, and a browser would keep whatever came in its place.
+const nothingHere = ({ url }: Request) =>
+  new URL(url).pathname.startsWith("/assets/") ? fail("notFound") : Response.redirect(new URL("/", url).href);
+
 const route = async (request: Request, env: Env): Promise<Response> => {
   const { pathname } = new URL(request.url);
+  if (!pathname.startsWith("/api/")) return nothingHere(request);
   const [area = "", ...rest] = pathname.replace(/^\/api\//, "").split("/");
   const [first = "", second = ""] = rest;
   if (area === "owner") return ownerRoutes(request, rest.join("/"), env);

@@ -3,9 +3,16 @@ import { readFileSync } from "node:fs";
 import type { Browser, Page } from "@playwright/test";
 import * as v from "valibot";
 
-import { BankSchema } from "#content/schema.ts";
+import { BankSchema, type Bank } from "#content/schema.ts";
 
-export const bank = v.parse(BankSchema, JSON.parse(readFileSync("src/content/bank.json", "utf8")));
+const bundled = v.parse(BankSchema, JSON.parse(readFileSync("src/content/bank.json", "utf8")));
+
+const looksOf = ({ hint, word }: Bank["words"][number]) => `${hint} ${Array.from(word).length}`;
+
+// why: a phone is never told the word, so a test finds it by its hint and length, and only one word may fit them.
+const words = [...new Map(bundled.words.map(word => [looksOf(word), word])).values()];
+export const bank = { ...bundled, words };
+export const TWIN_WORDS = bundled.words.filter(word => !words.includes(word)).map(({ id }) => id);
 
 export const newPhone = async (browser: Browser, path = "/") => {
   const page = await (await browser.newContext()).newPage();
@@ -58,6 +65,6 @@ export const answersOn = async (page: Page) => {
   if (answer === undefined) throw new Error(`the bank has no question like «${asked}»`);
   const texts = await optionsOf(page).evaluateAll(all => all.map(option => option.textContent));
   // why: each option starts with its letter.
-  const right = texts.findIndex(text => plain(text).endsWith(plain(answer)));
+  const right = texts.findIndex(text => plain(text.slice(1)) === plain(answer));
   return { right: optionsOf(page).nth(right), wrong: optionsOf(page).nth(right === 0 ? 1 : 0) };
 };
