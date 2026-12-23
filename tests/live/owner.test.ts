@@ -71,7 +71,7 @@ describe("the owner's page", () => {
   it("brings the old site's content over once, however often it is asked", async () => {
     const owner = await signIn();
     const first = await owner.call("POST", "owner/import");
-    expect(await first.json()).toMatchObject({ items: 2, skipped: [], images: 1, imagesLeft: 2 });
+    expect(await first.json()).toMatchObject({ isFound: true, items: 2, skipped: [], images: 1, imagesLeft: 2 });
     const again = await owner.call("POST", "owner/import");
     expect(await again.json()).toMatchObject({ images: 0 });
     const { bank, settings } = await overview(owner);

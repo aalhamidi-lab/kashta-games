@@ -1,3 +1,4 @@
+import { chosenOrEvery } from "#content/categories.ts";
 import type { Settings, SettingsPatch } from "#game/index.ts";
 import { arabicNumber, counted, SECONDS } from "#web/copy/arabic.ts";
 
@@ -44,7 +45,7 @@ const toggled = (all: string[], chosen: string[], category: string) => {
   const on = all.filter(name => chosen.includes(name));
   const active = on.length > 0 ? on : all;
   const rest = active.includes(category) ? active.filter(name => name !== category) : [...active, category];
-  return rest.length > 0 ? rest : active;
+  return rest.length > 0 ? chosenOrEvery(all, rest) : active;
 };
 
 const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: Change) => {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { Imported } from "#protocol/owner.ts";
-import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { importReport } from "#web/owner/import-report.ts";
 import { fetchOverview, importOldSite } from "#web/owner/owner-api.ts";
 import type { Change } from "#web/owner/use-owner.ts";
 
@@ -13,20 +13,6 @@ const bringAll = async (before = 0): Promise<Imported> => {
   return isDone ? { ...batch, images } : bringAll(images);
 };
 
-const CHANGES: CountedNoun = { one: "تعديل واحد", two: "تعديلين", few: "تعديلات", many: "تعديل" };
-const PICTURES: CountedNoun = { one: "صورة وحدة", two: "صورتين", few: "صور", many: "صورة" };
-
-const inWords = ({ items, skipped, images, imagesLeft }: Imported) => {
-  const moved = [items > 0 && counted(items, CHANGES), images > 0 && counted(images, PICTURES)].filter(Boolean);
-  return [
-    moved.length === 0 ? "ما لقينا شي جديد ننقله." : `انتقل ${moved.join(" و")}.`,
-    skipped.length > 0 && `وما انتقل اللي ناقص فيه شي، ضفه بنفسك: ${skipped.join("، ")}.`,
-    imagesLeft > 0 && `وباقي ${counted(imagesLeft, PICTURES)} ما انتقلت، جرّب مرة ثانية.`,
-  ]
-    .filter(Boolean)
-    .join(" ");
-};
-
 export const useImport = (change: Change) => {
   const [isMoving, setIsMoving] = useState(false);
   const [report, setReport] = useState("");
@@ -35,7 +21,7 @@ export const useImport = (change: Change) => {
     setIsMoving(true);
     setReport("");
     await change(async () => {
-      setReport(inWords(await bringAll()));
+      setReport(importReport(await bringAll()));
       return fetchOverview();
     }, "");
     setIsMoving(false);

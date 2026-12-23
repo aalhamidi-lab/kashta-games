@@ -18,6 +18,8 @@ export const OverviewSchema = v.object({
 export type Overview = v.InferOutput<typeof OverviewSchema>;
 
 export const ImportedSchema = v.object({
+  // what: whether the owner ever saved anything in the old site. If so, the settings came along with the rest.
+  isFound: v.boolean(),
   items: v.number(),
   skipped: v.array(v.string()),
   images: v.number(),

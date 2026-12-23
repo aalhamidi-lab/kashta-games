@@ -1,5 +1,6 @@
 import * as v from "valibot";
 
+import { chosenOrEvery, quizCategories } from "#content/categories.ts";
 import { DECKS, EditSchema, type Deck, type Edit } from "#content/edits.ts";
 import type { Bank } from "#content/schema.ts";
 import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts";
@@ -9,6 +10,7 @@ const COMPLETE_VERSION = 10;
 const list = v.optional(v.array(v.unknown()), []);
 const texts = v.optional(v.array(v.string()), []);
 const text = v.fallback(v.string(), "");
+const names = v.fallback(v.array(v.string()), []);
 
 const OldContentSchema = v.object({
   qbank: v.fallback(v.number(), 0),
@@ -105,7 +107,7 @@ const readDeck = (deck: Deck, raws: unknown[], bank: Bank) => {
   };
 };
 
-const readSettings = (raw: unknown): Settings => {
+const readSettings = (raw: unknown, bank: Bank): Settings => {
   const old = v.parse(v.record(v.string(), v.unknown()), raw);
   const level = Number(old.lvl);
   const sources: Record<string, Settings["topics"]> = { img: "images", txt: "texts" };
@@ -120,7 +122,7 @@ const readSettings = (raw: unknown): Settings => {
     quizCount: old.qcount ?? DEFAULT_SETTINGS.quizCount,
     fastCount: old.fcount ?? DEFAULT_SETTINGS.fastCount,
     level: level === 1 || level === 2 || level === 3 ? level : null,
-    categories: old.cats ?? [],
+    categories: chosenOrEvery(quizCategories(bank.questions), v.parse(names, old.cats)),
   });
   return parsed.success ? parsed.output : DEFAULT_SETTINGS;
 };
@@ -144,6 +146,6 @@ export const fromOldSite = (raw: unknown, bank: Bank): OldSite => {
     removed: Object.fromEntries(decks.map(({ deck, gone }) => [deck, isComplete ? gone : []])),
     skipped: decks.flatMap(({ skipped }) => skipped),
     images: old.images,
-    settings: readSettings(raw),
+    settings: readSettings(raw, bank),
   };
 };

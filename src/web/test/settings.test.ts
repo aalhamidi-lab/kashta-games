@@ -24,5 +24,6 @@ describe("the quiz categories", () => {
     expect(press(["تاريخ", "رياضة"], "تاريخ").patch).toEqual({ categories: ["رياضة"] });
     expect(press(["تاريخ"], "تاريخ").patch).toEqual({ categories: ["تاريخ"] });
     expect(press(["تاريخ"], "الكل").patch).toEqual({ categories: [] });
+    expect(press(["تاريخ", "رياضة"], "جغرافيا").patch, "all of them, and any added later").toEqual({ categories: [] });
   });
 });

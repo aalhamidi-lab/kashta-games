@@ -11,7 +11,7 @@ export const MAX_IMAGE_BYTES = 1_500_000;
 // why: one request on the free plan may read the old database only 50 times, and each picture is one of them.
 const IMAGES_AT_ONCE = 40;
 
-const NOTHING: Imported = { items: 0, skipped: [], images: 0, imagesLeft: 0 };
+const NOTHING: Imported = { isFound: false, items: 0, skipped: [], images: 0, imagesLeft: 0 };
 
 const importedId = (id: string) => `i-old-${id}`;
 
@@ -43,7 +43,8 @@ const bringOver = async (site: Site, database: D1Database): Promise<Imported> =>
   if (content === null) return NOTHING;
   const old = fromOldSite(content, bundledBank);
   keep(site, old);
-  return { items: old.edits.length, skipped: old.skipped, ...(await importImages(site, database, old.images)) };
+  const pictures = await importImages(site, database, old.images);
+  return { isFound: true, items: old.edits.length, skipped: old.skipped, ...pictures };
 };
 
 // what: brings over whatever the owner added, changed or removed in the old site, pictures included. It only reads there.

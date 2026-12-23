@@ -64,6 +64,12 @@ describe("bringing the owner's content from the old site", () => {
     });
   });
 
+  it("keeps the quiz open to categories added later when the owner had all of them on", () => {
+    const every = [...new Set(questions.map(({ category }) => category))];
+    expect(fromOldSite({ ...oldCopy(), cats: every }, bundledBank).settings.categories).toEqual([]);
+    expect(fromOldSite({ ...oldCopy(), cats: null }, bundledBank).settings.categories).toEqual([]);
+  });
+
   it("brings what the owner added and changed, and drops what they removed", () => {
     const old = oldCopy();
     const [first, second] = old.questions;

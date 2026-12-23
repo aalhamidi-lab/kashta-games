@@ -11,3 +11,7 @@ export const activeCategories = (questions: Question[], chosen: string[]) => {
   const active = all.filter(category => chosen.includes(category));
   return active.length > 0 ? active : all;
 };
+
+// why: an empty list means every category, so one that the owner adds later is played without choosing it.
+export const chosenOrEvery = (all: string[], chosen: string[]) =>
+  all.every(category => chosen.includes(category)) ? [] : chosen;
