@@ -25,7 +25,7 @@ export const HomePage = () => {
           <Art name="logo" label="ملح اللمّة" className={styles.logo} />
         </h1>
         <p className={styles.tagline}>{tagline}</p>
-        {online > 0 && <p className={styles.online}>{counted(online, PLAYING)}</p>}
+        <p className={styles.online}>{online > 0 && counted(online, PLAYING)}</p>
       </header>
       <section className={styles.start}>
         <StartButton />

@@ -6,6 +6,7 @@ import { StopButton } from "#web/host/stop-button.tsx";
 import { useSteps } from "#web/host/use-steps.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
+import { StepButton } from "#web/ui/step-button.tsx";
 
 import styles from "#web/host/dock.module.css";
 
@@ -31,9 +32,15 @@ export const Dock = () => {
             الفقرات
           </button>
         )}
-        <Button tone="sun" className={styles.main} disabled={main?.isOff} onClick={main?.run ?? pick}>
+        <StepButton
+          tone="sun"
+          className={styles.main}
+          disabled={main?.isOff}
+          meaning={main?.meaning ?? "pick"}
+          onPress={main?.run ?? pick}
+        >
           {main?.label ?? "اختر فقرة"}
-        </Button>
+        </StepButton>
         <button type="button" className={styles.side} onClick={() => setOpen("manage")}>
           <Icon name="settings" />
           الإدارة

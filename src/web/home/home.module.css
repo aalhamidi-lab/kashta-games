@@ -44,6 +44,11 @@
   content: "";
 }
 
+/* why: the count comes after the page, and the buttons must not move under a finger when it does. */
+.online:empty {
+  visibility: hidden;
+}
+
 .start {
   display: grid;
   gap: 14px;

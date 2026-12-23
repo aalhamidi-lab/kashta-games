@@ -13,32 +13,35 @@ export const PeoplePanel = () => {
   const { people, settings, lastAward } = useView();
   const seated = people.filter(({ isGone }) => !isGone);
   const lastName = people.find(({ id }) => id === lastAward?.person)?.name;
+  // why: the button is always there, so the list does not move when the first points are given.
+  const undoable =
+    lastAward === null || lastName === undefined ? null : `تراجع عن +${arabicNumber(lastAward.points)} لـ${lastName}`;
+  if (seated.length === 0) {
+    return (
+      <>
+        <AddGuest />
+        <p className={styles.empty}>ما فيه لاعبين لين الحين</p>
+      </>
+    );
+  }
   return (
     <>
       <AddGuest />
-      {lastAward !== null && lastName !== undefined && (
-        <Button tone="mist" size="small" onClick={() => void act({ type: "undo" })}>
-          <Icon name="undo" />
-          {`تراجع عن +${arabicNumber(lastAward.points)} لـ${lastName}`}
-        </Button>
-      )}
-      {seated.length === 0 ? (
-        <p className={styles.empty}>ما فيه لاعبين لين الحين</p>
-      ) : (
-        <ul
-          className={styles.list}
-          aria-label={`اللاعبين ${arabicNumber(seated.length)} من ${arabicNumber(settings.seats)}`}
-        >
-          {seated.map(person => (
-            <PersonRow key={person.id} person={person} />
-          ))}
-        </ul>
-      )}
-      {seated.length > 0 && (
-        <ConfirmButton size="small" question="أكيد؟ تنمسح النقاط" onConfirm={() => void act({ type: "clearPoints" })}>
-          صفّر النقاط
-        </ConfirmButton>
-      )}
+      <Button tone="mist" size="small" disabled={undoable === null} onClick={() => void act({ type: "undo" })}>
+        <Icon name="undo" />
+        {undoable ?? "تراجع عن آخر نقاط"}
+      </Button>
+      <ul
+        className={styles.list}
+        aria-label={`اللاعبين ${arabicNumber(seated.length)} من ${arabicNumber(settings.seats)}`}
+      >
+        {seated.map(person => (
+          <PersonRow key={person.id} person={person} />
+        ))}
+      </ul>
+      <ConfirmButton size="small" question="أكيد؟ تنمسح النقاط" onConfirm={() => void act({ type: "clearPoints" })}>
+        صفّر النقاط
+      </ConfirmButton>
     </>
   );
 };

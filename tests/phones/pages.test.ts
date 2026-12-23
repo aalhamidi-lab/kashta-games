@@ -46,6 +46,19 @@ for (const [width, height] of [
   });
 }
 
+test("the start button does not move when the count of players arrives late", async ({ page }) => {
+  await page.route("**/api/visit", async route => {
+    await page.waitForTimeout(700);
+    await route.fulfill({ json: { ...((await (await route.fetch()).json()) as object), online: 7 } });
+  });
+  await page.goto("/");
+  const start = page.getByRole("button", { name: "ابدأ لعبة جديدة" });
+  await page.evaluate(() => document.fonts.ready);
+  const before = await start.boundingBox();
+  await expect(page.getByText("٧ يلعبون الحين")).toBeVisible();
+  expect(await start.boundingBox()).toEqual(before);
+});
+
 test("the way in explains what went wrong", async ({ page }) => {
   await page.goto("/?g=ABCDE");
   await expect(page.getByText("وين راحت؟")).toBeVisible();
