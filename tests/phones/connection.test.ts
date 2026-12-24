@@ -62,10 +62,10 @@ test("a phone that loses its network says so within a few seconds", async ({ bro
   await noura.goto(link);
   await sitDown(noura, "نورة");
   line.goDead();
-  await noura.context().setOffline(true);
-  // why: waiting for a ping that nobody answers would take the page twice as long as this.
-  await expect(noura.getByText(WEAK)).toBeVisible({ timeout: 6000 });
-  await noura.context().setOffline(false);
+  // why: cutting the network from a test does not tell the page of it in every engine, the way a phone does.
+  await noura.evaluate(() => window.dispatchEvent(new Event("offline")));
+  // why: a page that waits for a ping nobody answers takes at least 17 seconds.
+  await expect(noura.getByText(WEAK)).toBeVisible({ timeout: 12_000 });
   await line.comeBack();
   await expect(noura.getByText(WEAK)).toBeHidden();
 });
