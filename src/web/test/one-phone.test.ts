@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { balloonsOn, skyOver } from "#game/test/sky.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
+import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
+import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { stepsFor } from "#web/host/steps.ts";
-import { turnCall, turnsToCome } from "#web/stage/balloons/one-phone.ts";
+import { turnCall } from "#web/stage/balloons/turn-call.ts";
+import { turnsToCome } from "#web/table/one-phone.ts";
 
 const HOST = "host-phone";
 
@@ -63,6 +66,28 @@ describe("balloons with one phone", () => {
     const seats = { phones: ["نورة"], guests: ["جدي"] };
     expect(callsOn(tableOf(seats), "نورة")).toEqual(new Set(["دورك!", "الدور على جدي"]));
     expect(callsOn(tableOf(seats), HOST)).toEqual(new Set(["الدور على نورة", `الدور على جدي${PASS_IT}`]));
+  });
+
+  it("are explained as a phone that goes around, on the television too, for as long as there is only one", () => {
+    const alone = tableOf({ host: "سعد", guests: ["جدي"] });
+    expect(guideFor("balloons", alone.view(HOST), false)).toBe(SOLO_GUIDE.balloons);
+    expect(roomGuideFor("balloons", alone.view("television"))).toBe(SOLO_GUIDE.balloons);
+    alone.join("نورة");
+    expect(guideFor("balloons", alone.view(HOST), false)).toBe(HOST_GUIDE.balloons);
+    expect(guideFor("balloons", alone.view("نورة"), false)).toBe(PLAYER_GUIDE.balloons);
+    expect(roomGuideFor("balloons", alone.view("television"))).toBe(PLAYER_GUIDE.balloons);
+  });
+
+  it("let the host put a turn off while the phone is on its way, and not once the balloons fly", () => {
+    const table = tableOf({ host: "سعد", guests: ["جدي"] });
+    openRound(table, "balloons");
+    const labels = (isOpen: boolean) => stepsFor(table.view(HOST), isOpen).others?.map(({ label }) => label);
+    expect(labels(false)).toEqual(["غيّر اللاعب"]);
+    expect(labels(true)).toEqual([]);
+    skyOver(table);
+    table.host({ type: "next", ask: askOn(table).id });
+    // why: whoever plays last has nobody to change places with.
+    expect(labels(false)).toEqual([]);
   });
 
   it("are not called flying before the first one rises", () => {

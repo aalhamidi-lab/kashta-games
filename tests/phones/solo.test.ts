@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addPeople, answersOn, choose, optionsOf, press } from "./game.ts";
-import { brokenWords } from "./measure.ts";
+import { addPeople, answersOn, choose, optionsOf, press, stopRound } from "./game.ts";
+import { brokenWords, roomAbove } from "./measure.ts";
 import { openOwnLine } from "./own-line.ts";
 
 // why: a question may have the same name among its options, so a test looks for it in the card alone.
@@ -32,11 +32,8 @@ test("eight names to press show at once, below the right answer, on a small phon
   await press(page, "اكشف الجواب");
   const card = cardOn(page);
   await Promise.all(names.map(async name => expect(card.getByRole("button", { name })).toBeInViewport({ ratio: 1 })));
-  await expect(async () => {
-    const [answer, cover] = await Promise.all([right.boundingBox(), card.boundingBox()]);
-    expect(answer?.y).toBeGreaterThanOrEqual(0);
-    expect((answer?.y ?? 0) + (answer?.height ?? 0)).toBeLessThanOrEqual(cover?.y ?? 0);
-  }).toPass({ timeout: 5000 });
+  await expect(right).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => roomAbove(card, right)).toBeGreaterThanOrEqual(0);
 });
 
 test("a name in the results is never broken inside a word, however narrow the phone", async ({ page }) => {
@@ -49,10 +46,7 @@ test("a name in the results is never broken inside a word, however narrow the ph
   await press(page, "اكشف الجواب");
   await cardOn(page).getByRole("button", { name: "عبدالرحمن", exact: true }).click();
   await cardOn(page).getByRole("button", { name: "سلطان" }).click();
-  await press(page, "أوقف");
-  // why: a second press this soon after the first would count as the same finger landing twice.
-  await page.waitForTimeout(600);
-  await press(page, "أكيد؟");
+  await stopRound(page);
   await expect(page.getByRole("heading", { name: "النتائج" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "سلطان" })).toContainText("+١٠");
   expect(await brokenWords(page.getByRole("main"))).toEqual([]);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openGame, press } from "./game.ts";
+import { openGame, press, pressAndConfirm } from "./game.ts";
 import { OWNER_PIN } from "./start.ts";
 
 const signIn = async (page: Page) => {
@@ -63,9 +63,7 @@ test("an open menu follows the owner's page: a removed segment comes back to it,
   await expect(removed).toHaveCount(0);
   await expectOnMenu(1);
 
-  await inGame.getByRole("button", { name: "احذفها" }).click();
-  await page.waitForTimeout(500);
-  await inGame.getByRole("button", { name: "أكيد؟" }).click();
+  await pressAndConfirm(inGame.getByRole("button", { name: "احذفها" }));
   await expect(removed).toBeVisible();
   await expectOnMenu(0);
 });

@@ -25,8 +25,14 @@
   }
 }
 
-.short {
+.many {
   grid-template-columns: 1fr 1fr;
+}
+
+/* why: on a phone half of the width is for the words of an option and little else, or they would need a line each. */
+.many button {
+  gap: 8px;
+  padding-inline: 7px;
 }
 
 @media (max-height: 740px) {
@@ -52,7 +58,17 @@
 
 /* why: held sideways there is room for only two rows of options above the host's bar. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .short {
+  .options {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .many {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .question {
+    font-size: 19px;
+    line-height: 1.35;
   }
 }

@@ -1,5 +1,5 @@
 import type { BalloonsView } from "#game/index.ts";
-import { turnCall } from "#web/stage/balloons/one-phone.ts";
+import { turnCall } from "#web/stage/balloons/turn-call.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Face } from "#web/ui/face.tsx";
 

@@ -1,3 +1,8 @@
+/* what: these stand one under the other, unless the phone is held sideways. */
+.word {
+  display: contents;
+}
+
 .label {
   color: var(--ink-soft);
   font-size: 16px;
@@ -85,5 +90,32 @@
 @keyframes flip {
   from {
     transform: rotateY(90deg) scale(1.2);
+  }
+}
+
+/* why: held sideways the place to write in would be under the host's bar, so everything stands in two columns. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .word {
+    display: grid;
+    align-items: center;
+    gap: 8px 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hint {
+    font-size: 21px;
+    line-height: 1.35;
+  }
+
+  .input {
+    min-height: 50px;
+    border-width: 3px;
+    font-size: 19px;
+  }
+
+  .form button {
+    min-height: 50px;
+    padding-block: 6px 4px;
+    font-size: 19px;
   }
 }

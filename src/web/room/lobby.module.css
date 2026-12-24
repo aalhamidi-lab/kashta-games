@@ -48,3 +48,28 @@
     height: 96px;
   }
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .lobby {
+    align-items: center;
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .hero {
+    align-self: start;
+  }
+
+  .mascot {
+    width: 74px;
+    height: 77px;
+  }
+
+  .title {
+    --display-size: 32px;
+  }
+
+  .note {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+}

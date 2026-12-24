@@ -162,7 +162,7 @@ const askBase = (game: Game, ask: Ask, context: Context): AskViewBase => ({
   isClosing: ask.closedAt !== null && !ask.isRevealed,
   isRevealed: ask.isRevealed,
   nextAt: ask.nextAt,
-  awards: ask.awards,
+  awards: [...ask.awards, ...game.ledger.filter(byHand => byHand.ask === ask.id)],
   done: game.people.filter(({ id }) => isDone(ask, id)).map(({ id }) => id),
   waiting: playersOf(game, ask, context)
     .filter(({ id }) => !isDone(ask, id))
@@ -221,7 +221,8 @@ const balloonsView = (ask: BalloonsAsk, popper: string | null, base: AskViewBase
   flight: ask.flight,
   balloons: ask.balloons.map(({ word, lane, after }) => ({ word, lane, after })),
   canPop: popper !== null,
-  mine: popsOf(ask, popper),
+  // why: when one phone goes around, everyone reads how that one player did as soon as the sky is empty.
+  mine: popsOf(ask, popper ?? (ask.isRevealed ? ask.player : null)),
   points: popper === null ? 0 : popPoints(ask, popper),
   rightCount: rightBalloons(ask).length,
   scores: popper === null ? scoresOf(ask) : null,

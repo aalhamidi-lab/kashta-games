@@ -41,3 +41,27 @@
     height: 116px;
   }
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .results {
+    align-items: start;
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .hero:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .mascot {
+    width: 84px;
+    height: 87px;
+  }
+
+  .title {
+    --display-size: 32px;
+  }
+
+  .detail {
+    font-size: 17px;
+  }
+}

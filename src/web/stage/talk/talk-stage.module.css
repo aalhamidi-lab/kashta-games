@@ -1,4 +1,13 @@
+/* what: these stand one under the other, unless the phone is held sideways. */
+.person,
+.rating,
+.about {
+  display: contents;
+}
+
 .speaker {
+  --face-size: 104px;
+
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -13,6 +22,7 @@
 /* why: there are only a few seconds to rate, so all ten numbers have to show at once, even on a small phone. */
 .beside {
   --display-size: 32px;
+  --face-size: 72px;
 
   align-items: center;
   justify-content: center;
@@ -59,11 +69,14 @@
 }
 
 .score {
+  --badge-size: 190px;
+
   position: relative;
   display: grid;
-  width: 190px;
-  height: 190px;
+  width: var(--badge-size);
+  height: var(--badge-size);
   align-self: center;
+  justify-self: center;
   place-items: center;
   animation: stamp 560ms var(--bounce);
 }
@@ -80,7 +93,7 @@
 .score span {
   position: relative;
   color: #fff;
-  font-size: 62px;
+  font-size: calc(var(--badge-size) * 0.3263);
   font-weight: 800;
   line-height: 1;
 }
@@ -89,5 +102,66 @@
   from {
     transform: scale(2.2) rotate(-35deg);
     opacity: 0;
+  }
+}
+
+/* why: a phone held sideways has little height, so whoever talks stands beside the topic and beside the numbers. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .turn {
+    display: grid;
+    align-content: center;
+    align-items: center;
+    gap: 8px 18px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .person,
+  .rating {
+    display: grid;
+    gap: 8px;
+  }
+
+  .about,
+  .rating {
+    display: grid;
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .judged .about {
+    --photo-height: 80px;
+
+    grid-area: 2 / 1;
+  }
+
+  .about {
+    --photo-height: calc(100dvh - 150px);
+  }
+
+  .speaker {
+    --display-size: 27px;
+    --face-size: 64px;
+
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    grid-template-columns: auto minmax(0, auto);
+    text-align: start;
+  }
+
+  .who {
+    gap: 0;
+  }
+
+  .turnOf {
+    font-size: 16px;
+  }
+
+  .topic {
+    font-size: 21px;
+    line-height: 1.45;
+  }
+
+  .score {
+    --badge-size: 112px;
   }
 }

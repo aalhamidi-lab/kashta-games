@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { isScored, type GameView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
+import { pointsOf } from "#web/stage/awards.ts";
 import { useAct, useTable, useView } from "#web/table/use-table.ts";
 
 interface Given {
@@ -24,16 +25,17 @@ export const useHandAwards = () => {
   // why: with one phone nobody knows the answer before it shows, not even whoever holds it.
   const isOffered = view.isHost && ask !== null && (ask.isRevealed || !isSolo);
   const named = given.ask === ask?.id ? given.people : [];
+  const isGiven = (person: string) => named.includes(person) || (ask !== null && pointsOf(ask, person) > 0);
   const guests = view.people
     .filter(({ hasPhone, isGone }) => !hasPhone && !isGone)
-    .map(({ id, name, face }) => ({ id, name, face, isGiven: named.includes(id) }));
+    .map(({ id, name, face }) => ({ id, name, face, isGiven: isGiven(id) }));
 
   const give = (person: string) => {
     playCue("right");
     setGiven({ ask: ask?.id ?? "", people: [...named, person] });
-    void act({ type: "award", person });
+    void act({ type: "award", person, ask: ask?.id });
   };
-  const canTakeBack = named.length > 0 && view.lastAward?.person === named.at(-1);
+  const canTakeBack = ask !== null && view.lastAward?.ask === ask.id;
   const takeBack = () => {
     setGiven({ ask: ask?.id ?? "", people: named.slice(0, -1) });
     void act({ type: "undo" });

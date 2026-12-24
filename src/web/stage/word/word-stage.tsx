@@ -19,7 +19,7 @@ export const WordStage = ({ ask }: { ask: WordView }) => {
   const { hint, cells, worth, triesLeft, isRevealed, isClosing, isMineRight } = ask;
   const canGuess = me !== null && !isRevealed && !isClosing && !isMineRight && triesLeft > 0;
   return (
-    <>
+    <div className={styles.word}>
       <div className={stage.card}>
         <p className={styles.label}>التلميح</p>
         <h2 className={styles.hint}>{hint}</h2>
@@ -33,6 +33,6 @@ export const WordStage = ({ ask }: { ask: WordView }) => {
       )}
       {canGuess && <GuessForm ask={ask} />}
       <p className={stage.status}>{me === null ? "" : statusOf(ask)}</p>
-    </>
+    </div>
   );
 };

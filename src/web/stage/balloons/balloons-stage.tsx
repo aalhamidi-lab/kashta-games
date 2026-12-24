@@ -1,7 +1,6 @@
 import type { BalloonsView, RoundView } from "#game/index.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { AllPopped } from "#web/stage/balloons/all-popped.tsx";
-import { isPassedAround } from "#web/stage/balloons/one-phone.ts";
 import { RightWords } from "#web/stage/balloons/right-words.tsx";
 import { SkyTopic } from "#web/stage/balloons/sky-topic.tsx";
 import { skyWords } from "#web/stage/balloons/sky-words.ts";
@@ -9,6 +8,7 @@ import { Sky } from "#web/stage/balloons/sky.tsx";
 import { usePops } from "#web/stage/balloons/use-pops.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { VerdictCard } from "#web/stage/verdict-card.tsx";
+import { isPassedAround } from "#web/table/one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
 

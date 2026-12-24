@@ -168,3 +168,15 @@
     font-size: 18px;
   }
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .option {
+    min-height: 44px;
+    font-size: 16.5px;
+  }
+
+  .letter {
+    width: 32px;
+    height: 32px;
+  }
+}

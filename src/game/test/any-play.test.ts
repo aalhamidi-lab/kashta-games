@@ -31,7 +31,8 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "reveal", ask },
     { type: "next", ask },
     { type: "stopRound", round: turn },
-    { type: "award", person },
+    { type: "award", person, ask },
+    { type: "passTurn", ask },
     { type: "undo" },
     { type: "unseat", person },
     { type: "seat", name: `ضيف ${random(6)}` },
@@ -120,7 +121,14 @@ const checkTable = (table: Table) => {
 
   const wake = nextWake(table.game);
   if (wake !== null) expect(wake).toBeGreaterThan(table.now);
-  if (stage?.kind === "round") expect(stage.no).toBeLessThanOrEqual(stage.total);
+  if (stage?.kind === "round") {
+    expect(stage.no).toBeGreaterThan(0);
+    expect(stage.no).toBeLessThanOrEqual(stage.total);
+  }
+  // why: balloons that fly for someone who has left keep everyone else waiting.
+  if (stage?.kind === "round" && !stage.isOver && stage.ask.kind === "balloons" && !stage.ask.isRevealed) {
+    expect([null, ...here.map(({ id }) => id)]).toContain(stage.ask.player);
+  }
   expect(() => table.view("أ")).not.toThrow();
 };
 

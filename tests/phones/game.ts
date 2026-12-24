@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 import * as v from "valibot";
 
 import { BankSchema, type Bank } from "#content/schema.ts";
@@ -52,6 +52,16 @@ export const addPeople = async (page: Page, names: string[]) => {
 
 const dock = (page: Page) => page.getByRole("navigation");
 export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
+
+// why: «أكيد؟» stays for a few seconds only, and a slow machine may take longer than that between two presses.
+export const pressAndConfirm = async (button: Locator) =>
+  button.evaluate(async (element: HTMLElement) => {
+    element.click();
+    await new Promise(done => setTimeout(done, 600));
+    element.click();
+  });
+
+export const stopRound = async (page: Page) => pressAndConfirm(dock(page).getByRole("button", { name: "أوقف" }));
 
 export const choose = async (page: Page, segment: string) => {
   await press(page, "الفقرات");

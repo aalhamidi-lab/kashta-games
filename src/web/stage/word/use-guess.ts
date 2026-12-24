@@ -1,15 +1,19 @@
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 
 import type { WordView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useAct, useTable } from "#web/table/use-table.ts";
 import { hush, say } from "#web/ui/notices.ts";
 
+const TRY_AGAIN = "مو هي، جرّب مرة ثانية";
+
 export const useGuess = ({ id }: WordView) => {
   const { now, getState } = useTable();
   const act = useAct();
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
+  // why: this goes away with the last try or with the answer, and "try again" must not stay above either.
+  useEffect(() => () => hush(TRY_AGAIN), []);
 
   const send = async () => {
     setIsSending(true);
@@ -23,9 +27,7 @@ export const useGuess = ({ id }: WordView) => {
     const isWrong = ask?.kind === "word" && ask.id === id && !ask.isMineRight;
     if (!isWrong) return;
     playCue("wrong");
-    // why: after the last try the screen itself says so, and "try again" from the one before must not stay above it.
-    if (ask.triesLeft > 0) say("مو هي، جرّب مرة ثانية");
-    else hush();
+    if (ask.triesLeft > 0) say(TRY_AGAIN);
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

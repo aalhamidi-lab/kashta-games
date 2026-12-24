@@ -18,9 +18,11 @@ export const brokenWords = async (part: Locator) =>
     return broken;
   });
 
-// what: how far something ends above the host's bar, and below zero when the bar lies over it.
-export const roomAboveBar = async (page: Page, part: Locator) => {
-  const [shown, bar] = await Promise.all([part.boundingBox(), page.getByRole("navigation").boundingBox()]);
-  if (shown === null || bar === null) throw new Error("nothing to measure");
-  return bar.y - shown.y - shown.height;
+// what: how far something ends above what rises over the page, and below zero when that lies over it.
+export const roomAbove = async (cover: Locator, part: Locator) => {
+  const [shown, over] = await Promise.all([part.boundingBox(), cover.boundingBox()]);
+  if (shown === null || over === null) throw new Error("nothing to measure");
+  return over.y - shown.y - shown.height;
 };
+
+export const roomAboveBar = async (page: Page, part: Locator) => roomAbove(page.getByRole("navigation"), part);

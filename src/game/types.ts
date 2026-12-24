@@ -26,6 +26,8 @@ export interface Person {
 export interface Award {
   person: string;
   points: number;
+  // why: whoever has no phone answers out loud and is paid by the host, and they too got this question right.
+  ask?: string | undefined;
 }
 
 export type Topic =

@@ -12,7 +12,7 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
-import { turnsToCome } from "#web/stage/balloons/one-phone.ts";
+import { turnsToCome } from "#web/table/one-phone.ts";
 
 export interface Step {
   label: string;
@@ -83,13 +83,20 @@ const revealLabel = (segment: RoundKind, isOpen: boolean) => {
   return isOpen ? "البالونات طايرة…" : "استعدوا…";
 };
 
-const roundSteps = ({ id, segment, ask }: RoundView, isOpen: boolean): Steps => {
+const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
+  !isOpen && ask.kind === "balloons" && ask.player !== null && queue.length > 0;
+
+const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
+  const { id, segment, ask } = round;
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
   if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
   // why: the balloons come up from behind this button, and a finger that misses one must not end them for everybody.
   const isOff = !isOpen || segment === "balloons";
   const label = revealLabel(segment, isOpen);
-  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, stop };
+  const others: Step[] = isTurnOnItsWay(round, isOpen)
+    ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
+    : [];
+  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, others, stop };
 };
 
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.

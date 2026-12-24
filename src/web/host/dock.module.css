@@ -43,19 +43,6 @@
   font-size: clamp(17px, 5.6vw, 21px);
 }
 
-/* why: a phone held sideways has little height, and what is played needs most of it. */
-@media (max-height: 480px) and (orientation: landscape) {
-  .dock {
-    padding-top: 8px;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-  }
-
-  .side,
-  .main {
-    min-height: 46px;
-  }
-}
-
 .asking {
   background: var(--chili);
 }
@@ -71,4 +58,32 @@
   --face: rgb(255 255 255 / 16%);
   --edge: rgb(0 0 0 / 45%);
   --text: #fff;
+}
+
+/* why: a phone held sideways has little height, and what is played needs most of it, so all the buttons share one row. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .dock {
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: auto 1fr;
+    padding-top: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .row {
+    display: contents;
+  }
+
+  .side,
+  .main {
+    min-height: 46px;
+  }
+
+  .others {
+    order: 1;
+  }
+
+  .main ~ .side {
+    order: 2;
+  }
 }

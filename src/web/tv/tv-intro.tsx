@@ -1,5 +1,7 @@
 import type { Segment } from "#game/index.ts";
-import { PLAYER_GUIDE, SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
+import { roomGuideFor } from "#web/copy/guide.ts";
+import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { Art } from "#web/ui/art.tsx";
 
@@ -11,7 +13,7 @@ export const TvIntro = ({ segment }: { segment: Segment }) => (
       <Art name={`segment-${segment}`} className={styles.art} />
       <p className={styles.sort}>{segmentSort(segment)}</p>
       <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
-      <p className={styles.guide}>{PLAYER_GUIDE[segment]}</p>
+      <p className={styles.guide}>{roomGuideFor(segment, useView())}</p>
     </section>
   </Fit>
 );

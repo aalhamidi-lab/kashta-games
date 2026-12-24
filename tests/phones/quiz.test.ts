@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { answersOn, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { roomAboveBar } from "./measure.ts";
 
 const MARK = "isTheSameButton";
 
@@ -59,11 +60,8 @@ test("every option shows above the host's bar on a small phone", async ({ browse
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(host).last()).toBeEnabled();
-  const bar = await host.getByRole("navigation").boundingBox();
-  const last = await optionsOf(host).last().boundingBox();
-  if (bar === null || last === null) throw new Error("the question did not show");
   expect(await host.evaluate(() => scrollY)).toBe(0);
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+  expect(await roomAboveBar(host, optionsOf(host).last())).toBeGreaterThanOrEqual(0);
 });
 
 test("stopping a round asks first, even when the finger lands twice", async ({ browser }) => {
@@ -71,15 +69,18 @@ test("stopping a round asks first, even when the finger lands twice", async ({ b
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(host).first()).toBeEnabled();
-  // why: the page taps itself, because a slow machine brings two taps from outside further apart than a finger does.
-  await host.getByRole("button", { name: "أوقف" }).evaluate(async (button: HTMLElement) => {
+  // why: the page taps itself, because a slow machine brings a tap from outside after the question has gone away.
+  const left = await host.getByRole("button", { name: "أوقف" }).evaluate(async (button: HTMLElement) => {
+    const wait = async (ms: number) => new Promise(done => setTimeout(done, ms));
     button.click();
-    await new Promise(done => setTimeout(done, 120));
+    await wait(120);
     button.click();
+    await wait(600);
+    const options = document.querySelectorAll('[aria-label="الخيارات"] button').length;
+    button.click();
+    return options;
   });
-  await host.waitForTimeout(600);
-  await expect(optionsOf(host).first()).toBeVisible();
-  await press(host, "أكيد؟");
+  expect(left, "two quick taps are one").toBeGreaterThan(0);
   await expect(optionsOf(host)).toHaveCount(0);
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { FACES } from "#game/index.ts";
-import { setTable } from "#game/test/table.ts";
+import { FACES, SETTLE_MS } from "#game/index.ts";
+import { choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const names = (count: number) => Array.from({ length: count }, (_, place) => `لاعب ${place + 1}`);
 
@@ -89,6 +89,50 @@ describe("points by hand", () => {
     expect(table.game.stage).toMatchObject({ gains: { [person]: 10 } });
     table.host({ type: "undo" });
     expect(table.game.stage).toMatchObject({ gains: { [person]: 0 } });
+  });
+});
+
+describe("points for an answer given out loud", () => {
+  const winnersSeenBy = (table: Table, device: string) => {
+    const { stage } = table.view(device);
+    return stage?.kind === "round" ? stage.ask.awards.map(({ person, points }) => [person, points]) : [];
+  };
+
+  it("put a guest among those who got it right, until they are taken back", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    table.host({ type: "seat", name: "جدي" });
+    openRound(table, "quiz");
+    const { id, right } = choiceOn(table);
+    const [first, , grandpa] = table.game.people.map(person => person.id);
+    table.act("أ", { type: "answer", ask: id, option: right, at: table.now });
+    table.host({ type: "reveal", ask: id });
+    table.wait(SETTLE_MS);
+    table.host({ type: "award", person: grandpa ?? "", ask: id });
+    const both = [
+      [first, 10],
+      [grandpa, 10],
+    ];
+    expect(winnersSeenBy(table, "ب")).toEqual(both);
+    expect(winnersSeenBy(table, "screen")).toEqual(both);
+    table.host({ type: "undo" });
+    expect(winnersSeenBy(table, "ب")).toEqual([[first, 10]]);
+  });
+
+  it("are for that question alone, and points from the sheet are for none", () => {
+    const table = setTable();
+    table.host({ type: "seat", name: "جدي" });
+    const person = table.game.people[0]?.id ?? "";
+    openRound(table, "quiz");
+    const { id } = choiceOn(table);
+    table.host({ type: "reveal", ask: id });
+    table.wait(SETTLE_MS);
+    table.host({ type: "award", person });
+    expect(winnersSeenBy(table, "screen")).toEqual([]);
+    table.host({ type: "award", person, ask: id });
+    table.host({ type: "next", ask: id });
+    expect(winnersSeenBy(table, "screen")).toEqual([]);
+    expect(table.points()).toEqual([20]);
   });
 });
 

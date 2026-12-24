@@ -78,6 +78,10 @@
   .hosting {
     --dock: 62px;
   }
+
+  .stage {
+    padding-top: 2px;
+  }
 }
 
 @media (min-width: 1100px) {

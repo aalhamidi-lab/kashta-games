@@ -49,7 +49,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
 
 export const SEGMENT_TEASER: Record<Segment, string> = {
   talk: "موضوع يطلع لك، وتسولف عنه والربع يقيّمون",
-  quiz: "سؤال للكل على جوالاتهم، والصح بعشر نقاط",
+  quiz: "سؤال للكل، والصح بعشر نقاط",
   fast: "أول واحد يجاوب صح ياخذ النقاط",
   balloons: "بالونات عليها كلمات، فقّع اللي تناسب الموضوع بس",
   word: "تلميح وحروف تنكشف وحدة وحدة",

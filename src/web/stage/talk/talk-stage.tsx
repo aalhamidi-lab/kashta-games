@@ -8,6 +8,7 @@ import { TopicCard } from "#web/stage/talk/topic-card.tsx";
 import { lapText, turnClock } from "#web/stage/talk/turn-parts.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
 import { SaltTimer } from "#web/ui/salt-timer.tsx";
 
 import stage from "#web/stage/stage.module.css";
@@ -18,22 +19,30 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
   const { deck, phase, average, topic } = turn;
   const clock = turnClock(turn, settings);
   return (
-    <section className={stage.round}>
+    <section className={cx(stage.round, styles.turn, phase === "rating" && styles.judged)}>
       <header className={stage.head}>
         <Art name={`segment-${deck}`} className={stage.art} />
         <h1 className={stage.name}>{SEGMENT_NAME[deck]}</h1>
         {phase === "done" && <p className={stage.count}>{lapText(turn)}</p>}
       </header>
-      <Speaker turn={turn} />
-      {clock !== null && <SaltTimer {...clock} />}
-      {phase === "done" && average !== null && (
-        <p className={styles.score}>
-          <Art name="badge" />
-          <span>{arabicNumber(average)}</span>
-        </p>
+      <div className={styles.person}>
+        <Speaker turn={turn} />
+        {clock !== null && <SaltTimer {...clock} />}
+        {phase === "done" && average !== null && (
+          <p className={styles.score}>
+            <Art name="badge" />
+            <span>{arabicNumber(average)}</span>
+          </p>
+        )}
+      </div>
+      {phase === "rating" && (
+        <div className={styles.rating}>
+          <RatingPart turn={turn} />
+        </div>
       )}
-      {phase === "rating" && <RatingPart turn={turn} />}
-      <TopicCard topic={topic} />
+      <div className={styles.about}>
+        <TopicCard topic={topic} />
+      </div>
       {phase !== "rating" && <SpeakerControls turn={turn} />}
     </section>
   );

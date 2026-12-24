@@ -53,3 +53,37 @@
   font-weight: 700;
   text-align: center;
 }
+
+/* why: held sideways the place for the name would be below the edge, so it stands beside the welcome. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .join {
+    flex: 1;
+    align-content: center;
+    align-items: center;
+    padding-top: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mascot {
+    width: 104px;
+    height: 109px;
+  }
+
+  .title {
+    --display-size: 34px;
+  }
+
+  .note {
+    font-size: 17px;
+  }
+
+  .form {
+    gap: 10px;
+  }
+
+  .input {
+    min-height: 58px;
+    border-width: 4px;
+    font-size: 21px;
+  }
+}

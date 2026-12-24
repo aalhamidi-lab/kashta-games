@@ -26,3 +26,17 @@
 .pending {
   opacity: 0.4;
 }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .grid {
+    gap: 9px;
+  }
+
+  .value {
+    min-height: 46px;
+  }
+
+  .note {
+    font-size: 16px;
+  }
+}

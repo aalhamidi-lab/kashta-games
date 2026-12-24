@@ -9,9 +9,8 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/stage/choice/choice-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
-// why: in a race all six options must be on the screen at once, and short ones fit in pairs.
+// why: in a race all six options must be on the screen at once, and they only are when they stand in pairs.
 const ONE_COLUMN = 4;
-const SHORT = 14;
 
 interface ChoiceStageProps {
   ask: ChoiceView;
@@ -23,7 +22,6 @@ export const ChoiceStage = ({ ask, segment }: ChoiceStageProps) => {
   const { picked, pick } = usePick(ask);
   const { category, text, options, isRevealed, isClosing } = ask;
   const isVerse = segment === "verse";
-  const isShort = options.length > ONE_COLUMN && options.every(option => option.length <= SHORT);
   const isOpen = me !== null && picked === null && !isRevealed && !isClosing;
   return (
     <>
@@ -33,7 +31,11 @@ export const ChoiceStage = ({ ask, segment }: ChoiceStageProps) => {
           <Scripture text={text} isVerse={isVerse} />
         </h2>
       </div>
-      <div className={cx(styles.options, isShort && styles.short)} role="group" aria-label="الخيارات">
+      <div
+        className={cx(styles.options, options.length > ONE_COLUMN && styles.many)}
+        role="group"
+        aria-label="الخيارات"
+      >
         {options.map((option, place) => (
           <Option
             key={option}

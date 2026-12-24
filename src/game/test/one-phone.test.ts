@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+
+import { HANDOVER_MS } from "#game/index.ts";
+import { balloonsOn, idOf, placesOf, pop, skyOver } from "#game/test/sky.ts";
+import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
+
+const HOST = "host-phone";
+const GUESTS = ["سعد", "نورة", "خالد", "ريم"];
+
+const seated = (guests = GUESTS) => {
+  const table = setTable();
+  table.present.clear();
+  for (const name of guests) table.host({ type: "seat", name });
+  openRound(table, "balloons");
+  return table;
+};
+
+const endTurn = (table: Table) => {
+  skyOver(table);
+  table.host({ type: "next", ask: askOn(table).id });
+};
+
+const isPlaying = ({ game: { stage } }: Table) => stage?.kind === "round" && !stage.isOver;
+
+// what: plays what is left of the round, and says who had a turn in it, in order.
+const playOut = (table: Table, eachTurn: () => void = () => undefined) => {
+  const played: string[] = [];
+  while (isPlaying(table)) {
+    played.push(balloonsOn(table).player ?? "nobody");
+    eachTurn();
+    endTurn(table);
+  }
+  return played;
+};
+
+const balloonsSeenBy = (table: Table, device: string) => {
+  const { stage } = table.view(device);
+  if (stage?.kind !== "round" || stage.ask.kind !== "balloons") throw new Error("no balloons in view");
+  return stage.ask;
+};
+
+const passTurn = (table: Table) => table.host({ type: "passTurn", ask: askOn(table).id });
+
+describe("one phone that goes around", () => {
+  it("gives everyone a sky of their own in each round, in an order that changes", () => {
+    const table = seated();
+    const playRound = () =>
+      playOut(table, () => {
+        const { player, opensAt } = balloonsOn(table);
+        expect(balloonsSeenBy(table, HOST)).toMatchObject({ canPop: true, player });
+        expect(opensAt - table.now).toBeLessThanOrEqual(HANDOVER_MS);
+        pop(table, HOST, placesOf(table, true)[0] ?? -1);
+        skyOver(table);
+        expect(table.untilNext()).toBe(false);
+      });
+    const first = playRound();
+    openRound(table, "balloons");
+    const second = playRound();
+    openRound(table, "balloons");
+    const orders = [first, second, playRound()];
+    for (const order of orders) expect(new Set(order).size).toBe(GUESTS.length);
+    expect(new Set(orders.map(order => order.join(" "))).size).toBeGreaterThan(1);
+    expect(table.points()).toEqual([6, 6, 6, 6]);
+  });
+
+  it("counts the turns, and gives every person the same speed", () => {
+    const table = seated();
+    const flights = new Set<number>();
+    const counts: unknown[] = [];
+    playOut(table, () => {
+      const { stage } = table.game;
+      if (stage?.kind === "round") counts.push([stage.no, stage.total]);
+      flights.add(balloonsOn(table).flight);
+    });
+    expect(counts).toEqual(GUESTS.map((_, place) => [place + 1, GUESTS.length]));
+    expect(flights.size).toBe(1);
+  });
+
+  it("passes over whoever left before their turn", () => {
+    const table = seated();
+    const { stage } = table.game;
+    const [next = ""] = stage?.kind === "round" ? stage.queue : [];
+    table.host({ type: "unseat", person: next });
+    const played = playOut(table);
+    expect(played).toHaveLength(3);
+    expect(played).not.toContain(next);
+  });
+
+  it.each([
+    ["while the phone is on its way", 1000],
+    ["while the balloons fly", HANDOVER_MS + 5000],
+  ])("goes on to the next player when the one in turn leaves %s, and does not count that turn", (_, wait) => {
+    const table = seated();
+    endTurn(table);
+    const { player } = balloonsOn(table);
+    table.wait(wait);
+    table.host({ type: "unseat", person: player ?? "" });
+    expect(balloonsOn(table)).toMatchObject({ opensAt: table.now + HANDOVER_MS, isRevealed: false, pops: {} });
+    expect(table.game.stage).toMatchObject({ no: 2, total: 3 });
+    const rest = playOut(table);
+    expect(rest).toHaveLength(2);
+    expect(rest).not.toContain(player);
+  });
+
+  it("ends the round when the last one in turn leaves, and closes it when nobody has played", () => {
+    const table = seated(["سعد", "نورة"]);
+    endTurn(table);
+    table.host({ type: "unseat", person: balloonsOn(table).player ?? "" });
+    expect(table.game.stage).toMatchObject({ isOver: true });
+
+    const alone = seated(["سعد"]);
+    alone.host({ type: "unseat", person: balloonsOn(alone).player ?? "" });
+    expect(alone.game.stage).toBeNull();
+  });
+
+  it("puts off the turn of whoever stepped out, and still gives everyone one turn", () => {
+    const table = seated();
+    const { player: first } = balloonsOn(table);
+    endTurn(table);
+    const { player, id } = balloonsOn(table);
+    expect(passTurn(table)).toBeNull();
+    expect(balloonsOn(table).player).not.toBe(player);
+    expect(table.host({ type: "passTurn", ask: id })).toBe("movedOn");
+    const played = [first, ...playOut(table)];
+    expect(played.at(-1)).toBe(player);
+    expect(played).toHaveLength(GUESTS.length);
+    expect(new Set(played).size).toBe(GUESTS.length);
+  });
+
+  it("does not put off a turn that has begun, nor the last one", () => {
+    const table = seated(["سعد", "نورة"]);
+    expect(passTurn(table)).toBe("movedOn");
+    endTurn(table);
+    expect(passTurn(table)).toBe("movedOn");
+  });
+
+  it("is only for the one whose turn it is", () => {
+    const table = setTable();
+    table.join("أ");
+    table.host({ type: "seat", name: "ضيف" });
+    openRound(table, "balloons");
+    playOut(table, () => {
+      const isGuest = balloonsOn(table).player === idOf(table, "ضيف");
+      const [right = -1] = placesOf(table, true);
+      expect(pop(table, isGuest ? "أ" : HOST, right)).toBe("notYourTurn");
+      expect(pop(table, isGuest ? HOST : "أ", right)).toBeNull();
+    });
+    expect(table.points()).toEqual([2, 2]);
+  });
+
+  it("tells a phone that came late the same as the others, once the sky is empty", () => {
+    const table = seated();
+    table.join("بدر");
+    const [right = -1] = placesOf(table, true);
+    const [wrong = -1] = placesOf(table, false);
+    for (const place of [right, wrong].sort((a, b) => a - b)) pop(table, HOST, place);
+    expect(balloonsSeenBy(table, "بدر")).toMatchObject({ canPop: false, mine: [], points: 0 });
+    expect(balloonsSeenBy(table, HOST).mine).toHaveLength(2);
+    skyOver(table);
+    expect(balloonsSeenBy(table, "بدر").mine).toEqual(balloonsSeenBy(table, HOST).mine);
+    expect(balloonsSeenBy(table, "screen").mine).toHaveLength(2);
+  });
+
+  it("is not needed when two phones can play together, and asks for players when there are none", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    table.host({ type: "seat", name: "ضيف" });
+    openRound(table, "balloons");
+    expect(balloonsOn(table).player).toBeNull();
+    expect(pop(table, HOST, placesOf(table, true)[0] ?? -1)).toBe("notSeated");
+
+    const empty = setTable();
+    empty.host({ type: "segment", segment: "balloons" });
+    expect(empty.host({ type: "startRound" })).toBe("noPlayers");
+  });
+});

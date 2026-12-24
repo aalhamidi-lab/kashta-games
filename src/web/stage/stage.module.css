@@ -52,6 +52,8 @@
 
 @media (max-height: 740px) {
   .round {
+    --mushaf-leading: 1.8;
+
     gap: 11px;
   }
 
@@ -88,7 +90,23 @@
 
 /* why: a phone held sideways has little height, and what is played needs all of it. */
 @media (max-height: 480px) and (orientation: landscape) {
+  .round {
+    --clock: 24px;
+
+    gap: 6px;
+  }
+
   .head {
     display: none;
+  }
+
+  .card {
+    padding: 6px 14px 4px;
+  }
+
+  .status {
+    min-height: 26px;
+    font-size: 16px;
+    line-height: 26px;
   }
 }

@@ -67,6 +67,24 @@ test("whoever has no tries left is not told to try again", async ({ browser }) =
   await expect(host.getByText("جرّب مرة ثانية")).toBeHidden({ timeout: 500 });
 });
 
+test("«try again» goes away when the answer comes", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "تخمين الكلمة");
+  await press(host, /ابدأ/);
+  const box = noura.getByRole("textbox", { name: "اكتب الكلمة" });
+  await box.waitFor();
+  // why: these words leave by themselves after a while, so on this phone the time stands still.
+  await noura.clock.install();
+  await noura.clock.pauseAt(new Date(Date.now() + 1000));
+  await box.fill("غلط");
+  await box.press("Enter");
+  const again = noura.getByText("جرّب مرة ثانية");
+  await expect(again).toBeVisible();
+  await press(host, "اكشف الجواب");
+  await expect(again).toBeHidden();
+});
+
 // why: the Mac at GitHub takes seconds for each tap from outside, and a line is open for only a minute.
 const tapInOrder = (page: Page, words: string[]) =>
   page.getByRole("group", { name: "الكلمات" }).evaluate((pool, order) => {

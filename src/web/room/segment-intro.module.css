@@ -55,3 +55,34 @@
     line-height: 1.65;
   }
 }
+
+/* why: held sideways the drawing would push the words that say how to play under the host's bar. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .intro {
+    flex: 1;
+    align-content: center;
+  }
+
+  .hero {
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    column-gap: 20px;
+    grid-template-columns: auto minmax(0, 1fr);
+    text-align: start;
+  }
+
+  .art {
+    width: min(32vw, 230px);
+    grid-row: 1 / span 3;
+  }
+
+  .name {
+    --display-size: 34px;
+  }
+
+  .guide {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}

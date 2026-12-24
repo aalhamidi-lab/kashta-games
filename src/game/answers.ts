@@ -3,7 +3,7 @@ import { rightPicks } from "#game/asks/choice.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { firstSolver, isOutOfTries, nextLetterAt } from "#game/asks/word.ts";
 import { atTable, personAt, personOn, phonesHere } from "#game/people.ts";
-import { close, nextAsk, reveal, runningRound, withAsk } from "#game/round.ts";
+import { close, dropTurn, isPlayerGone, nextAsk, reveal, runningRound, withAsk } from "#game/round.ts";
 import { SETTLE_MS } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
 import type { Actor, Ask, BalloonsAsk, Context, Game, Outcome, Person, Refusal, Round } from "#game/types.ts";
@@ -151,6 +151,8 @@ export const stepRound = (game: Game, round: Round, context: Context): Game => {
   const { ask, isOver } = round;
   if (isOver) return game;
   if (ask.isRevealed) return ask.nextAt !== null && context.now >= ask.nextAt ? nextAsk(game, round, context) : game;
+  // why: the balloons of whoever just left would fly for nobody, with everyone waiting for the last one.
+  if (isPlayerGone(game, ask)) return dropTurn(game, round, context);
   return ask.closedAt === null ? stepOpen(game, round, context) : stepClosing(game, round, context);
 };
 

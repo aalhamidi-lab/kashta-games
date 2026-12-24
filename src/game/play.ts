@@ -3,7 +3,7 @@ import { arrangeLine, guessWord, pickOption, popBalloon } from "#game/answers.ts
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { newGame } from "#game/new-game.ts";
 import {
-  award,
+  awardByHand,
   chooseFace,
   clearPoints,
   leave,
@@ -13,8 +13,7 @@ import {
   undoAward,
   withoutEmptySeats,
 } from "#game/people.ts";
-import { close, nextAsk, runningRound, startRound, stopRound } from "#game/round.ts";
-import { FULL_POINTS } from "#game/rules.ts";
+import { close, nextAsk, passTurn, runningRound, startRound, stopRound } from "#game/round.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
@@ -34,9 +33,6 @@ const moveOn = (game: Game, ask: string, context: Context): Outcome => {
   const round = runningRound(game);
   return round?.ask.id === ask && round.ask.isRevealed ? nextAsk(game, round, context) : "movedOn";
 };
-
-const awardByHand = (game: Game, person: string): Outcome =>
-  personAt(game, person) === undefined ? "unknownPerson" : award(game, [{ person, points: FULL_POINTS }]);
 
 const promote = (game: Game, person: string): Outcome => {
   const device = personAt(game, person)?.device ?? null;
@@ -59,6 +55,8 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return revealNow(game, command.ask, context);
     case "next":
       return moveOn(game, command.ask, context);
+    case "passTurn":
+      return passTurn(game, command.ask, context);
     case "stopRound":
       return stopRound(game, command.round);
     default:
@@ -71,7 +69,7 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
     case "settings":
       return { ...game, settings: withPatch(game.settings, command.patch) };
     case "award":
-      return awardByHand(game, command.person);
+      return awardByHand(game, command.person, command.ask);
     case "undo":
       return undoAward(game);
     case "clearPoints":

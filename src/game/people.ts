@@ -1,6 +1,6 @@
 import { pickOne } from "#game/chance.ts";
 import { partsOnArrival } from "#game/parts.ts";
-import { FACES, MAX_NAME } from "#game/rules.ts";
+import { FACES, FULL_POINTS, MAX_NAME } from "#game/rules.ts";
 import { isSameName, tidyName } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome, Person, Round } from "#game/types.ts";
 
@@ -110,6 +110,10 @@ export const award = (game: Game, awards: Award[]): Game => ({
   ledger: [...game.ledger, ...awards].slice(-LEDGER_LENGTH),
   stage: withGains(game, awards),
 });
+
+// what: the host gives points by hand, and says which question they are for when they are for one.
+export const awardByHand = (game: Game, person: string, ask: string | undefined): Outcome =>
+  personAt(game, person) === undefined ? "unknownPerson" : award(game, [{ person, points: FULL_POINTS, ask }]);
 
 export const undoAward = (game: Game): Game => {
   const last = game.ledger.at(-1);

@@ -14,7 +14,7 @@ export const Speaker = ({ turn }: { turn: TurnView }) => {
   const isRating = turn.phase === "rating";
   return speaker === undefined ? null : (
     <div className={cx(styles.speaker, isRating && styles.beside)}>
-      <Face face={speaker.face} size={isRating ? 72 : 104} />
+      <Face face={speaker.face} />
       <div className={styles.who}>
         <p className={styles.turnOf}>{turnCaption(turn, isMine)}</p>
         <h2 className={styles.name}>{speaker.name}</h2>

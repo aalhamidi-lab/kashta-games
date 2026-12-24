@@ -61,3 +61,26 @@
   font-size: 15px;
   line-height: 32px;
 }
+
+/* why: the right answer has to show above the names here too, so two rows of them stand and the rest scroll. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .panel {
+    gap: 4px 12px;
+  }
+
+  .undo {
+    min-height: 32px;
+    padding-block: 0;
+  }
+
+  .names {
+    max-height: 92px;
+    gap: 7px 8px;
+  }
+
+  .names button {
+    min-height: 40px;
+    padding: 2px 10px 0;
+    gap: 7px;
+  }
+}

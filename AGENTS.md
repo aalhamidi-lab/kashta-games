@@ -137,6 +137,9 @@ pages then reload by themselves.
   players, or lay it over the bar at the top, the way `weak-link.tsx` and `notice.tsx` do.
 - Safari leaves about 550px of a small iPhone. All the options have to show above the host's bar there, so the stages have a
   tighter layout below 600px of height. `quiz.test.ts` holds a question against it.
+- A host may hold the phone sideways, where the smallest leaves 320px of height. Every screen has a layout for it, under
+  `(max-height: 480px) and (orientation: landscape)`, and `sideways.test.ts` holds them against the bar. A phone that shows `/tv` is
+  held sideways too, so a part that both draw takes its size there from a variable.
 - On this machine the phones are Chromium. GitHub runs the same tests on four Macs, with the engine of an iPhone (the
   `iphone` jobs), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
   every font.

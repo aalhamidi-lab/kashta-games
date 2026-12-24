@@ -119,7 +119,22 @@ export const nextAsk = (game: Game, round: Round, context: Context): Game => {
   const queue = round.queue.filter(id => personAt(game, id) !== undefined);
   const total = isHandedAround(round.ask) ? round.no + queue.length : round.total;
   const next = round.no >= total ? null : askNext(game, { ...round, queue, total }, context);
-  return next ?? { ...game, stage: { ...round, isOver: true } };
+  return next ?? { ...game, stage: round.no > 0 ? { ...round, isOver: true } : null };
+};
+
+export const isPlayerGone = (game: Game, ask: Ask) =>
+  ask.kind === "balloons" && ask.player !== null && personAt(game, ask.player) === undefined;
+
+// why: a turn that nobody played does not count among those of the round.
+export const dropTurn = (game: Game, round: Round, context: Context) =>
+  nextAsk(game, { ...round, no: round.no - 1 }, context);
+
+// why: whoever stepped out plays at the end of the round, the way it is with a talk, and loses nothing.
+export const passTurn = (game: Game, id: string, context: Context): Outcome => {
+  const round = runningRound(game);
+  if (round?.ask.id !== id || round.ask.kind !== "balloons" || round.ask.player === null) return "movedOn";
+  if (context.now >= round.ask.opensAt || round.queue.length === 0) return "movedOn";
+  return dropTurn(game, { ...round, queue: [...round.queue, round.ask.player] }, context);
 };
 
 export const stopRound = (game: Game, id: string): Outcome => {
