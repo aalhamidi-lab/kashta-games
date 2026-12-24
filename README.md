@@ -14,7 +14,7 @@
 npm ci
 echo 'ADMIN_PIN=1234' > .dev.vars   # الرمز السري لصفحة الإدارة على جهازك
 npm run dev                         # http://localhost:8787
-npm run verify                      # كل الفحوصات، دقيقة ونص تقريبًا
+npm run verify                      # كل الفحوصات، ٣ دقايق تقريبًا
 ```
 
 ما ينرفع تعديل إلا إذا طلع في آخر `npm run verify`: «Everything holds.»

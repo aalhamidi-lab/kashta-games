@@ -1,5 +1,9 @@
+import { useSyncExternalStore } from "react";
+
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { useNasheed } from "#web/room/use-nasheed.ts";
+import { isTouched, muted } from "#web/sound/cues.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
@@ -26,13 +30,19 @@ export const TvLobby = () => {
   const { people, settings } = useView();
   const crowd = standings(people.filter(({ isGone }) => !isGone));
   useArrivalSound();
+  useNasheed();
+  const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
+  // why: a browser keeps a page silent until it is touched, and whoever brought the screen up may not know.
+  const isWaitingForTouch = !hasSound && !muted.get();
   const hasPoints = crowd.some(({ person }) => person.points > 0);
   return (
     <Fit>
       <div className={cx(styles.lobby, crowd.length > FEW && styles.packed)}>
         <Art name="logo" label="ملح اللمّة" className={styles.logo} />
         {settings.title !== DEFAULT_SETTINGS.title && <h1 className={styles.title}>{settings.title}</h1>}
-        <p className={styles.tagline}>{settings.tagline}</p>
+        <p className={cx(styles.tagline, isWaitingForTouch && styles.hint)}>
+          {isWaitingForTouch ? "اضغط أي مكان ويشتغل الصوت" : settings.tagline}
+        </p>
         <p className={styles.count}>
           {crowd.length === 0
             ? "ننتظر أول واحد يدخل…"

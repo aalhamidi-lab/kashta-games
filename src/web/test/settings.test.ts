@@ -1,6 +1,14 @@
+import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_SETTINGS, SEGMENTS, type Segment, type SettingsPatch } from "#game/index.ts";
+import {
+  DEFAULT_SETTINGS,
+  SEGMENTS,
+  SettingsPatchSchema,
+  SettingsSchema,
+  type Segment,
+  type SettingsPatch,
+} from "#game/index.ts";
 import { settingChips } from "#web/host/setting-chips.ts";
 
 const ALL = ["تاريخ", "جغرافيا", "رياضة"];
@@ -29,6 +37,16 @@ describe("the quiz categories", () => {
     expect(press(["تاريخ"], "تاريخ").patch).toEqual({ categories: ["تاريخ"] });
     expect(press(["تاريخ"], "الكل").patch).toEqual({ categories: [] });
     expect(press(["تاريخ", "رياضة"], "جغرافيا").patch, "all of them, and any added later").toEqual({ categories: [] });
+  });
+});
+
+describe("the nasheed", () => {
+  const { hasNasheed, ...older } = DEFAULT_SETTINGS;
+
+  it("is on for an owner whose settings are older than it, and stays off when only something else changes", () => {
+    expect(hasNasheed).toBe(true);
+    expect(v.parse(SettingsSchema, older)).toEqual(DEFAULT_SETTINGS);
+    expect(v.parse(SettingsPatchSchema, { seats: 5 })).toEqual({ seats: 5 });
   });
 });
 

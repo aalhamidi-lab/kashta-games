@@ -61,6 +61,7 @@ describe("bringing the owner's content from the old site", () => {
       fastCount: 5,
       level: 2,
       categories: ["تاريخ"],
+      hasNasheed: true,
     });
   });
 

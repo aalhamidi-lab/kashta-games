@@ -4,7 +4,7 @@ import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 
 export const PING = "ping";
 export const PONG = "pong";
@@ -45,7 +45,8 @@ export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;
 const isObject = (value: unknown) => typeof value === "object" && value !== null;
 
 export const ServerMessageSchema = v.variant("type", [
-  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject) }),
+  // what: a view, and whether this is the one phone or screen that plays the nasheed for the whole room.
+  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject), isSpeaker: v.boolean() }),
   v.object({
     type: v.literal("ack"),
     id: v.string(),

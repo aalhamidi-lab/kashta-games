@@ -10,7 +10,7 @@ what the game does, how it is published, what is known to be limited.
 npm ci
 echo 'ADMIN_PIN=1234' > .dev.vars   # the owner's PIN on this machine
 npm run dev                         # http://localhost:8787, with its real storage and sockets
-npm run verify                      # every check there is, about a minute and a half
+npm run verify                      # every check there is, about three minutes
 npm run fix                         # format, and fix what the linter can
 npx vitest run --project rules      # the rules of the game alone, about a second
 node scripts/arena/open.ts          # pretend phones and a pretend crowd, to play with from the command line
@@ -104,6 +104,12 @@ in `src/game/round.ts` holds to the same rule as people come and go.
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.
 
+**Change the nasheed.** `src/web/sound/nasheed.mp3` is the one recording, made by the owner. For another one, cut the silence at
+its start and keep it near 1.5 MB. `useNasheed` plays it behind the lobby and the break. Two phones that play it at once are never
+in time, so one plays it for the room: `Phones.speaker` picks a screen before a host, and each view says beside it whether this is
+the one (`isSpeaker`). `vite.config.ts` keeps it out of the files that every phone stores. A test hears it through `data-nasheed` on
+the page (`tests/note-nasheed.js`).
+
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
 `src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.
 
@@ -175,6 +181,8 @@ pages then reload by themselves.
 | queue   | Who still has to play when one phone goes around for `balloons`         |
 | crowd   | Pretend people in the arena                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game        |
+| nasheed | The owner's song, voices only, behind the lobby and the break           |
+| speaker | The one phone or screen in a room that the nasheed comes out of         |
 | view    | What one phone is allowed to see of the game                            |
 | bank    | All the content. A deck is one kind of it                               |
 | edit    | One thing the owner added, changed or removed, kept apart from the bank |

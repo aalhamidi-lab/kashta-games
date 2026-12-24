@@ -1,6 +1,7 @@
 import { useState, type SyntheticEvent } from "react";
 
 import { MAX_TITLE, withPatch, type Segment, type Settings, type SettingsPatch } from "#game/index.ts";
+import { NasheedChoice } from "#web/host/nasheed-choice.tsx";
 import { SettingGroups } from "#web/host/setting-groups.tsx";
 import { Stepper } from "#web/host/stepper.tsx";
 import { saveSettings } from "#web/owner/owner-api.ts";
@@ -41,6 +42,7 @@ export const DefaultsPanel = ({ settings, categories, removed, change }: Default
         onChange={({ target }) => patch({ tagline: target.value })}
       />
       <Stepper seats={draft.seats} onChange={seats => patch({ seats })} />
+      <NasheedChoice isOn={draft.hasNasheed} onChange={patch} />
       <SettingGroups settings={draft} categories={categories} removed={removed} onChange={patch} />
       <Button
         type="submit"

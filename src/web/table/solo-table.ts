@@ -8,7 +8,7 @@ import { Store } from "#web/table/store.ts";
 import type { Table, TableState } from "#web/table/table.ts";
 
 const SAVED_AS = "solo-game";
-const SAVED_VERSION = 3;
+const SAVED_VERSION = 4;
 const THIS_PHONE = "this-phone";
 const HOST = { device: THIS_PHONE, isHost: true };
 
@@ -32,7 +32,7 @@ export class SoloTable implements Table {
     this.bank = bank;
     const saved = savedGame();
     this.game = saved !== null && this.isReadable(saved) ? saved : newGame(settings, [THIS_PHONE]);
-    this.store = new Store<TableState>({ link: "live", view: this.view() });
+    this.store = new Store<TableState>(this.state());
   }
 
   readonly subscribe = (listener: () => void) => this.store.subscribe(listener);
@@ -63,7 +63,7 @@ export class SoloTable implements Table {
   private update(game: Game) {
     this.game = game;
     save(SAVED_AS, { version: SAVED_VERSION, game });
-    this.store.set({ link: "live", view: this.view() });
+    this.store.set(this.state());
     window.clearTimeout(this.alarm);
     const wake = nextWake(game);
     if (wake !== null) this.alarm = window.setTimeout(this.wake, Math.max(0, wake - Date.now()));
@@ -79,8 +79,8 @@ export class SoloTable implements Table {
     }
   }
 
-  private view() {
-    return viewFor(this.game, HOST, this.context());
+  private state(): TableState {
+    return { link: "live", view: viewFor(this.game, HOST, this.context()), isSpeaker: true };
   }
 
   private context() {

@@ -16,6 +16,7 @@ const cookieFrom = (response: Response) =>
 export class Phone {
   cookie = "";
   view: GameView | null = null;
+  isSpeaker = false;
   closed: number | null = null;
   views = 0;
   private socket: WebSocket | null = null;
@@ -52,12 +53,12 @@ export class Phone {
     return code;
   }
 
-  async connect(code: string, protocol = PROTOCOL) {
+  async connect(code: string, { protocol = PROTOCOL, isScreen = false } = {}) {
     if (this.cookie === "") await this.visit();
     this.closed = null;
     this.view = null;
     const url = `${this.address.replace("http", "ws")}/api/rooms/${code}/live?protocol=${protocol}`;
-    const socket = new WebSocket(url, { headers: { cookie: this.cookie } });
+    const socket = new WebSocket(isScreen ? `${url}&screen` : url, { headers: { cookie: this.cookie } });
     this.socket = socket;
     socket.addEventListener("message", ({ data }) => {
       if (this.socket === socket) this.hear(String(data));
@@ -120,6 +121,7 @@ export class Phone {
     if (message.type === "ack") this.acks.set(message.id, message.refusal);
     if (message.type === "view") {
       this.view = message.view;
+      this.isSpeaker = message.isSpeaker;
       this.views += 1;
     }
     this.wake();

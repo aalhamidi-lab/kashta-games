@@ -1,4 +1,5 @@
 import type { SettingsPatch } from "#game/index.ts";
+import { NasheedChoice } from "#web/host/nasheed-choice.tsx";
 import { SettingGroups } from "#web/host/setting-groups.tsx";
 import { Stepper } from "#web/host/stepper.tsx";
 import { useAct, useView } from "#web/table/use-table.ts";
@@ -10,6 +11,7 @@ export const SettingsPanel = () => {
   return (
     <>
       <Stepper seats={settings.seats} onChange={seats => change({ seats })} />
+      <NasheedChoice isOn={settings.hasNasheed} onChange={change} />
       <SettingGroups settings={settings} categories={categories} removed={removed} onChange={change} />
     </>
   );

@@ -42,6 +42,7 @@ export const openPhones = async (address: string, album: string) => {
       reducedMotion: isCalm ? "reduce" : "no-preference",
     });
     context.setDefaultTimeout(PATIENCE_MS);
+    await context.addInitScript({ path: "tests/note-nasheed.js" });
     const page = await context.newPage();
     page.on("pageerror", error => console.error(`${name}: ${error.message}`));
     phones.set(name, page);

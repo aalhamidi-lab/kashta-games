@@ -67,7 +67,7 @@ export class Room extends DurableObject<Env> {
       return response;
     }
 
-    this.phones.accept(server, device);
+    this.phones.accept(server, device, new URL(request.url).searchParams.has("screen"));
     await this.change({ ...this.record, touchedAt: Date.now() }, this.moment());
     return response;
   }
@@ -133,7 +133,7 @@ export class Room extends DurableObject<Env> {
 
   private async hangUp(socket: WebSocket) {
     this.phones.forget(socket);
-    if (this.record !== null) await this.change(this.record, this.moment(socket));
+    if (this.record !== null) await this.change(this.record, this.moment());
   }
 
   // why: every change passes here, so the clock, the saved copy and every phone always agree.
@@ -141,10 +141,11 @@ export class Room extends DurableObject<Env> {
     const current = catchUp(record, moment, this.tools());
     await this.save(current, moment);
     const context = contextFor(current, moment, this.tools());
+    const speaker = this.phones.speaker(current.game.hosts);
     for (const socket of this.phones.all()) {
       const device = deviceOn(socket);
       const actor = { device, isHost: current.game.hosts.includes(device) };
-      this.phones.show(socket, viewFor(current.game, actor, context));
+      this.phones.show(socket, viewFor(current.game, actor, context), socket === speaker);
     }
     this.report(current.code, moment.connected.size);
   }
@@ -158,8 +159,8 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(wake);
   }
 
-  private moment(leaving?: WebSocket): Moment {
-    return { now: Date.now(), connected: this.phones.live(leaving) };
+  private moment(): Moment {
+    return { now: Date.now(), connected: this.phones.devices() };
   }
 
   private tools(): Tools {

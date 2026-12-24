@@ -4,8 +4,8 @@ import { visit } from "#web/api.ts";
 import { remember } from "#web/home/recent-games.ts";
 import { LiveTable } from "#web/table/live-table.ts";
 
-export const useLiveTable = (code: string) => {
-  const [table] = useState(() => new LiveTable(code));
+export const useLiveTable = (code: string, isScreen: boolean) => {
+  const [table] = useState(() => new LiveTable(code, isScreen));
   const { link, view } = useSyncExternalStore(table.subscribe, table.getState);
   const title = view?.settings.title;
   useEffect(() => {

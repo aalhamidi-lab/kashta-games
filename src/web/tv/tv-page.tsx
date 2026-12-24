@@ -7,7 +7,7 @@ export const TvPage = ({ code }: { code: string | null }) =>
   code === null ? (
     <TvDoor />
   ) : (
-    <LiveRoom key={code} code={code} whenLost={link => <TvDoor problem={link} />}>
+    <LiveRoom key={code} code={code} isScreen whenLost={link => <TvDoor problem={link} />}>
       <TvScreen />
     </LiveRoom>
   );

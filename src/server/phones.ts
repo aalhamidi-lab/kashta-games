@@ -7,7 +7,7 @@ const SILENT_MS = 40_000;
 const MOST_PHONES = 120;
 const BURST = { most: 80, within: 10_000 } as const;
 
-const PhoneSchema = v.object({ device: v.string(), connectedAt: v.number() });
+const PhoneSchema = v.object({ device: v.string(), connectedAt: v.number(), isScreen: v.boolean() });
 type Phone = v.InferOutput<typeof PhoneSchema>;
 
 export const parseMessage = (raw: string | ArrayBuffer) => {
@@ -20,7 +20,8 @@ export const parseMessage = (raw: string | ArrayBuffer) => {
   }
 };
 
-export const deviceOn = (socket: WebSocket) => v.parse(PhoneSchema, socket.deserializeAttachment()).device;
+const phoneOn = (socket: WebSocket) => v.parse(PhoneSchema, socket.deserializeAttachment());
+export const deviceOn = (socket: WebSocket) => phoneOn(socket).device;
 
 export const send = (socket: WebSocket, message: ServerMessage) => {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -30,14 +31,15 @@ export class Phones {
   private readonly ctx: DurableObjectState;
   private readonly bursts = new Map<WebSocket, { since: number; count: number }>();
   private readonly shown = new Map<WebSocket, string>();
+  private readonly gone = new WeakSet<WebSocket>();
 
   constructor(ctx: DurableObjectState) {
     this.ctx = ctx;
   }
 
-  accept(socket: WebSocket, device: string) {
+  accept(socket: WebSocket, device: string, isScreen: boolean) {
     this.ctx.acceptWebSocket(socket, [device]);
-    socket.serializeAttachment({ device, connectedAt: Date.now() } satisfies Phone);
+    socket.serializeAttachment({ device, connectedAt: Date.now(), isScreen } satisfies Phone);
   }
 
   all() {
@@ -48,16 +50,27 @@ export class Phones {
     return this.all().length >= MOST_PHONES;
   }
 
+  devices(): ReadonlySet<string> {
+    return new Set(this.live().map(deviceOn));
+  }
+
+  // why: one song out of two phones is noise. A screen plays it when there is one, and otherwise the first host who is here.
+  speaker(hosts: readonly string[]) {
+    // why: a phone that came back may leave its old line open behind it, so the newest one of each counts.
+    const newestFirst = this.live().toSorted((a, b) => phoneOn(b).connectedAt - phoneOn(a).connectedAt);
+    const ofHosts = hosts.map(host => newestFirst.find(socket => deviceOn(socket) === host));
+    return newestFirst.find(socket => phoneOn(socket).isScreen) ?? ofHosts.find(socket => socket !== undefined) ?? null;
+  }
+
   // why: a phone that lost its battery never says goodbye, so one that stopped its pings no longer counts.
-  live(leaving?: WebSocket): ReadonlySet<string> {
+  private live() {
     const now = Date.now();
-    const isAlive = (socket: WebSocket) => {
-      const { connectedAt } = v.parse(PhoneSchema, socket.deserializeAttachment());
+    return this.all().filter(socket => {
+      const { connectedAt } = phoneOn(socket);
       const heardAt = this.ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? connectedAt;
-      return now - Math.max(heardAt, connectedAt) < SILENT_MS;
-    };
-    const open = this.all().filter(socket => socket !== leaving && socket.readyState === WebSocket.OPEN);
-    return new Set(open.filter(isAlive).map(deviceOn));
+      const isOpen = socket.readyState === WebSocket.OPEN && !this.gone.has(socket);
+      return isOpen && now - Math.max(heardAt, connectedAt) < SILENT_MS;
+    });
   }
 
   isFlooding(socket: WebSocket) {
@@ -69,14 +82,16 @@ export class Phones {
   }
 
   // why: most of what one person does changes nothing on the other phones, and those are left in peace.
-  show(socket: WebSocket, view: GameView) {
-    const message = JSON.stringify({ type: "view", view } satisfies ServerMessage);
+  show(socket: WebSocket, view: GameView, isSpeaker: boolean) {
+    const message = JSON.stringify({ type: "view", view, isSpeaker } satisfies ServerMessage);
     if (socket.readyState !== WebSocket.OPEN || this.shown.get(socket) === message) return;
     this.shown.set(socket, message);
     socket.send(message);
   }
 
+  // why: a line that is closing may still look open to the runtime.
   forget(socket: WebSocket) {
+    this.gone.add(socket);
     this.bursts.delete(socket);
     this.shown.delete(socket);
   }

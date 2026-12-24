@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import type { Command, GameView } from "#game/index.ts";
+import type { Command } from "#game/index.ts";
 import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
 import { readSaved, save } from "#web/saved.ts";
@@ -22,19 +22,21 @@ const ASLEEP_MS = 5000;
 const COOKIE_TRIES = 2;
 const RELOAD_AGAIN_MS = 600_000;
 
-const addressOf = (code: string) => {
+const addressOf = (code: string, isScreen: boolean) => {
   const { protocol, host } = window.location;
-  return `${protocol === "https:" ? "wss" : "ws"}://${host}/api/rooms/${code}/live?protocol=${PROTOCOL}`;
+  const address = `${protocol === "https:" ? "wss" : "ws"}://${host}/api/rooms/${code}/live?protocol=${PROTOCOL}`;
+  return isScreen ? `${address}&screen` : address;
 };
 
 export class LiveTable implements Table {
   readonly isSolo = false;
   readonly code: string;
-  private readonly store = new Store<TableState>({ link: "connecting", view: null });
+  private readonly isScreen: boolean;
+  private readonly store = new Store<TableState>({ link: "connecting", view: null, isSpeaker: false });
   private readonly clock = new ServerClock();
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
-  private latest: GameView | null = null;
+  private latest: Pick<TableState, "view" | "isSpeaker"> | null = null;
   private isFresh = true;
   private tries = 0;
   private cookieTries = 0;
@@ -46,8 +48,9 @@ export class LiveTable implements Table {
   private watch: number | undefined;
   private retry: number | undefined;
 
-  constructor(code: string) {
+  constructor(code: string, isScreen: boolean) {
     this.code = code;
+    this.isScreen = isScreen;
   }
 
   readonly subscribe = this.store.subscribe;
@@ -108,7 +111,7 @@ export class LiveTable implements Table {
   }
 
   private connect() {
-    const socket = new WebSocket(addressOf(this.code));
+    const socket = new WebSocket(addressOf(this.code, this.isScreen));
     this.socket = socket;
     this.isFresh = true;
     this.heardAt = Date.now();
@@ -131,7 +134,7 @@ export class LiveTable implements Table {
     const message = v.parse(ServerMessageSchema, JSON.parse(text));
 
     if (message.type === "ack") this.outbox.settle(message.id, message.refusal);
-    if (message.type === "view") this.latest = message.view;
+    if (message.type === "view") this.latest = { view: message.view, isSpeaker: message.isSpeaker };
     if (message.type === "time") this.clock.hear(message.sentAt, message.now);
     if (message.type !== "ack") this.show();
   }
@@ -142,7 +145,7 @@ export class LiveTable implements Table {
     this.lostAt = null;
     this.tries = 0;
     this.cookieTries = 0;
-    this.store.set({ link: "live", view: this.latest });
+    this.store.set({ link: "live", ...this.latest });
     if (this.isFresh) this.sendAgain();
   }
 
@@ -187,10 +190,10 @@ export class LiveTable implements Table {
 
   private readonly check = () => {
     const now = Date.now();
-    const { link, view } = this.store.get();
+    const { link } = this.store.get();
     if (isProblem(link)) return;
     if (this.lostAt !== null && now - this.lostAt > WEAK_AFTER_MS && link !== "weak") {
-      this.store.set({ link: "weak", view });
+      this.store.set({ ...this.store.get(), link: "weak" });
     }
     if (this.socket === null) return;
 

@@ -29,6 +29,8 @@ export const SettingsSchema = v.object({
   fastCount: whole(LIMITS.fastCount),
   level: v.nullable(v.picklist([1, 2, 3])),
   categories: v.pipe(v.array(v.pipe(v.string(), v.maxLength(MAX_SHORT))), v.maxLength(MAX_CATEGORIES)),
+  // why: the settings that an owner saved before there was a nasheed have to stay readable.
+  hasNasheed: v.optional(v.boolean(), true),
 });
 
 export const SettingsPatchSchema = v.partial(SettingsSchema);
@@ -48,6 +50,7 @@ export const withPatch = (settings: Settings, patch: SettingsPatch): Settings =>
   fastCount: patch.fastCount ?? settings.fastCount,
   level: patch.level === undefined ? settings.level : patch.level,
   categories: patch.categories ?? settings.categories,
+  hasNasheed: patch.hasNasheed ?? settings.hasNasheed,
 });
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -62,4 +65,5 @@ export const DEFAULT_SETTINGS: Settings = {
   fastCount: 10,
   level: null,
   categories: [],
+  hasNasheed: true,
 };

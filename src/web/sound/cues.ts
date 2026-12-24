@@ -11,7 +11,7 @@ export const toggleSound = () => {
   save("muted", muted.get());
 };
 
-const audio: { context: AudioContext | null } = { context: null };
+export const audio: { context: AudioContext | null } = { context: null };
 export const isTouched = new Store(false);
 
 // why: phones keep a page silent until the first touch, so the sound is opened by that touch.

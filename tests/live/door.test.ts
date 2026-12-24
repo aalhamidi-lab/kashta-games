@@ -34,7 +34,7 @@ describe("the door of a room", () => {
     expect((await phone.connect("ZZZZZ")).closed).toBe(CLOSE.noRoom);
     expect((await phone.connect("not-a-code")).closed).toBe(CLOSE.noRoom);
     const code = await phone.openRoom();
-    expect((await phone.connect(code, 0)).closed).toBe(CLOSE.oldPage);
+    expect((await phone.connect(code, { protocol: 0 })).closed).toBe(CLOSE.oldPage);
   });
 
   it("does not let a player run the game", async () => {

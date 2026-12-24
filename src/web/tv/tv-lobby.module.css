@@ -19,7 +19,7 @@
   height: calc(var(--u) * 255);
 }
 
-.packed .tagline {
+.packed .tagline:not(.hint) {
   display: none;
 }
 
