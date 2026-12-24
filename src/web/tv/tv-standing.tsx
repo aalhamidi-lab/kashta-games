@@ -11,7 +11,7 @@ const MOST_ROWS = 8;
 
 export const TvStanding = () => {
   const { people } = useView();
-  const all = standings(people);
+  const all = standings(people.filter(({ isGone }) => !isGone));
   const hasPoints = all.some(({ person }) => person.points > 0);
   const shown = all.length > MOST_ROWS ? all.slice(0, MOST_ROWS - 1) : all;
   const rest = all.length - shown.length;
@@ -20,12 +20,12 @@ export const TvStanding = () => {
       <h2 className={styles.title}>{hasPoints ? "النقاط" : "اللاعبين"}</h2>
       <Fit isFromTop>
         <ol>
-          {shown.map(({ person: { id, name, face, points, hasPhone, isHere, isGone }, place }) => (
+          {shown.map(({ person: { id, name, face, points, hasPhone, isHere }, place }) => (
             <li key={id} className={styles.row}>
-              {hasPoints && <span className={styles.place}>{arabicNumber(place)}</span>}
+              {hasPoints && place !== null && <span className={styles.place}>{arabicNumber(place)}</span>}
               <span className={styles.face}>
                 {hasPoints && place === 1 && <Art name="crown" className={styles.crown} />}
-                <Face face={face} isAway={isGone || (hasPhone && !isHere)} />
+                <Face face={face} isAway={hasPhone && !isHere} />
               </span>
               <span className={styles.name}>{name}</span>
               {hasPoints && <span className={styles.points}>{scoreText(points)}</span>}

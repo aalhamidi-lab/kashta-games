@@ -1,0 +1,23 @@
+import { useLayoutEffect, useRef } from "react";
+
+import type { StageView } from "#game/index.ts";
+import { useView } from "#web/table/use-table.ts";
+
+const partOf = (stage: StageView) => {
+  if (stage.kind === "round") return stage.isOver ? stage.id : stage.ask.id;
+  // why: the topic stays as it is when the talk starts, and whoever scrolled down to it stays with it.
+  const isTalk = stage.phase === "ready" || stage.phase === "talking";
+  return `${stage.id} ${isTalk ? "talk" : stage.phase}`;
+};
+
+// why: a page that was scrolled down for one thing would show the next from its middle, with the start out of sight.
+export const useTopOfStage = () => {
+  const { segment, stage } = useView();
+  const part = stage === null ? segment : partOf(stage);
+  const shown = useRef(part);
+  useLayoutEffect(() => {
+    if (shown.current === part) return;
+    shown.current = part;
+    window.scrollTo(0, 0);
+  }, [part]);
+};

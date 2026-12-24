@@ -133,7 +133,9 @@ pages then reload by themselves.
 - A button that the game itself turns into the next step is a `StepButton`. It takes no press for 400 ms after it changes,
   so a finger on its way down does not end a talk that has just started. Playwright waits for it by itself.
 - Nothing that arrives late may move a button. Keep its place from the start, the way the home page does for the count of
-  players.
+  players, or lay it over the bar at the top, the way `weak-link.tsx` and `notice.tsx` do.
+- Safari leaves about 550px of a small iPhone. All the options have to show above the host's bar there, so the stages have a
+  tighter layout below 600px of height. `quiz.test.ts` holds a question against it.
 - On this machine the phones are Chromium. GitHub runs the same tests on four Macs, with the engine of an iPhone (the
   `iphone` jobs), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
   every font.

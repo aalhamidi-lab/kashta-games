@@ -1,8 +1,15 @@
 import { useState, type SyntheticEvent } from "react";
 
+import type { Refusal } from "#game/index.ts";
 import { REFUSAL_TEXT } from "#web/copy/messages.ts";
 import { useTable } from "#web/table/use-table.ts";
 import { say } from "#web/ui/notices.ts";
+
+// why: the usual words speak to a player with a phone in hand, and here the host types a name for somebody else.
+const HOST_TEXT: Partial<Record<Refusal, string>> = {
+  tableFull: "اكتمل العدد. زوّده من الإعدادات",
+  nameTaken: "الاسم موجود، اكتب اسم ثاني",
+};
 
 export const useAddGuest = () => {
   const table = useTable();
@@ -10,7 +17,7 @@ export const useAddGuest = () => {
   const add = async () => {
     const refusal = await table.act({ type: "seat", name });
     if (refusal === null) setName("");
-    else say(refusal === "tableFull" ? "اكتمل العدد. زوّده من الإعدادات" : REFUSAL_TEXT[refusal]);
+    else say(HOST_TEXT[refusal] ?? REFUSAL_TEXT[refusal]);
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

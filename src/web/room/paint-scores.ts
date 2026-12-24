@@ -65,7 +65,7 @@ const paintRow = async (brush: Brush, { place, person }: Standing, middle: numbe
   }
   brush.textAlign = "center";
   brush.font = `800 50px ${BODY}`;
-  write(brush, arabicNumber(place), [right - 66, middle + 18], 80);
+  if (place !== null) write(brush, arabicNumber(place), [right - 66, middle + 18], 80);
   brush.textAlign = "right";
   brush.font = `800 48px ${BODY}`;
   write(brush, person.name, [right - 232, middle + 17], 460);

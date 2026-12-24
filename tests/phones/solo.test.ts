@@ -62,6 +62,12 @@ test("a finger that lands twice on a name gives its points once, and they can be
   await expect(row).not.toContainText("١٠");
 });
 
+test("a name that is taken asks for another one", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["نورة", "نورة"]);
+  await expect(page.getByText("الاسم موجود، اكتب اسم ثاني")).toBeVisible();
+});
+
 test("a game saved by an older page does not keep the new one from opening", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("milh:solo-game", JSON.stringify({ version: 1, game: { people: "none" } }));

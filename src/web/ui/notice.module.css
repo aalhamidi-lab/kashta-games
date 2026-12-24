@@ -1,7 +1,8 @@
+/* why: it lies over the bar at the top, and never over the clock or the question below it. */
 .box {
   position: fixed;
   z-index: 20;
-  inset: calc(68px + env(safe-area-inset-top)) 16px auto;
+  inset: calc(6px + env(safe-area-inset-top)) 16px auto;
   display: grid;
   width: auto;
   margin: 0;
@@ -14,7 +15,7 @@
 
 .text {
   max-width: 460px;
-  padding: 13px 22px 11px;
+  padding: 9px 20px 7px;
   border: 3px solid var(--salt);
   border-radius: 20px;
   background: var(--ink);

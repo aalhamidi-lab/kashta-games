@@ -4,7 +4,7 @@ import type { Overview } from "#protocol/owner.ts";
 import { RequestError } from "#web/api.ts";
 import { requestText } from "#web/copy/messages.ts";
 import { fetchOverview, signIn, signOut } from "#web/owner/owner-api.ts";
-import { say } from "#web/ui/notices.ts";
+import { hush, say } from "#web/ui/notices.ts";
 
 type Door = "opening" | "locked" | "noPin" | "broken" | "open";
 
@@ -48,6 +48,7 @@ export const useOwner = () => {
   const enter = async (pin: string) => {
     try {
       await signIn(pin);
+      hush();
       setPage(await load());
     } catch (error) {
       complain(error);

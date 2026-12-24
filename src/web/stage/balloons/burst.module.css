@@ -23,7 +23,8 @@
   fill: var(--mint);
 }
 
-.wrong .star {
+.wrong .star,
+.free .star {
   fill: var(--chili);
 }
 

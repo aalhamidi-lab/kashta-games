@@ -92,7 +92,7 @@ export interface BalloonsView extends AskViewBase {
   flight: number;
   balloons: Omit<Balloon, "isRight">[];
   canPop: boolean;
-  mine: { balloon: number; isRight: boolean }[];
+  mine: { balloon: number; isRight: boolean; points: number }[];
   points: number;
   rightCount: number;
   // why: only a screen that watches gets these, or thirty phones would hear of each other's every pop.

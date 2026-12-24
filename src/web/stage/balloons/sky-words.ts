@@ -1,5 +1,5 @@
 import type { BalloonsView, PersonView } from "#game/index.ts";
-import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
+import { arabicNumber, counted, MISTAKES, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 
@@ -26,7 +26,10 @@ const bestText = ({ awards }: BalloonsView, { people, me }: Around) => {
 
 const foundText = ({ mine, rightCount }: BalloonsView) => {
   const found = mine.filter(({ isRight }) => isRight).length;
+  const mistakes = mine.length - found;
   if (found === 0) return "ولا بالون صح";
+  // why: praise for popping everything in sight would sound like a joke on whoever played clean.
+  if (mistakes > 0) return `${arabicNumber(found)} صح و${counted(mistakes, MISTAKES)}`;
   return found === rightCount ? "كلها صح!" : `${arabicNumber(found)} صح من ${arabicNumber(rightCount)}`;
 };
 

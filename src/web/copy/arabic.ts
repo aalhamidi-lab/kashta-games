@@ -29,6 +29,7 @@ export const counted = (count: number, { one, two, few, many }: CountedNoun) => 
 
 export const PLAYERS: CountedNoun = { one: "لاعب واحد", two: "لاعبين", few: "لاعبين", many: "لاعب" };
 export const POINTS: CountedNoun = { one: "نقطة", two: "نقطتين", few: "نقاط", many: "نقطة" };
+export const MISTAKES: CountedNoun = { one: "غلطة", two: "غلطتين", few: "غلطات", many: "غلطة" };
 export const TURNS: CountedNoun = { one: "دور واحد", two: "دورين", few: "أدوار", many: "دور" };
 export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };
 export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };

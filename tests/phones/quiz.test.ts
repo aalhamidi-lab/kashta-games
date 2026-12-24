@@ -52,6 +52,20 @@ test("a waiting phone keeps the same buttons under the finger", async ({ browser
   expect(await markedOptions(host)).toBe(count);
 });
 
+// why: Safari leaves this much of a small iPhone, and an option under the host's bar looks as if it did not exist.
+test("every option shows above the host's bar on a small phone", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await host.setViewportSize({ width: 320, height: 553 });
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).last()).toBeEnabled();
+  const bar = await host.getByRole("navigation").boundingBox();
+  const last = await optionsOf(host).last().boundingBox();
+  if (bar === null || last === null) throw new Error("the question did not show");
+  expect(await host.evaluate(() => scrollY)).toBe(0);
+  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+});
+
 test("stopping a round asks first, even when the finger lands twice", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد", "نورة"]);
   await choose(host, "المسابقة");

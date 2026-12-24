@@ -21,6 +21,15 @@
   unicode-range: U+20-7E, U+A0, U+AB, U+B7, U+BB, U+D7, U+2013-2014, U+2026;
 }
 
+/* why: the fonts above have no ﷺ, and a device that lacks it too draws it in squares. */
+@font-face {
+  font-family: "Baloo Bhaijaan 2";
+  src: url("../fonts/salutation.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+FDFA-FDFB;
+}
+
 @font-face {
   font-family: "KFGQPC Hafs";
   src: url("../fonts/kfgqpc-hafs.ttf") format("truetype");

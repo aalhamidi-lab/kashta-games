@@ -20,8 +20,8 @@ export const roundWords = ({ gains, segment }: RoundView, people: PersonView[], 
   }
   const names = inWords(winners);
   const points = counted(best, POINTS);
-  if (winners.length === 1) return { isWon: true, title: names, detail: `بطل الجولة، ومعه ${points}` };
+  if (winners.length === 1) return { isWon: true, title: names, detail: `المركز الأول في الجولة: ${points}` };
   return names.length > LONGEST_TITLE
     ? { isWon: true, title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
-    : { isWon: true, title: names, detail: `أبطال الجولة، ومع كل واحد ${points}` };
+    : { isWon: true, title: names, detail: `المركز الأول بالتعادل، ولكل واحد ${points}` };
 };

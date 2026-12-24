@@ -39,7 +39,8 @@
 
 .main {
   min-height: 60px;
-  font-size: 21px;
+  padding-inline: 8px;
+  font-size: clamp(17px, 5.6vw, 21px);
 }
 
 /* why: a phone held sideways has little height, and what is played needs most of it. */

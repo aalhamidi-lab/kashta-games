@@ -62,6 +62,8 @@ export class LiveTable implements Table {
   readonly open = () => {
     document.addEventListener("visibilitychange", this.onVisibility);
     window.addEventListener("online", this.reconnect);
+    // why: a socket without a network looks open until a ping goes unanswered, and that takes many seconds.
+    window.addEventListener("offline", this.reconnect);
     window.addEventListener("pageshow", this.onVisibility);
     this.watch = window.setInterval(this.check, CHECK_MS);
     this.connect();
@@ -70,6 +72,7 @@ export class LiveTable implements Table {
   readonly close = () => {
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("online", this.reconnect);
+    window.removeEventListener("offline", this.reconnect);
     window.removeEventListener("pageshow", this.onVisibility);
     window.clearInterval(this.watch);
     this.hangUp();

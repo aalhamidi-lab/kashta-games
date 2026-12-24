@@ -41,15 +41,33 @@ test("an answer given without a connection still counts", async ({ browser, page
   await press(host, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
 
+  const { right } = await answersOn(noura);
+  const place = await right.boundingBox();
   line.goDead();
-  await (await answersOn(noura)).right.click();
+  await right.click();
   await expect(noura.getByText(WEAK)).toBeVisible();
+  // why: the news comes while a finger is on its way to an option.
+  expect(await right.boundingBox()).toEqual(place);
   await line.comeBack();
   await expect(noura.getByText(WEAK)).toBeHidden();
 
   const [khalid = host] = players;
   await (await answersOn(khalid)).wrong.click();
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
+});
+
+test("a phone that loses its network says so within a few seconds", async ({ browser, page: noura }) => {
+  const { link } = await openGame(browser, []);
+  const line = await lineOf(noura);
+  await noura.goto(link);
+  await sitDown(noura, "نورة");
+  line.goDead();
+  await noura.context().setOffline(true);
+  // why: waiting for a ping that nobody answers would take the page twice as long as this.
+  await expect(noura.getByText(WEAK)).toBeVisible({ timeout: 6000 });
+  await noura.context().setOffline(false);
+  await line.comeBack();
+  await expect(noura.getByText(WEAK)).toBeHidden();
 });
 
 test("a connection that needs many seconds to open is given them", async ({ browser, page: noura }) => {
@@ -93,8 +111,13 @@ test("someone else can run the game when the host does not come back", async ({ 
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
   await choose(host, "المسابقة");
+  const heading = noura.getByRole("heading", { name: "المسابقة" });
+  const place = await heading.boundingBox();
   await host.close();
-  await noura.getByRole("button", { name: "أنا أكمّل الإدارة" }).click({ timeout: 80_000 });
+  const takeOver = noura.getByRole("button", { name: "أنا أكمّل الإدارة" });
+  await expect(takeOver).toBeInViewport({ timeout: 80_000 });
+  expect(await heading.boundingBox()).toEqual(place);
+  await takeOver.click();
   await press(noura, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
 });

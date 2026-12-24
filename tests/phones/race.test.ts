@@ -48,6 +48,25 @@ test("the first to guess the word takes the points", async ({ browser }) => {
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
 });
 
+test("whoever has no tries left is not told to try again", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await choose(host, "تخمين الكلمة");
+  await press(host, /ابدأ/);
+  const box = host.getByRole("textbox", { name: "اكتب الكلمة" });
+  const guess = async (word: string) => {
+    await box.fill(word);
+    await box.press("Enter");
+  };
+  await guess("غلط");
+  await expect(host.getByText("محاولاتك: ٢")).toBeVisible();
+  await expect(host.getByText("جرّب مرة ثانية")).toBeVisible();
+  await guess("غلط ثاني");
+  await expect(host.getByText("محاولاتك: ١")).toBeVisible();
+  await guess("غلط ثالث");
+  await expect(host.getByText("خلصت محاولاتك")).toBeVisible();
+  await expect(host.getByText("جرّب مرة ثانية")).toBeHidden({ timeout: 500 });
+});
+
 // why: the Mac at GitHub takes seconds for each tap from outside, and a line is open for only a minute.
 const tapInOrder = (page: Page, words: string[]) =>
   page.getByRole("group", { name: "الكلمات" }).evaluate((pool, order) => {

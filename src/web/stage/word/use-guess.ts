@@ -3,7 +3,7 @@ import { useState, type SyntheticEvent } from "react";
 import type { WordView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useAct, useTable } from "#web/table/use-table.ts";
-import { say } from "#web/ui/notices.ts";
+import { hush, say } from "#web/ui/notices.ts";
 
 export const useGuess = ({ id }: WordView) => {
   const { now, getState } = useTable();
@@ -23,7 +23,9 @@ export const useGuess = ({ id }: WordView) => {
     const isWrong = ask?.kind === "word" && ask.id === id && !ask.isMineRight;
     if (!isWrong) return;
     playCue("wrong");
-    say("مو هي، جرّب مرة ثانية");
+    // why: after the last try the screen itself says so, and "try again" from the one before must not stay above it.
+    if (ask.triesLeft > 0) say("مو هي، جرّب مرة ثانية");
+    else hush();
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

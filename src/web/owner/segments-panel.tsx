@@ -39,7 +39,7 @@ export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
       )}
       {groups.map(({ group, segments }) => (
         <section key={group} aria-label={GROUP_NAME[group]} className={styles.group}>
-          <GroupHead group={group} note="تطلع في اللعبة الحين" />
+          <GroupHead group={group} note={isLast ? "آخر فقرة في اللعبة، فما تنحذف" : "تطلع في اللعبة الحين"} />
           <ul>
             {segments.map(segment => (
               <SegmentRow key={segment} segment={segment}>

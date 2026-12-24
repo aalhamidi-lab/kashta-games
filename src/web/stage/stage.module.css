@@ -72,3 +72,23 @@
     padding: 15px 18px 13px;
   }
 }
+
+/* why: Safari leaves about 550px of a small iPhone, and all the options have to show above the host's bar. */
+@media (max-height: 600px) {
+  .round {
+    --clock: 26px;
+
+    gap: 8px;
+  }
+
+  .card {
+    padding: 9px 14px 7px;
+  }
+}
+
+/* why: a phone held sideways has little height, and what is played needs all of it. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .head {
+    display: none;
+  }
+}

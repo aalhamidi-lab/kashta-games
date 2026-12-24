@@ -38,3 +38,21 @@
     display: none;
   }
 }
+
+@media (max-height: 600px) {
+  .options {
+    gap: 8px;
+  }
+
+  .question {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+}
+
+/* why: held sideways there is room for only two rows of options above the host's bar. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .short {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

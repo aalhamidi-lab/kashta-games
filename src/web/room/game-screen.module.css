@@ -15,6 +15,10 @@
   --dock: 88px;
 }
 
+.hostless {
+  --dock: 64px;
+}
+
 .stage {
   display: flex;
   min-width: 0;
@@ -25,14 +29,37 @@
   --rest: 28px;
 }
 
-.notice {
+/* why: it can come while someone is answering, so it lies over the bar at the top and moves nothing below it. */
+.weak {
+  position: fixed;
+  z-index: 6;
+  top: calc(6px + env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: 10px 8px 8px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: clamp(15px, 4.4vw, 17px);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* what: where a host has the controls, there is one to take over. */
+.away {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
   display: flex;
+  min-height: var(--dock);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 14px;
-  padding: 11px 16px 9px;
-  border-radius: 18px;
+  margin: 0 -16px;
+  padding: 9px 20px calc(9px + env(safe-area-inset-bottom));
+  border-radius: var(--round) var(--round) 0 0;
   background: var(--ink);
   color: #fff;
   font-weight: 700;

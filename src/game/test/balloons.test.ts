@@ -30,6 +30,24 @@ describe("pop the balloon", () => {
     expect(table.points()).toEqual([2, 2]);
   });
 
+  it("says what each pop changed, which is nothing for a wrong one while there is nothing to take", () => {
+    const table = tableOf("أ", "ب");
+    const right = placesOf(table, true).at(-1) ?? -1;
+    const [wrong = -1] = placesOf(table, false);
+    pop(table, "أ", wrong);
+    pop(table, "أ", right);
+    const { stage } = table.view("أ");
+    expect(stage).toMatchObject({
+      ask: {
+        points: 2,
+        mine: [
+          { balloon: wrong, isRight: false, points: 0 },
+          { balloon: right, isRight: true, points: 2 },
+        ],
+      },
+    });
+  });
+
   it("adds two for a right one even after many wrong ones", () => {
     const table = tableOf("أ", "ب");
     const right = placesOf(table, true);

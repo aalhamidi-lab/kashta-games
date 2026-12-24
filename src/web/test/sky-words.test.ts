@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { placesOf, pop, popAllRight, skyOver } from "#game/test/sky.ts";
+import { balloonsOn, placesOf, pop, popAllRight, skyOver } from "#game/test/sky.ts";
 import { openRound, setTable, type Table } from "#game/test/table.ts";
+import { arabicNumber, counted, MISTAKES } from "#web/copy/arabic.ts";
 import { skyWords } from "#web/stage/balloons/sky-words.ts";
 
 const tableOf = (...names: string[]) => {
@@ -43,9 +44,17 @@ describe("the words at the end of a sky", () => {
     skyOver(table);
     expect(wordsOn(table, "سعد")).toEqual({
       mood: "oops",
-      title: expect.stringMatching(/^١ صح من /),
+      title: "١ صح وغلطة",
       detail: "بس الغلط أكل نقاطك",
     });
+  });
+
+  it("keep the praise for whoever popped no wrong one along with the right ones", () => {
+    const table = tableOf("سعد", "نورة");
+    for (const place of balloonsOn(table).balloons.keys()) pop(table, "سعد", place);
+    skyOver(table);
+    const [right, wrong] = [placesOf(table, true).length, placesOf(table, false).length];
+    expect(wordsOn(table, "سعد").title).toBe(`${arabicNumber(right)} صح و${counted(wrong, MISTAKES)}`);
   });
 
   it("say so when nobody has a point", () => {

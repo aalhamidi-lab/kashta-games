@@ -15,6 +15,8 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
   await page.getByRole("button", { name: "ادخل" }).click();
   await expect(page.getByText("الرمز غلط")).toBeVisible();
   await signIn(page);
+  // why: what was said about the wrong one must not lie over the page that the right one opened.
+  await expect(page.getByText("الرمز غلط")).toBeHidden({ timeout: 500 });
 
   await page.getByRole("button", { name: "المحتوى" }).click();
   await page.getByRole("button", { name: /المواضيع/ }).click();

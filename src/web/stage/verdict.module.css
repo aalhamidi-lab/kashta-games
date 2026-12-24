@@ -64,12 +64,13 @@
   animation: stamp 520ms 160ms var(--bounce) both;
 }
 
+/* why: beside a balloon that took two away, a red star would read as a loss. */
 .badge svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: var(--chili);
+  fill: var(--mint);
 }
 
 .badge span {

@@ -20,7 +20,7 @@ export const ScoreRow = ({ standing: { person, place }, gain }: ScoreRowProps) =
   const isWinner = place === 1 && points > 0;
   return (
     <li className={cx(styles.row, isWinner && styles.winner, isGone && styles.gone)}>
-      <span className={styles.place}>{arabicNumber(place)}</span>
+      <span className={styles.place}>{place !== null && arabicNumber(place)}</span>
       <span className={styles.face}>
         {isWinner && <Art name="crown" className={styles.crown} />}
         <Face face={face} size={46} isAway={isGone || (hasPhone && !isHere)} />
@@ -28,6 +28,7 @@ export const ScoreRow = ({ standing: { person, place }, gain }: ScoreRowProps) =
       <span className={styles.name}>
         {name}
         {id === me && !isSolo && <small>أنت</small>}
+        {isGone && <small>خارج اللعبة</small>}
       </span>
       {gain > 0 && <span className={styles.gain}>{signed(gain)}</span>}
       <span className={styles.points}>{scoreText(points)}</span>

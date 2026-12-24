@@ -1,15 +1,18 @@
 import type { PersonView } from "#game/index.ts";
 
 export interface Standing {
-  place: number;
+  // what: null for whoever left. They keep their points, and the places are for those who still play.
+  place: number | null;
   person: PersonView;
 }
 
-// what: highest first. Equal points share a place, and the next place skips past them.
+// what: highest first, and whoever left at the end. Equal points share a place, and the next place skips past them.
 export const standings = (people: PersonView[]): Standing[] => {
-  const sorted = people.filter(({ isGone, points }) => !isGone || points > 0).sort((a, b) => b.points - a.points);
-  return sorted.map(person => ({
-    place: 1 + sorted.filter(({ points }) => points > person.points).length,
-    person,
-  }));
+  const sorted = [...people].sort((a, b) => b.points - a.points);
+  const here = sorted.filter(({ isGone }) => !isGone);
+  const left = sorted.filter(({ isGone, points }) => isGone && points > 0);
+  return [
+    ...here.map(person => ({ place: 1 + here.filter(({ points }) => points > person.points).length, person })),
+    ...left.map(person => ({ place: null, person })),
+  ];
 };

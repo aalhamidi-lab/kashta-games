@@ -86,17 +86,25 @@ const isRightOne = ({ balloons }: BalloonsAsk, place: number) => balloons[place]
 export const rightBalloons = ({ balloons }: BalloonsAsk) =>
   balloons.flatMap(({ isRight }, place) => (isRight ? [place] : []));
 
-export const popsOf = (ask: BalloonsAsk, person: string | null) =>
-  (person === null ? [] : (ask.pops[person] ?? [])).map(balloon => ({ balloon, isRight: isRightOne(ask, balloon) }));
+// what: every pop of one person, with what it changed. A wrong one takes nothing from whoever has nothing.
+export const popsOf = (ask: BalloonsAsk, person: string | null) => {
+  let total = 0;
+  return (person === null ? [] : (ask.pops[person] ?? [])).map(balloon => {
+    const isRight = isRightOne(ask, balloon);
+    // why: the points stop at nothing after each pop and not only at the end, so a right one always adds what it says.
+    const points = Math.max(0, total + (isRight ? POP_POINTS : -POP_POINTS)) - total;
+    total += points;
+    return { balloon, isRight, points };
+  });
+};
 
 export const hasPoppedAll = (ask: BalloonsAsk, person: string) => {
   const popped = new Set(ask.pops[person]);
   return rightBalloons(ask).every(place => popped.has(place));
 };
 
-// why: the points stop at nothing after each pop and not only at the end, so a right one always adds what it says.
 export const popPoints = (ask: BalloonsAsk, person: string) =>
-  popsOf(ask, person).reduce((points, { isRight }) => Math.max(0, points + (isRight ? POP_POINTS : -POP_POINTS)), 0);
+  popsOf(ask, person).reduce((sum, { points }) => sum + points, 0);
 
 export const balloonAwards = (ask: BalloonsAsk): Award[] =>
   Object.keys(ask.pops)

@@ -21,4 +21,7 @@ export const say = (text: string) => {
   }, SHOWN_MS);
 };
 
+// what: takes back what was said, once it is no longer true.
+export const hush = () => notices.set(null);
+
 export const useNotice = () => useSyncExternalStore(notices.subscribe, notices.get);
