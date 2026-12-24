@@ -5,9 +5,10 @@ import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
 // what: an iPhone keeps a strip at the bottom for itself, larger when it stands than when it lies on its side.
-// why: the page is kept low, because the card reaches the bottom only when the question fills the rest.
-const UPRIGHT = { width: 390, height: 664, strip: 34 };
 const SIDEWAYS = { width: 844, height: 340, strip: 21 };
+
+// why: the page is low, because the card reaches the bottom only when the question fills the rest.
+const UPRIGHT = { width: 390, height: 664, strip: 34 };
 
 test.skip(({ browserName }) => browserName !== "chromium", "no other browser can pretend to have the strip");
 
