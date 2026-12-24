@@ -106,7 +106,7 @@
 }
 
 /* why: a phone held sideways has little height, so whoever talks stands beside the topic and beside the numbers. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .turn {
     display: grid;
     align-content: center;

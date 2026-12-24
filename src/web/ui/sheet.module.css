@@ -48,6 +48,21 @@
   padding: 4px 22px calc(26px + env(safe-area-inset-bottom));
 }
 
+/* why: over a keyboard, on a phone on its side, the title would leave no room to write in. */
+@media (max-height: 200px) {
+  .sheet:has(input:focus) {
+    max-height: 100dvh;
+  }
+
+  .sheet:has(input:focus) .head {
+    display: none;
+  }
+
+  .sheet:has(input:focus) .body {
+    padding-top: 14px;
+  }
+}
+
 @media (min-width: 720px) {
   .sheet {
     margin: auto;

@@ -169,7 +169,7 @@
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .option {
     min-height: 44px;
     font-size: 16.5px;

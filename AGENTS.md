@@ -141,8 +141,11 @@ pages then reload by themselves.
 - Safari leaves about 550px of a small iPhone. All the options have to show above the host's bar there, so the stages have a
   tighter layout below 600px of height. `quiz.test.ts` holds a question against it.
 - A host may hold the phone sideways, where the smallest leaves 320px of height. Every screen has a layout for it, under
-  `(max-height: 480px) and (orientation: landscape)`, and `sideways.test.ts` holds them against the bar. A phone that shows `/tv` is
+  `(max-height: 480px) and (min-width: 520px)`, and `sideways.test.ts` holds them against the bar. A phone that shows `/tv` is
   held sideways too, so a part that both draw takes its size there from a variable.
+- On Android the keyboard makes the page itself shorter, so an upright phone may be wider than it is high while someone writes.
+  That is why the layouts above ask for a width and not for an orientation. The host's bar makes way for whoever writes on a
+  page below 400px of height, and `typing.test.ts` holds every place to write in against it.
 - On this machine the phones are Chromium. GitHub runs the same tests on four Macs, with the engine of an iPhone (the
   `iphone` jobs), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
   every font.

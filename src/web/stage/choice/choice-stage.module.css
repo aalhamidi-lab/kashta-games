@@ -57,7 +57,7 @@
 }
 
 /* why: held sideways there is room for only two rows of options above the host's bar. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .options {
     grid-template-columns: 1fr 1fr;
     gap: 6px;

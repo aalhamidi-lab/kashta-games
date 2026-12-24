@@ -11,12 +11,13 @@
   overflow-x: clip;
 }
 
+/* what: --dock is how much of the bottom a bar takes, together with the strip that an iPhone keeps for itself. */
 .hosting {
-  --dock: 88px;
+  --dock: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
 .hostless {
-  --dock: 64px;
+  --dock: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 .stage {
@@ -26,7 +27,14 @@
   flex-direction: column;
   padding: 10px 0 var(--rest);
 
-  --rest: 28px;
+  /* what: the strip that an iPhone keeps for itself, where no bar covers it already. */
+  --strip: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  --rest: max(28px, var(--strip));
+}
+
+.hosting .stage,
+.hostless .stage {
+  --strip: 0px;
 }
 
 /* why: it can come while someone is answering, so it lies over the bar at the top and moves nothing below it. */
@@ -69,18 +77,31 @@
   .stage {
     padding-top: 6px;
 
-    --rest: 14px;
+    --rest: max(14px, var(--strip));
   }
 }
 
 /* what: the host's bar is lower on a phone held sideways. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .hosting {
-    --dock: 62px;
+    --dock: calc(62px + env(safe-area-inset-bottom, 0px));
   }
 
   .stage {
     padding-top: 2px;
+  }
+}
+
+/* why: over a keyboard a bar would hide the place to write in. Without one, the page of a host who has two apps open may be
+   as short as this too, and the bar has to stay. */
+@media (max-height: 400px) and (max-width: 519px), (max-height: 200px) {
+  .hosting:has(input:focus),
+  .hostless:has(input:focus) {
+    --dock: 0px;
+  }
+
+  .screen:has(input:focus) .away {
+    display: none;
   }
 }
 

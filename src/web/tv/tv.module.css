@@ -24,7 +24,8 @@
   }
 }
 
-@media (orientation: portrait) {
+/* why: the keyboard makes an upright phone wider than it is high, and the code box should not shrink while it is written in. */
+@media (orientation: portrait), (max-width: 519px) {
   .units {
     --unit: calc(100vw / 1080);
   }

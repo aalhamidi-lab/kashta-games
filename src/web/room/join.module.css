@@ -55,7 +55,7 @@
 }
 
 /* why: held sideways the place for the name would be below the edge, so it stands beside the welcome. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .join {
     flex: 1;
     align-content: center;

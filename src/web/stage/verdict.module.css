@@ -147,7 +147,7 @@
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .verdict {
     gap: 2px 12px;
     padding: 6px 18px var(--rest);

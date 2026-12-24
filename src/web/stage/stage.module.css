@@ -94,7 +94,7 @@
 }
 
 /* why: a phone held sideways has little height, and what is played needs all of it. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .round {
     --clock: 24px;
 

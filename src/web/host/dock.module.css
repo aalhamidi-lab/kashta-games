@@ -61,7 +61,7 @@
 }
 
 /* why: a phone held sideways has little height, and what is played needs most of it, so all the buttons share one row. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .dock {
     grid-auto-columns: auto;
     grid-auto-flow: column;
@@ -85,5 +85,18 @@
 
   .main ~ .side {
     order: 2;
+  }
+}
+
+/* why: over a keyboard every bit of height goes to the writing. The bar itself stays, because it holds the open sheet. */
+@media (max-height: 400px) and (max-width: 519px), (max-height: 200px) {
+  body:has(input:focus) .dock {
+    padding: 0;
+    background: none;
+  }
+
+  body:has(input:focus) .row,
+  body:has(input:focus) .others {
+    display: none;
   }
 }

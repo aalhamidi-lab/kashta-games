@@ -57,7 +57,7 @@
 }
 
 /* why: held sideways the drawing would push the words that say how to play under the host's bar. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .intro {
     flex: 1;
     align-content: center;

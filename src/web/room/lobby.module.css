@@ -49,7 +49,7 @@
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .lobby {
     align-items: center;
     grid-template-columns: 2fr 3fr;

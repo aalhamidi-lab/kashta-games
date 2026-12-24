@@ -94,7 +94,7 @@
 }
 
 /* why: held sideways the place to write in would be under the host's bar, so everything stands in two columns. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .word {
     display: grid;
     align-items: center;

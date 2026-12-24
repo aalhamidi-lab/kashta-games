@@ -60,7 +60,7 @@
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .bar {
     padding: calc(5px + env(safe-area-inset-top)) 0 0;
   }

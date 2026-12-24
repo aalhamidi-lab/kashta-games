@@ -15,8 +15,9 @@
   grid-template-rows: auto minmax(0, 1fr);
 }
 
+/* why: beside the button it takes one line from 360px on, which leaves another row to the names. */
 .title {
-  font-size: clamp(15px, 4.6vw, 17px);
+  font-size: clamp(15px, 4.2vw, 17px);
   font-weight: 800;
   line-height: 1.4;
 }
@@ -75,7 +76,7 @@
   line-height: 32px;
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .panel {
     gap: 4px 12px;
   }

@@ -27,7 +27,7 @@
   opacity: 0.4;
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .grid {
     gap: 9px;
   }

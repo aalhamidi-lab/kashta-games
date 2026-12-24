@@ -3,7 +3,7 @@
 }
 
 /* why: a finger pops the sky and cannot scroll it, so on a phone held sideways all of it has to fit. */
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .sideways {
     --sky-least: 0px;
     --balloon: 92px;

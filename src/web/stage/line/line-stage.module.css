@@ -55,7 +55,7 @@
   }
 }
 
-@media (max-height: 480px) and (orientation: landscape) {
+@media (max-height: 480px) and (min-width: 520px) {
   .tray {
     min-height: 62px;
     gap: 7px;
