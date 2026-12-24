@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 68px;
   overflow: hidden;
-  scroll-margin: 96px 0 calc(var(--dock, 0px) + 190px);
+  scroll-margin: 96px 0 calc(var(--dock, 0px) + var(--covered, 0px) + 14px);
   padding: 6px 10px 4px;
   border: 4px solid transparent;
   background-clip: border-box;

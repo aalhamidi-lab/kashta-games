@@ -1,26 +1,44 @@
 import { useState } from "react";
 
+import { isScored, type GameView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
-import { useAct, useView } from "#web/table/use-table.ts";
+import { useAct, useTable, useView } from "#web/table/use-table.ts";
+
+interface Given {
+  ask: string;
+  people: string[];
+}
+
+const askWithAnswer = ({ stage }: GameView) => {
+  if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
+  return stage.ask.kind === "balloons" ? null : stage.ask;
+};
 
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.
 export const useHandAwards = () => {
   const act = useAct();
-  const { people, isHost, lastAward } = useView();
-  const [given, setGiven] = useState<string[]>([]);
-  const guests = people
+  const { isSolo } = useTable();
+  const view = useView();
+  const [given, setGiven] = useState<Given>({ ask: "", people: [] });
+  const ask = askWithAnswer(view);
+  // why: with one phone nobody knows the answer before it shows, not even whoever holds it.
+  const isOffered = view.isHost && ask !== null && (ask.isRevealed || !isSolo);
+  const named = given.ask === ask?.id ? given.people : [];
+  const guests = view.people
     .filter(({ hasPhone, isGone }) => !hasPhone && !isGone)
-    .map(({ id, name, face }) => ({ id, name, face, isGiven: given.includes(id) }));
+    .map(({ id, name, face }) => ({ id, name, face, isGiven: named.includes(id) }));
 
   const give = (person: string) => {
     playCue("right");
-    setGiven([...given, person]);
+    setGiven({ ask: ask?.id ?? "", people: [...named, person] });
     void act({ type: "award", person });
   };
-  const canTakeBack = given.length > 0 && lastAward?.person === given.at(-1);
+  const canTakeBack = named.length > 0 && view.lastAward?.person === named.at(-1);
   const takeBack = () => {
-    setGiven(given.slice(0, -1));
+    setGiven({ ask: ask?.id ?? "", people: named.slice(0, -1) });
     void act({ type: "undo" });
   };
-  return { guests: isHost ? guests : [], give, takeBack: canTakeBack ? takeBack : null };
+  return { guests: isOffered ? guests : [], give, takeBack: canTakeBack ? takeBack : null };
 };
+
+export type HandAwarding = ReturnType<typeof useHandAwards>;

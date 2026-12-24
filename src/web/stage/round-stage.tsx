@@ -1,6 +1,7 @@
 import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { AskEnd } from "#web/stage/ask-end.tsx";
 import { BalloonsStage } from "#web/stage/balloons/balloons-stage.tsx";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
@@ -39,6 +40,7 @@ export const RoundStage = ({ round }: { round: RoundView }) => {
       </header>
       <RoundClock round={round} />
       {stageFor(ask, segment)}
+      <AskEnd ask={ask} segment={segment} />
     </section>
   );
 };

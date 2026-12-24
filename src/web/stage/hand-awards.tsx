@@ -1,7 +1,8 @@
 import { signed } from "#web/stage/awards.ts";
-import { useHandAwards } from "#web/stage/use-hand-awards.ts";
+import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
 import { useTable } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
+import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 
@@ -9,29 +10,43 @@ import styles from "#web/stage/hand-awards.module.css";
 
 const FULL = 10;
 
+interface HandAwardsProps {
+  awarding: HandAwarding;
+  isInCard?: boolean;
+}
+
 // why: whoever has no phone answers out loud, so the host gives them the points by hand.
-export const HandAwards = () => {
+export const HandAwards = ({ awarding: { guests, give, takeBack }, isInCard = false }: HandAwardsProps) => {
   const { isSolo } = useTable();
-  const { guests, give, takeBack } = useHandAwards();
-  return guests.length === 0 ? null : (
-    <section className={styles.panel}>
-      <h3 className={styles.title}>
-        {isSolo ? "مين جاوب صح؟ اضغط اسمه وله ١٠" : "اللي بدون جوال وجاوب صح، اضغط اسمه وله ١٠"}
-      </h3>
+  const tone = isInCard ? "mist" : "salt";
+  return (
+    <section className={cx(styles.panel, isInCard && styles.inCard)}>
+      <h3 className={styles.title}>{isSolo ? "مين جاوب صح؟ اضغط اسمه" : "جاوب صح وما معه جوال؟ اضغط اسمه"}</h3>
+      <Button
+        size="small"
+        tone="plain"
+        className={cx(styles.undo, takeBack === null && styles.unused)}
+        disabled={takeBack === null}
+        onClick={takeBack ?? undefined}
+      >
+        <Icon name="undo" />
+        تراجع
+      </Button>
       <div className={styles.names}>
         {guests.map(({ id, name, face, isGiven }) => (
-          <Button key={id} size="small" tone={isGiven ? "sun" : "salt"} disabled={isGiven} onClick={() => give(id)}>
-            <Face face={face} size={30} />
-            {isGiven ? `${name} ${signed(FULL)}` : name}
+          <Button
+            key={id}
+            size="small"
+            tone={isGiven ? "sun" : tone}
+            className={cx(isGiven && styles.given)}
+            disabled={isGiven}
+            onClick={() => give(id)}
+          >
+            {isGiven ? <span className={styles.points}>{signed(FULL)}</span> : <Face face={face} size={32} />}
+            {name}
           </Button>
         ))}
       </div>
-      {takeBack && (
-        <Button size="small" tone="plain" onClick={takeBack}>
-          <Icon name="undo" />
-          تراجع
-        </Button>
-      )}
     </section>
   );
 };

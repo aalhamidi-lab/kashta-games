@@ -56,7 +56,7 @@ const MOOD = { won: "cheer", late: "hello", wrong: "oops", missed: "oops", watch
 // what: the line that ends a question: what happened to me, and who took the points.
 export const verdictWords = (ask: AnswerView, { people, me, segment, isSolo }: Around): VerdictWords => {
   if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" };
-  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "اللي جاوب صح، اضغط اسمه" };
+  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
 
   const winners = ask.awards.map(({ person }) => person);
   const outcome = outcomeFor(ask, me);

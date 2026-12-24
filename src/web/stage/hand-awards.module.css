@@ -1,20 +1,52 @@
 .panel {
   display: grid;
-  gap: 12px;
-  padding: 14px 16px 16px;
+  align-items: center;
+  gap: 8px 12px;
+  grid-template-columns: 1fr auto;
+  padding: 8px 16px 14px;
   border: 3px dashed currentcolor;
   border-radius: var(--round);
+}
+
+.inCard {
+  padding: 0 0 4px;
+  border: 0;
+  grid-column: 1 / -1;
 }
 
 .title {
   font-size: 17px;
   font-weight: 800;
-  text-align: center;
+  line-height: 1.4;
+}
+
+.undo {
+  min-height: 40px;
+  padding-inline: 6px;
+}
+
+/* why: its place is kept, so that it does not push the names from under the finger when it comes. */
+.unused {
+  visibility: hidden;
 }
 
 .names {
   display: flex;
+  max-height: 36dvh;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
+  grid-column: 1 / -1;
+  overflow-y: auto;
+  padding-bottom: 5px;
+}
+
+.given:disabled {
+  opacity: 1;
+}
+
+/* why: it takes the place of the face, so the name keeps its width and the ones after it stay where they are. */
+.points {
+  width: 32px;
+  font-size: 15px;
+  line-height: 32px;
 }

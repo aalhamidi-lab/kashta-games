@@ -1,8 +1,5 @@
 import type { WordView } from "#game/index.ts";
 import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
-import { HandAwards } from "#web/stage/hand-awards.tsx";
-import { Verdict } from "#web/stage/verdict.tsx";
-import { Waiting } from "#web/stage/waiting.tsx";
 import { Cells } from "#web/stage/word/cells.tsx";
 import { GuessForm } from "#web/stage/word/guess-form.tsx";
 import { useMe } from "#web/table/use-table.ts";
@@ -36,8 +33,6 @@ export const WordStage = ({ ask }: { ask: WordView }) => {
       )}
       {canGuess && <GuessForm ask={ask} />}
       <p className={stage.status}>{me === null ? "" : statusOf(ask)}</p>
-      <HandAwards />
-      {isRevealed ? <Verdict ask={ask} segment="word" /> : <Waiting ask={ask} />}
     </>
   );
 };

@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-import { addPeople, choose, optionsOf, press } from "./game.ts";
+import { addPeople, answersOn, choose, optionsOf, press } from "./game.ts";
 import { openOwnLine } from "./own-line.ts";
+
+// why: a question may have the same name among its options, so a test looks for it in the card alone.
+const cardOn = (page: Page) => page.getByRole("status").filter({ hasText: "مين جاوب صح؟" });
 
 test("one phone runs the whole game", async ({ page }) => {
   await page.goto("/solo");
@@ -9,11 +12,54 @@ test("one phone runs the whole game", async ({ page }) => {
   await choose(page, "المسابقة");
   await press(page, /ابدأ/);
   await expect(optionsOf(page)).toHaveCount(4);
-  await page.getByRole("button", { name: "منيرة" }).click();
+  await expect(cardOn(page)).toBeHidden();
   await press(page, "اكشف الجواب");
+  await cardOn(page).getByRole("button", { name: "منيرة" }).click();
   await page.reload();
   await page.getByRole("button", { name: "النقاط" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "منيرة" })).toContainText("١٠");
+});
+
+test("the names to press show at once, beside the right answer, on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/solo");
+  const names = ["أم خالد", "سلطان", "نورة", "فهد", "سعد", "هيا"];
+  await addPeople(page, names);
+  await choose(page, "المسابقة");
+  await press(page, /ابدأ/);
+  const { right } = await answersOn(page);
+  await press(page, "اكشف الجواب");
+  const card = cardOn(page);
+  await Promise.all(names.map(async name => expect(card.getByRole("button", { name })).toBeInViewport({ ratio: 1 })));
+  await expect(async () => {
+    const [answer, cover] = await Promise.all([right.boundingBox(), card.boundingBox()]);
+    expect(answer?.y).toBeGreaterThanOrEqual(0);
+    expect((answer?.y ?? 0) + (answer?.height ?? 0)).toBeLessThanOrEqual(cover?.y ?? 0);
+  }).toPass({ timeout: 5000 });
+});
+
+test("a finger that lands twice on a name gives its points once, and they can be taken back", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await choose(page, "المسابقة");
+  await press(page, /ابدأ/);
+  await expect(optionsOf(page)).toHaveCount(4);
+  await press(page, "اكشف الجواب");
+  const khalid = cardOn(page).getByRole("button", { name: "خالد" });
+  // why: the card rises when it comes, and a press waits until it stands still.
+  await khalid.click({ trial: true });
+  const place = await khalid.boundingBox();
+  await khalid.dblclick();
+  // why: nothing in the card moves, so the next name is still where the finger expects it.
+  expect(await khalid.boundingBox()).toEqual(place);
+  await page.getByRole("button", { name: "النقاط" }).click();
+  const row = page.getByRole("dialog").getByRole("listitem").filter({ hasText: "خالد" });
+  await expect(row).toContainText("١٠");
+  await page.getByRole("button", { name: "إغلاق" }).click();
+  await page.getByRole("button", { name: "تراجع" }).click();
+  await page.getByRole("button", { name: "النقاط" }).click();
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("١٠");
 });
 
 test("a game saved by an older page does not keep the new one from opening", async ({ page }) => {

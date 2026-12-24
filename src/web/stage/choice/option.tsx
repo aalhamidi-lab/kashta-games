@@ -7,9 +7,11 @@ import { Scripture } from "#web/ui/scripture.tsx";
 
 import styles from "#web/stage/choice/option.module.css";
 
-// why: the verdict covers the end of a long question, and the right answer must never be under it.
-const bringIntoView = (option: HTMLButtonElement | null) =>
-  option?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+// why: the card covers the end of a long question, and the right answer must never be under it.
+const bringIntoView = (option: HTMLButtonElement | null) => {
+  // why: a frame later the card has told how much it covers.
+  requestAnimationFrame(() => option?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+};
 
 interface OptionProps {
   ask: ChoiceView;
