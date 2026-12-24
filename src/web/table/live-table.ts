@@ -35,6 +35,7 @@ export class LiveTable implements Table {
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
   private latest: GameView | null = null;
+  private isFresh = true;
   private tries = 0;
   private cookieTries = 0;
   private lostAt: number | null = null;
@@ -108,6 +109,7 @@ export class LiveTable implements Table {
   private connect() {
     const socket = new WebSocket(addressOf(this.code));
     this.socket = socket;
+    this.isFresh = true;
     this.heardAt = Date.now();
     this.lostAt ??= Date.now();
     socket.addEventListener("open", () => {
@@ -136,12 +138,17 @@ export class LiveTable implements Table {
   // why: a question shown before the clocks agree would count down from the wrong moment.
   private show() {
     if (this.latest === null || !this.clock.isSet) return;
-    const isBack = this.store.get().link !== "live";
     this.lostAt = null;
     this.tries = 0;
     this.cookieTries = 0;
     this.store.set({ link: "live", view: this.latest });
-    if (isBack) for (const { id, command } of this.outbox.waiting()) this.transmit({ type: "do", id, command });
+    if (this.isFresh) this.sendAgain();
+  }
+
+  // why: a line that was gone for a moment never counted as weak, and what was on its way over it is lost all the same.
+  private sendAgain() {
+    this.isFresh = false;
+    for (const { id, command } of this.outbox.waiting()) this.transmit({ type: "do", id, command });
   }
 
   private async lose(reason: number) {

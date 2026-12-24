@@ -57,6 +57,21 @@ test("an answer given without a connection still counts", async ({ browser, page
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
 });
 
+test("an answer given just as the line drops for a moment still counts", async ({ browser, page: noura }) => {
+  const { host, link } = await openGame(browser, ["سعد", "خالد"]);
+  const line = await lineOf(noura);
+  await noura.goto(link);
+  await sitDown(noura, "نورة");
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura).first()).toBeEnabled();
+  const { right } = await answersOn(noura);
+  line.goDead();
+  await right.click();
+  await line.comeBack();
+  await expect(host.getByRole("listitem").filter({ hasText: "نورة جاوب" })).toBeVisible();
+});
+
 test("a phone that loses its network says so within a few seconds", async ({ browser, page: noura }) => {
   const { link } = await openGame(browser, []);
   const line = await lineOf(noura);
@@ -121,4 +136,42 @@ test("someone else can run the game when the host does not come back", async ({ 
   await takeOver.click();
   await press(noura, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
+});
+
+test("a host writes the next name while the last one is still on its way", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  const line = await lineOf(host);
+  await host.reload();
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  const box = sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" });
+  line.goDead();
+  await box.fill("جدتي");
+  await box.press("Enter");
+  await box.pressSequentially("سعد");
+  await line.comeBack();
+  await expect(sheet.getByRole("listitem").filter({ hasText: "جدتي" })).toBeVisible();
+  await expect(box).toHaveValue("سعد");
+  // why: a name that is refused comes back, so that the host mends it and does not write it again.
+  await box.press("Enter");
+  await expect(host.getByText("الاسم موجود، اكتب اسم ثاني")).toBeVisible();
+  await expect(box).toHaveValue("سعد");
+});
+
+test("a player writes the next word while the last one is still on its way", async ({ browser, page: noura }) => {
+  const { host, link } = await openGame(browser, ["سعد", "خالد"]);
+  const line = await lineOf(noura);
+  await noura.goto(link);
+  await sitDown(noura, "نورة");
+  await choose(host, "تخمين الكلمة");
+  await press(host, /ابدأ/);
+  const box = noura.getByRole("textbox", { name: "اكتب الكلمة" });
+  await expect(box).toBeVisible();
+  line.goDead();
+  await box.fill("ققق");
+  await box.press("Enter");
+  await box.pressSequentially("قهوة");
+  await line.comeBack();
+  await expect(noura.getByText("مو هي، جرّب مرة ثانية")).toBeVisible();
+  await expect(box).toHaveValue("قهوة");
 });

@@ -17,11 +17,14 @@ export const useGuess = ({ id }: WordView) => {
 
   const send = async () => {
     setIsSending(true);
+    // why: the next word may be on its way into the box before the answer to this one is here.
+    setText("");
     const refusal = await act({ type: "guess", ask: id, text: text.trim(), at: now() });
     setIsSending(false);
-    if (refusal !== null) return;
-
-    setText("");
+    if (refusal !== null) {
+      setText(next => (next === "" ? text : next));
+      return;
+    }
     const stage = getState().view?.stage;
     const ask = stage?.kind === "round" ? stage.ask : null;
     const isWrong = ask?.kind === "word" && ask.id === id && !ask.isMineRight;

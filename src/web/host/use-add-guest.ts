@@ -15,9 +15,12 @@ export const useAddGuest = () => {
   const table = useTable();
   const [name, setName] = useState("");
   const add = async () => {
+    // why: whoever seats several people writes the next name before the answer to this one is here.
+    setName("");
     const refusal = await table.act({ type: "seat", name });
-    if (refusal === null) setName("");
-    else say(HOST_TEXT[refusal] ?? REFUSAL_TEXT[refusal]);
+    if (refusal === null) return;
+    setName(next => (next === "" ? name : next));
+    say(HOST_TEXT[refusal] ?? REFUSAL_TEXT[refusal]);
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
