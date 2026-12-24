@@ -54,6 +54,18 @@ test("a host writes a word above the bar, which makes way when the page gets too
   await expect(reveal).toBeVisible();
 });
 
+test("whoever pulls the page past the box to a button is left there", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await writeOn(page, page.getByRole("textbox", { name: "اسمك" }), SIDEWAYS);
+  const last = page.getByRole("button", { name: "أدير بس، ما ألعب" });
+  await last.scrollIntoViewIfNeeded();
+  // why: a browser hides its own bars while the page is pulled, and that makes the page taller.
+  await page.setViewportSize({ ...SIDEWAYS, height: SIDEWAYS.height + 50 });
+  await expect(page.getByRole("textbox", { name: "اسمك" })).not.toBeInViewport({ ratio: 1 });
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
+
 test("a host adds a name in a sheet that keeps its room over the keyboard", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد"]);
   const tall = host.viewportSize() ?? LARGE;
