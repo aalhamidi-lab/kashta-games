@@ -29,7 +29,8 @@ const cutOff = (screen: Page) =>
           const { left, right, top, bottom } = one.getBoundingClientRect();
           const isPast = left < -1 || top < -1 || right > innerWidth + 1 || bottom > innerHeight + 1;
           const hides = getComputedStyle(one).overflowY === "hidden" && getComputedStyle(one).textOverflow === "clip";
-          return isPast || (hides && one.scrollHeight > one.clientHeight + 2);
+          const isFull = one.scrollHeight > one.clientHeight + 2 || one.scrollWidth > one.clientWidth + 2;
+          return isPast || (hides && isFull);
         })
         .map(one => `${one.tagName}: ${one.textContent.slice(0, 40)}`),
     SKY
@@ -44,6 +45,10 @@ test("the screen shows the way in, then the question, then who got it right", as
   await expect(screen.getByText(codeIn(link), { exact: true })).toBeVisible();
   await expect(screen.getByRole("img", { name: "باركود رابط اللعبة" })).toBeVisible();
   await expect.poll(() => cutOff(screen)).toEqual([]);
+  // why: the smallest iPhone has the least room beside the code to scan.
+  await screen.setViewportSize({ width: 667, height: 331 });
+  await expect.poll(() => cutOff(screen)).toEqual([]);
+  await screen.setViewportSize(SIDEWAYS);
 
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
