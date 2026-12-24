@@ -7,6 +7,7 @@ import { Standing } from "#web/room/standing.tsx";
 import { TopBar } from "#web/room/top-bar.tsx";
 import { useGameSounds } from "#web/room/use-game-sounds.ts";
 import { useGround } from "#web/room/use-ground.ts";
+import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useTopOfStage } from "#web/room/use-top-of-stage.ts";
 import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { WeakLink } from "#web/room/weak-link.tsx";
@@ -25,6 +26,7 @@ export const GameScreen = () => {
   const isHostless = isHostAway && !isHost;
   useGround(isJoining ? "idle" : segment);
   useGameSounds();
+  useNasheed(!isJoining);
   useTopOfStage();
   useWakeLock();
   return (

@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { nasheedWait } from "#web/room/nasheed-wait.ts";
 import { isTouched, muted } from "#web/sound/cues.ts";
 import { playNasheed } from "#web/sound/nasheed.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
@@ -13,25 +14,27 @@ const onVisibility = (listener: () => void) => {
 
 const isInSight = () => document.visibilityState === "visible";
 
-// why: the one before may only be reloading its page, and one without a line does not hear that another plays by now.
-const useIsSpeaker = () => {
-  const { isSpeaker, link } = useTableState();
-  const isChosen = isSpeaker && link === "live";
-  const [isSure, setIsSure] = useState(isChosen);
+// what: says yes once it has been so for a while, and no at once. Whatever was so from the start needs no while.
+const useStays = (isSo: boolean, wait: number) => {
+  const [isSure, setIsSure] = useState(isSo);
   useEffect(() => {
-    const timer = window.setTimeout(setIsSure, isChosen ? TAKE_OVER_MS : 0, isChosen);
+    const timer = window.setTimeout(setIsSure, isSo ? wait : 0, isSo);
     return () => window.clearTimeout(timer);
-  }, [isChosen]);
-  return isChosen && isSure;
+  }, [isSo, wait]);
+  return isSo && isSure;
 };
 
-// what: the owner's nasheed behind the start and the break, out of the one phone or screen that plays it for the room.
-export const useNasheed = () => {
-  const isSpeaker = useIsSpeaker();
-  const { settings } = useView();
+// what: the owner's nasheed between the segments, out of the one phone or screen that plays it for the room.
+export const useNasheed = (isInGame: boolean) => {
+  const { isSpeaker, link } = useTableState();
+  const view = useView();
+  const wait = isInGame ? nasheedWait(view) : null;
+  // why: the one before may only be reloading its page, and one without a line does not hear that another plays by now.
+  const isChosen = useStays(isSpeaker && link === "live", TAKE_OVER_MS);
+  const isTime = useStays(wait !== null, wait ?? 0);
   const isMuted = useSyncExternalStore(muted.subscribe, muted.get);
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   const isSeen = useSyncExternalStore(onVisibility, isInSight);
-  const isPlaying = isSpeaker && settings.hasNasheed && hasSound && !isMuted && isSeen;
+  const isPlaying = isChosen && isTime && view.settings.hasNasheed && hasSound && !isMuted && isSeen;
   useEffect(() => (isPlaying ? playNasheed() : undefined), [isPlaying]);
 };

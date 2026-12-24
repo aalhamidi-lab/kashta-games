@@ -2,7 +2,6 @@ import { useSyncExternalStore } from "react";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
-import { useNasheed } from "#web/room/use-nasheed.ts";
 import { isTouched, muted } from "#web/sound/cues.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -30,7 +29,6 @@ export const TvLobby = () => {
   const { people, settings } = useView();
   const crowd = standings(people.filter(({ isGone }) => !isGone));
   useArrivalSound();
-  useNasheed();
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   // why: a browser keeps a page silent until it is touched, and whoever brought the screen up may not know.
   const isWaitingForTouch = !hasSound && !muted.get();

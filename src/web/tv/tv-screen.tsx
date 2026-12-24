@@ -1,5 +1,6 @@
 import { useGameSounds } from "#web/room/use-game-sounds.ts";
 import { useGround } from "#web/room/use-ground.ts";
+import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvControls } from "#web/tv/tv-controls.tsx";
@@ -18,6 +19,7 @@ export const TvScreen = () => {
   const isWaiting = stage === null && segment === "idle";
   useGround(segment);
   useGameSounds();
+  useNasheed(true);
   useWakeLock();
   useLoudSound();
   return (

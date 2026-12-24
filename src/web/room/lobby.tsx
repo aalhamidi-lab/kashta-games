@@ -1,7 +1,6 @@
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
 import { Invite } from "#web/room/invite.tsx";
-import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -11,7 +10,6 @@ export const Lobby = () => {
   const { isSolo } = useTable();
   const { settings, isHost } = useView();
   const hostGuide = isSolo ? SOLO_GUIDE : HOST_GUIDE;
-  useNasheed();
   return (
     <section className={styles.lobby}>
       <div className={styles.hero}>

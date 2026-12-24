@@ -105,7 +105,8 @@ in `src/game/round.ts` holds to the same rule as people come and go.
 none of them may hold a tune.
 
 **Change the nasheed.** `src/web/sound/nasheed.mp3` is the one recording, made by the owner. For another one, cut the silence at
-its start and keep it near 1.5 MB. `useNasheed` plays it behind the lobby and the break. Two phones that play it at once are never
+its start and keep it near 1.5 MB. `useNasheed` plays it in every wait between the segments, and `nasheedWait` says which waits those
+are: the lobby, the break, and the results once the applause is over. Two phones that play it at once are never
 in time, so one plays it for the room: `Phones.speaker` picks a screen before a host, and each view says beside it whether this is
 the one (`isSpeaker`). A device whose line is weak falls silent by itself, and one that takes over in the middle of a wait lets
 `TAKE_OVER_MS` go by first, so that the two are never heard together. `vite.config.ts` keeps it out of the files that every phone stores. A test hears it through `data-nasheed` on
@@ -182,7 +183,7 @@ pages then reload by themselves.
 | queue   | Who still has to play when one phone goes around for `balloons`         |
 | crowd   | Pretend people in the arena                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game        |
-| nasheed | The owner's song, voices only, behind the lobby and the break           |
+| nasheed | The owner's song, voices only, behind the waits between the segments    |
 | speaker | The one phone or screen in a room that the nasheed comes out of         |
 | view    | What one phone is allowed to see of the game                            |
 | bank    | All the content. A deck is one kind of it                               |

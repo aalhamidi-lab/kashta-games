@@ -1,6 +1,6 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
-import { choose, press, sitDown } from "./game.ts";
+import { answersOn, choose, press, sitDown, stopRound } from "./game.ts";
 import { lineOf } from "./line.ts";
 import { test } from "./phone-test.ts";
 
@@ -45,6 +45,29 @@ test("the host's phone alone plays the nasheed while everyone waits, and goes on
   await expect(pageOf(noura)).not.toHaveAttribute(PLAYS);
 });
 
+test("the nasheed comes back with the results, goes on into the break, and stops for the next segment", async ({
+  browser,
+}) => {
+  const host = await openGame(browser);
+  await choose(host, "المسابقة");
+  await press(host, /^ابدأ/);
+  const { right } = await answersOn(host);
+  await right.click();
+  await expect(host.getByRole("button", { name: "التالي" })).toBeEnabled();
+  await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
+  await stopRound(host);
+  await expect(host.getByRole("heading", { name: "سعد" })).toBeVisible();
+  await expect(pageOf(host)).toHaveAttribute(PLAYS);
+
+  await pageOf(host).evaluate(page => page.setAttribute("data-first", page.dataset.nasheed ?? ""));
+  await choose(host, "استراحة");
+  await expect(host.getByRole("heading", { name: "ملح اللمّة" })).toBeVisible();
+  const first = await pageOf(host).getAttribute("data-first");
+  await expect(pageOf(host)).toHaveAttribute(PLAYS, first ?? "");
+  await choose(host, "أسرع إجابة");
+  await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
+});
+
 test("a screen takes the nasheed over, and the host turns it off there from their own phone", async ({ browser }) => {
   const host = await openGame(browser);
   await expect(pageOf(host)).toHaveAttribute(PLAYS);
@@ -60,7 +83,7 @@ test("a screen takes the nasheed over, and the host turns it off there from thei
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
   await sheet.getByRole("button", { name: "الإعدادات" }).click();
-  const choice = sheet.getByRole("group", { name: "النشيد في البداية والاستراحة" });
+  const choice = sheet.getByRole("group", { name: "النشيد في البداية وبين الفقرات" });
   await choice.getByRole("button", { name: "موقّف" }).click();
   await expect(pageOf(screen)).not.toHaveAttribute(PLAYS);
   await choice.getByRole("button", { name: "شغّال" }).click();
