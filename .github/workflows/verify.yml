@@ -26,9 +26,10 @@ jobs:
       - run: npm run verify
 
   # An iPhone draws the page with Apple's engine and lays out Arabic with Apple's text system. Only a Mac has both.
+  # It asks for an Intel Mac because GitHub runs out of the newer ones, and then cancels the job after 15 minutes.
   iphone:
-    runs-on: macos-latest
-    timeout-minutes: 20
+    runs-on: macos-26-intel
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
