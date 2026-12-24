@@ -1,7 +1,7 @@
 import type { ChoiceKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
-export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "verse", "word", "line"];
+export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "globe", "verse", "word", "line"];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
 export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
@@ -20,7 +20,7 @@ export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
 const CHOICE_KINDS: readonly Segment[] = ["quiz", "verse", "poll", "fast"] satisfies ChoiceKind[];
-const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons"] satisfies PuzzleKind[];
+const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "globe"] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
 export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_KINDS.includes(segment);
@@ -34,6 +34,7 @@ export const MAX_RATING = 10;
 export const FULL_POINTS = 10;
 export const MIN_WORD_POINTS = 4;
 export const LATER_LINE_POINTS = 5;
+export const NEAR_POINTS = 3;
 
 export const QUIZ_OPTIONS = 4;
 export const FAST_OPTIONS = 6;
@@ -44,7 +45,7 @@ export const SKIES_PER_ROUND = 3;
 export const LANES = 3;
 export const POP_POINTS = 2;
 
-// why: popping needs a finger each, so when only one phone is here it goes around.
+// why: with one phone for the whole table, whatever needs a finger each has to go around.
 export const takesTurns = (people: number, phones: number) => phones < 2 && people > phones;
 
 export const COUNTDOWN_MS = 3000;

@@ -1,9 +1,10 @@
-import { balloonAwards, isHandedAround, newBalloons } from "#game/asks/balloons.ts";
+import { balloonAwards, newBalloons } from "#game/asks/balloons.ts";
 import { choiceAwards, newChoice } from "#game/asks/choice.ts";
+import { globeAwards, newGlobe } from "#game/asks/globe.ts";
+import { isHandedAround, needsFingers, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
-import { shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
@@ -18,7 +19,6 @@ import {
   REVEAL_MS,
   SETTLE_MS,
   SKIES_PER_ROUND,
-  takesTurns,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
 
@@ -32,6 +32,8 @@ const newAsk = (game: Game, { segment, no, queue }: Progress, context: Context):
       return newLine(game, context);
     case "balloons":
       return newBalloons(game, { no, player: queue[0] ?? null }, context);
+    case "globe":
+      return newGlobe(game, { no, player: queue[0] ?? null }, context);
     default:
       return newChoice(game, segment, context);
   }
@@ -61,19 +63,13 @@ const roundLength = ({ settings }: Game, segment: RoundKind) => {
   return segment === "fast" ? settings.fastCount : settings.quizCount;
 };
 
-// what: who plays in turn on the one phone there is, in a new order every round. With more phones, nobody has to.
-const turnsOnOnePhone = (game: Game, context: Context) => {
-  const people = atTable(game).map(({ id }) => id);
-  return takesTurns(people.length, phonesHere(game, context).length) ? shuffle(people, context.random) : [];
-};
-
 export const startRound = (game: Game, context: Context): Outcome => {
   const { segment, stage } = game;
   if (!isRoundKind(segment)) return "noSegment";
   if (stage?.kind === "round" && !stage.isOver) return "movedOn";
-  if (segment === "balloons" && atTable(game).length === 0) return "noPlayers";
+  if (needsFingers(segment) && atTable(game).length === 0) return "noPlayers";
 
-  const queue = segment === "balloons" ? turnsOnOnePhone(game, context) : [];
+  const queue = needsFingers(segment) ? turnsOnOnePhone(game, context) : [];
   const total = queue.length > 0 ? queue.length : roundLength(game, segment);
   const start = { kind: "round", id: context.newId(), segment, no: 0, total, isOver: false, gains: {}, queue } as const;
   return askNext(withoutEmptySeats(game), start, context) ?? "nothingLeft";
@@ -91,6 +87,8 @@ const awardsOf = ({ ask, segment }: Round): Award[] => {
       return lineAwards(ask);
     case "balloons":
       return balloonAwards(ask);
+    case "globe":
+      return globeAwards(ask);
     case "choice":
       return isChoiceKind(segment) ? choiceAwards(ask, segment) : [];
   }

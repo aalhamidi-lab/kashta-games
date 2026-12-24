@@ -1,12 +1,11 @@
-import type { BalloonsView } from "#game/index.ts";
-import { turnCall } from "#web/stage/balloons/turn-call.ts";
+import { turnCall, type TurnAsk } from "#web/stage/turn/turn-call.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Face } from "#web/ui/face.tsx";
 
-import styles from "#web/stage/balloons/sky-player.module.css";
+import styles from "#web/stage/turn/turn-player.module.css";
 
 // what: whose turn it is when one phone goes around, and what the others have to do about it.
-export const SkyPlayer = ({ ask }: { ask: BalloonsView }) => {
+export const TurnPlayer = ({ ask }: { ask: TurnAsk }) => {
   const call = turnCall(ask, useView());
   return call === null ? null : (
     <div className={styles.player}>

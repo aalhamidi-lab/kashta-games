@@ -193,4 +193,27 @@
     grid-column: 1 / span 2;
     grid-row: 2;
   }
+
+  /* what: a card of its own in the column of the question, which covers nothing. */
+  .beside {
+    position: static;
+    max-height: none;
+    align-self: start;
+    margin: 0;
+    padding: 10px 14px 8px;
+    border-radius: var(--round);
+    box-shadow: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+  }
+
+  .beside .mascot {
+    display: none;
+  }
+
+  .beside .names {
+    max-height: max(88px, calc(100dvh - var(--dock, 0px) - 196px));
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

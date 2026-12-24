@@ -27,6 +27,7 @@ const segmentSchema = v.picklist([
   "word",
   "line",
   "balloons",
+  "globe",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -45,6 +46,7 @@ const PlayerCommandSchema = v.variant("type", [
     at: momentSchema,
   }),
   v.object({ type: v.literal("pop"), ask: idSchema, balloon: placeSchema(MAX_BALLOONS), at: momentSchema }),
+  v.object({ type: v.literal("locate"), ask: idSchema, country: idSchema, at: momentSchema }),
   v.object({ type: v.literal("takeOver") }),
   v.object({
     type: v.literal("review"),

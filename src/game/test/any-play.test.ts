@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isScored, nextWake, SEGMENTS, type Command, type Segment } from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
 import type { BalloonsAsk, Round } from "#game/types.ts";
@@ -54,10 +55,19 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
     { type: "pop", ask, balloon: random(20), at },
+    { type: "locate", ask, country: random(2) === 0 ? "EG" : "nowhere", at },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
     { type: "review", evening: stage?.id ?? "none", score: 1 + random(10), best: "quiz" },
     { type: "leave" },
   ];
+};
+
+const inAir = ({ balloons, opensAt, flight }: BalloonsAsk, now: number, isRight: boolean) => {
+  const place = balloons.findIndex(balloon => {
+    const upFor = now - opensAt - balloon.after;
+    return balloon.isRight === isRight && upFor >= 0 && upFor <= flight;
+  });
+  return Math.max(0, place);
 };
 
 // what: an answer to what is on stage, right about half of the time.
@@ -65,19 +75,19 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
   if (stage?.kind !== "round") return { type: "leave" };
   const { ask } = stage;
   const isRight = random(2) === 0;
-  if (ask.kind === "word") return { type: "guess", ask: ask.id, text: isRight ? ask.word : "كبسة", at: now };
-  if (ask.kind === "balloons") {
-    const inAir = ask.balloons.findIndex(balloon => {
-      const upFor = now - ask.opensAt - balloon.after;
-      return balloon.isRight === isRight && upFor >= 0 && upFor <= ask.flight;
-    });
-    return { type: "pop", ask: ask.id, balloon: Math.max(0, inAir), at: now };
+  const base = { ask: ask.id, at: now };
+  switch (ask.kind) {
+    case "word":
+      return { ...base, type: "guess", text: isRight ? ask.word : "كبسة" };
+    case "balloons":
+      return { ...base, type: "pop", balloon: inAir(ask, now, isRight) };
+    case "globe":
+      return { ...base, type: "locate", country: isRight ? ask.country : "JP" };
+    case "choice":
+      return { ...base, type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) };
+    case "line":
+      return { ...base, type: "arrange", order: isRight ? rightOrder(ask) : rightOrder(ask).reverse() };
   }
-  if (ask.kind === "choice") {
-    return { type: "answer", ask: ask.id, option: isRight ? (ask.right ?? 0) : random(ask.options.length), at: now };
-  }
-  const order = rightOrder(ask);
-  return { type: "arrange", ask: ask.id, order: isRight ? order : [...order].reverse(), at: now };
 };
 
 // why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
@@ -115,9 +125,10 @@ const hasGivenPoints = ({ game: { stage } }: Table) => {
   return stage?.kind === "turn" && stage.average !== null;
 };
 
-const checkTurns = ({ queue, gains, no, total }: Round, { player, isRevealed }: BalloonsAsk, here: string[]) => {
-  if (player === null) return;
-  // why: balloons that fly for someone who has left keep everyone else waiting.
+const checkTurns = ({ queue, gains, no, total, ask }: Round, here: string[]) => {
+  if (!isHandedAround(ask)) return;
+  const { player, isRevealed } = ask;
+  // why: a question for someone who has left keeps everyone else waiting.
   if (!isRevealed) expect(here).toContain(player);
   const known = new Set([player, ...Object.keys(gains), ...queue]);
   expect(here.filter(id => !known.has(id))).toEqual([]);
@@ -147,10 +158,9 @@ const checkTable = (table: Table) => {
     expect(stage.no).toBeGreaterThan(0);
     expect(stage.no).toBeLessThanOrEqual(stage.total);
   }
-  if (stage?.kind === "round" && !stage.isOver && stage.ask.kind === "balloons") {
+  if (stage?.kind === "round" && !stage.isOver) {
     checkTurns(
       stage,
-      stage.ask,
       here.map(({ id }) => id)
     );
   }
@@ -210,7 +220,7 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "word", "line", "balloons"] as const)(
+  it.each(["quiz", "verse", "fast", "word", "line", "balloons", "globe"] as const)(
     "finishes %s with nobody touching it",
     segment => {
       const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });

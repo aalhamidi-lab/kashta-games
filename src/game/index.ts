@@ -1,4 +1,5 @@
 export { advance, nextWake } from "#game/advance.ts";
+export type { AskView, BalloonsView, ChoiceView, GlobeView, LineView, WordView } from "#game/ask-view.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
 export { newGame } from "#game/new-game.ts";
@@ -29,16 +30,4 @@ export type {
   TalkDeck,
   Topic,
 } from "#game/types.ts";
-export {
-  viewFor,
-  type AskView,
-  type BalloonsView,
-  type ChoiceView,
-  type GameView,
-  type LineView,
-  type PersonView,
-  type RoundView,
-  type StageView,
-  type TurnView,
-  type WordView,
-} from "#game/view.ts";
+export { viewFor, type GameView, type PersonView, type RoundView, type StageView, type TurnView } from "#game/view.ts";

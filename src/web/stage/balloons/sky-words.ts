@@ -46,7 +46,7 @@ const turnWords = (ask: BalloonsView, { people, me, next }: Around): VerdictWord
 // what: the line that ends a sky: what I popped, and who popped the most or who is next.
 export const skyWords = (ask: BalloonsView, around: Around): VerdictWords => {
   if (ask.player !== null) return turnWords(ask, around);
-  if (!ask.canPop) return { mood: "hello", title: "طارت البالونات", detail: bestText(ask, around) };
+  if (!ask.canPlay) return { mood: "hello", title: "طارت البالونات", detail: bestText(ask, around) };
 
   const isPaid = pointsOf(ask, around.me) > 0;
   const hasFound = ask.mine.some(({ isRight }) => isRight);

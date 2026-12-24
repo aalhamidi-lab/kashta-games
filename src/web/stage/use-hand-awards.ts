@@ -3,6 +3,7 @@ import { useState } from "react";
 import { isScored, type GameView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { pointsOf } from "#web/stage/awards.ts";
+import { playerOf } from "#web/stage/turn/turn-call.ts";
 import { useAct, useTable, useView } from "#web/table/use-table.ts";
 
 interface Given {
@@ -10,9 +11,11 @@ interface Given {
   people: string[];
 }
 
+// why: the balloons, and the globe when it goes around, count the points of each player by themselves.
 const askWithAnswer = ({ stage }: GameView) => {
   if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
-  return stage.ask.kind === "balloons" ? null : stage.ask;
+  const { ask } = stage;
+  return ask.kind === "balloons" || playerOf(ask) !== null ? null : ask;
 };
 
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.
@@ -22,8 +25,8 @@ export const useHandAwards = () => {
   const view = useView();
   const [given, setGiven] = useState<Given>({ ask: "", people: [] });
   const ask = askWithAnswer(view);
-  // why: with one phone nobody knows the answer before it shows, not even whoever holds it.
-  const isOffered = view.isHost && ask !== null && (ask.isRevealed || !isSolo);
+  // why: with one phone nobody knows the answer before it shows, and the globe needs all the room until then.
+  const isOffered = view.isHost && ask !== null && (ask.isRevealed || (!isSolo && ask.kind !== "globe"));
   const named = given.ask === ask?.id ? given.people : [];
   const isGiven = (person: string) => named.includes(person) || (ask !== null && pointsOf(ask, person) > 0);
   const guests = view.people

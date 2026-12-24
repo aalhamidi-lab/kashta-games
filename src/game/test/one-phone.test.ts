@@ -47,7 +47,7 @@ describe("one phone that goes around", () => {
     const playRound = () =>
       playOut(table, () => {
         const { player, opensAt } = balloonsOn(table);
-        expect(balloonsSeenBy(table, HOST)).toMatchObject({ canPop: true, player });
+        expect(balloonsSeenBy(table, HOST)).toMatchObject({ canPlay: true, player });
         expect(opensAt - table.now).toBeLessThanOrEqual(HANDOVER_MS);
         pop(table, HOST, placesOf(table, true)[0] ?? -1);
         skyOver(table);
@@ -94,8 +94,8 @@ describe("one phone that goes around", () => {
     expect(table.game.stage).toMatchObject({ no: 2, total: GUESTS.length + 2 });
     const played = playOut(table, () => {
       const isOwnPhone = balloonsOn(table).player === idOf(table, "بدر");
-      expect(balloonsSeenBy(table, "بدر").canPop).toBe(isOwnPhone);
-      expect(balloonsSeenBy(table, HOST).canPop).toBe(!isOwnPhone);
+      expect(balloonsSeenBy(table, "بدر").canPlay).toBe(isOwnPhone);
+      expect(balloonsSeenBy(table, HOST).canPlay).toBe(!isOwnPhone);
     });
     expect(played.slice(-2)).toEqual([idOf(table, "بدر"), idOf(table, "دانة")]);
     expect(new Set(played).size).toBe(GUESTS.length + 1);
@@ -200,7 +200,7 @@ describe("one phone that goes around", () => {
     const [right = -1] = placesOf(table, true);
     const [wrong = -1] = placesOf(table, false);
     for (const place of [right, wrong].sort((a, b) => a - b)) pop(table, HOST, place);
-    expect(balloonsSeenBy(table, "بدر")).toMatchObject({ canPop: false, mine: [], points: 0 });
+    expect(balloonsSeenBy(table, "بدر")).toMatchObject({ canPlay: false, mine: [], points: 0 });
     expect(balloonsSeenBy(table, HOST).mine).toHaveLength(2);
     skyOver(table);
     expect(balloonsSeenBy(table, "بدر").mine).toEqual(balloonsSeenBy(table, HOST).mine);

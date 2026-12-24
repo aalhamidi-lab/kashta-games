@@ -2,7 +2,7 @@ import type { BalloonTopic } from "#content/schema.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
 import { LANES, POP_POINTS } from "#game/rules.ts";
-import type { Ask, Award, Balloon, BalloonsAsk, Context, Game, Refusal } from "#game/types.ts";
+import type { Award, Balloon, BalloonsAsk, Context, Game, Refusal } from "#game/types.ts";
 
 const MOST_RIGHT = 8;
 const MOST_WRONG = 10;
@@ -78,9 +78,6 @@ export const newBalloons = (game: Game, { no, player }: Sky, { bank, random, new
     seconds: lastsFor / 1000,
   };
 };
-
-export const isHandedAround = (ask: Ask): ask is BalloonsAsk & { player: string } =>
-  ask.kind === "balloons" && ask.player !== null;
 
 const isRightOne = ({ balloons }: BalloonsAsk, place: number) => balloons[place]?.isRight === true;
 

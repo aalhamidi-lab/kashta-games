@@ -1,4 +1,5 @@
 import { bundledBank } from "#content/bundled.ts";
+import { COUNTRIES } from "#content/countries.ts";
 import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, viewFor } from "#game/index.ts";
 import type { Command, GameView, Refusal, RoundKind, Segment, Settings } from "#game/index.ts";
 
@@ -58,6 +59,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
 
   return {
     bank,
+    countries: COUNTRIES,
     present,
     act,
     settle,

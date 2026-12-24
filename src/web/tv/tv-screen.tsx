@@ -1,3 +1,4 @@
+import { useWorldAhead } from "#web/globe/use-world.ts";
 import { useGameSounds } from "#web/room/use-game-sounds.ts";
 import { useGround } from "#web/room/use-ground.ts";
 import { useNasheed } from "#web/room/use-nasheed.ts";
@@ -22,6 +23,7 @@ export const TvScreen = () => {
   useNasheed(true);
   useWakeLock();
   useLoudSound();
+  useWorldAhead();
   return (
     <>
       <div className={styles.slack} />

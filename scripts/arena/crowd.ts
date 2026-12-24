@@ -1,3 +1,4 @@
+import { COUNTRIES } from "#content/countries.ts";
 import type { Bank } from "#content/schema.ts";
 import type {
   AskView,
@@ -5,6 +6,7 @@ import type {
   ClosingView,
   Command,
   GameView,
+  GlobeView,
   LineView,
   StageView,
   TurnView,
@@ -60,7 +62,18 @@ const lineMoves = ({ id, tiles }: LineView, { bank, skill }: Player): Move[] => 
   return [{ after: between(9000, 24_000), command: at => ({ type: "arrange", ask: id, order, at }) }];
 };
 
+const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] => {
+  const right = bank.places.find(place => place.text === text)?.country ?? "SA";
+  const near = COUNTRIES.get(right)?.near ?? [];
+  const anywhere = [...COUNTRIES.keys()];
+  // why: whoever misses usually knows the part of the world, and only now and then none of it.
+  const missed = (Math.random() < 0.7 ? near[oneOf(near.length)] : anywhere[oneOf(anywhere.length)]) ?? right;
+  const country = Math.random() < skill ? right : missed;
+  return [{ after: between(4000, 14_000), command: at => ({ type: "locate", ask: id, country, at }) }];
+};
+
 const movesFor = (ask: AskView, player: Player): Move[] => {
+  if (ask.kind === "globe") return ask.canPlay ? placeMoves(ask, player) : [];
   if (ask.kind === "balloons") return popMoves(ask, player);
   if (ask.kind === "word") return guessMoves(ask, player);
   if (ask.kind === "line") return lineMoves(ask, player);

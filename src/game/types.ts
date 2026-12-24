@@ -3,7 +3,7 @@ import type { Settings } from "#game/settings.ts";
 
 export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
-export type PuzzleKind = "word" | "line" | "balloons";
+export type PuzzleKind = "word" | "line" | "balloons" | "globe";
 export type RoundKind = ChoiceKind | PuzzleKind;
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
@@ -109,7 +109,17 @@ export interface BalloonsAsk extends Timed {
   pops: Record<string, number[]>;
 }
 
-export type Ask = ChoiceAsk | WordAsk | LineAsk | BalloonsAsk;
+export interface GlobeAsk extends Timed {
+  kind: "globe";
+  text: string;
+  country: string;
+  level: number;
+  // why: as with the balloons, this is for one person when one phone goes around.
+  player: string | null;
+  picks: Record<string, { country: string; at: number }>;
+}
+
+export type Ask = ChoiceAsk | WordAsk | LineAsk | BalloonsAsk | GlobeAsk;
 
 export interface Round {
   kind: "round";
@@ -142,7 +152,7 @@ export interface Closing {
   isRevealed: boolean;
 }
 
-export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines" | "balloons";
+export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines" | "balloons" | "places";
 
 export interface Game {
   settings: Settings;

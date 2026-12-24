@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useWorldAhead } from "#web/globe/use-world.ts";
 import { Dock } from "#web/host/dock.tsx";
 import { AwayHost } from "#web/room/away-host.tsx";
 import { Join } from "#web/room/join.tsx";
@@ -29,6 +30,7 @@ export const GameScreen = () => {
   useNasheed(!isJoining);
   useTopOfStage();
   useWakeLock();
+  useWorldAhead();
   return (
     <div className={cx(styles.screen, hasDock && styles.hosting, isHostless && styles.hostless)}>
       <WeakLink />

@@ -38,7 +38,7 @@ export const BalloonsStage = ({ round, ask }: BalloonsStageProps) => {
       {words !== null && <RightWords ask={ask} />}
       {words === null && hasAll(ask) && <AllPopped ask={ask} />}
       {words === null && !hasAll(ask) && (
-        <Sky ask={ask} outcomeOf={outcomeOf} onPop={ask.canPop && !ask.isClosing ? pop : undefined} />
+        <Sky ask={ask} outcomeOf={outcomeOf} onPop={ask.canPlay && !ask.isClosing ? pop : undefined} />
       )}
       {words !== null && <VerdictCard words={words} points={pointsOf(ask, ask.player ?? me)} />}
     </section>

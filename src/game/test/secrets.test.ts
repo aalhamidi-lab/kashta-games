@@ -77,6 +77,18 @@ describe("what a phone receives before the answer is out", () => {
     }
   });
 
+  it("never says where the country is, nor where anybody pressed", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "globe");
+    table.act("أ", { type: "locate", ask: askOn(table).id, country: "JP", at: table.now });
+    expect(table.view("أ").stage).toMatchObject({ ask: { mine: "JP", isMineRight: null } });
+    for (const device of ["host-phone", "ب", "stranger"]) {
+      expect(table.view(device).stage).toMatchObject({ ask: { right: null, mine: null, picks: [] } });
+      expect(seenBy(table, device)).not.toMatch(/"country"|"JP"/);
+    }
+  });
+
   it("leaves the phones that play alone when someone else pops a balloon", () => {
     const table = setTable();
     table.join("أ", "ب");

@@ -87,6 +87,31 @@
     </g>
   </symbol>
 
+  <symbol id="segment-globe" viewBox="0 0 240 180">
+    <use href="#character-9" x="2" y="52" width="92" height="92" transform="rotate(-8 48 98)" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M108 160C108 152 122 148 142 148C162 148 176 152 176 160V170H108Z" fill="#E5322D" />
+      <path d="M142 138V148" stroke-width="9" />
+      <path d="M176 22C214 46 214 104 182 126C160 142 128 142 106 126" fill="none" stroke-width="11" />
+      <path d="M176 22C214 46 214 104 182 126C160 142 128 142 106 126" fill="none" stroke="#FFC414" stroke-width="4" />
+      <circle cx="142" cy="74" r="56" fill="#58C1F2" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round">
+      <path d="M100 38C112 24 128 18 142 19C146 26 138 32 130 34C126 42 134 46 128 54C120 58 112 54 106 60C98 58 92 52 100 38Z" fill="#B6D936" />
+      <path d="M118 68C130 62 144 66 150 74C158 78 154 88 148 94C144 104 142 114 132 116C126 108 128 98 120 92C112 86 110 74 118 68Z" fill="#FF8FB8" />
+      <path d="M158 28C172 32 186 44 192 58C186 66 176 62 172 54C164 52 154 44 158 28Z" fill="#FFE59A" />
+      <path d="M168 84C178 78 190 80 196 86C192 100 184 112 174 118C166 110 162 94 168 84Z" fill="#FFCF9E" />
+    </g>
+    <path d="M98 60C102 44 112 32 126 26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.75" />
+    <g stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round">
+      <path d="M138 80C124 62 118 54 118 44C118 32 127 24 138 24C149 24 158 32 158 44C158 54 152 62 138 80Z" fill="#E5322D" />
+      <circle cx="138" cy="43" r="7.500" fill="#fff" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round">
+      <path d="M216 30L226 24M220 48H232M84 40L76 34" />
+    </g>
+  </symbol>
+
   <symbol id="segment-word" viewBox="0 0 240 180">
     <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round">
       <rect x="172" y="104" width="58" height="62" rx="12" fill="#fff" transform="rotate(5 201 135)" />

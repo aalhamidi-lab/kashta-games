@@ -4,6 +4,7 @@ import {
   BalloonsSchema,
   BankSchema,
   LineSchema,
+  PlaceSchema,
   PollSchema,
   PromptSchema,
   QuestionSchema,
@@ -11,7 +12,17 @@ import {
   type Bank,
 } from "#content/schema.ts";
 
-export const DECKS = ["questions", "topics", "stories", "wisdom", "polls", "words", "lines", "balloons"] as const;
+export const DECKS = [
+  "questions",
+  "topics",
+  "stories",
+  "wisdom",
+  "polls",
+  "words",
+  "lines",
+  "balloons",
+  "places",
+] as const;
 export type Deck = (typeof DECKS)[number];
 
 export const EditSchema = v.variant("deck", [
@@ -23,6 +34,7 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("words"), item: WordSchema }),
   v.object({ deck: v.literal("lines"), item: LineSchema }),
   v.object({ deck: v.literal("balloons"), item: BalloonsSchema }),
+  v.object({ deck: v.literal("places"), item: PlaceSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -67,6 +79,7 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     words: merged(bank.words, put.words, removed),
     lines: merged(bank.lines, put.lines, removed),
     balloons: merged(bank.balloons, put.balloons, removed),
+    places: merged(bank.places, put.places, removed),
     images: bank.images,
     removed: bank.removed,
   };

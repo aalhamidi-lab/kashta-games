@@ -5,7 +5,7 @@ import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { stepsFor } from "#web/host/steps.ts";
-import { turnCall } from "#web/stage/balloons/turn-call.ts";
+import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { turnsToCome } from "#web/table/one-phone.ts";
 
 const HOST = "host-phone";

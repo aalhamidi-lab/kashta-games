@@ -1,17 +1,19 @@
-import type { AskView, PersonView, RoundKind } from "#game/index.ts";
+import { NEAR_POINTS, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { nobodyText, signed } from "#web/stage/awards.ts";
+import { nobodyText } from "#web/stage/awards.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
-import { Face } from "#web/ui/face.tsx";
+import { TvWinner } from "#web/tv/tv-winner.tsx";
 
 import styles from "#web/tv/tv-people.module.css";
 
 const MOST_SHOWN = 7;
 
-const titleFor = (segment: RoundKind, isWon: boolean, people: PersonView[]) => {
+const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) => {
+  const isWon = points.length > 0;
   if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
   if (segment === "balloons") return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
+  if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
   return isWon ? "اللي جابها صح" : nobodyText(people);
 };
 
@@ -29,18 +31,13 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   });
   const shown = winners.length > MOST_SHOWN ? winners.slice(0, MOST_SHOWN - 1) : winners;
   const rest = winners.length - shown.length;
+  const gains = winners.map(({ points }) => points);
   useVerdictSound(moodFor(segment, winners.length > 0));
   return (
     <div role="status" className={styles.strip}>
-      <p className={styles.title}>{titleFor(segment, winners.length > 0, people)}</p>
-      {shown.map(({ id, name, face, points }) => (
-        <div key={id} className={styles.one}>
-          <span className={styles.face}>
-            <Face face={face} />
-            <span className={styles.gain}>{signed(points)}</span>
-          </span>
-          <span className={styles.name}>{name}</span>
-        </div>
+      <p className={styles.title}>{titleFor(segment, gains, people)}</p>
+      {shown.map(person => (
+        <TvWinner key={person.id} person={person} points={person.points} />
       ))}
       {rest > 0 && <p className={styles.title}>{`و${arabicNumber(rest)} غيرهم`}</p>}
     </div>

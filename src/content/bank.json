@@ -2528,5 +2528,733 @@
       "right": ["ريال", "دولار", "يورو", "دينار", "درهم", "ين", "ليرة", "روبية", "جنيه", "يوان", "فرنك", "بيزو"],
       "wrong": ["ذهب", "بنك", "محفظة", "شيك", "صرافة", "فاتورة", "رصيد", "سهم", "خصم", "راتب", "بطاقة", "كيلو"]
     }
+  ],
+  "places": [
+    {
+      "id": "g-7107659e",
+      "text": "وين مصر؟",
+      "country": "EG",
+      "level": 1
+    },
+    {
+      "id": "g-84f75c45",
+      "text": "وين اليمن؟",
+      "country": "YE",
+      "level": 1
+    },
+    {
+      "id": "g-86151a2d",
+      "text": "وين عُمان؟",
+      "country": "OM",
+      "level": 1
+    },
+    {
+      "id": "g-e7320662",
+      "text": "وين العراق؟",
+      "country": "IQ",
+      "level": 1
+    },
+    {
+      "id": "g-057f39a4",
+      "text": "وين الكويت؟",
+      "country": "KW",
+      "level": 1
+    },
+    {
+      "id": "g-1c121825",
+      "text": "وين البحرين؟",
+      "country": "BH",
+      "level": 1
+    },
+    {
+      "id": "g-2b19d8de",
+      "text": "وين الأردن؟",
+      "country": "JO",
+      "level": 1
+    },
+    {
+      "id": "g-319fa5d8",
+      "text": "وين فلسطين؟",
+      "country": "PS",
+      "level": 1
+    },
+    {
+      "id": "g-4854122c",
+      "text": "وين السودان؟",
+      "country": "SD",
+      "level": 1
+    },
+    {
+      "id": "g-1ee6e71f",
+      "text": "وين المغرب؟",
+      "country": "MA",
+      "level": 1
+    },
+    {
+      "id": "g-aa4cb046",
+      "text": "وين الجزائر؟",
+      "country": "DZ",
+      "level": 1
+    },
+    {
+      "id": "g-5b08d643",
+      "text": "وين تركيا؟",
+      "country": "TR",
+      "level": 1
+    },
+    {
+      "id": "g-d0b46376",
+      "text": "وين الهند؟",
+      "country": "IN",
+      "level": 1
+    },
+    {
+      "id": "g-d0fa7647",
+      "text": "وين الصين؟",
+      "country": "CN",
+      "level": 1
+    },
+    {
+      "id": "g-07525a28",
+      "text": "وين روسيا؟",
+      "country": "RU",
+      "level": 1
+    },
+    {
+      "id": "g-bbea1902",
+      "text": "وين إيطاليا؟",
+      "country": "IT",
+      "level": 1
+    },
+    {
+      "id": "g-f3139de3",
+      "text": "وين أستراليا؟",
+      "country": "AU",
+      "level": 1
+    },
+    {
+      "id": "g-f0cb95c5",
+      "text": "وين البرازيل؟",
+      "country": "BR",
+      "level": 1
+    },
+    {
+      "id": "g-2d942340",
+      "text": "وين كندا؟",
+      "country": "CA",
+      "level": 1
+    },
+    {
+      "id": "g-12888045",
+      "text": "وين الدولة اللي عاصمتها بيروت؟",
+      "country": "LB",
+      "level": 1
+    },
+    {
+      "id": "g-96c920b0",
+      "text": "وين الدولة اللي عاصمتها دمشق؟",
+      "country": "SY",
+      "level": 1
+    },
+    {
+      "id": "g-90b9dd49",
+      "text": "وين الدولة اللي عاصمتها طرابلس؟",
+      "country": "LY",
+      "level": 1
+    },
+    {
+      "id": "g-a8b89a9a",
+      "text": "وين الدولة اللي عاصمتها طهران؟",
+      "country": "IR",
+      "level": 1
+    },
+    {
+      "id": "g-bab93205",
+      "text": "وين الدولة اللي عاصمتها باريس؟",
+      "country": "FR",
+      "level": 1
+    },
+    {
+      "id": "g-bb76d72e",
+      "text": "وين الدولة اللي عاصمتها لندن؟",
+      "country": "GB",
+      "level": 1
+    },
+    {
+      "id": "g-3b615edc",
+      "text": "وين الدولة اللي عاصمتها مدريد؟",
+      "country": "ES",
+      "level": 1
+    },
+    {
+      "id": "g-97475a00",
+      "text": "وين الدولة اللي عاصمتها طوكيو؟",
+      "country": "JP",
+      "level": 1
+    },
+    {
+      "id": "g-4b3b28f6",
+      "text": "وين الدولة اللي عاصمتها واشنطن؟",
+      "country": "US",
+      "level": 1
+    },
+    {
+      "id": "g-31cbee37",
+      "text": "في أي دولة أهرامات الجيزة؟",
+      "country": "EG",
+      "level": 1
+    },
+    {
+      "id": "g-f3897bb4",
+      "text": "في أي دولة برج إيفل؟",
+      "country": "FR",
+      "level": 1
+    },
+    {
+      "id": "g-8d156df2",
+      "text": "في أي دولة برج خليفة؟",
+      "country": "AE",
+      "level": 1
+    },
+    {
+      "id": "g-f2d1e009",
+      "text": "في أي دولة مدينة البتراء الوردية؟",
+      "country": "JO",
+      "level": 1
+    },
+    {
+      "id": "g-8cae125e",
+      "text": "في أي دولة مدينة إسطنبول؟",
+      "country": "TR",
+      "level": 1
+    },
+    {
+      "id": "g-3281e992",
+      "text": "في أي دولة تاج محل؟",
+      "country": "IN",
+      "level": 1
+    },
+    {
+      "id": "g-492b3ba2",
+      "text": "وين الدولة اللي استضافت كأس العالم ٢٠٢٢؟",
+      "country": "QA",
+      "level": 1
+    },
+    {
+      "id": "g-6ebc61af",
+      "text": "وين الدولة اللي شكلها مثل البوت؟",
+      "country": "IT",
+      "level": 1
+    },
+    {
+      "id": "g-58166020",
+      "text": "وين بلاد الكنغر؟",
+      "country": "AU",
+      "level": 1
+    },
+    {
+      "id": "g-3f76b7d4",
+      "text": "وين تونس؟",
+      "country": "TN",
+      "level": 2
+    },
+    {
+      "id": "g-923e01e9",
+      "text": "وين موريتانيا؟",
+      "country": "MR",
+      "level": 2
+    },
+    {
+      "id": "g-9d8eb899",
+      "text": "وين الصومال؟",
+      "country": "SO",
+      "level": 2
+    },
+    {
+      "id": "g-40fdc8e6",
+      "text": "وين جيبوتي؟",
+      "country": "DJ",
+      "level": 2
+    },
+    {
+      "id": "g-a3b2a9cd",
+      "text": "وين باكستان؟",
+      "country": "PK",
+      "level": 2
+    },
+    {
+      "id": "g-ca94917c",
+      "text": "وين أفغانستان؟",
+      "country": "AF",
+      "level": 2
+    },
+    {
+      "id": "g-457af8a9",
+      "text": "وين إندونيسيا؟",
+      "country": "ID",
+      "level": 2
+    },
+    {
+      "id": "g-9842a048",
+      "text": "وين ماليزيا؟",
+      "country": "MY",
+      "level": 2
+    },
+    {
+      "id": "g-c510d4ea",
+      "text": "وين كوريا الجنوبية؟",
+      "country": "KR",
+      "level": 2
+    },
+    {
+      "id": "g-84c2730e",
+      "text": "وين الفلبين؟",
+      "country": "PH",
+      "level": 2
+    },
+    {
+      "id": "g-567de0d9",
+      "text": "وين تايلاند؟",
+      "country": "TH",
+      "level": 2
+    },
+    {
+      "id": "g-9dde2668",
+      "text": "وين ألمانيا؟",
+      "country": "DE",
+      "level": 2
+    },
+    {
+      "id": "g-c522cfaf",
+      "text": "وين اليونان؟",
+      "country": "GR",
+      "level": 2
+    },
+    {
+      "id": "g-bbd84849",
+      "text": "وين البرتغال؟",
+      "country": "PT",
+      "level": 2
+    },
+    {
+      "id": "g-977e29ef",
+      "text": "وين السويد؟",
+      "country": "SE",
+      "level": 2
+    },
+    {
+      "id": "g-8bcd560e",
+      "text": "وين النرويج؟",
+      "country": "NO",
+      "level": 2
+    },
+    {
+      "id": "g-717c52e9",
+      "text": "وين أوكرانيا؟",
+      "country": "UA",
+      "level": 2
+    },
+    {
+      "id": "g-d5ace76f",
+      "text": "وين المكسيك؟",
+      "country": "MX",
+      "level": 2
+    },
+    {
+      "id": "g-ad6b1328",
+      "text": "وين نيجيريا؟",
+      "country": "NG",
+      "level": 2
+    },
+    {
+      "id": "g-01c745ef",
+      "text": "وين إثيوبيا؟",
+      "country": "ET",
+      "level": 2
+    },
+    {
+      "id": "g-2609de10",
+      "text": "وين كينيا؟",
+      "country": "KE",
+      "level": 2
+    },
+    {
+      "id": "g-4ff32209",
+      "text": "وين جنوب أفريقيا؟",
+      "country": "ZA",
+      "level": 2
+    },
+    {
+      "id": "g-2f0972b1",
+      "text": "وين قبرص؟",
+      "country": "CY",
+      "level": 2
+    },
+    {
+      "id": "g-9d42f55f",
+      "text": "وين مدغشقر؟",
+      "country": "MG",
+      "level": 2
+    },
+    {
+      "id": "g-6271e4fe",
+      "text": "وين المالديف؟",
+      "country": "MV",
+      "level": 2
+    },
+    {
+      "id": "g-ec4b22fd",
+      "text": "وين هولندا؟",
+      "country": "NL",
+      "level": 2
+    },
+    {
+      "id": "g-f7271722",
+      "text": "وين الدولة اللي عاصمتها الرباط؟",
+      "country": "MA",
+      "level": 2
+    },
+    {
+      "id": "g-5d327dfc",
+      "text": "وين الدولة اللي عاصمتها فيينا؟",
+      "country": "AT",
+      "level": 2
+    },
+    {
+      "id": "g-e4106a69",
+      "text": "وين الدولة اللي عاصمتها تبليسي؟",
+      "country": "GE",
+      "level": 2
+    },
+    {
+      "id": "g-d6d1c787",
+      "text": "وين الدولة اللي عاصمتها باكو؟",
+      "country": "AZ",
+      "level": 2
+    },
+    {
+      "id": "g-a497d950",
+      "text": "وين الدولة اللي عاصمتها سراييفو؟",
+      "country": "BA",
+      "level": 2
+    },
+    {
+      "id": "g-543ca3d2",
+      "text": "وين الدولة اللي عاصمتها دكا؟",
+      "country": "BD",
+      "level": 2
+    },
+    {
+      "id": "g-c8b7feda",
+      "text": "وين الدولة اللي عاصمتها داكار؟",
+      "country": "SN",
+      "level": 2
+    },
+    {
+      "id": "g-f693ca0b",
+      "text": "وين الدولة اللي عاصمتها هافانا؟",
+      "country": "CU",
+      "level": 2
+    },
+    {
+      "id": "g-41bfda64",
+      "text": "في أي دولة قصر الحمراء؟",
+      "country": "ES",
+      "level": 2
+    },
+    {
+      "id": "g-6b2ea9d6",
+      "text": "في أي دولة جبل فوجي؟",
+      "country": "JP",
+      "level": 2
+    },
+    {
+      "id": "g-369e33b8",
+      "text": "في أي دولة تمثال الحرية؟",
+      "country": "US",
+      "level": 2
+    },
+    {
+      "id": "g-47b143be",
+      "text": "في أي دولة جبل كليمنجارو؟",
+      "country": "TZ",
+      "level": 2
+    },
+    {
+      "id": "g-7909f030",
+      "text": "في أي دولة جزيرة بالي؟",
+      "country": "ID",
+      "level": 2
+    },
+    {
+      "id": "g-540431d1",
+      "text": "في أي دولة جزيرة سقطرى؟",
+      "country": "YE",
+      "level": 2
+    },
+    {
+      "id": "g-c832684e",
+      "text": "في أي دولة مدينة القيروان؟",
+      "country": "TN",
+      "level": 2
+    },
+    {
+      "id": "g-4d0b0f04",
+      "text": "في أي دولة مدينة كولومبو؟",
+      "country": "LK",
+      "level": 2
+    },
+    {
+      "id": "g-374d924e",
+      "text": "في أي دولة مدينة جنيف؟",
+      "country": "CH",
+      "level": 2
+    },
+    {
+      "id": "g-e4fc242a",
+      "text": "في أي دولة ساعة بيغ بن؟",
+      "country": "GB",
+      "level": 2
+    },
+    {
+      "id": "g-8b062693",
+      "text": "وين أكبر دولة عربية مساحة؟",
+      "country": "DZ",
+      "level": 2
+    },
+    {
+      "id": "g-3455b5fc",
+      "text": "وين أكبر دولة في العالم مساحة؟",
+      "country": "RU",
+      "level": 2
+    },
+    {
+      "id": "g-1c576c8f",
+      "text": "وين الدولة اللي فازت بكأس العالم ٢٠٢٢؟",
+      "country": "AR",
+      "level": 2
+    },
+    {
+      "id": "g-f5290bfe",
+      "text": "وين تشاد؟",
+      "country": "TD",
+      "level": 3
+    },
+    {
+      "id": "g-bb751a03",
+      "text": "وين النيجر؟",
+      "country": "NE",
+      "level": 3
+    },
+    {
+      "id": "g-bbbbf89f",
+      "text": "وين غانا؟",
+      "country": "GH",
+      "level": 3
+    },
+    {
+      "id": "g-580dd78f",
+      "text": "وين أوغندا؟",
+      "country": "UG",
+      "level": 3
+    },
+    {
+      "id": "g-d4dbd3a4",
+      "text": "وين الكاميرون؟",
+      "country": "CM",
+      "level": 3
+    },
+    {
+      "id": "g-ffba8e6c",
+      "text": "وين أنغولا؟",
+      "country": "AO",
+      "level": 3
+    },
+    {
+      "id": "g-69403426",
+      "text": "وين نيبال؟",
+      "country": "NP",
+      "level": 3
+    },
+    {
+      "id": "g-a5880ff5",
+      "text": "وين ميانمار؟",
+      "country": "MM",
+      "level": 3
+    },
+    {
+      "id": "g-4266f10b",
+      "text": "وين فيتنام؟",
+      "country": "VN",
+      "level": 3
+    },
+    {
+      "id": "g-b5f41250",
+      "text": "وين منغوليا؟",
+      "country": "MN",
+      "level": 3
+    },
+    {
+      "id": "g-4cd29806",
+      "text": "وين كازاخستان؟",
+      "country": "KZ",
+      "level": 3
+    },
+    {
+      "id": "g-f608373f",
+      "text": "وين طاجيكستان؟",
+      "country": "TJ",
+      "level": 3
+    },
+    {
+      "id": "g-8d8e777c",
+      "text": "وين المجر؟",
+      "country": "HU",
+      "level": 3
+    },
+    {
+      "id": "g-e7c6b58b",
+      "text": "وين رومانيا؟",
+      "country": "RO",
+      "level": 3
+    },
+    {
+      "id": "g-c82c1ca3",
+      "text": "وين فنلندا؟",
+      "country": "FI",
+      "level": 3
+    },
+    {
+      "id": "g-a376e15e",
+      "text": "وين أيرلندا؟",
+      "country": "IE",
+      "level": 3
+    },
+    {
+      "id": "g-fe292eae",
+      "text": "وين كرواتيا؟",
+      "country": "HR",
+      "level": 3
+    },
+    {
+      "id": "g-d6b1b23f",
+      "text": "وين باراغواي؟",
+      "country": "PY",
+      "level": 3
+    },
+    {
+      "id": "g-303e0696",
+      "text": "وين الإكوادور؟",
+      "country": "EC",
+      "level": 3
+    },
+    {
+      "id": "g-584274d3",
+      "text": "وين جزر القمر؟",
+      "country": "KM",
+      "level": 3
+    },
+    {
+      "id": "g-46735f13",
+      "text": "وين مالطا؟",
+      "country": "MT",
+      "level": 3
+    },
+    {
+      "id": "g-b612a05b",
+      "text": "وين سنغافورة؟",
+      "country": "SG",
+      "level": 3
+    },
+    {
+      "id": "g-fd7e861c",
+      "text": "وين الدولة اللي عاصمتها بوغوتا؟",
+      "country": "CO",
+      "level": 3
+    },
+    {
+      "id": "g-ee8da21f",
+      "text": "وين الدولة اللي عاصمتها سانتياغو؟",
+      "country": "CL",
+      "level": 3
+    },
+    {
+      "id": "g-04ea7c6f",
+      "text": "وين الدولة اللي عاصمتها ويلينغتون؟",
+      "country": "NZ",
+      "level": 3
+    },
+    {
+      "id": "g-d6b3a2c8",
+      "text": "وين الدولة اللي عاصمتها كوبنهاغن؟",
+      "country": "DK",
+      "level": 3
+    },
+    {
+      "id": "g-b2bfda97",
+      "text": "وين الدولة اللي عاصمتها وارسو؟",
+      "country": "PL",
+      "level": 3
+    },
+    {
+      "id": "g-e59f6452",
+      "text": "وين الدولة اللي عاصمتها صوفيا؟",
+      "country": "BG",
+      "level": 3
+    },
+    {
+      "id": "g-d7aebc27",
+      "text": "وين الدولة اللي عاصمتها فيلنيوس؟",
+      "country": "LT",
+      "level": 3
+    },
+    {
+      "id": "g-43383944",
+      "text": "في أي دولة مدينة بخارى؟",
+      "country": "UZ",
+      "level": 3
+    },
+    {
+      "id": "g-7309cdc7",
+      "text": "في أي دولة مدينة تمبكتو؟",
+      "country": "ML",
+      "level": 3
+    },
+    {
+      "id": "g-1cf1a6f1",
+      "text": "في أي دولة مدينة شنقيط؟",
+      "country": "MR",
+      "level": 3
+    },
+    {
+      "id": "g-07667343",
+      "text": "في أي دولة جزيرة زنجبار؟",
+      "country": "TZ",
+      "level": 3
+    },
+    {
+      "id": "g-0e8d8e4c",
+      "text": "في أي دولة آثار ماتشو بيتشو؟",
+      "country": "PE",
+      "level": 3
+    },
+    {
+      "id": "g-a281ab90",
+      "text": "في أي دولة شلالات أنجل؟",
+      "country": "VE",
+      "level": 3
+    },
+    {
+      "id": "g-31d0661a",
+      "text": "وين أصغر دولة في العالم؟",
+      "country": "VA",
+      "level": 3
+    },
+    {
+      "id": "g-48926267",
+      "text": "وين الدولة اللي تحيط فيها جنوب أفريقيا من كل جهة؟",
+      "country": "LS",
+      "level": 3
+    }
   ]
 }

@@ -50,6 +50,25 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
   await expect(page.getByLabel("الرمز السري")).toBeVisible();
 });
 
+test("the owner asks for a country of their own, and cannot forget which one it is", async ({ page }) => {
+  await page.goto("/admin");
+  await signIn(page);
+  await page.getByRole("button", { name: "المحتوى" }).click();
+  await page.getByRole("button", { name: /أسئلة الدول/ }).click();
+  await page.getByRole("button", { name: "ضيف سؤال عن دولة" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("textbox").fill("وين الدولة اللي كتبها الاختبار؟");
+  await form.getByRole("button", { name: "ضيف", exact: true }).click();
+  await expect(page.getByText("خانة «الدولة اللي هي الجواب» فاضية")).toBeVisible();
+  await form.getByRole("combobox").selectOption({ label: "المغرب" });
+  // why: all the tests share one site, and a round asks for its hard ones last, where no other test looks.
+  await form.getByRole("button", { name: "صعب" }).click();
+  await form.getByRole("button", { name: "ضيف", exact: true }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole("searchbox", { name: "ابحث" }).fill("كتبها الاختبار");
+  await expect(page.getByRole("listitem").filter({ hasText: "كتبها الاختبار" })).toContainText("المغرب، صعب");
+});
+
 test("an open menu follows the owner's page: a removed segment comes back to it, and leaves it again", async ({
   browser,
   page,

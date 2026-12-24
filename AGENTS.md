@@ -46,6 +46,7 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 | `src/web/art`   | The drawings, as symbols in SVG files                                                               |
 | `src/offline`   | The service worker that opens the page without a connection                                         |
 | `scripts/arena` | Pretend phones that stay open between commands, and people who play like people do                  |
+| `scripts/world` | Draws the globe out of a map of the world: the file that the page turns, and who lies next to whom  |
 | `tests/live`    | Tests against the real Worker with its real storage, sockets and alarms                             |
 | `tests/phones`  | Tests on pretend phones in a real browser                                                           |
 
@@ -96,9 +97,17 @@ rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the vi
 `data-answer`: the card with the result and the names rises over the question, and `use-answer-in-view.ts` keeps that part above
 it on every phone, also after the phone is turned.
 
+**Change the globe.** The bank's `places` ask for a country by its two letters. `src/content/countries.json` holds the names and
+capitals, which you may edit, and `near`, which the drawing works out. `node scripts/world/draw.ts MAP.geojson && npm run fix` draws
+`src/web/globe/world.json` and `near` again; the script says where the map comes from. The owner chose nothing about borders yet, so
+keep to the Saudi view of that map and tell them before you change it. In `src/web/globe`, `sphere.ts`, `pick.ts`, `overview.ts` and
+`pin-layout.ts` are pure: where a place is on the screen, what a finger means, where the camera goes for the answer, and where the
+names stand. `LiveGlobe` paints outside of React. In a test, `answerWith(page, country)` from `tests/phones/on-globe.ts` turns the
+globe and presses.
+
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
-`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for `balloons`, `withEveryTurn`
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for `balloons` or `globe`, `withEveryTurn`
 in `src/game/round.ts` holds to the same rule as people come and go.
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
@@ -182,9 +191,12 @@ pages then reload by themselves.
 | lap     | Everyone at the table has had one turn in a deck                                                        |
 | part    | What falls to one person: a talk in one deck, or being its friend                                       |
 | round   | A row of questions, with results at the end                                                             |
-| ask     | One question of a round: `choice`, `word`, `line` or `balloons`                                         |
+| ask     | One question of a round: `choice`, `word`, `line`, `balloons` or `globe`                                |
 | sky     | One topic of `balloons`, with everything that flies in it                                               |
-| queue   | Who still has to play when one phone goes around for `balloons`                                         |
+| place   | One question about a country, for the `globe`                                                           |
+| near    | A country next door, by land or over a short stretch of sea. It gives a few points                      |
+| pick    | The country that somebody pressed. A pin shows it once the answer is out                                |
+| queue   | Who still has to play when one phone goes around for `balloons` or the `globe`                          |
 | crowd   | Pretend people in the arena                                                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game                                        |
 | nasheed | The owner's song, voices only, behind the waits between the segments                                    |

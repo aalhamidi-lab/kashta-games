@@ -1,17 +1,20 @@
 import { hasPoppedAll, popRefusal, type Pop } from "#game/asks/balloons.ts";
 import { rightPicks } from "#game/asks/choice.ts";
+import { withPick } from "#game/asks/globe.ts";
+import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { firstSolver, isOutOfTries, nextLetterAt } from "#game/asks/word.ts";
 import { atTable, personAt, personOn, phonesHere } from "#game/people.ts";
 import { close, dropTurn, isPlayerGone, nextAsk, reveal, runningRound, withAsk, withEveryTurn } from "#game/round.ts";
 import { SETTLE_MS } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
-import type { Actor, Ask, BalloonsAsk, Context, Game, Outcome, Person, Refusal, Round } from "#game/types.ts";
+import type { Actor, Ask, Context, Game, Outcome, Person, Refusal, Round } from "#game/types.ts";
 
 // what: whether this person has nothing left to do on this question.
 export const isDone = (ask: Ask, person: string) => {
   switch (ask.kind) {
     case "choice":
+    case "globe":
       return person in ask.picks;
     case "word":
       return person in ask.solved || isOutOfTries(ask, person);
@@ -68,10 +71,10 @@ export const arrangeLine = (game: Game, tap: Tap, order: number[], context: Cont
     return { ...ask, tried: { ...ask.tried, [tap.person]: { at, isRight: isInOrder(ask, order) } } };
   });
 
-// why: whoever has no phone pops on the host's, and the pops are theirs and not the host's.
-export const popperOn = (game: Game, ask: BalloonsAsk, actor: Actor, context: Context): Person | undefined => {
+// why: whoever has no phone plays on the host's, and what they get is theirs and not the host's.
+export const playerOn = (game: Game, ask: Ask, actor: Actor, context: Context): Person | undefined => {
   const own = personOn(game, actor.device);
-  if (ask.player === null || own?.id === ask.player) return own;
+  if (!isHandedAround(ask) || own?.id === ask.player) return own;
   const hasOwnPhone = phonesHere(game, context).some(({ id }) => id === ask.player);
   return actor.isHost && !hasOwnPhone ? personAt(game, ask.player) : undefined;
 };
@@ -86,7 +89,7 @@ export const popBalloon = (game: Game, actor: Actor, tap: PopTap, context: Conte
   if (round?.ask.id !== tap.ask || round.ask.kind !== "balloons" || round.ask.isRevealed) return "late";
 
   const { ask } = round;
-  const person = popperOn(game, ask, actor, context);
+  const person = playerOn(game, ask, actor, context);
   if (person === undefined) return ask.player === null ? "notSeated" : "notYourTurn";
 
   const refusal = popRefusal(ask, person.id, { balloon: tap.balloon, at: Math.min(tap.at, context.now) });
@@ -95,11 +98,26 @@ export const popBalloon = (game: Game, actor: Actor, tap: PopTap, context: Conte
   return withAsk(game, round, { ...ask, pops });
 };
 
+interface PlaceTap {
+  ask: string;
+  country: string;
+  at: number;
+}
+
+export const pickCountry = (game: Game, actor: Actor, tap: PlaceTap, context: Context): Outcome => {
+  const ask = runningRound(game)?.ask;
+  if (ask?.kind !== "globe") return "late";
+
+  const person = playerOn(game, ask, actor, context);
+  if (person === undefined) return ask.player === null ? "notSeated" : "notYourTurn";
+  return answered(game, { ...tap, person: person.id }, context, (open, at) =>
+    open.kind === "globe" ? withPick(open, person.id, { country: tap.country, at }) : null
+  );
+};
+
 // what: whoever this question waits for: everyone whose phone is here, or the one whose turn it is.
 export const playersOf = (game: Game, ask: Ask, context: Context) =>
-  ask.kind === "balloons" && ask.player !== null
-    ? atTable(game).filter(({ id }) => id === ask.player)
-    : phonesHere(game, context);
+  isHandedAround(ask) ? atTable(game).filter(({ id }) => id === ask.player) : phonesHere(game, context);
 
 const waitingFor = (game: Game, ask: Ask, context: Context) =>
   playersOf(game, ask, context).filter(({ id }) => !isDone(ask, id));

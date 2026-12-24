@@ -8,7 +8,7 @@ import styles from "#web/stage/balloons/sky-topic.module.css";
 
 // what: what to pop, with how far they have come for whoever is popping, and whose turn it is for whoever is not.
 export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
-  const { topic, canPop, points, mine, rightCount, player } = ask;
+  const { topic, canPlay, points, mine, rightCount, player } = ask;
   const { people } = useView();
   const [turnOf] = namesOf(people, [player ?? ""]);
   const found = mine.filter(({ isRight }) => isRight).length;
@@ -16,9 +16,9 @@ export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
   return (
     <header className={styles.topic}>
       <div className={styles.words}>
-        <p className={styles.label}>{canPop || turnOf === undefined ? "فقّع" : `الدور على ${turnOf}`}</p>
+        <p className={styles.label}>{canPlay || turnOf === undefined ? "فقّع" : `الدور على ${turnOf}`}</p>
         <h1 className={styles.name}>{topic}</h1>
-        {canPop && (
+        {canPlay && (
           <p className={styles.pips} role="img" aria-label={`${arabicNumber(found)} من ${arabicNumber(rightCount)}`}>
             {pips.map(({ pip, isFound }) => (
               <span key={pip} className={cx(styles.pip, isFound && styles.found)} />
@@ -26,7 +26,7 @@ export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
           </p>
         )}
       </div>
-      {canPop && (
+      {canPlay && (
         <p className={styles.score}>
           <span className={styles.label}>نقاطك</span>
           <span key={points} className={styles.points}>

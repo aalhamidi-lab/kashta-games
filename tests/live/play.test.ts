@@ -2,6 +2,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { describe, expect, it } from "vitest";
 
+import { COUNTRIES } from "#content/countries.ts";
+
 import { setLiveTable } from "./phone.ts";
 import type { Phone } from "./pretend-phone.ts";
 
@@ -86,6 +88,36 @@ describe.concurrent("a live room", () => {
     const heard = second?.views;
     await pop(balloon + 1);
     expect(second?.views).toBe(heard);
+  });
+
+  it("keeps a country to itself until the answer is out, and then shows where everyone pressed", async () => {
+    const { host, players } = await setLiveTable("أ", "ب");
+    const [first, second] = players;
+    await host.send({ type: "segment", segment: "globe" });
+    await host.send({ type: "startRound" });
+    await Promise.all(players.map(phone => phone.until(() => phone.ask !== null)));
+    const ask = first?.ask;
+    if (ask?.kind !== "globe") throw new Error("no globe");
+    const country = (await host.bank()).places.find(({ text }) => text === ask.text)?.country ?? "";
+    const near = COUNTRIES.get(country)?.near[0] ?? "";
+    await sleep(ask.opensAt - Date.now() + 30);
+    expect(await first?.send({ type: "locate", ask: ask.id, country, at: Date.now() })).toBeNull();
+    await host.until(() => host.ask?.done.length === 1);
+    expect(first?.ask).toMatchObject({ mine: country, isMineRight: null, right: null, picks: [] });
+    expect([second?.ask, host.ask]).toMatchObject([
+      { mine: null, right: null, picks: [] },
+      { right: null, picks: [] },
+    ]);
+    await second?.send({ type: "locate", ask: ask.id, country: near, at: Date.now() });
+    await host.until(() => host.ask?.isRevealed === true);
+    expect(host.ask).toMatchObject({
+      right: country,
+      picks: [
+        { country, points: 10 },
+        { country: near, points: 3 },
+      ],
+    });
+    expect([pointsOf(host, "أ"), pointsOf(host, "ب")]).toEqual([10, 3]);
   });
 
   it("gives the race to the earliest tap, not to the best connection", async () => {

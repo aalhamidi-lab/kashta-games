@@ -5,7 +5,8 @@ import { verdictWords } from "#web/stage/verdict-words.ts";
 
 const wordsOn = (table: Table, device: string) => {
   const { stage, people, me } = table.view(device);
-  if (stage?.kind !== "round" || stage.ask.kind === "balloons") throw new Error("no question on stage");
+  if (stage?.kind !== "round") throw new Error("no question on stage");
+  if (stage.ask.kind === "balloons" || stage.ask.kind === "globe") throw new Error("this one ends in its own words");
   return verdictWords(stage.ask, { people, me, segment: stage.segment, isSolo: false });
 };
 

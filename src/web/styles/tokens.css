@@ -52,6 +52,11 @@
   --ground-shade: #45b0ee;
 }
 
+[data-segment="globe"] {
+  --ground: #f2d6a0;
+  --ground-shade: #dfba74;
+}
+
 [data-segment="word"] {
   --ground: #ff8a1f;
   --ground-shade: #e77207;

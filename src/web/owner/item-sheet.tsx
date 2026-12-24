@@ -22,7 +22,7 @@ interface ItemSheetProps {
 
 export const ItemSheet = ({ deck, row, categories, change, onClose }: ItemSheetProps) => {
   const { draft, fill, submit, remove, isSending } = useItem({ deck, row, change, onClose });
-  const { one, fields, isOnePerLine = false } = DECK_FORMS[deck];
+  const { one, fields, isOnePerLine = false, hasLevels = false } = DECK_FORMS[deck];
   const isNew = row === null;
   return (
     <Sheet title={isNew ? `إضافة ${one}` : `تعديل ${one}`} isForm onClose={onClose}>
@@ -37,7 +37,7 @@ export const ItemSheet = ({ deck, row, categories, change, onClose }: ItemSheetP
             onFill={value => fill(field.name, value)}
           />
         ))}
-        {deck === "questions" && (
+        {hasLevels && (
           <Chips
             label="المستوى"
             chips={LEVEL_CHOICES.map(({ value, label }) => ({

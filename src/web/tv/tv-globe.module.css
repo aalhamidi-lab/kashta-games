@@ -1,0 +1,20 @@
+.row {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: calc(var(--u) * 36);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.card {
+  padding-right: calc(var(--u) * 40);
+  padding-left: calc(var(--u) * 40);
+}
+
+/* why: a phone that is held upright has the width for one of them only. */
+@media (orientation: portrait) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}

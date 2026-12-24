@@ -86,7 +86,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
   const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
   const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
   const contests = [
-    group("وقت كل سؤال", ["quiz", "fast", "verse", "poll"], seconds(20, 30, 45), {
+    group("وقت كل سؤال", ["quiz", "fast", "globe", "verse", "poll"], seconds(20, 30, 45), {
       current: answerSeconds,
       choose: v => change({ answerSeconds: v }),
     }),
@@ -98,7 +98,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: fastCount,
       choose: v => change({ fastCount: v }),
     }),
-    group("مستوى الأسئلة", QUIZZES, LEVELS, { current: level, choose: v => change({ level: v }) }),
+    group("مستوى الأسئلة", [...QUIZZES, "globe"], LEVELS, { current: level, choose: v => change({ level: v }) }),
     categoryGroup(settings, categories, change),
   ];
   const shares = [

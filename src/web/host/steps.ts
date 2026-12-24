@@ -67,6 +67,7 @@ const skiesFor = (view: GameView) => {
 
 const itemsIn = (segment: RoundKind, view: GameView) => {
   if (segment === "balloons") return skiesFor(view);
+  if (segment === "globe" && turnsToCome(view) > 0) return counted(turnsToCome(view), TURNS);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
   return counted(isPuzzleKind(segment) ? PUZZLES_PER_ROUND : count, ROUND_ITEM[segment]);
@@ -85,7 +86,7 @@ const revealLabel = (segment: RoundKind, isOpen: boolean) => {
 };
 
 const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
-  !isOpen && ask.kind === "balloons" && ask.player !== null && queue.length > 0;
+  !isOpen && "player" in ask && ask.player !== null && queue.length > 0;
 
 const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   const { id, segment, ask } = round;

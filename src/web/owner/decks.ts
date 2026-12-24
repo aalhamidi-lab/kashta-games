@@ -1,3 +1,4 @@
+import { COUNTRIES, countryName } from "#content/countries.ts";
 import type { Deck } from "#content/edits.ts";
 import {
   FEWEST_BALLOONS,
@@ -27,6 +28,7 @@ export interface FieldSpec {
   label: string;
   max: number;
   hint?: string;
+  choices?: { value: string; label: string }[];
   isLong?: boolean;
   isOptional?: boolean;
 }
@@ -40,7 +42,12 @@ interface DeckForm {
   item: (draft: Draft) => Record<string, unknown>;
   // why: short texts come in lists, so a list pasted into an empty form becomes many items at once.
   isOnePerLine?: boolean;
+  hasLevels?: boolean;
 }
+
+const COUNTRY_CHOICES = [...COUNTRIES.values()]
+  .map(({ id, name }) => ({ value: id, label: name }))
+  .sort((a, b) => a.label.localeCompare(b.label, "ar"));
 
 const numbered = (count: number, name: string) => Array.from({ length: count }, (_, place) => `${name}${place + 1}`);
 const WRONG = numbered(WRONG_OPTIONS, "wrong");
@@ -107,6 +114,25 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       reference: draft.reference ?? "",
       level: Number(draft.level) || null,
     }),
+    hasLevels: true,
+  },
+  places: {
+    title: "أسئلة الدول",
+    one: "سؤال عن دولة",
+    letter: "g",
+    fields: [
+      { name: "text", label: "السؤال، مثل «وين المغرب؟»", max: MAX_SHORT },
+      { name: "country", label: "الدولة اللي هي الجواب", max: MAX_SHORT, choices: COUNTRY_CHOICES },
+    ],
+    rows: ({ places }) =>
+      places.map(({ id, text, country, level }) => ({
+        id,
+        title: text,
+        note: [countryName(country), LEVELS[level ?? ""]].filter(Boolean).join("، "),
+        draft: { text, country, level: String(level ?? "") },
+      })),
+    item: ({ text, country, level }) => ({ text, country, level: Number(level) || null }),
+    hasLevels: true,
   },
   topics: promptDeck("المواضيع", "موضوع", "t", "topics"),
   stories: promptDeck("السوالف", "سالفة", "s", "stories"),

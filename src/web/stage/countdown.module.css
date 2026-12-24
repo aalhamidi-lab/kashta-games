@@ -62,7 +62,7 @@
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
-  .sky {
+  .turn {
     align-items: center;
     justify-content: center;
     column-gap: 26px;

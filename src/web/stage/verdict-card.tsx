@@ -16,9 +16,12 @@ interface VerdictCardProps {
   isVerse?: boolean;
   reference?: string;
   names?: ReactNode;
+  // what: whether it stands under the question, with what was played beside both, on a phone held sideways.
+  isBeside?: boolean;
 }
 
-export const VerdictCard = ({ words, points, isVerse = false, reference = "", names = null }: VerdictCardProps) => {
+export const VerdictCard = (props: VerdictCardProps) => {
+  const { words, points, isVerse = false, reference = "", names = null, isBeside = false } = props;
   const cardRef = useAnswerInView();
   const mood = words?.mood ?? "hello";
   // why: no clowning beside a verse.
@@ -28,7 +31,12 @@ export const VerdictCard = ({ words, points, isVerse = false, reference = "", na
     <div
       ref={cardRef}
       role="status"
-      className={cx(styles.verdict, styles[mood], words !== null && names !== null && styles.shared)}
+      className={cx(
+        styles.verdict,
+        styles[mood],
+        words !== null && names !== null && styles.shared,
+        isBeside && styles.beside
+      )}
     >
       {words !== null && (
         <>

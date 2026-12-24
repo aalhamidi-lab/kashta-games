@@ -1,5 +1,6 @@
 import * as v from "valibot";
 
+import { isCountry } from "#content/countries.ts";
 import { PLAYABLE, REMOVED_AT_FIRST } from "#game/rules.ts";
 
 export const MAX_TEXT = 400;
@@ -16,6 +17,8 @@ const line = (max: number) => v.pipe(v.string(), v.trim(), v.minLength(1), v.max
 
 export const ItemIdSchema = v.pipe(v.string(), v.regex(/^[a-z]-[\da-z]{4,40}$/));
 
+const levelSchema = v.nullable(v.picklist([1, 2, 3]));
+
 const distinct = (texts: string[]) => new Set(texts).size === texts.length;
 
 export const QuestionSchema = v.pipe(
@@ -26,7 +29,7 @@ export const QuestionSchema = v.pipe(
     answer: line(MAX_TEXT),
     wrong: v.pipe(v.array(line(MAX_TEXT)), v.length(WRONG_OPTIONS)),
     reference: v.pipe(v.string(), v.trim(), v.maxLength(MAX_TEXT)),
-    level: v.nullable(v.picklist([1, 2, 3])),
+    level: levelSchema,
   }),
   v.check(({ answer, wrong }) => distinct([answer, ...wrong]), "repeatedOption")
 );
@@ -63,6 +66,13 @@ export const BalloonsSchema = v.pipe(
   v.check(({ right, wrong }) => distinct([...right, ...wrong]), "repeatedOption")
 );
 
+export const PlaceSchema = v.object({
+  id: ItemIdSchema,
+  text: line(MAX_SHORT),
+  country: v.pipe(v.string(), v.check(isCountry, "unknownCountry")),
+  level: levelSchema,
+});
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -78,6 +88,7 @@ export const BankSchema = v.object({
   words: v.array(WordSchema),
   lines: v.array(LineSchema),
   balloons: v.array(BalloonsSchema),
+  places: v.array(PlaceSchema),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, [...REMOVED_AT_FIRST]),
@@ -86,4 +97,5 @@ export const BankSchema = v.object({
 export type Question = v.InferOutput<typeof QuestionSchema>;
 export type Prompt = v.InferOutput<typeof PromptSchema>;
 export type BalloonTopic = v.InferOutput<typeof BalloonsSchema>;
+export type Place = v.InferOutput<typeof PlaceSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;

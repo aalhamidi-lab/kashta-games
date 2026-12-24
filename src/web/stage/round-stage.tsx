@@ -5,8 +5,10 @@ import { AskEnd } from "#web/stage/ask-end.tsx";
 import { BalloonsStage } from "#web/stage/balloons/balloons-stage.tsx";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
+import { GlobeStage } from "#web/stage/globe/globe-stage.tsx";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import { turnCall } from "#web/stage/turn/turn-call.ts";
 import type { AnswerView } from "#web/stage/verdict-words.ts";
 import { WordStage } from "#web/stage/word/word-stage.tsx";
 import { useHasPassed } from "#web/table/use-clock.ts";
@@ -24,26 +26,29 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
       return <WordStage key={ask.id} ask={ask} />;
     case "line":
       return <LineStage key={ask.id} ask={ask} />;
+    case "globe":
+      return <GlobeStage key={ask.id} ask={ask} />;
   }
 };
 
 export const RoundStage = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
-  const { isHost } = useView();
+  const view = useView();
   const isOpen = useHasPassed(ask.opensAt);
   if (!isOpen) return <Countdown round={round} />;
   if (ask.kind === "balloons") return <BalloonsStage key={ask.id} round={round} ask={ask} />;
 
+  const call = ask.kind === "globe" ? turnCall(ask, view) : null;
   return (
-    <section className={cx(styles.round, isHost && styles.hosted)}>
+    <section className={cx(styles.round, view.isHost && styles.hosted, ask.kind === "globe" && styles.beside)}>
       <header className={styles.head}>
         <Art name={`segment-${segment}`} className={styles.art} />
-        <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
+        <h1 className={styles.name}>{call === null ? SEGMENT_NAME[segment] : call.title}</h1>
         <span className={styles.count}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</span>
       </header>
       <RoundClock round={round} />
       {stageFor(ask, segment)}
-      <AskEnd ask={ask} segment={segment} />
+      <AskEnd round={round} ask={ask} />
     </section>
   );
 };

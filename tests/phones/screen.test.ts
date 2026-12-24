@@ -1,6 +1,9 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
+import { countryName } from "#content/countries.ts";
+
 import { addGuests, answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { answerWith, askedOn, globeOn } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
 
 const SIDEWAYS = { width: 852, height: 393 };
@@ -124,6 +127,28 @@ test("nothing is cut off while one phone goes around", async ({ browser }) => {
   // why: the countdown is over in eight seconds, and what comes after it must not pass for it.
   await expect.poll(async () => [...(await cutOff(screen)), await sky.isVisible()]).toEqual([false]);
   await expect(sky).toBeVisible();
+  await expect.poll(() => cutOff(screen)).toEqual([]);
+});
+
+test("the globe fits on the smallest phone held sideways, with the answer and who pressed where", async ({
+  browser,
+}) => {
+  const { host, players, link } = await openGame(browser, ["أبو عبدالرحمن بن عبدالعزيز", "نورة"]);
+  const [noura = host] = players;
+  const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
+  await screen.setViewportSize(SMALLEST);
+  await choose(host, "وين الدولة");
+  await press(host, /ابدأ/);
+  await expect(globeOn(noura)).toBeVisible();
+  await expect(globeOn(screen)).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => cutOff(screen)).toEqual([]);
+  const { country, near } = await askedOn(noura);
+  await answerWith(noura, near);
+  await answerWith(host, near);
+  const main = screen.getByRole("main");
+  await expect(main.getByText(countryName(country), { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(main.getByText(countryName(near), { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(main.getByRole("status")).toContainText("نورة");
   await expect.poll(() => cutOff(screen)).toEqual([]);
 });
 

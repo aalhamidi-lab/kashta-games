@@ -126,6 +126,11 @@
     gap: 8px;
   }
 
+  /* why: a host has the button that ends the question, and what is played needs the room of the faces. */
+  .hosted.beside {
+    --waiting: none;
+  }
+
   .card {
     padding: 9px 14px 7px;
   }
@@ -141,6 +146,14 @@
 
   .head {
     display: none;
+  }
+
+  /* what: what is played stands beside its question, with all the height that there is. */
+  .beside {
+    display: grid;
+    column-gap: 14px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto auto 1fr;
   }
 
   .card {
