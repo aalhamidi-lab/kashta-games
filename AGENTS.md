@@ -101,7 +101,13 @@ pages then reload by themselves.
   look it up in the bank.
 - Two taps within 400 ms on the host's main button or on "are you sure?" count as one (`use-single-press.ts`). Tests have
   to wait between them.
-- Playwright here has Chromium only. A change that Safari might see differently needs a look on a real iPhone.
+- A button that the game itself turns into the next step is a `StepButton`. It takes no press for 400 ms after it changes,
+  so a finger on its way down does not end a talk that has just started. Playwright waits for it by itself.
+- Nothing that arrives late may move a button. Keep its place from the start, the way the home page does for the count of
+  players.
+- On this machine the phones are Chromium. GitHub runs the same tests on a Mac, with the engine of an iPhone (the `iphone`
+  job), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
+  every font.
 
 ## Words
 

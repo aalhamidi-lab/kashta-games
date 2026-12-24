@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { DEFAULT_SETTINGS } from "#game/index.ts";
+
 import { choose, openGame, optionsOf, press } from "./game.ts";
 
 const expectToFit = async (page: Page, where: string) => {
@@ -47,9 +49,10 @@ for (const [width, height] of [
 }
 
 test("the start button does not move when the count of players arrives late", async ({ page }) => {
+  const { title, tagline } = DEFAULT_SETTINGS;
   await page.route("**/api/visit", async route => {
     await page.waitForTimeout(700);
-    await route.fulfill({ json: { ...((await (await route.fetch()).json()) as object), online: 7 } });
+    await route.fulfill({ json: { online: 7, title, tagline } });
   });
   await page.goto("/");
   const start = page.getByRole("button", { name: "ابدأ لعبة جديدة" });
