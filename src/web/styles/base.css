@@ -1,8 +1,10 @@
+/* why: this one writes ٣ the way a hand does, which reads as ٢ on a screen, so the digits come from the font below. */
 @font-face {
   font-family: "Playpen Sans Arabic";
   src: url("../fonts/playpen.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
+  unicode-range: U+0-65F, U+66A-FFFF;
 }
 
 @font-face {

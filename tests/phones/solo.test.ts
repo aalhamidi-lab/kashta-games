@@ -20,10 +20,10 @@ test("one phone runs the whole game", async ({ page }) => {
   await expect(page.getByRole("listitem").filter({ hasText: "منيرة" })).toContainText("١٠");
 });
 
-test("the names to press show at once, beside the right answer, on a small phone", async ({ page }) => {
+test("eight names to press show at once, below the right answer, on a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/solo");
-  const names = ["أم خالد", "سلطان", "نورة", "فهد", "سعد", "هيا"];
+  const names = ["نورة", "أبو عبدالرحمن بن عبدالعزيز", "فهد", "سلطان الصغير", "أم خالد", "سعد", "دانة", "بدر"];
   await addPeople(page, names);
   await choose(page, "المسابقة");
   await press(page, /ابدأ/);

@@ -37,7 +37,7 @@ interface DeckForm {
   letter: string;
   fields: FieldSpec[];
   rows: (bank: Bank) => Row[];
-  item: (draft: Draft) => object;
+  item: (draft: Draft) => Record<string, unknown>;
   // why: short texts come in lists, so a list pasted into an empty form becomes many items at once.
   isOnePerLine?: boolean;
 }

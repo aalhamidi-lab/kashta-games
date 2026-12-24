@@ -3,6 +3,7 @@ import { useState, type SyntheticEvent } from "react";
 import type { Deck } from "#content/edits.ts";
 import type { Draft, Row } from "#web/owner/decks.ts";
 import { editsFrom } from "#web/owner/edits-from.ts";
+import { faultIn } from "#web/owner/fault-in.ts";
 import { removeItem, saveItems } from "#web/owner/owner-api.ts";
 import type { Change } from "#web/owner/use-owner.ts";
 import { say } from "#web/ui/notices.ts";
@@ -28,7 +29,7 @@ export const useItem = ({ deck, row, change, onClose }: Opened) => {
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     const edits = editsFrom(deck, draft, id);
-    if (edits === null) say("فيه خانة فاضية أو خيار مكرر أو نص طويل، راجعها");
+    if (edits === null) say(faultIn(deck, draft));
     else void run(() => saveItems(edits), id === null ? "انضاف" : "انحفظ");
   };
   const remove = () => {

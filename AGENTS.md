@@ -82,7 +82,8 @@ drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.c
 `GROUP_DECKS` in `src/web/owner/deck-groups.ts`, or the owner will not find it.
 
 **Take a segment out of the game, or bring it back.** The owner does it in `/admin`. The list travels as `bank.removed`, so the
-picker, the home page, the settings and `play` all read the same one. `REMOVED_AT_FIRST` in `src/game/rules.ts` is only where a
+picker, the home page, the settings and `play` all read the same one. Games that are open hear about it at once
+(`Room.hearOwner`), and other edits reach them with the next round or turn. `REMOVED_AT_FIRST` in `src/game/rules.ts` is only where a
 site starts that has never been asked. The rules and the content of a removed segment stay, with their tests.
 
 **See a change the way players do.** Send Abu Miteb, the critic (`.claude/agents/abu-miteb.md`). The owner wants him content

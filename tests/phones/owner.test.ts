@@ -27,27 +27,28 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
   await page.getByRole("searchbox", { name: "ابحث" }).fill("موضوع من الاختبار");
   await expect(page.getByText("العدد: ١")).toBeVisible();
 
+  await page.getByRole("button", { name: "ضيف موضوع", exact: true }).click();
+  await page.getByRole("dialog").getByRole("textbox").fill("كلام ".repeat(90));
+  await page.getByRole("dialog").getByRole("button", { name: /^ضيف/ }).click();
+  await expect(page.getByText("وأكثرها ٤٠٠ حرف")).toBeVisible();
+  await page.getByRole("button", { name: "إغلاق" }).click();
+
   await page.getByRole("button", { name: "اطلع" }).click();
   await expect(page.getByLabel("الرمز السري")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("الرمز السري")).toBeVisible();
 });
 
-test("a removed segment comes back to the game from the owner's page, and leaves it again", async ({
+test("an open menu follows the owner's page: a removed segment comes back to it, and leaves it again", async ({
   browser,
   page,
 }) => {
   const name = "قصة وعبرة";
-  const { host, link } = await openGame(browser, ["سعد"]);
+  const { host } = await openGame(browser, ["سعد"]);
   const menu = host.getByRole("dialog").getByRole("button");
-  const comeBackToMenu = async (count: number) => {
-    await host.goto(link);
-    await press(host, "الفقرات");
-    await menu.filter({ hasText: "المسابقة" }).waitFor();
-    expect(await menu.filter({ hasText: name }).count()).toBe(count);
-  };
-  // why: a room looks for the owner's changes when someone comes in, and at most once in two seconds.
-  const expectOnMenu = (count: number) => expect(() => comeBackToMenu(count)).toPass();
+  const expectOnMenu = (count: number) => expect(menu.filter({ hasText: name })).toHaveCount(count);
+  await press(host, "الفقرات");
+  await expect(menu.filter({ hasText: "المسابقة" })).toBeVisible();
   await page.goto("/admin");
   await signIn(page);
   await page.getByRole("button", { name: "الفقرات", exact: true }).click();

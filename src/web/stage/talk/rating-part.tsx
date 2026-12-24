@@ -15,7 +15,7 @@ export const RatingPart = ({ turn }: { turn: TurnView }) => {
       <p className={styles.note}>
         {
           {
-            mine: value === null ? "عطه تقييمك من ١٠" : `عطيته ${arabicNumber(value)}، وتقدر تغيّرها لين يخلص الوقت`,
+            mine: value === null ? "اختر تقييمك من ١٠" : `عطيت ${arabicNumber(value)}، وتقدر تغيّرها لين يخلص الوقت`,
             table: "اتفقوا على تقييم من ١٠ واضغطه",
             watch: "ننتظر تقييم الربع",
           }[mode]

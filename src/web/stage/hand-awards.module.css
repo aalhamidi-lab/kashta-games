@@ -15,7 +15,7 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: clamp(15px, 4.6vw, 17px);
   font-weight: 800;
   line-height: 1.4;
 }
@@ -32,12 +32,19 @@
 
 .names {
   display: flex;
-  max-height: 36dvh;
+  max-height: 42dvh;
   flex-wrap: wrap;
   gap: 10px;
   grid-column: 1 / -1;
   overflow-y: auto;
   padding-bottom: 5px;
+}
+
+/* why: eight names fit on the smallest phone too, and the right answer still shows above them. */
+@media (max-height: 600px) {
+  .names {
+    max-height: 47dvh;
+  }
 }
 
 .given:disabled {

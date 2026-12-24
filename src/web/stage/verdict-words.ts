@@ -36,7 +36,7 @@ const winnersText = (names: string[]) => {
   const list = inWords(names);
   return names.length > 1 && list.length > LONGEST_LIST
     ? `${arabicNumber(names.length)} جابوها صح`
-    : `جابها صح: ${list}`;
+    : `اللي جابها صح: ${list}`;
 };
 
 const didTry = (ask: AnswerView) => {

@@ -48,6 +48,13 @@ export class Room extends DurableObject<Env> {
     return true;
   }
 
+  // why: a game that waits with its menu open would go on offering a segment that is gone.
+  async hearOwner() {
+    if (this.record === null) return;
+    await this.keeper.refresh(true);
+    await this.change(this.record, this.moment());
+  }
+
   override async fetch(request: Request) {
     // why: an owner who changes something and comes straight to the game sees it in the first view.
     if (this.record !== null) await this.keeper.refresh();

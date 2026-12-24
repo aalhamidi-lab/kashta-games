@@ -60,6 +60,27 @@ test("the start button does not move when the count of players arrives late", as
   expect(await start.boundingBox()).toEqual(before);
 });
 
+test("a title writes its digits like the rest of the page, so that ٣ is not read as ٢", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const widths = await page.evaluate(async () => {
+    const brush = document.createElement("canvas").getContext("2d");
+    const measure = async (font: string, text: string) => {
+      await document.fonts.load(`700 90px ${font}`, text);
+      if (brush !== null) brush.font = `700 90px ${font}`;
+      return brush?.measureText(text).width;
+    };
+    const title = getComputedStyle(document.documentElement).getPropertyValue("--display");
+    const body = '"Baloo Bhaijaan 2"';
+    const digits = Array.from("٠١٢٣٤٥٦٧٨٩");
+    const inTitle = await Promise.all(digits.map(digit => measure(title, digit)));
+    const inBody = await Promise.all(digits.map(digit => measure(body, digit)));
+    return { inTitle, inBody, titleWord: await measure(title, "ملح"), bodyWord: await measure(body, "ملح") };
+  });
+  expect(widths.inTitle).toEqual(widths.inBody);
+  expect(widths.titleWord).not.toBe(widths.bodyWord);
+});
+
 test("the way in explains what went wrong", async ({ page }) => {
   await page.goto("/?g=ABCDE");
   await expect(page.getByText("وين راحت؟")).toBeVisible();

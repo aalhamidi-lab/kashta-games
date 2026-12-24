@@ -4,6 +4,7 @@ import { bundledBank } from "#content/bundled.ts";
 import { DECKS } from "#content/edits.ts";
 import { DECK_FORMS } from "#web/owner/decks.ts";
 import { editsFrom } from "#web/owner/edits-from.ts";
+import { faultIn } from "#web/owner/fault-in.ts";
 
 describe("the owner's forms", () => {
   it.each(DECKS)("reads every item of %s back exactly as it was", deck => {
@@ -40,6 +41,31 @@ describe("the owner's forms", () => {
     expect(editsFrom("balloons", { ...draft, right: "تفاح\nموز\nتين" }, null)).toBeNull();
     expect(editsFrom("balloons", { ...draft, right: `${draft.right}\n${"طويلة".repeat(4)}` }, null)).toBeNull();
     expect(editsFrom("balloons", { ...draft, wrong: "جزر، خس، ثوم، تفاح" }, null)).toBeNull();
+  });
+
+  it.each([
+    ["an empty box", { topic: " " }, "خانة «الموضوع» فاضية"],
+    ["too few words", { right: "تفاح، موز، تين" }, "«الكلمات اللي تناسبه» أقل من ٤ كلمات"],
+    [
+      "a word that is too long",
+      { wrong: "جزر، خس، ثوم، عصير الفيمتو البارد" },
+      "«عصير الفيمتو البارد» طويلة، وأكثرها ١٨ حرف",
+    ],
+    ["a word on both sides", { wrong: "جزر، خس، ثوم، تفاح" }, "«تفاح» مكررة، خلّها مرة وحدة"],
+    ["too many words", { right: Array.from({ length: 41 }, (_, no) => `ك${no}`).join("،") }, "أكثر من ٤٠ كلمة"],
+  ])("names %s in a topic of balloons", (_, change, words) => {
+    const draft = { topic: "فواكه", right: "تفاح، موز، تين، عنب", wrong: "جزر، خس، ثوم، بصل" };
+    expect(faultIn("balloons", { ...draft, ...change })).toContain(words);
+  });
+
+  it("names the option that is there twice, and the line of a list that is too long", () => {
+    const draft = DECK_FORMS.questions.rows(bundledBank)[0]?.draft ?? {};
+    const { answer = "" } = draft;
+    expect(faultIn("questions", { ...draft, wrong2: ` ${answer} ` })).toBe(`«${answer}» مكررة، خلّها مرة وحدة`);
+    expect(faultIn("polls", { text: "موقف", option1: "نعم" })).toBe("خانة «خيار ٢» فاضية");
+    expect(faultIn("topics", { text: `قصير\n${"طويل ".repeat(90)}` })).toContain("وأكثرها ٤٠٠ حرف");
+    const half = "كلمة ".repeat(31);
+    expect(faultIn("lines", { first: half, second: half })).toContain("البيت طويل");
   });
 
   it("refuses a line of poetry with more words than a player could put back in order", () => {

@@ -24,6 +24,7 @@ const SAUDI_MS = 3 * 60 * MINUTE_MS;
 const BROWSING_MS = 2 * MINUTE_MS;
 const ROOM_REPORT_MS = 6 * 60 * MINUTE_MS;
 const STATS_DAYS = 14;
+const MOST_ROOMS_TOLD = 40;
 
 const LIMITS = {
   room: { most: 15, within: 15 * MINUTE_MS },
@@ -67,6 +68,15 @@ export class Site extends DurableObject<Env> {
   reportRoom(code: string, phones: number) {
     if (phones === 0) this.sql("DELETE FROM rooms WHERE code = ?", code);
     else this.sql("INSERT OR REPLACE INTO rooms VALUES (?, ?, ?)", code, phones, Date.now());
+  }
+
+  // what: the games that have phones in them, the latest first.
+  openRooms() {
+    const since = Date.now() - ROOM_REPORT_MS;
+    const query = "SELECT code FROM rooms WHERE reported_at > ? ORDER BY reported_at DESC LIMIT ?";
+    return this.sql<{ code: string }>(query, since, MOST_ROOMS_TOLD)
+      .toArray()
+      .map(({ code }) => code);
   }
 
   // what: counts one more try and says whether it is still within the limit.

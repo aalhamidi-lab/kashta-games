@@ -67,6 +67,17 @@ describe("the owner's page", () => {
     expect((await owner.call("POST", "owner/removed", { segment: "idle" })).status).toBe(400);
   });
 
+  it("tells a game that is only waiting which segments it has now", async () => {
+    const owner = await signIn();
+    const { host } = await setLiveTable("أ");
+    const isRemoved = () => host.view?.removed.includes("wisdom");
+    expect(isRemoved()).toBe(true);
+    await owner.call("DELETE", "owner/removed", { segment: "wisdom" });
+    await host.until(() => isRemoved() === false);
+    await owner.call("POST", "owner/removed", { segment: "wisdom" });
+    await host.until(() => isRemoved() === true);
+  });
+
   it("refuses a question with a repeated option", async () => {
     const owner = await signIn();
     const item = { id: "q-dup1", category: "تاريخ", text: "؟", answer: "أ", reference: "", level: null };

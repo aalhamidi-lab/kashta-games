@@ -11,13 +11,20 @@ const linesOf = ({ text = "" }: Draft): Draft[] =>
     .filter(Boolean)
     .map(line => ({ text: line }));
 
-// what: the edits a filled form stands for, or null when one of them breaks the rules of its kind.
-export const editsFrom = (deck: Deck, draft: Draft, id: string | null): Edit[] | null => {
+export type FormIssue = v.InferIssue<typeof EditSchema>;
+
+// what: a filled form, one item at a time, with what breaks the rules of its kind.
+export const readForm = (deck: Deck, draft: Draft, id: string | null) => {
   const { letter, item, isOnePerLine = false } = DECK_FORMS[deck];
   const drafts = id === null && isOnePerLine ? linesOf(draft) : [draft];
-  const edits = drafts.flatMap(each => {
-    const edit = v.safeParse(EditSchema, { deck, item: { id: id ?? `${letter}-${newKey()}`, ...item(each) } });
-    return edit.success ? [edit.output] : [];
-  });
-  return edits.length > 0 && edits.length === drafts.length ? edits : null;
+  return drafts.map(each =>
+    v.safeParse(EditSchema, { deck, item: { id: id ?? `${letter}-${newKey()}`, ...item(each) } })
+  );
+};
+
+// what: the edits a filled form stands for, or null when one of them cannot be saved.
+export const editsFrom = (deck: Deck, draft: Draft, id: string | null): Edit[] | null => {
+  const read = readForm(deck, draft, id);
+  const edits = read.flatMap(({ success, output }) => (success ? [output] : []));
+  return edits.length > 0 && edits.length === read.length ? edits : null;
 };

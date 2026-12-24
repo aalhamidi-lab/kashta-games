@@ -25,9 +25,9 @@ export class BankKeeper {
   }
 
   // why: a game must go on when the owner's edits cannot be read, so it keeps the last copy it had.
-  async refresh() {
+  async refresh(hasChanged = false) {
     const now = Date.now();
-    if (now - this.checkedAt < FRESH_MS) return;
+    if (!hasChanged && now - this.checkedAt < FRESH_MS) return;
     this.checkedAt = now;
     try {
       const fresh = await siteOf(this.env).contentAfter(this.version);

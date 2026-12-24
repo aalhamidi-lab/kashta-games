@@ -66,17 +66,25 @@ const saveSettings = async (request: Request, env: Env) => {
   return overview(env);
 };
 
+const tellRooms = async (env: Env) => {
+  const codes = await siteOf(env).openRooms();
+  await Promise.allSettled(codes.map(code => env.ROOM.getByName(code).hearOwner()));
+};
+
 const removeSegment = async (request: Request, env: Env) => {
   const parsed = v.safeParse(SegmentSchema, await readJson(request));
   if (!parsed.success) return fail("badRequest");
   const isOut = await siteOf(env).removeSegment(parsed.output.segment);
-  return isOut ? overview(env) : fail("lastSegment");
+  if (!isOut) return fail("lastSegment");
+  await tellRooms(env);
+  return overview(env);
 };
 
 const bringBack = async (request: Request, env: Env) => {
   const parsed = v.safeParse(SegmentSchema, await readJson(request));
   if (!parsed.success) return fail("badRequest");
   await siteOf(env).bringBack(parsed.output.segment);
+  await tellRooms(env);
   return overview(env);
 };
 
