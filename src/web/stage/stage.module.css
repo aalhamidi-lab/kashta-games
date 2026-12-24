@@ -43,6 +43,11 @@
   text-align: center;
 }
 
+/* what: how close the answer may come to the card that rises over it. */
+.answer {
+  scroll-margin: 8px 0 calc(var(--dock, 0px) + var(--covered, 0px) + 12px);
+}
+
 .status {
   min-height: 30px;
   font-size: 18px;

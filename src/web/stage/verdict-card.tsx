@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { signed } from "#web/stage/awards.ts";
-import { useCoverage } from "#web/stage/use-coverage.ts";
+import { useAnswerInView } from "#web/stage/use-answer-in-view.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -15,17 +15,21 @@ interface VerdictCardProps {
   points: number;
   isVerse?: boolean;
   reference?: string;
-  children?: ReactNode;
+  names?: ReactNode;
 }
 
-export const VerdictCard = ({ words, points, isVerse = false, reference = "", children }: VerdictCardProps) => {
-  const cardRef = useCoverage();
+export const VerdictCard = ({ words, points, isVerse = false, reference = "", names = null }: VerdictCardProps) => {
+  const cardRef = useAnswerInView();
   const mood = words?.mood ?? "hello";
   // why: no clowning beside a verse.
   const picture = isVerse ? "segment-verse" : (`mascot-${mood}` as const);
   useVerdictSound(mood);
   return (
-    <div ref={cardRef} role="status" className={cx(styles.verdict, styles[mood])}>
+    <div
+      ref={cardRef}
+      role="status"
+      className={cx(styles.verdict, styles[mood], words !== null && names !== null && styles.shared)}
+    >
       {words !== null && (
         <>
           <Art name={picture} className={styles.mascot} />
@@ -41,7 +45,7 @@ export const VerdictCard = ({ words, points, isVerse = false, reference = "", ch
           <span>{signed(points)}</span>
         </p>
       )}
-      {children}
+      {names !== null && <div className={styles.names}>{names}</div>}
       {reference !== "" && (
         <p className={styles.reference}>
           <Scripture text={reference} />

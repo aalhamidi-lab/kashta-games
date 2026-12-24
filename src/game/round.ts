@@ -103,36 +103,48 @@ const isHostPaced = (game: Game, { segment, ask }: Round, context: Context) =>
 
 export const reveal = (game: Game, round: Round, context: Context): Game => {
   const { now } = context;
+  const { ask, gains, segment } = round;
   const sitting = new Set(atTable(game).map(({ id }) => id));
   const awards = awardsOf(round).filter(({ person }) => sitting.has(person));
-  const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(round.segment);
-  const revealed: Ask = { ...round.ask, isRevealed: true, closedAt: round.ask.closedAt ?? now, nextAt, awards };
-  return award(withAsk(game, round, revealed), awards);
+  const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
+  const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
+  // why: whoever played and took nothing has had their turn as well.
+  const played = isHandedAround(ask) ? { [ask.player]: 0, ...gains } : gains;
+  return award(withAsk(game, { ...round, gains: played }, revealed), awards);
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.
 export const close = (game: Game, round: Round, closedAt: number, { now }: Context) =>
   withAsk(game, round, { ...round.ask, closedAt, revealsAt: Math.min(now, round.ask.endsAt) + SETTLE_MS });
 
+const withQueue = (round: Round, queue: string[]): Round => ({ ...round, queue, total: round.no + queue.length });
+
+// why: everyone gets one turn. Whoever comes in the middle plays at the end, and whoever has left is passed over.
+export const withEveryTurn = (game: Game, round: Round): Round => {
+  const { ask, queue, gains } = round;
+  if (!isHandedAround(ask)) return round;
+  const here = atTable(game).map(({ id }) => id);
+  const waiting = queue.filter(id => here.includes(id));
+  const late = here.filter(id => id !== ask.player && !(id in gains) && !queue.includes(id));
+  const isSame = late.length === 0 && waiting.length === queue.length;
+  return isSame ? round : withQueue(round, [...waiting, ...late]);
+};
+
 export const nextAsk = (game: Game, round: Round, context: Context): Game => {
-  // why: whoever left before their turn is passed over, and the round is that much shorter.
-  const queue = round.queue.filter(id => personAt(game, id) !== undefined);
-  const total = isHandedAround(round.ask) ? round.no + queue.length : round.total;
-  const next = round.no >= total ? null : askNext(game, { ...round, queue, total }, context);
+  const next = round.no >= round.total ? null : askNext(game, round, context);
   return next ?? { ...game, stage: round.no > 0 ? { ...round, isOver: true } : null };
 };
 
-export const isPlayerGone = (game: Game, ask: Ask) =>
-  ask.kind === "balloons" && ask.player !== null && personAt(game, ask.player) === undefined;
+export const isPlayerGone = (game: Game, ask: Ask) => isHandedAround(ask) && personAt(game, ask.player) === undefined;
 
 // why: a turn that nobody played does not count among those of the round.
 export const dropTurn = (game: Game, round: Round, context: Context) =>
-  nextAsk(game, { ...round, no: round.no - 1 }, context);
+  nextAsk(game, withQueue({ ...round, no: round.no - 1 }, round.queue), context);
 
 // why: whoever stepped out plays at the end of the round, the way it is with a talk, and loses nothing.
 export const passTurn = (game: Game, id: string, context: Context): Outcome => {
   const round = runningRound(game);
-  if (round?.ask.id !== id || round.ask.kind !== "balloons" || round.ask.player === null) return "movedOn";
+  if (round?.ask.id !== id || !isHandedAround(round.ask)) return "movedOn";
   if (context.now >= round.ask.opensAt || round.queue.length === 0) return "movedOn";
   return dropTurn(game, { ...round, queue: [...round.queue, round.ask.player] }, context);
 };

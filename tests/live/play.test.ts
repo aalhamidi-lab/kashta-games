@@ -72,11 +72,19 @@ describe.concurrent("a live room", () => {
     if (ask?.kind !== "balloons") throw new Error("no balloons");
     const right = (await host.bank()).balloons.find(({ topic }) => topic === ask.topic)?.right ?? [];
     const balloon = ask.balloons.findIndex(({ word }) => right.includes(word));
-    await sleep(ask.opensAt + (ask.balloons[balloon]?.after ?? 0) + 100 - Date.now());
-    const heard = second?.views;
-    expect(await first?.send({ type: "pop", ask: ask.id, balloon, at: Date.now() })).toBeNull();
-    await host.until(() => host.ask?.kind === "balloons" && Object.values(host.ask.scores ?? {}).includes(2));
+    const score = () => (host.ask?.kind === "balloons" ? (host.ask.scores?.[first?.view?.me ?? ""] ?? 0) : 0);
+    const pop = async (place: number) => {
+      const before = score();
+      await sleep(ask.opensAt + (ask.balloons[place]?.after ?? 0) + 100 - Date.now());
+      expect(await first?.send({ type: "pop", ask: ask.id, balloon: place, at: Date.now() })).toBeNull();
+      await host.until(() => score() !== before);
+    };
+    // why: a room that was quiet for ten seconds is asleep, and it tells every phone again when the first pop wakes it.
+    await pop(balloon);
+    expect(score()).toBe(2);
     expect(first?.ask).toMatchObject({ mine: [{ balloon, isRight: true }], points: 2, scores: null });
+    const heard = second?.views;
+    await pop(balloon + 1);
     expect(second?.views).toBe(heard);
   });
 

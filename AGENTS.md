@@ -92,11 +92,14 @@ before hearing that something is ready. He plays in the arena, where each step i
 
 **Add a new kind of question.** `word` is a good example to follow, and `balloons` when one question takes many answers. The
 rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the view is `WordView`, and its screen is
-`src/web/stage/word/`. Start with tests in `src/game/test/puzzle.test.ts`.
+`src/web/stage/word/`. Start with tests in `src/game/test/puzzle.test.ts`. Mark the part that shows the answer with
+`data-answer`: the card with the result and the names rises over the question, and `use-answer-in-view.ts` keeps that part above
+it on every phone, also after the phone is turned.
 
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
-`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it.
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for `balloons`, `withEveryTurn`
+in `src/game/round.ts` holds to the same rule as people come and go.
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.

@@ -7,12 +7,6 @@ import { Scripture } from "#web/ui/scripture.tsx";
 
 import styles from "#web/stage/choice/option.module.css";
 
-// why: the card covers the end of a long question, and the right answer must never be under it.
-const bringIntoView = (option: HTMLButtonElement | null) => {
-  // why: a frame later the card has told how much it covers.
-  requestAnimationFrame(() => option?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
-};
-
 interface OptionProps {
   ask: ChoiceView;
   place: number;
@@ -27,8 +21,8 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
   const { votes, share } = look;
   return (
     <button
-      ref={look.style === "right" ? bringIntoView : null}
       type="button"
+      data-answer={look.style === "right" ? "" : undefined}
       className={cx(styles.option, look.style !== null && styles[look.style])}
       style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%` }}
       disabled={!isOpen}

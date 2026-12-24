@@ -79,7 +79,8 @@ export const newBalloons = (game: Game, { no, player }: Sky, { bank, random, new
   };
 };
 
-export const isHandedAround = (ask: Ask) => ask.kind === "balloons" && ask.player !== null;
+export const isHandedAround = (ask: Ask): ask is BalloonsAsk & { player: string } =>
+  ask.kind === "balloons" && ask.player !== null;
 
 const isRightOne = ({ balloons }: BalloonsAsk, place: number) => balloons[place]?.isRight === true;
 

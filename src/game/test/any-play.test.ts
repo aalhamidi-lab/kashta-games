@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { isScored, nextWake, SEGMENTS, type Command, type Segment } from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
+import type { BalloonsAsk, Round } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -104,6 +105,17 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
 const hasGivenPoints = ({ game: { stage } }: Table) =>
   stage?.kind === "round" ? stage.ask.awards.length > 0 : (stage?.average ?? null) !== null;
 
+const checkTurns = ({ queue, gains, no, total }: Round, { player, isRevealed }: BalloonsAsk, here: string[]) => {
+  if (player === null) return;
+  // why: balloons that fly for someone who has left keep everyone else waiting.
+  if (!isRevealed) expect(here).toContain(player);
+  const known = new Set([player, ...Object.keys(gains), ...queue]);
+  expect(here.filter(id => !known.has(id))).toEqual([]);
+  expect(queue.filter(id => id === player || !here.includes(id))).toEqual([]);
+  expect(new Set(queue).size).toBe(queue.length);
+  expect(total).toBe(no + queue.length);
+};
+
 const checkTable = (table: Table) => {
   const { people, ledger, stage } = table.game;
   const total = people.reduce((sum, { points }) => sum + points, 0);
@@ -125,9 +137,12 @@ const checkTable = (table: Table) => {
     expect(stage.no).toBeGreaterThan(0);
     expect(stage.no).toBeLessThanOrEqual(stage.total);
   }
-  // why: balloons that fly for someone who has left keep everyone else waiting.
-  if (stage?.kind === "round" && !stage.isOver && stage.ask.kind === "balloons" && !stage.ask.isRevealed) {
-    expect([null, ...here.map(({ id }) => id)]).toContain(stage.ask.player);
+  if (stage?.kind === "round" && !stage.isOver && stage.ask.kind === "balloons") {
+    checkTurns(
+      stage,
+      stage.ask,
+      here.map(({ id }) => id)
+    );
   }
   expect(() => table.view("أ")).not.toThrow();
 };

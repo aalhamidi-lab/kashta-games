@@ -3,14 +3,14 @@ import { Arrange } from "#web/stage/line/arrange.tsx";
 import { Tiles } from "#web/stage/line/tiles.tsx";
 import { numbered } from "#web/stage/line/use-arrange.ts";
 import { useMe } from "#web/table/use-table.ts";
+import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/stage/line/line-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
-const statusOf = ({ isClosing, isMineRight }: LineView) => {
-  if (isMineRight === true) return "صح عليك! ننتظر الباقين";
-  if (isMineRight === false) return "ما ضبط الترتيب، ننتظر الباقين";
-  return isClosing ? "سبقوك هالمرة" : "";
+const statusOf = ({ isMineRight }: LineView) => {
+  if (isMineRight === null) return "";
+  return isMineRight ? "صح عليك! ننتظر الباقين" : "ما ضبط الترتيب، ننتظر الباقين";
 };
 
 export const LineStage = ({ ask }: { ask: LineView }) => {
@@ -18,11 +18,9 @@ export const LineStage = ({ ask }: { ask: LineView }) => {
   const { tiles, poet, halves, isClosing, isMineRight } = ask;
   if (halves !== null) {
     return (
-      <div className={stage.card}>
+      <div data-answer="" className={cx(stage.card, stage.answer)}>
         <p className={styles.verse}>
-          {halves[0]}
-          <br />
-          {halves[1]}
+          <span>{halves[0]}</span> <span>{halves[1]}</span>
         </p>
         {poet !== "" && <p className={styles.poet}>{poet}</p>}
       </div>

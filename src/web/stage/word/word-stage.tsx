@@ -7,10 +7,9 @@ import { useMe } from "#web/table/use-table.ts";
 import stage from "#web/stage/stage.module.css";
 import styles from "#web/stage/word/word-stage.module.css";
 
-const statusOf = ({ isRevealed, isClosing, isMineRight, triesLeft }: WordView) => {
+const statusOf = ({ isRevealed, isMineRight, triesLeft }: WordView) => {
   if (isRevealed) return "";
   if (isMineRight) return "صح عليك! نشوف مين أول";
-  if (isClosing) return "جابوها قبلك!";
   return triesLeft === 0 ? "خلصت محاولاتك في هذي الكلمة" : "";
 };
 
@@ -24,7 +23,9 @@ export const WordStage = ({ ask }: { ask: WordView }) => {
         <p className={styles.label}>التلميح</p>
         <h2 className={styles.hint}>{hint}</h2>
       </div>
-      <Cells cells={cells} />
+      <div data-answer={isRevealed ? "" : undefined} className={stage.answer}>
+        <Cells cells={cells} />
+      </div>
       {!isRevealed && (
         <p className={styles.worth}>
           <span>{`الحين تسوى ${counted(worth, POINTS)}`}</span>

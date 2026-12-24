@@ -3,9 +3,11 @@
   z-index: 3;
   bottom: var(--dock, 0);
   display: grid;
+  max-height: calc(100dvh - var(--dock, 0px) - var(--answer, 0px) - 26px);
   align-items: center;
   gap: 4px 14px;
   grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   margin: auto -16px calc(var(--rest) * -1);
   padding: 10px 20px calc(var(--rest) + 6px);
   border-radius: var(--round-l) var(--round-l) 0 0;
@@ -47,11 +49,27 @@
   line-height: 1.45;
 }
 
+/* why: the list of who was right may take a second line when a name is pressed, and the names must not move for it. */
+.shared .detail {
+  min-height: 2.9em;
+}
+
+/* why: when there is no room for everything the names scroll, because the right answer must show above the card. */
+.names {
+  display: grid;
+  min-height: 0;
+  align-self: stretch;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .reference {
   color: var(--ink-soft);
   font-size: 15px;
   font-weight: 600;
   grid-column: 1 / -1;
+  grid-row: 3;
   line-height: 1.5;
 }
 
@@ -152,5 +170,27 @@
 
   .badge span {
     font-size: 19px;
+  }
+
+  /* why: a host who plays and has names to press gets both beside each other, which leaves the height to the answer. */
+  .shared {
+    grid-template-columns: minmax(0, 2fr) auto minmax(0, 5fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .shared .mascot {
+    display: none;
+  }
+
+  .shared .names {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .shared .reference {
+    align-self: start;
+    font-size: 13px;
+    grid-column: 1 / span 2;
+    grid-row: 2;
   }
 }

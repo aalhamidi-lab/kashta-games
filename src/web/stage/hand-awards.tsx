@@ -12,16 +12,20 @@ const FULL = 10;
 
 interface HandAwardsProps {
   awarding: HandAwarding;
-  isInCard?: boolean;
+  // what: on the page itself, alone in the card that rises over it, or in the card beside what the host got.
+  place?: "page" | "card" | "beside";
 }
 
 // why: whoever has no phone answers out loud, so the host gives them the points by hand.
-export const HandAwards = ({ awarding: { guests, give, takeBack }, isInCard = false }: HandAwardsProps) => {
+export const HandAwards = ({ awarding: { guests, give, takeBack }, place = "page" }: HandAwardsProps) => {
   const { isSolo } = useTable();
+  const isInCard = place !== "page";
   const tone = isInCard ? "mist" : "salt";
   return (
-    <section className={cx(styles.panel, isInCard && styles.inCard)}>
-      <h3 className={styles.title}>{isSolo ? "مين جاوب صح؟ اضغط اسمه" : "جاوب صح وما معه جوال؟ اضغط اسمه"}</h3>
+    <section className={cx(styles.panel, isInCard && styles.inCard, place === "card" && styles.alone)}>
+      <h3 className={styles.title}>
+        <span>{isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟"}</span> <span>اضغط اسمه</span>
+      </h3>
       <Button
         size="small"
         tone="plain"

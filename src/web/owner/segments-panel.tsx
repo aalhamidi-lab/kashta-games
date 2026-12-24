@@ -3,9 +3,9 @@ import { GROUP_NAME, groupsWithout, SEGMENT_NAME } from "#web/copy/segments.ts";
 import { bringBack, removeSegment } from "#web/owner/owner-api.ts";
 import { SegmentRow } from "#web/owner/segment-row.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
-import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 import { GroupHead } from "#web/ui/group-head.tsx";
+import { StepButton } from "#web/ui/step-button.tsx";
 
 import page from "#web/owner/owner.module.css";
 import styles from "#web/owner/segments-panel.module.css";
@@ -29,9 +29,9 @@ export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
           <ul>
             {removed.map(segment => (
               <SegmentRow key={segment} segment={segment}>
-                <Button tone="sun" size="small" onClick={() => restore(segment)}>
+                <StepButton tone="sun" size="small" meaning={removed.join(" ")} onPress={() => restore(segment)}>
                   رجّعها
-                </Button>
+                </StepButton>
               </SegmentRow>
             ))}
           </ul>

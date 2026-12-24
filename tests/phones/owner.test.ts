@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { openGame, press, pressAndConfirm } from "./game.ts";
 import { OWNER_PIN } from "./start.ts";
@@ -7,6 +7,16 @@ const signIn = async (page: Page) => {
   await page.getByLabel("الرمز السري").fill(OWNER_PIN);
   await page.getByRole("button", { name: "ادخل" }).click();
   await expect(page.getByText("آخر أسبوعين")).toBeVisible();
+};
+
+const tapTwice = async (page: Page, button: Locator) => {
+  await button.click({ trial: true });
+  const place = await button.boundingBox();
+  if (place === null) throw new Error("nothing to tap");
+  const { x, y, width, height } = place;
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.waitForTimeout(250);
+  await page.mouse.click(x + width / 2, y + height / 2);
 };
 
 test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
@@ -58,9 +68,13 @@ test("an open menu follows the owner's page: a removed segment comes back to it,
   const inGame = rowIn("مشاركات");
   await expectOnMenu(0);
 
-  await removed.getByRole("button", { name: "رجّعها" }).click();
+  // why: the next row comes under the finger when this one leaves, and a second tap must not bring that back too.
+  const others = page.getByRole("region", { name: "فقرات محذوفة" }).getByRole("listitem");
+  const count = await others.count();
+  await tapTwice(page, removed.getByRole("button", { name: "رجّعها" }));
   await expect(inGame).toBeVisible();
   await expect(removed).toHaveCount(0);
+  await expect(others).toHaveCount(count - 1);
   await expectOnMenu(1);
 
   await pressAndConfirm(inGame.getByRole("button", { name: "احذفها" }));

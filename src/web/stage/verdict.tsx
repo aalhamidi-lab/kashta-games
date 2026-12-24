@@ -26,8 +26,7 @@ export const Verdict = ({ ask, segment, awarding }: VerdictProps) => {
       points={pointsOf(ask, me)}
       isVerse={segment === "verse" || quotesVerse(text) || quotesVerse(reference)}
       reference={reference}
-    >
-      {hasNames && <HandAwards awarding={awarding} isInCard />}
-    </VerdictCard>
+      names={hasNames ? <HandAwards awarding={awarding} place={words === null ? "card" : "beside"} /> : null}
+    />
   );
 };

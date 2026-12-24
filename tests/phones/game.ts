@@ -53,6 +53,21 @@ export const addPeople = async (page: Page, names: string[]) => {
 const dock = (page: Page) => page.getByRole("navigation");
 export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
 
+const fillGuests = async (sheet: Locator, names: string[]) => {
+  const [name, ...rest] = names;
+  if (name === undefined) return;
+  await sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" }).fill(name);
+  await sheet.getByRole("button", { name: "ضيفه" }).click();
+  await sheet.getByRole("listitem").filter({ hasText: name }).waitFor();
+  await fillGuests(sheet, rest);
+};
+
+export const addGuests = async (page: Page, names: string[]) => {
+  await press(page, "الإدارة");
+  await fillGuests(page.getByRole("dialog"), names);
+  await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
+};
+
 // why: «أكيد؟» stays for a few seconds only, and a slow machine may take longer than that between two presses.
 export const pressAndConfirm = async (button: Locator) =>
   button.evaluate(async (element: HTMLElement) => {

@@ -86,6 +86,52 @@ describe("one phone that goes around", () => {
     expect(played).not.toContain(next);
   });
 
+  it("gives whoever comes in the middle one turn as well, at the end", () => {
+    const table = seated();
+    endTurn(table);
+    table.join("بدر");
+    table.host({ type: "seat", name: "دانة" });
+    expect(table.game.stage).toMatchObject({ no: 2, total: GUESTS.length + 2 });
+    const played = playOut(table, () => {
+      const isOwnPhone = balloonsOn(table).player === idOf(table, "بدر");
+      expect(balloonsSeenBy(table, "بدر").canPop).toBe(isOwnPhone);
+      expect(balloonsSeenBy(table, HOST).canPop).toBe(!isOwnPhone);
+    });
+    expect(played.slice(-2)).toEqual([idOf(table, "بدر"), idOf(table, "دانة")]);
+    expect(new Set(played).size).toBe(GUESTS.length + 1);
+    expect(played).toHaveLength(GUESTS.length + 1);
+  });
+
+  it("goes on when somebody sits down after the last turn, before the results", () => {
+    const table = seated(["سعد", "نورة"]);
+    endTurn(table);
+    skyOver(table);
+    table.join("بدر");
+    table.host({ type: "next", ask: askOn(table).id });
+    expect(balloonsOn(table).player).toBe(idOf(table, "بدر"));
+    endTurn(table);
+    expect(isPlaying(table)).toBe(false);
+  });
+
+  it("gives whoever left and came back the turn they missed, and never a second one", () => {
+    const table = seated();
+    const { player: first } = balloonsOn(table);
+    const { stage } = table.game;
+    const [next = ""] = stage?.kind === "round" ? stage.queue : [];
+    const comeBack = (id: string | null) => {
+      const name = table.game.people.find(person => person.id === id)?.name ?? "";
+      table.host({ type: "unseat", person: id ?? "" });
+      table.host({ type: "seat", name });
+    };
+    endTurn(table);
+    comeBack(first);
+    comeBack(next);
+    const played = playOut(table);
+    expect(played).not.toContain(first);
+    expect(played.at(-1)).toBe(next);
+    expect(played).toHaveLength(GUESTS.length - 1);
+  });
+
   it.each([
     ["while the phone is on its way", 1000],
     ["while the balloons fly", HANDOVER_MS + 5000],
