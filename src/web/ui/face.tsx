@@ -6,14 +6,15 @@ import styles from "#web/ui/face.module.css";
 
 interface FaceProps {
   face: number;
+  // what: in pixels. Without it the face takes the size of the place it stands in, --face-size.
   size?: number;
   isAway?: boolean;
 }
 
-export const Face = ({ face, size = 48, isAway = false }: FaceProps) => (
+export const Face = ({ face, size, isAway = false }: FaceProps) => (
   <span
     className={cx(styles.face, isAway && styles.away)}
-    style={{ "--disc": discFor(face), "--face-size": `${size}px` }}
+    style={{ "--disc": discFor(face), "--face-size": size === undefined ? undefined : `${size}px` }}
   >
     <Art name={`character-${face}`} />
   </span>

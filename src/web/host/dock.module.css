@@ -46,6 +46,13 @@
   background: var(--chili);
 }
 
+.others {
+  display: grid;
+  gap: 10px;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
 .other {
   --face: rgb(255 255 255 / 16%);
   --edge: rgb(0 0 0 / 45%);

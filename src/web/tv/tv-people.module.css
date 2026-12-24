@@ -1,0 +1,111 @@
+/* why: it keeps its height from the question to its answer, so nothing above it jumps. */
+.strip {
+  display: flex;
+  min-height: calc(var(--u) * 150);
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 18);
+}
+
+.title {
+  font-size: calc(var(--u) * 48);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.one {
+  display: grid;
+  width: calc(var(--u) * 128);
+  min-width: 0;
+  flex-shrink: 1;
+  justify-items: center;
+  transition: opacity 240ms;
+}
+
+/* why: thirty names have no room, and their faces still tell who is done. */
+.crowded {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: calc(var(--u) * 6) calc(var(--u) * 14);
+}
+
+.crowded .one {
+  width: calc(var(--u) * 70);
+}
+
+.crowded .face {
+  --face-size: calc(var(--u) * 66);
+}
+
+.crowded .name {
+  display: none;
+}
+
+.crowded .mark {
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 32);
+  border-width: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 13);
+}
+
+.pending {
+  opacity: 0.45;
+}
+
+.face {
+  --face-size: calc(var(--u) * 92);
+
+  position: relative;
+}
+
+.name {
+  width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--u) * 27);
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  position: absolute;
+  bottom: calc(var(--u) * -4);
+  left: calc(var(--u) * -8);
+  display: grid;
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 44);
+  place-items: center;
+  border: calc(var(--u) * 4) solid #fff;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #fff;
+  font-size: calc(var(--u) * 19);
+  animation: pop 320ms var(--bounce);
+}
+
+.out {
+  background: var(--ink);
+}
+
+.gain {
+  position: absolute;
+  top: calc(var(--u) * -10);
+  left: calc(var(--u) * -30);
+  padding: calc(var(--u) * 4) calc(var(--u) * 14) 0;
+  border: calc(var(--u) * 4) solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: calc(var(--u) * 30);
+  font-weight: 800;
+  line-height: 1.3;
+  animation: pop 420ms 200ms var(--bounce) both;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}

@@ -22,8 +22,15 @@ const LONG_PATIENCE_MS = 120_000;
 // why: the questions that came with the page are ready, so one phone in the desert waits only a little for newer ones.
 const SHORT_PATIENCE_MS = 5000;
 
+// why: AbortSignal.timeout does the same, but the browsers of older televisions do not have it.
+const endsAfter = (patience: number) => {
+  const controller = new AbortController();
+  window.setTimeout(() => controller.abort(), patience);
+  return controller.signal;
+};
+
 const request = async (path: string, init: RequestInit, patience = PATIENCE_MS) => {
-  const limits: RequestInit = { cache: "no-store", signal: AbortSignal.timeout(patience) };
+  const limits: RequestInit = { cache: "no-store", signal: endsAfter(patience) };
   const response = await fetch(`/api/${path}`, { ...limits, ...init }).catch(() => {
     throw new RequestError("offline");
   });

@@ -7,6 +7,7 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
   people: [],
   segment: "idle",
   stage: null,
-  used: { questions: [], talk: [], stories: [], wisdom: [], friends: [], polls: [], words: [], lines: [] },
+  used: { questions: [], talk: [], stories: [], wisdom: [], polls: [], words: [], lines: [] },
+  lastSpeaker: null,
   ledger: [],
 });

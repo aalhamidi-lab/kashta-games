@@ -1,0 +1,39 @@
+import { useGameSounds } from "#web/room/use-game-sounds.ts";
+import { useGround } from "#web/room/use-ground.ts";
+import { useWakeLock } from "#web/room/use-wake-lock.ts";
+import { useTableState, useView } from "#web/table/use-table.ts";
+import { TvControls } from "#web/tv/tv-controls.tsx";
+import { TvLobby } from "#web/tv/tv-lobby.tsx";
+import { TvSide } from "#web/tv/tv-side.tsx";
+import { TvStage } from "#web/tv/tv-stage.tsx";
+import { TvTurn } from "#web/tv/tv-turn.tsx";
+import { useLoudSound } from "#web/tv/use-loud-sound.ts";
+import { cx } from "#web/ui/cx.ts";
+
+import styles from "#web/tv/tv.module.css";
+
+export const TvScreen = () => {
+  const { link } = useTableState();
+  const { segment, stage } = useView();
+  const isWaiting = stage === null && segment === "idle";
+  useGround(segment);
+  useGameSounds();
+  useWakeLock();
+  useLoudSound();
+  return (
+    <>
+      <div className={styles.slack} />
+      <div className={cx(styles.units, styles.sizes, styles.screen)}>
+        <main className={styles.main}>{isWaiting ? <TvLobby /> : <TvStage />}</main>
+        <TvSide isWide={isWaiting} />
+        {link === "weak" && (
+          <p role="status" className={styles.weak}>
+            الاتصال ضعيف، نحاول نرجّعه…
+          </p>
+        )}
+        <TvTurn />
+        <TvControls />
+      </div>
+    </>
+  );
+};

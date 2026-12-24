@@ -1,4 +1,5 @@
 import type { Refusal } from "#game/index.ts";
+import type { Problem } from "#web/table/table.ts";
 
 export const REFUSAL_TEXT: Record<Refusal, string> = {
   notHost: "هذي لمدير اللعبة بس",
@@ -21,6 +22,21 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   movedOn: "اللعبة مشت لخطوة ثانية",
   hostIsHere: "مدير اللعبة رجع",
   unreadable: "ما ضبطت. حدّث الصفحة وجرّب مرة ثانية",
+};
+
+export const LINK_TEXT: Record<Problem, { title: string; text: string; canRetry: boolean }> = {
+  noRoom: {
+    title: "وين راحت؟",
+    text: "اللعبة مو موجودة. تأكد من الرمز أو ابدأ لعبة جديدة. واللعبة اللي ما أحد فتحها شهر كامل تنمسح.",
+    canRetry: false,
+  },
+  noCookies: {
+    title: "متصفحك مقفّل الذاكرة",
+    text: "اللعبة تحتاج «الكوكيز» عشان تعرف جوالك إذا رجعت. فعّلها أو افتح الرابط من متصفح ثاني.",
+    canRetry: true,
+  },
+  crowded: { title: "زحمة!", text: "اللعبة فيها ناس كثير، وما بقى مكان لجوال ثاني.", canRetry: true },
+  oldPage: { title: "فيه نسخة أحدث", text: "حدّث الصفحة وتكمل من مكانك.", canRetry: true },
 };
 
 const REQUEST_TEXT: Record<string, string> = {

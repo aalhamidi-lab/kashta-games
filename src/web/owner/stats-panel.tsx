@@ -1,5 +1,6 @@
 import type { Overview } from "#protocol/owner.ts";
 import { scoreText } from "#web/copy/arabic.ts";
+import { LinkStrip } from "#web/ui/link-strip.tsx";
 
 import styles from "#web/owner/stats-panel.module.css";
 
@@ -28,6 +29,12 @@ export const StatsPanel = ({ stats: { online, days } }: { stats: Overview["stats
           </div>
         ))}
       </dl>
+      <LinkStrip
+        href="/tv"
+        icon="tv"
+        title="شاشة العرض"
+        text="اكتب رمز أي لعبة، وتطلع كبيرة على التلفزيون أو البروجيكتور"
+      />
       <table className={styles.table}>
         <caption>آخر أسبوعين</caption>
         <thead>

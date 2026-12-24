@@ -1,0 +1,197 @@
+.label {
+  display: grid;
+  width: calc(var(--u) * 480);
+  min-height: 0;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: calc(var(--u) * 18) calc(var(--u) * 28) calc(var(--u) * 26);
+  border: calc(var(--u) * 9) solid var(--ink);
+  border-radius: calc(var(--u) * 18);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.standing {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.title {
+  padding-bottom: calc(var(--u) * 4);
+  border-bottom: calc(var(--u) * 18) solid var(--ink);
+  font-size: calc(var(--u) * 58);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.row {
+  display: flex;
+  height: calc(var(--u) * 70);
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  border-bottom: calc(var(--u) * 3) solid var(--salt-shade);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.place {
+  width: 1.4ch;
+  font-size: calc(var(--u) * 32);
+  font-weight: 800;
+  text-align: center;
+}
+
+.face {
+  --face-size: calc(var(--u) * 54);
+  --face-edge: 0px;
+
+  position: relative;
+}
+
+.crown {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * -12);
+  left: 50%;
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 29);
+  transform: translateX(-50%) rotate(-8deg);
+}
+
+.name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: calc(var(--u) * 34);
+  font-weight: 800;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.points {
+  font-size: calc(var(--u) * 44);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rest {
+  padding-top: calc(var(--u) * 12);
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 30);
+  font-weight: 700;
+}
+
+.join {
+  display: grid;
+  align-items: center;
+  gap: 0 calc(var(--u) * 18);
+  grid-template:
+    "qr call" 1fr
+    "qr code" 1fr / auto minmax(0, 1fr);
+  padding-top: calc(var(--u) * 22);
+  border-top: calc(var(--u) * 18) solid var(--ink);
+}
+
+.qr {
+  width: calc(var(--u) * 200);
+  height: calc(var(--u) * 200);
+  grid-area: qr;
+}
+
+.call {
+  align-self: end;
+  font-size: calc(var(--u) * 34);
+  font-weight: 800;
+  grid-area: call;
+}
+
+.code {
+  align-self: start;
+  direction: ltr;
+  font-size: calc(var(--u) * 40);
+  font-weight: 800;
+  grid-area: code;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* what: before the game starts, the way in is the whole label. */
+.wide {
+  width: calc(var(--u) * 700);
+  align-self: center;
+  grid-template-rows: auto;
+  padding: calc(var(--u) * 34) calc(var(--u) * 48) calc(var(--u) * 40);
+}
+
+.wide .join {
+  justify-items: center;
+  gap: calc(var(--u) * 22);
+  grid-template: "call" "qr" "or" "code" / 1fr;
+  padding-top: 0;
+  border-top: 0;
+  text-align: center;
+}
+
+.wide .call {
+  font-size: calc(var(--u) * 58);
+}
+
+.wide .qr {
+  width: calc(var(--u) * 520);
+  height: calc(var(--u) * 520);
+}
+
+.or {
+  font-size: calc(var(--u) * 34);
+  font-weight: 700;
+  grid-area: or;
+}
+
+.or bdi {
+  font-weight: 800;
+}
+
+/* why: a code made of the widest letters still has to stay inside. */
+.wide .code {
+  padding: calc(var(--u) * 16) calc(var(--u) * 36) calc(var(--u) * 4);
+  border-radius: calc(var(--u) * 24);
+  background: var(--ink);
+  color: var(--sun);
+  font-size: calc(var(--u) * 100);
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+}
+
+/* why: a phone on its side leaves little height, and the code has to be large enough to scan from a sofa. */
+@media (min-aspect-ratio: 2 / 1) {
+  .wide {
+    width: calc(var(--u) * 1210);
+    padding: calc(var(--u) * 40);
+  }
+
+  .wide .join {
+    gap: calc(var(--u) * 18) calc(var(--u) * 40);
+    grid-template:
+      "qr call" 1fr
+      "qr or" auto
+      "qr code" 1fr / auto minmax(0, 1fr);
+  }
+
+  .wide .qr {
+    width: calc(var(--u) * 620);
+    height: calc(var(--u) * 620);
+  }
+
+  .wide .or {
+    font-size: calc(var(--u) * 40);
+  }
+
+  .wide .code {
+    font-size: calc(var(--u) * 78);
+    letter-spacing: 0.1em;
+  }
+}

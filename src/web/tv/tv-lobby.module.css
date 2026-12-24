@@ -1,0 +1,85 @@
+.lobby {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 14);
+  text-align: center;
+}
+
+.logo {
+  width: calc(var(--u) * 620);
+  height: calc(var(--u) * 416);
+}
+
+/* why: many people leave less room for the name of the game, and it has been read by then. */
+.packed .logo {
+  width: calc(var(--u) * 380);
+  height: calc(var(--u) * 255);
+}
+
+.packed .tagline {
+  display: none;
+}
+
+.title {
+  composes: display from "../styles/type.module.css";
+}
+
+.tagline {
+  font-size: calc(var(--u) * 46);
+  font-weight: 800;
+}
+
+.count {
+  padding: calc(var(--u) * 8) calc(var(--u) * 34) calc(var(--u) * 2);
+  border-radius: 999px;
+  background: var(--ground-shade);
+  font-size: calc(var(--u) * 38);
+  font-weight: 800;
+}
+
+.crowd {
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--columns) * calc(var(--u) * 174));
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--u) * 20) 0;
+  padding-top: calc(var(--u) * 14);
+}
+
+.one {
+  --face-size: calc(var(--u) * 118);
+
+  display: grid;
+  width: calc(99.9% / var(--columns));
+  padding: 0 calc(var(--u) * 7);
+  justify-items: center;
+  animation: arrive 520ms var(--bounce);
+}
+
+.name {
+  width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--u) * 34);
+  font-weight: 800;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.points {
+  padding: calc(var(--u) * 4) calc(var(--u) * 22) 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: calc(var(--u) * 32);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+}

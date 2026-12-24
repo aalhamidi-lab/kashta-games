@@ -20,19 +20,29 @@ export interface Step {
 
 interface Steps {
   main: Step | null;
-  other?: Step;
+  others?: Step[];
   stop?: Step;
 }
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
 
-const turnSteps = ({ id, phase, raters }: TurnView): Steps => {
+const readySteps = ({ id, deck }: TurnView, { people }: GameView): Steps => {
+  const topic: Step = {
+    label: deck === "kind" ? "غيّر الشخص" : "غيّر الموضوع",
+    command: { type: "changeTopic", turn: id },
+  };
+  const hasOthers = people.filter(({ isGone }) => !isGone).length > 1;
+  return {
+    main: { label: "ابدأ", command: { type: "begin", turn: id } },
+    others: hasOthers ? [topic, drawStep("غيّر المتكلم", id)] : [topic],
+  };
+};
+
+const turnSteps = (turn: TurnView, view: GameView): Steps => {
+  const { id, phase, raters } = turn;
   switch (phase) {
     case "ready":
-      return {
-        main: { label: "ابدأ", command: { type: "begin", turn: id } },
-        other: { label: "غيّر الموضوع", command: { type: "changeTopic", turn: id } },
-      };
+      return readySteps(turn, view);
     case "talking":
       return { main: { label: "انتهى الكلام", command: { type: "finish", turn: id } } };
     case "rating":
@@ -43,7 +53,7 @@ const turnSteps = ({ id, phase, raters }: TurnView): Steps => {
         },
       };
     case "done":
-      return { main: drawStep("اسحب اللي بعده", id) };
+      return { main: drawStep("اللي بعده", id) };
   }
 };
 
@@ -67,7 +77,7 @@ const roundSteps = ({ id, segment, ask }: RoundView, isOpen: boolean): Steps => 
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
 export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
-  if (stage?.kind === "turn") return turnSteps(stage);
+  if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };

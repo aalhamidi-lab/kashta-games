@@ -5,28 +5,44 @@ const SHORT_NAME = "allamma.pages.dev";
 
 export const siteName = () => (window.location.hostname === MAIN_SITE ? SHORT_NAME : window.location.host);
 
-export const linkTo = (code: string) => `${window.location.protocol}//${siteName()}/?g=${code}`;
+const address = (path: string) => `${window.location.protocol}//${siteName()}${path}`;
 
-export const copyLink = async (code: string) => {
+export const linkTo = (code: string) => address(`/?g=${code}`);
+
+type Shared = Record<"title" | "text" | "url", string>;
+
+export const inviteTo = (code: string, title: string): Shared => ({
+  title,
+  text: `تعال العب معنا في «${title}». رمز اللعبة: ${code}`,
+  url: linkTo(code),
+});
+
+export const screenOf = (code: string, title: string): Shared => ({
+  title,
+  text: `شاشة العرض للعبة «${title}»`,
+  url: address(`/tv?g=${code}`),
+});
+
+export const copyLink = async ({ url }: Shared) => {
   try {
-    await navigator.clipboard.writeText(linkTo(code));
-    say("انتسخ الرابط، أرسله للربع");
+    await navigator.clipboard.writeText(url);
+    say("انتسخ الرابط");
   } catch {
-    say(`الرمز: ${code}`);
+    say(url);
   }
 };
 
 // why: closing the share menu is reported as an error, and nothing went wrong.
 export const wasCancelled = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-export const shareLink = async (code: string, title: string) => {
+export const shareLink = async (shared: Shared) => {
   if (typeof navigator.share !== "function") {
-    await copyLink(code);
+    await copyLink(shared);
     return;
   }
   try {
-    await navigator.share({ title, text: `تعال العب معنا في «${title}». رمز اللعبة: ${code}`, url: linkTo(code) });
+    await navigator.share(shared);
   } catch (error) {
-    if (!wasCancelled(error)) await copyLink(code);
+    if (!wasCancelled(error)) await copyLink(shared);
   }
 };

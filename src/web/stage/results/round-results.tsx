@@ -9,8 +9,8 @@ import { Art } from "#web/ui/art.tsx";
 import styles from "#web/stage/results/round-results.module.css";
 
 export const RoundResults = ({ round }: { round: RoundView }) => {
-  const { people } = useView();
-  const { title, detail, isWon } = roundWords(round, people);
+  const { people, isHost } = useView();
+  const { title, detail, isWon } = roundWords(round, people, isHost);
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <section className={styles.results}>

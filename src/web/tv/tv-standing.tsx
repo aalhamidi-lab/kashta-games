@@ -1,0 +1,39 @@
+import { arabicNumber, counted, PLAYERS, scoreText } from "#web/copy/arabic.ts";
+import { standings } from "#web/stage/results/standings.ts";
+import { useView } from "#web/table/use-table.ts";
+import { Fit } from "#web/tv/fit.tsx";
+import { Art } from "#web/ui/art.tsx";
+import { Face } from "#web/ui/face.tsx";
+
+import styles from "#web/tv/tv-side.module.css";
+
+const MOST_ROWS = 8;
+
+export const TvStanding = () => {
+  const { people } = useView();
+  const all = standings(people);
+  const hasPoints = all.some(({ person }) => person.points > 0);
+  const shown = all.length > MOST_ROWS ? all.slice(0, MOST_ROWS - 1) : all;
+  const rest = all.length - shown.length;
+  return (
+    <section className={styles.standing}>
+      <h2 className={styles.title}>{hasPoints ? "النقاط" : "اللاعبين"}</h2>
+      <Fit isFromTop>
+        <ol>
+          {shown.map(({ person: { id, name, face, points, hasPhone, isHere, isGone }, place }) => (
+            <li key={id} className={styles.row}>
+              {hasPoints && <span className={styles.place}>{arabicNumber(place)}</span>}
+              <span className={styles.face}>
+                {hasPoints && place === 1 && <Art name="crown" className={styles.crown} />}
+                <Face face={face} isAway={isGone || (hasPhone && !isHere)} />
+              </span>
+              <span className={styles.name}>{name}</span>
+              {hasPoints && <span className={styles.points}>{scoreText(points)}</span>}
+            </li>
+          ))}
+          {rest > 0 && <li className={styles.rest}>{`و${counted(rest, PLAYERS)} غيرهم`}</li>}
+        </ol>
+      </Fit>
+    </section>
+  );
+};

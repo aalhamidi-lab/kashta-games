@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { TurnView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
+import { ratersIn } from "#web/stage/talk/turn-parts.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
 type Mode = "mine" | "table" | "watch";
@@ -18,13 +19,9 @@ export const useRating = (turn: TurnView) => {
   const mode = modeFor(turn, me, isHost);
 
   const choose = (value: number) => {
-    playCue("tick");
+    playCue("tap");
     setTapped(value);
     void act(mode === "table" ? { type: "judge", turn: turn.id, value } : { type: "rate", turn: turn.id, value });
   };
-  const rated = new Set(turn.rated);
-  const raters = people
-    .filter(({ id }) => turn.raters.includes(id) || rated.has(id))
-    .map(({ id, face, name }) => ({ id, face, name, hasRated: rated.has(id) }));
-  return { mode, value: tapped ?? turn.myRating, choose, raters };
+  return { mode, value: tapped ?? turn.myRating, choose, raters: ratersIn(turn, people) };
 };

@@ -1,0 +1,86 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+import { answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+
+const SIDEWAYS = { width: 852, height: 393 };
+
+const openScreen = async (browser: Browser, path: string) => {
+  const page = await newPhone(browser, path);
+  await page.setViewportSize(SIDEWAYS);
+  return page;
+};
+
+const codeIn = (link: string) => new URL(link).searchParams.get("g") ?? "";
+const crowdOn = (screen: Page) => screen.getByRole("list", { name: "اللاعبين", exact: true }).getByRole("listitem");
+const choicesOn = (screen: Page) => screen.getByRole("list", { name: "الخيارات" }).getByRole("listitem");
+
+// what: everything on the screen that stands past one of its edges, or past the edge of the part that holds it.
+const cutOff = (screen: Page) =>
+  screen.locator("main, aside").evaluateAll(parts =>
+    parts
+      .flatMap(part => [part, ...part.querySelectorAll<HTMLElement>("div, section, ul, ol, li, p, h1, h2, span")])
+      .filter(one => {
+        const { left, right, top, bottom } = one.getBoundingClientRect();
+        const isPast = left < -1 || top < -1 || right > innerWidth + 1 || bottom > innerHeight + 1;
+        const hides = getComputedStyle(one).overflowY === "hidden" && getComputedStyle(one).textOverflow === "clip";
+        return isPast || (hides && one.scrollHeight > one.clientHeight + 2);
+      })
+      .map(one => `${one.tagName}: ${one.textContent.slice(0, 40)}`)
+  );
+
+test("the screen shows the way in, then the question, then who got it right", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة", "خالد"]);
+  const [noura, khalid] = players;
+  if (noura === undefined || khalid === undefined) throw new Error("the players did not arrive");
+  const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
+  await expect(crowdOn(screen)).toHaveCount(3);
+  await expect(screen.getByText(codeIn(link), { exact: true })).toBeVisible();
+  await expect(screen.getByRole("img", { name: "باركود رابط اللعبة" })).toBeVisible();
+  expect(await cutOff(screen)).toEqual([]);
+
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura).first()).toBeEnabled();
+  await expect(choicesOn(screen)).toHaveCount(4);
+  expect(await questionOn(screen)).toBe(await questionOn(noura));
+  expect(await cutOff(screen)).toEqual([]);
+
+  await (await answersOn(noura)).right.click();
+  await (await answersOn(khalid)).wrong.click();
+  const verdict = screen.getByRole("main").getByRole("status");
+  await expect(verdict).toContainText("نورة");
+  await expect(verdict).not.toContainText("خالد");
+  await expect(screen.getByRole("complementary")).toContainText("١٠");
+});
+
+test("a television without a link asks for the code", async ({ browser }) => {
+  const { link } = await openGame(browser, ["سعد"]);
+  const screen = await openScreen(browser, "/tv");
+  const enter = async (code: string) => {
+    await screen.getByRole("textbox", { name: "رمز اللعبة" }).fill(code);
+    await screen.getByRole("button", { name: "اعرض اللعبة" }).click();
+  };
+  await enter("ZZZZZ");
+  await expect(screen.getByRole("heading", { name: "وين راحت؟" })).toBeVisible();
+  await enter(codeIn(link).toLowerCase());
+  await expect(crowdOn(screen)).toHaveText([/سعد/]);
+});
+
+test("a host who shows the screen from their own phone runs the game from it", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await press(host, "الإدارة");
+  await host.getByRole("button", { name: "الشاشة" }).click();
+  await host.getByRole("button", { name: "اعرضها من هذا الجوال" }).click();
+  const turnIt = host.getByRole("heading", { name: "اقلب الجوال بالعرض" });
+  await expect(turnIt).toBeVisible();
+  await host.setViewportSize(SIDEWAYS);
+  await expect(turnIt).toBeHidden();
+
+  await choose(host, "وش تسوي لو؟");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura).first()).toBeEnabled();
+  await expect(choicesOn(host).first()).toBeVisible();
+  await host.getByRole("button", { name: "ارجع للعبة" }).click();
+  await expect(optionsOf(host).first()).toBeEnabled();
+});

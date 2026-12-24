@@ -20,6 +20,7 @@ import type {
   Turn,
   WordAsk,
 } from "#game/types.ts";
+import { leftInLap } from "#game/whose-turn.ts";
 
 export interface PersonView {
   id: string;
@@ -36,6 +37,8 @@ export interface TurnView extends Omit<Turn, "ratings"> {
   raters: string[];
   rated: string[];
   myRating: number | null;
+  // what: how many have not had their turn in this lap.
+  left: number;
 }
 
 interface AskViewBase {
@@ -127,6 +130,7 @@ const turnView = (game: Game, turn: Turn, me: string | null, context: Context): 
     raters: ratersOf(game, turn, context).map(({ id }) => id),
     rated: Object.keys(ratings),
     myRating: me === null ? null : (ratings[me] ?? null),
+    left: leftInLap(game, turn.deck),
   };
 };
 

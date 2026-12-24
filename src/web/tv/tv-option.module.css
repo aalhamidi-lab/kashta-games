@@ -1,0 +1,87 @@
+.option {
+  position: relative;
+  display: flex;
+  min-height: calc(var(--u) * 124);
+  align-items: center;
+  gap: calc(var(--u) * 26);
+  overflow: hidden;
+  padding: calc(var(--u) * 14) calc(var(--u) * 22) calc(var(--u) * 10);
+  border: calc(var(--u) * 8) solid transparent;
+  border-radius: calc(var(--u) * 36);
+  background: var(--salt);
+  box-shadow: 0 calc(var(--u) * 9) 0 rgb(14 27 44 / 28%);
+  color: var(--ink);
+  font-size: calc(var(--u) * 44);
+  font-weight: 700;
+  line-height: 1.35;
+  transition:
+    background 240ms,
+    opacity 240ms;
+}
+
+/* why: a television's old browser puts bare text outside a grid that is to centre it. */
+.letter {
+  display: flex;
+  width: calc(var(--u) * 80);
+  height: calc(var(--u) * 80);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--u) * 24);
+  background: var(--badge);
+  color: var(--ink);
+  font-size: calc(var(--u) * 42);
+  font-weight: 800;
+}
+
+.text {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+
+.right {
+  border-color: #fff;
+  background: var(--mint);
+  color: #fff;
+  animation: cheer 620ms var(--bounce);
+}
+
+.right .letter {
+  background: #fff;
+  color: var(--mint);
+}
+
+.dim {
+  opacity: 0.5;
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--share);
+  background: var(--ground);
+  opacity: 0.42;
+  animation: grow 900ms var(--settle);
+}
+
+.share {
+  position: relative;
+  font-size: calc(var(--u) * 50);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@keyframes cheer {
+  40% {
+    transform: scale(1.03) rotate(-0.6deg);
+  }
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}

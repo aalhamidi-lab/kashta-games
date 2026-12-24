@@ -8,15 +8,12 @@ export const useSteps = () => {
   const view = useView();
   const pressOnce = useSinglePress();
   const isOpen = useHasPassed(view.stage?.kind === "round" ? view.stage.ask.opensAt : 0);
-  const { main, other, stop } = stepsFor(view, isOpen);
-  const bind = (step: Step | null | undefined) =>
-    step
-      ? {
-          label: step.label,
-          meaning: step.command.type,
-          isOff: step.isOff ?? false,
-          run: () => pressOnce(() => void act(step.command)),
-        }
-      : null;
-  return { main: bind(main), other: bind(other), stop: bind(stop) };
+  const { main, others = [], stop } = stepsFor(view, isOpen);
+  const bind = ({ label, command, isOff = false }: Step) => ({
+    label,
+    meaning: command.type,
+    isOff,
+    run: () => pressOnce(() => void act(command)),
+  });
+  return { main: main && bind(main), others: others.map(bind), stop: stop && bind(stop) };
 };

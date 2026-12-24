@@ -1,0 +1,54 @@
+.lead {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.steps {
+  display: grid;
+  gap: 14px;
+  counter-reset: step;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  min-height: 34px;
+  padding: 4px 48px 0 0;
+  counter-increment: step;
+  font-weight: 700;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding-top: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sun);
+  content: counter(step, arabic-indic);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  place-items: center;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+  padding-top: 12px;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.note bdi {
+  color: var(--ink);
+  font-weight: 800;
+}

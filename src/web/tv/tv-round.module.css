@@ -1,0 +1,62 @@
+.card {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 40) calc(var(--u) * 56) calc(var(--u) * 34);
+  border-radius: calc(var(--u) * 48);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.category {
+  padding: calc(var(--u) * 6) calc(var(--u) * 28) 0;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 32);
+  font-weight: 800;
+}
+
+.question {
+  font-size: calc(var(--u) * 66);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.reference {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 32);
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  gap: calc(var(--u) * 22);
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (min-aspect-ratio: 2 / 1) {
+  .many {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.worth {
+  min-height: calc(var(--u) * 60);
+  font-size: calc(var(--u) * 40);
+  font-weight: 800;
+  text-align: center;
+}
+
+.verse {
+  font-size: calc(var(--u) * 72);
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.poet {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 40);
+}

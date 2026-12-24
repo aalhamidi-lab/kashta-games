@@ -1,0 +1,45 @@
+import type { AskView, RoundView } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { Countdown } from "#web/stage/countdown.tsx";
+import { RoundClock } from "#web/stage/round-clock.tsx";
+import { useHasPassed } from "#web/table/use-clock.ts";
+import { Fit } from "#web/tv/fit.tsx";
+import { TvAnswers } from "#web/tv/tv-answers.tsx";
+import { TvChoice } from "#web/tv/tv-choice.tsx";
+import { TvHead } from "#web/tv/tv-head.tsx";
+import { TvLine } from "#web/tv/tv-line.tsx";
+import { TvVerdict } from "#web/tv/tv-verdict.tsx";
+import { TvWord } from "#web/tv/tv-word.tsx";
+
+const askFor = (ask: AskView, segment: RoundView["segment"]) => {
+  switch (ask.kind) {
+    case "choice":
+      return <TvChoice ask={ask} segment={segment} />;
+    case "word":
+      return <TvWord ask={ask} />;
+    case "line":
+      return <TvLine ask={ask} />;
+  }
+};
+
+export const TvRound = ({ round }: { round: RoundView }) => {
+  const { ask, segment, no, total } = round;
+  const isOpen = useHasPassed(ask.opensAt);
+  if (!isOpen) return <Countdown round={round} />;
+
+  return (
+    <>
+      <TvHead
+        segment={segment}
+        note={`${arabicNumber(no)} من ${arabicNumber(total)}`}
+        clock={<RoundClock round={round} />}
+      />
+      <Fit key={ask.id}>{askFor(ask, segment)}</Fit>
+      {ask.isRevealed ? (
+        <TvVerdict key={ask.id} ask={ask} segment={segment} />
+      ) : (
+        <TvAnswers ask={ask} isRace={segment === "fast"} />
+      )}
+    </>
+  );
+};

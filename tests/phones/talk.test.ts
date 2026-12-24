@@ -14,12 +14,19 @@ const pressWhenItBecomes = (page: Page, name: string) =>
     watcher.observe(document.body, { subtree: true, childList: true, characterData: true });
   }, name);
 
+// why: chance decides whose turn it is, so a test looks at the phones to see who listens.
+const listenersAmong = async (pages: Page[]) => {
+  const captions = await Promise.all(pages.map(page => page.getByText(/جاك الدور يا|الدور على/).innerText()));
+  return pages.filter((_, place) => captions[place] === "الدور على");
+};
+
 test("a talk goes from the draw to the points", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
   await choose(host, "اسحب وسولف");
   // why: a finger that lands twice must draw, and not start the clock before anyone has read the topic.
   await host.getByRole("navigation").getByRole("button", { name: "اسحب", exact: true }).dblclick();
-  await expect(host.getByText("جاك الدور يا")).toBeVisible();
+  const listeners = await listenersAmong([host, ...players]);
+  expect(listeners).toHaveLength(2);
   await host.waitForTimeout(600);
   await expect(host.getByRole("timer")).toBeHidden();
 
@@ -28,10 +35,11 @@ test("a talk goes from the draw to the points", async ({ browser }) => {
   await host.waitForTimeout(600);
   await press(host, "انتهى الكلام");
   await Promise.all(
-    players.map((page, place) => page.getByRole("button", { name: place === 0 ? "٧" : "١٠", exact: true }).click())
+    listeners.map((page, place) => page.getByRole("button", { name: place === 0 ? "٧" : "١٠", exact: true }).click())
   );
   await expect(host.getByText("متوسط تقييم")).toBeVisible();
   await expect(host.getByText("٨٫٥").first()).toBeVisible();
+  await expect(host.getByText("باقي دورين")).toBeVisible();
 });
 
 test("a talk goes on when the host and the speaker press start together", async ({ browser }) => {
@@ -39,9 +47,8 @@ test("a talk goes on when the host and the speaker press start together", async 
   const [noura = host] = players;
   await choose(host, "اسحب وسولف");
   await press(host, "اسحب");
-  await expect(host.getByText(/الدور/).first()).toBeVisible();
-  // why: the draw is by chance, and only one of the two has a button of their own on the page.
-  const isHostSpeaking = await host.getByText("جاك الدور يا").isVisible();
+  // why: only one of the two has a button of their own on the page.
+  const isHostSpeaking = !(await listenersAmong([host, noura])).includes(host);
   await (isHostSpeaking ? pressWhenItBecomes(host, "انتهى الكلام") : pressWhenItBecomes(noura, "انتهيت"));
   await press(host, "ابدأ");
   await expect(noura.getByRole("timer")).toBeVisible();

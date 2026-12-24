@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 
 import type { StageView } from "#game/index.ts";
-import { playCue, type Cue } from "#web/sound/cues.ts";
+import { playCue } from "#web/sound/cues.ts";
+import type { Cue } from "#web/sound/effects.ts";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 
@@ -39,8 +40,8 @@ export const useGameSounds = () => {
   const isTicking = untilOpen > 0 || (untilEnd > 0 && untilEnd <= LAST_SECONDS);
   const tick = isTicking ? `${id} ${untilOpen} ${untilEnd}` : null;
   useCueAt(opensAt, "go");
-  useCueAt(stage?.kind === "turn" && stage.phase === "talking" ? endsAt : null, "bell");
+  useCueAt(stage?.kind === "turn" && stage.phase === "talking" ? endsAt : null, "whistle");
   useEffect(() => {
-    if (tick !== null) playCue("tick");
+    if (tick !== null) playCue("clock");
   }, [tick]);
 };

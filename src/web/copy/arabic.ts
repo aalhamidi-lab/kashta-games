@@ -5,8 +5,10 @@ export const arabicNumber = (value: number) =>
     .replaceAll(/\d/g, digit => DIGITS.charAt(Number(digit)))
     .replace(".", "٫");
 
-// why: this face draws the Arabic zero as a small dot, which reads as a bullet when it stands alone.
+// why: this face draws the Arabic zero as a small dot, which reads as a bullet when no other digit is beside it.
 export const scoreText = (points: number) => (points === 0 ? "صفر" : arabicNumber(points));
+
+export const shareText = (share: number) => (share === 0 ? "صفر" : `${arabicNumber(share)}٪`);
 
 export interface CountedNoun {
   one: string;
@@ -27,6 +29,7 @@ export const counted = (count: number, { one, two, few, many }: CountedNoun) => 
 
 export const PLAYERS: CountedNoun = { one: "لاعب واحد", two: "لاعبين", few: "لاعبين", many: "لاعب" };
 export const POINTS: CountedNoun = { one: "نقطة", two: "نقطتين", few: "نقاط", many: "نقطة" };
+export const TURNS: CountedNoun = { one: "دور واحد", two: "دورين", few: "أدوار", many: "دور" };
 export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };
 export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };
 

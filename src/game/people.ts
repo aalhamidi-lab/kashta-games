@@ -1,4 +1,5 @@
 import { pickOne } from "#game/chance.ts";
+import { partsOnArrival } from "#game/parts.ts";
 import { FACES, MAX_NAME } from "#game/rules.ts";
 import { isSameName, tidyName } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome, Person, Round } from "#game/types.ts";
@@ -29,9 +30,6 @@ const freeFace = (game: Game, random: Context["random"]) => {
   return pickOne(free.length > 0 ? free : faces, random) ?? 0;
 };
 
-// why: someone who joins late starts from the fewest turns at the table, not from zero, so they get one turn per lap.
-const fewestTurns = (people: Person[]) => (people.length === 0 ? 0 : Math.min(...people.map(({ turns }) => turns)));
-
 interface Newcomer {
   name: string;
   device: string | null;
@@ -47,12 +45,15 @@ const takeSeat = (game: Game, newcomer: Newcomer, sitting: Person, context: Cont
 };
 
 const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game => {
-  const turns = fewestTurns(atTable(game));
+  const people = atTable(game);
   const leftBefore = game.people.find(person => person.isGone && isSameName(person.name, name));
-  if (leftBefore !== undefined) return withPerson(game, leftBefore.id, { name, device, turns, isGone: false });
+  if (leftBefore !== undefined) {
+    const parts = partsOnArrival(people, leftBefore.parts);
+    return withPerson(game, leftBefore.id, { name, device, parts, isGone: false });
+  }
 
-  const face = freeFace(game, context.random);
-  const person: Person = { id: context.newId(), name, face, device, isGone: false, points: 0, turns };
+  const seat = { name, device, face: freeFace(game, context.random), parts: partsOnArrival(people) };
+  const person: Person = { ...seat, id: context.newId(), isGone: false, isPassed: false, points: 0 };
   return { ...game, people: [...game.people, person] };
 };
 

@@ -19,6 +19,7 @@ export type IconName =
   | "edit"
   | "back"
   | "phone"
+  | "tv"
   | "stop";
 
 export const Icon = ({ name }: { name: IconName }) => (

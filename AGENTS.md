@@ -40,6 +40,7 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 | `src/protocol` | The shape of what goes over the socket and the owner's API                                          |
 | `src/server`   | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
 | `src/web`      | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
+| `src/web/tv`   | The screen at `/tv`: the same game, large and sideways, for a television or a mirrored phone        |
 | `src/web/copy` | Every sentence that is used in more than one place, and how Arabic counts                           |
 | `src/web/art`  | The drawings, as symbols in SVG files                                                               |
 | `src/offline`  | The service worker that opens the page without a connection                                         |
@@ -82,6 +83,13 @@ drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.c
 is `guess`, its part of the view is `WordView`, and its screen is `src/web/stage/word/`. Start with tests in
 `src/game/test/puzzle.test.ts`.
 
+**Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
+sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it.
+
+**Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
+none of them may hold a tune.
+
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
 `src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.
 
@@ -99,6 +107,11 @@ pages then reload by themselves.
   goes missing, `"state": "deleted"` wipes what it stored, and a new name needs `"state": "renamed"`.
 - A push to `main` publishes the live site. A push to any other branch publishes a trial copy at an address of its own
   (DOCS.md, «النشر»). A binding that the trial copy needs goes in `previews` too.
+- `/tv` also runs in the browser of a television, which may be as old as Chrome 85. There `inset`, `aspect-ratio`, container
+  queries and `:has` do nothing, and the build turns `top`, `right`, `bottom` and `left` of zero back into `inset`, so give a
+  width and a height. Text that stands bare in a centred grid falls outside of it, so centre it with flex.
+- Every size on `/tv` is a number of `--u`, which is a pixel of a 1920 by 1080 screen. `Fit` makes `--u` smaller when there is
+  much to show. A part that phones also have takes its size from a variable, with the phone's size as its default.
 - A wrong answer in `fast` stays with that person until the question ends. Tests that tap must know the right option:
   look it up in the bank.
 - Two taps within 400 ms on the host's main button or on "are you sure?" count as one (`use-single-press.ts`). Tests have
@@ -127,8 +140,11 @@ pages then reload by themselves.
 | share   | A segment where everyone brings something of their own                  |
 | stage   | What is on now: a turn, a round, or nothing                             |
 | turn    | One person talks about a topic, and the rest rate it                    |
+| lap     | Everyone at the table has had one turn in a deck                        |
+| part    | What falls to one person: a talk in one deck, or being its friend       |
 | round   | A row of questions, with results at the end                             |
 | ask     | One question of a round: `choice`, `word` or `line`                     |
+| screen  | The game on a television, at `/tv`. It takes no part in the game        |
 | view    | What one phone is allowed to see of the game                            |
 | bank    | All the content. A deck is one kind of it                               |
 | edit    | One thing the owner added, changed or removed, kept apart from the bank |

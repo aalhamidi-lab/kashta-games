@@ -9,6 +9,7 @@ import { Message } from "#web/ui/message.tsx";
 import { NoticeBox } from "#web/ui/notice.tsx";
 
 const SoloPage = lazy(async () => ({ default: (await import("#web/solo/solo-page.tsx")).SoloPage }));
+const TvPage = lazy(async () => ({ default: (await import("#web/tv/tv-page.tsx")).TvPage }));
 const OwnerPage = lazy(async () => ({ default: (await import("#web/owner/owner-page.tsx")).OwnerPage }));
 
 const pageFor = (route: Route) => {
@@ -19,6 +20,8 @@ const pageFor = (route: Route) => {
       return <RoomPage key={route.code} code={route.code} />;
     case "solo":
       return <SoloPage />;
+    case "tv":
+      return <TvPage code={route.code} />;
     case "owner":
       return <OwnerPage />;
     case "badCode":

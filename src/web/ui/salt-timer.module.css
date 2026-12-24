@@ -1,22 +1,26 @@
+/* what: --clock is the size of its digits, and the rest follows it. */
 .timer {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(var(--clock, 32px) * 0.375);
 }
 
 .tube {
   position: relative;
   flex: 1;
-  height: 24px;
+  height: calc(var(--clock, 32px) * 0.75);
   overflow: hidden;
-  border: 4px solid var(--ink);
+  border: calc(var(--clock, 32px) * 0.125) solid var(--ink);
   border-radius: 999px;
   background: rgb(14 27 44 / 45%);
 }
 
 .salt {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background:
     radial-gradient(circle at 30% 40%, rgb(14 27 44 / 16%) 1px, transparent 1.6px) 0 0 / 9px 8px,
     radial-gradient(circle at 70% 60%, rgb(14 27 44 / 12%) 1px, transparent 1.6px) 4px 3px / 11px 9px,
@@ -26,12 +30,13 @@
 }
 
 .label {
+  font-size: calc(var(--clock, 32px) * 0.53125);
   font-weight: 800;
 }
 
 .count {
   min-width: 2.1ch;
-  font-size: 32px;
+  font-size: var(--clock, 32px);
   font-weight: 800;
   line-height: 1;
   text-align: center;

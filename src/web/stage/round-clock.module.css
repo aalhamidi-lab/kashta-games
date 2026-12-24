@@ -1,10 +1,11 @@
 .row {
   display: grid;
-  min-height: 34px;
+  min-height: calc(var(--clock, 32px) * 1.0625);
   align-items: center;
 }
 
 .text {
+  font-size: calc(var(--clock, 32px) * 0.53125);
   font-weight: 700;
   text-align: center;
 }

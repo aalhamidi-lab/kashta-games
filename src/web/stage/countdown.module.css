@@ -8,17 +8,20 @@
 }
 
 .number {
+  --size: var(--count-size, min(70vw, 300px));
+
   position: relative;
   display: grid;
-  width: min(70vw, 300px);
-  aspect-ratio: 1;
+  width: var(--size);
+  height: var(--size);
   place-items: center;
   animation: land 1s var(--bounce);
 }
 
 .number svg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   fill: var(--salt);
@@ -27,7 +30,7 @@
 .number span {
   position: relative;
   color: var(--ink);
-  font-size: min(36vw, 154px);
+  font-size: calc(var(--size) * 0.513);
   font-weight: 800;
   line-height: 1;
 }
@@ -38,7 +41,7 @@
 }
 
 .hint {
-  font-size: 22px;
+  font-size: var(--hint-size, 22px);
   font-weight: 800;
 }
 

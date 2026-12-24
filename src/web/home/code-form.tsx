@@ -5,7 +5,7 @@ import { Button } from "#web/ui/button.tsx";
 import styles from "#web/home/home.module.css";
 
 export const CodeForm = () => {
-  const { code, setCode, submit, games } = useCodeForm();
+  const { code, setCode, submit, games } = useCodeForm("/");
   return (
     <section className={styles.join}>
       <h2 className={styles.joinTitle}>عندك رمز لعبة؟</h2>

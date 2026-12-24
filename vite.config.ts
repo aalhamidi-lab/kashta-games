@@ -20,7 +20,7 @@ const siteAddress = (): Plugin => ({
 });
 
 // why: these addresses open the same page, and as real files they need no server and no rule that answers for everything.
-const PAGES = ["solo.html", "admin.html"];
+const PAGES = ["solo.html", "tv.html", "admin.html"];
 
 const copyPage = (): Plugin => ({
   name: "copy-page",
@@ -48,7 +48,9 @@ export default defineConfig({
   build: {
     outDir: "../../dist",
     emptyOutDir: true,
-    target: ["safari16", "chrome109"],
+    // why: the game also opens in the browser of a television, and those from 2022 are this old.
+    target: ["safari16", "chrome85"],
+    cssTarget: ["safari16", "chrome109"],
     assetsInlineLimit: 0,
     rolldownOptions: {
       input: { index: fileAt("src/web/index.html"), worker: fileAt("src/offline/worker.ts") },

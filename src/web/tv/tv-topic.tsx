@@ -1,0 +1,33 @@
+import type { Topic } from "#game/index.ts";
+import { Photo } from "#web/stage/talk/photo.tsx";
+import { useView } from "#web/table/use-table.ts";
+import { Face } from "#web/ui/face.tsx";
+import { Scripture } from "#web/ui/scripture.tsx";
+
+import styles from "#web/tv/tv-talk.module.css";
+
+export const TvTopic = ({ topic }: { topic: Topic }) => {
+  const { people } = useView();
+  if (topic.kind === "image") {
+    return (
+      <div className={styles.picture}>
+        <Photo key={topic.image} id={topic.image} />
+      </div>
+    );
+  }
+  if (topic.kind === "text") {
+    return (
+      <p className={styles.topic}>
+        <Scripture text={topic.text} />
+      </p>
+    );
+  }
+  const friend = people.find(({ id }) => id === topic.person);
+  return friend === undefined ? null : (
+    <div className={styles.friend}>
+      <p>قل كلمة طيبة في</p>
+      <Face face={friend.face} />
+      <strong className={styles.name}>{friend.name}</strong>
+    </div>
+  );
+};

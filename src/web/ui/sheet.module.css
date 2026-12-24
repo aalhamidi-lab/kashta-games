@@ -9,6 +9,8 @@
   background: var(--salt);
   color: var(--ink);
   overscroll-behavior: contain;
+  /* why: on the wide screen the button that opened it goes away by itself, and the sheet has to stay. */
+  visibility: visible;
 }
 
 .sheet[open] {

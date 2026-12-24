@@ -9,22 +9,31 @@ const drawIn = (table: Table, segment: "talk" | "story" | "wisdom" | "kind") => 
   return turnOn(table).id;
 };
 
+// why: chance decides who is up, and every phone here is called by the name of its person.
+const rolesOn = (table: Table) => {
+  const { speaker: up } = turnOn(table);
+  const speaker = table.game.people.find(({ id }) => id === up)?.name ?? "";
+  const [rater = "", other = ""] = table.game.people.map(({ name }) => name).filter(name => name !== speaker);
+  return { speaker, rater, other };
+};
+
 describe("a turn to talk", () => {
   it("runs from the draw to the rating, and the average goes to the speaker", () => {
     const table = setTable();
     table.join("أ", "ب", "ج");
     const turn = drawIn(table, "story");
-    expect(table.act("ب", { type: "begin", turn })).toBe("notYourTurn");
-    expect(table.act("أ", { type: "begin", turn })).toBeNull();
+    const { speaker, rater, other } = rolesOn(table);
+    expect(table.act(rater, { type: "begin", turn })).toBe("notYourTurn");
+    expect(table.act(speaker, { type: "begin", turn })).toBeNull();
     expect(turnOn(table).endsAt).toBe(table.now + 60_000);
-    expect(table.act("أ", { type: "finish", turn })).toBeNull();
-    expect(table.act("أ", { type: "rate", turn, value: 10 })).toBe("notYourTurn");
-    table.act("ب", { type: "rate", turn, value: 7 });
-    table.act("ب", { type: "rate", turn, value: 8 });
+    expect(table.act(speaker, { type: "finish", turn })).toBeNull();
+    expect(table.act(speaker, { type: "rate", turn, value: 10 })).toBe("notYourTurn");
+    table.act(rater, { type: "rate", turn, value: 7 });
+    table.act(rater, { type: "rate", turn, value: 8 });
     expect(turnOn(table).phase).toBe("rating");
-    table.act("ج", { type: "rate", turn, value: 7 });
+    table.act(other, { type: "rate", turn, value: 7 });
     expect(turnOn(table)).toMatchObject({ phase: "done", average: 7.5 });
-    expect(table.points()).toEqual([7.5, 0, 0]);
+    expect(table.game.people.filter(({ points }) => points > 0)).toMatchObject([{ name: speaker, points: 7.5 }]);
   });
 
   it("moves on by itself when nobody presses anything", () => {
@@ -43,10 +52,11 @@ describe("a turn to talk", () => {
     const table = setTable();
     table.join("أ", "ب", "ج");
     const turn = drawIn(table, "talk");
+    const { rater, other } = rolesOn(table);
     table.host({ type: "begin", turn });
     table.host({ type: "finish", turn });
-    table.act("ب", { type: "rate", turn, value: 9 });
-    table.drop("ج");
+    table.act(rater, { type: "rate", turn, value: 9 });
+    table.drop(other);
     expect(turnOn(table)).toMatchObject({ phase: "done", average: 9 });
   });
 
@@ -59,7 +69,7 @@ describe("a turn to talk", () => {
     table.host({ type: "finish", turn });
     expect(turnOn(table).endsAt).toBeNull();
     table.host({ type: "judge", turn, value: 9 });
-    expect(table.points()).toEqual([9, 0]);
+    expect(table.points().sort((one, other) => one - other)).toEqual([0, 9]);
   });
 
   it("names a friend in the kind-word segment and gives no points", () => {
@@ -69,7 +79,8 @@ describe("a turn to talk", () => {
     expect(table.host({ type: "draw", after: null })).toBe("needsTwoPlayers");
     table.join("ب");
     const turn = drawIn(table, "kind");
-    expect(turnOn(table).topic).toEqual({ kind: "friend", person: table.game.people[1]?.id });
+    const friend = table.game.people.find(({ id }) => id !== turnOn(table).speaker);
+    expect(turnOn(table).topic).toEqual({ kind: "friend", person: friend?.id });
     table.host({ type: "begin", turn });
     table.host({ type: "finish", turn });
     expect(turnOn(table)).toMatchObject({ phase: "done", average: null });
@@ -92,7 +103,7 @@ describe("a turn to talk", () => {
     const table = setTable();
     table.join("أ", "ب");
     drawIn(table, "talk");
-    table.act("أ", { type: "leave" });
+    table.act(rolesOn(table).speaker, { type: "leave" });
     expect(table.game.stage).toBeNull();
   });
 

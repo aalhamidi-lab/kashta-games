@@ -10,28 +10,40 @@
   line-height: 1.5;
 }
 
+/* what: --cell-most is the size of a cell when there is room, and the rest follows it. */
 .cells {
+  --most: var(--cell-most, 58px);
+  --gap: calc(var(--most) * 0.1034);
+  --cell: min(var(--most), calc((100cqi - var(--gap) * (var(--letters) - 1)) / var(--letters)));
+
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   container-type: inline-size;
-  gap: 10px 26px;
+  gap: calc(var(--most) * 0.1724) calc(var(--most) * 0.4483);
+}
 
-  --cell: min(58px, calc((100cqi - 6px * (var(--letters) - 1)) / var(--letters)));
+/* why: the browsers of older televisions cannot measure the place they stand in, and there the room is plenty. */
+@supports not (width: 1cqi) {
+  .cells {
+    --cell: var(--most);
+  }
 }
 
 .part {
   display: flex;
-  gap: 6px;
+  gap: var(--gap);
 }
 
+/* why: a television's old browser puts bare text outside a grid that is to centre it. */
 .cell {
-  display: grid;
+  display: flex;
   width: var(--cell);
   height: calc(var(--cell) * 1.24);
-  place-items: center;
-  border: 4px solid var(--ink);
-  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  border: calc(var(--most) * 0.069) solid var(--ink);
+  border-radius: calc(var(--most) * 0.2414);
   background: rgb(255 255 255 / 34%);
   font-size: calc(var(--cell) * 0.64);
   font-weight: 800;

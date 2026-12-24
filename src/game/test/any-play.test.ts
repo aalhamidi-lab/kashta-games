@@ -104,6 +104,12 @@ const checkTable = (table: Table) => {
   expect(total).toBeCloseTo(awarded, 5);
   expect(new Set(people.map(({ id }) => id)).size).toBe(people.length);
 
+  const here = people.filter(({ isGone }) => !isGone);
+  for (const deck of ["talk", "story", "wisdom", "kind"] as const) {
+    const had = here.map(({ parts }) => parts[deck]);
+    if (had.length > 0) expect(Math.max(...had) - Math.min(...had)).toBeLessThanOrEqual(1);
+  }
+
   const wake = nextWake(table.game);
   if (wake !== null) expect(wake).toBeGreaterThan(table.now);
   if (stage?.kind === "round") expect(stage.no).toBeLessThanOrEqual(stage.total);

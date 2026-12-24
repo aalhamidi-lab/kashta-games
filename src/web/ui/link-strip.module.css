@@ -1,0 +1,26 @@
+.strip {
+  display: grid;
+  align-items: center;
+  gap: 4px 14px;
+  grid-template-columns: auto 1fr;
+  padding: 16px 18px;
+  border-radius: var(--round);
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.strip svg {
+  width: 34px;
+  height: 34px;
+  grid-row: span 2;
+}
+
+.strip strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.strip span {
+  font-size: 16px;
+}

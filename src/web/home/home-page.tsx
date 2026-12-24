@@ -5,7 +5,7 @@ import { Ingredients } from "#web/home/ingredients.tsx";
 import { StartButton } from "#web/home/start-button.tsx";
 import { useHome } from "#web/home/use-home.ts";
 import { Art } from "#web/ui/art.tsx";
-import { Icon } from "#web/ui/icon.tsx";
+import { LinkStrip } from "#web/ui/link-strip.tsx";
 
 import styles from "#web/home/home.module.css";
 
@@ -32,11 +32,12 @@ export const HomePage = () => {
         <p className={styles.under}>تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
       </section>
       <CodeForm />
-      <a href="/solo" className={styles.solo}>
-        <Icon name="phone" />
-        <strong>نلعب من جوال واحد</strong>
-        <span>بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت</span>
-      </a>
+      <LinkStrip
+        href="/solo"
+        icon="phone"
+        title="نلعب من جوال واحد"
+        text="بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت"
+      />
       <Directions />
       <Ingredients />
     </main>

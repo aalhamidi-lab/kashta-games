@@ -1,13 +1,11 @@
 import type { ChoiceView } from "#game/index.ts";
-import { arabicNumber, counted, OPTION_LETTERS, VOTES } from "#web/copy/arabic.ts";
-import { optionLook } from "#web/stage/choice/option-look.ts";
+import { counted, OPTION_LETTERS, shareText, VOTES } from "#web/copy/arabic.ts";
+import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
 import { cx } from "#web/ui/cx.ts";
 import { Icon } from "#web/ui/icon.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
 
 import styles from "#web/stage/choice/option.module.css";
-
-const BADGES = ["#ffc414", "#7cc8ff", "#ff8fb8", "#b6d936", "#ffab5e", "#b9a5ff"] as const;
 
 // why: the verdict covers the end of a long question, and the right answer must never be under it.
 const bringIntoView = (option: HTMLButtonElement | null) =>
@@ -30,7 +28,7 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
       ref={look.style === "right" ? bringIntoView : null}
       type="button"
       className={cx(styles.option, look.style !== null && styles[look.style])}
-      style={{ "--badge": BADGES[place], "--share": `${share}%` }}
+      style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%` }}
       disabled={!isOpen}
       aria-pressed={picked === place}
       onClick={onPick}
@@ -41,7 +39,9 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
         <Scripture text={ask.options[place] ?? ""} isVerse={isVerse} />
       </span>
       {votes !== null && (
-        <span className={styles.share} title={counted(votes, VOTES)}>{`${arabicNumber(share)}٪`}</span>
+        <span className={styles.share} title={counted(votes, VOTES)}>
+          {shareText(share)}
+        </span>
       )}
     </button>
   );

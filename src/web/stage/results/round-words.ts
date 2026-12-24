@@ -4,8 +4,11 @@ import { inWords, namesOf } from "#web/stage/awards.ts";
 
 const LONGEST_TITLE = 18;
 
-export const roundWords = ({ gains, segment }: RoundView, people: PersonView[]) => {
-  if (segment === "poll") return { isWon: false, title: "خلصت المواقف", detail: "المدير يختار الفقرة اللي بعدها" };
+export const roundWords = ({ gains, segment }: RoundView, people: PersonView[], isHost: boolean) => {
+  if (segment === "poll") {
+    const detail = isHost ? "اختر الفقرة اللي بعدها" : "المدير يختار الفقرة اللي بعدها";
+    return { isWon: false, title: "خلصت المواقف", detail };
+  }
 
   const best = Math.max(0, ...Object.values(gains));
   const winners = namesOf(

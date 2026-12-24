@@ -48,6 +48,16 @@ test("the first to guess the word takes the points", async ({ browser }) => {
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
 });
 
+// why: the Mac at GitHub takes seconds for each tap from outside, and a line is open for only a minute.
+const tapInOrder = (page: Page, words: string[]) =>
+  page.getByRole("group", { name: "الكلمات" }).evaluate((pool, order) => {
+    const tiles = [...pool.querySelectorAll("button")];
+    for (const word of order) {
+      const place = tiles.findIndex(({ textContent }) => textContent === word);
+      tiles.splice(place, 1)[0]?.click();
+    }
+  }, words);
+
 test("a line of poetry is put back in order by tapping", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
@@ -58,13 +68,7 @@ test("a line of poetry is put back in order by tapping", async ({ browser }) => 
   const sorted = (words: string[]) => words.toSorted().join("|");
   const given = sorted(await tiles.allInnerTexts());
   const line = bank.lines.map(({ halves }) => halves.join(" ").split(/\s+/)).find(words => sorted(words) === given);
-  await (line ?? []).reduce(async (before, word) => {
-    await before;
-    await tiles
-      .filter({ hasText: new RegExp(`^${word}$`) })
-      .first()
-      .click();
-  }, Promise.resolve());
+  await tapInOrder(noura, line ?? []);
   await noura.getByRole("button", { name: "تأكيد الترتيب" }).click();
   await expect(noura.getByText("صح عليك!")).toBeVisible();
 });

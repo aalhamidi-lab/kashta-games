@@ -117,33 +117,6 @@
   text-decoration: none;
 }
 
-.solo {
-  display: grid;
-  align-items: center;
-  gap: 4px 14px;
-  grid-template-columns: auto 1fr;
-  padding: 16px 18px;
-  border-radius: var(--round);
-  background: var(--ink);
-  color: #fff;
-  text-decoration: none;
-}
-
-.solo svg {
-  width: 34px;
-  height: 34px;
-  grid-row: span 2;
-}
-
-.solo strong {
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.solo span {
-  font-size: 16px;
-}
-
 .heading {
   composes: display from "../styles/type.module.css";
 }

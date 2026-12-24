@@ -4,7 +4,7 @@
   width: var(--face-size, 48px);
   height: var(--face-size, 48px);
   place-items: center;
-  border: 3px solid #fff;
+  border: var(--face-edge, 3px) solid #fff;
   border-radius: 50%;
   background: var(--disc);
 }

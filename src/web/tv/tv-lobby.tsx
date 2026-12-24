@@ -1,0 +1,53 @@
+import { DEFAULT_SETTINGS } from "#game/index.ts";
+import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { standings } from "#web/stage/results/standings.ts";
+import { useView } from "#web/table/use-table.ts";
+import { Fit } from "#web/tv/fit.tsx";
+import { useArrivalSound } from "#web/tv/use-arrival-sound.ts";
+import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
+import { Face } from "#web/ui/face.tsx";
+
+import styles from "#web/tv/tv-lobby.module.css";
+
+const FEW = 10;
+const SOME = 18;
+
+const mostInRow = (count: number) => {
+  if (count <= FEW) return 5;
+  return count <= SOME ? 6 : 8;
+};
+
+// why: six people stand as three and three, and not as five and one.
+const evenRow = (count: number) => Math.ceil(count / Math.ceil(count / mostInRow(count)));
+
+// what: the break between segments, and the wait before the first one. Whoever comes in shows at once.
+export const TvLobby = () => {
+  const { people, settings } = useView();
+  const crowd = standings(people.filter(({ isGone }) => !isGone));
+  useArrivalSound();
+  const hasPoints = crowd.some(({ person }) => person.points > 0);
+  return (
+    <Fit>
+      <div className={cx(styles.lobby, crowd.length > FEW && styles.packed)}>
+        <Art name="logo" label="ملح اللمّة" className={styles.logo} />
+        {settings.title !== DEFAULT_SETTINGS.title && <h1 className={styles.title}>{settings.title}</h1>}
+        <p className={styles.tagline}>{settings.tagline}</p>
+        <p className={styles.count}>
+          {crowd.length === 0
+            ? "ننتظر أول واحد يدخل…"
+            : `دخل ${arabicNumber(crowd.length)} من ${arabicNumber(settings.seats)}`}
+        </p>
+        <ul className={styles.crowd} style={{ "--columns": evenRow(crowd.length) }} aria-label="اللاعبين">
+          {crowd.map(({ person: { id, name, face, points, hasPhone, isHere } }) => (
+            <li key={id} className={styles.one}>
+              <Face face={face} isAway={hasPhone && !isHere} />
+              <span className={styles.name}>{name}</span>
+              {hasPoints && <span className={styles.points}>{scoreText(points)}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Fit>
+  );
+};

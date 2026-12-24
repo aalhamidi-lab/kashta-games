@@ -16,7 +16,7 @@ export const useArrange = ({ id, tiles }: LineView) => {
   const chosen = order.map(tile => ({ word: tiles[tile] ?? "", tile }));
 
   const add = (tile: number) => {
-    playCue("tick");
+    playCue("tap");
     setOrder(before => (before.includes(tile) ? before : [...before, tile]));
   };
   const takeBack = (tile: number) => setOrder(before => before.filter(placed => placed !== tile));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FACES } from "#game/index.ts";
-import { setTable, turnOn } from "#game/test/table.ts";
+import { setTable } from "#game/test/table.ts";
 
 const names = (count: number) => Array.from({ length: count }, (_, place) => `لاعب ${place + 1}`);
 
@@ -61,20 +61,6 @@ describe("the table", () => {
     expect(table.act(first?.name ?? "", { type: "face", face: second?.face ?? 0 })).toBe("faceTaken");
     table.join("واحد زيادة");
     expect(table.game.people).toHaveLength(FACES + 1);
-  });
-
-  it("gives every person one turn per lap, late arrivals too", () => {
-    const table = setTable();
-    table.join("أ", "ب", "ج");
-    table.host({ type: "segment", segment: "talk" });
-    const draw = () => {
-      table.host({ type: "draw", after: table.game.stage?.id ?? null });
-      const { speaker } = turnOn(table);
-      return table.game.people.find(({ id }) => id === speaker)?.name;
-    };
-    expect([draw(), draw(), draw(), draw()]).toEqual(["أ", "ب", "ج", "أ"]);
-    table.join("د");
-    expect([draw(), draw(), draw(), draw()]).toEqual(["ب", "ج", "د", "أ"]);
   });
 });
 

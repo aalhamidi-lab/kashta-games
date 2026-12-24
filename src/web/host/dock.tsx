@@ -13,15 +13,19 @@ import styles from "#web/host/dock.module.css";
 // what: the host's controls. The one big button is always the next thing to do.
 export const Dock = () => {
   const [open, setOpen] = useState<"segments" | "manage" | null>(null);
-  const { main, other, stop } = useSteps();
+  const { main, others, stop } = useSteps();
   const close = () => setOpen(null);
   const pick = () => setOpen("segments");
   return (
     <nav className={styles.dock} aria-label="أدوات المدير">
-      {other && (
-        <Button size="small" className={styles.other} onClick={other.run}>
-          {other.label}
-        </Button>
+      {others.length > 0 && (
+        <div className={styles.others}>
+          {others.map(({ label, meaning, run }) => (
+            <Button key={meaning} size="small" className={styles.other} onClick={run}>
+              {label}
+            </Button>
+          ))}
+        </div>
       )}
       <div className={styles.row}>
         {stop ? (

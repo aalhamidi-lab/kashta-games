@@ -1,7 +1,8 @@
 import { drawFresh } from "#game/chance.ts";
-import { atTable, average, award, personAt, phonesHere, withoutEmptySeats, withPerson } from "#game/people.ts";
+import { atTable, average, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { isScored, isTalkDeck, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
+import { nextFriend, nextSpeaker, passOver, takeTurn } from "#game/whose-turn.ts";
 
 interface Draw {
   used: Game["used"];
@@ -26,26 +27,33 @@ const talkTopics = ({ settings }: Game, { bank }: Context) => {
 
 const textTopic = ({ text }: { text: string }): Topic => ({ kind: "text", text });
 
-const drawTopic = (game: Game, deck: TalkDeck, speaker: Person, context: Context): Draw | null => {
+interface Wanted {
+  deck: TalkDeck;
+  speaker: Person;
+  // why: a topic that its speaker never got to is still good for the next one.
+  passed?: Topic | undefined;
+  instead?: Topic;
+}
+
+const drawFriend = (game: Game, { speaker, instead }: Wanted, { random }: Context): Draw | null => {
+  const friend = nextFriend(game, speaker, random, instead?.kind === "friend" ? instead.person : null);
+  return friend === undefined ? null : { used: game.used, topic: { kind: "friend", person: friend.id } };
+};
+
+const drawTopic = (game: Game, wanted: Wanted, context: Context): Draw | null => {
   const { bank } = context;
-  const friends = atTable(game).filter(({ id }) => id !== speaker.id);
+  const { deck, passed } = wanted;
+  if (passed !== undefined && passed.kind !== "friend") return { used: game.used, topic: passed };
+
   const draws = {
     talk: () =>
       drawFrom(game, { pool: "talk", items: talkTopics(game, context), topicOf: item => item.topic }, context),
     story: () => drawFrom(game, { pool: "stories", items: bank.stories, topicOf: textTopic }, context),
     wisdom: () => drawFrom(game, { pool: "wisdom", items: bank.wisdom, topicOf: textTopic }, context),
-    kind: () =>
-      drawFrom(
-        game,
-        { pool: "friends", items: friends, topicOf: ({ id }) => ({ kind: "friend", person: id }) },
-        context
-      ),
+    kind: () => drawFriend(game, wanted, context),
   };
   return draws[deck]();
 };
-
-const nextSpeaker = (people: Person[]) =>
-  people.reduce<Person | null>((next, person) => (next === null || person.turns < next.turns ? person : next), null);
 
 const isBusy = ({ stage }: Game) => stage?.kind === "turn" && (stage.phase === "talking" || stage.phase === "rating");
 
@@ -53,19 +61,20 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
   if (!isTalkDeck(game.segment)) return "noSegment";
   if ((game.stage?.id ?? null) !== after || isBusy(game)) return "movedOn";
 
-  const table = withoutEmptySeats(game);
-  const people = atTable(table);
-  const speaker = nextSpeaker(people);
-  if (speaker === null) return "noPlayers";
-  if (game.segment === "kind" && people.length < 2) return "needsTwoPlayers";
+  const { stage, segment: deck } = game;
+  const passed = stage?.kind === "turn" && stage.phase === "ready" ? stage : null;
+  const table = withoutEmptySeats(passed === null ? game : passOver(game, passed));
+  const speaker = nextSpeaker(table, deck, passed?.speaker ?? null, context.random);
+  if (speaker === undefined) return "noPlayers";
+  if (deck === "kind" && atTable(table).length < 2) return "needsTwoPlayers";
 
-  const drawn = drawTopic(table, game.segment, speaker, context);
+  const drawn = drawTopic(table, { deck, speaker, passed: passed?.topic }, context);
   if (drawn === null) return "nothingLeft";
 
   const turn: Turn = {
     kind: "turn",
     id: context.newId(),
-    deck: game.segment,
+    deck,
     speaker: speaker.id,
     topic: drawn.topic,
     phase: "ready",
@@ -73,7 +82,7 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
     ratings: {},
     average: null,
   };
-  return { ...withPerson(table, speaker.id, { turns: speaker.turns + 1 }), used: drawn.used, stage: turn };
+  return { ...table, used: drawn.used, stage: turn };
 };
 
 const onStage = ({ stage }: Game, id: string, phase: Turn["phase"]) =>
@@ -84,14 +93,15 @@ export const changeTopic = (game: Game, id: string, context: Context): Outcome =
   const speaker = turn && personAt(game, turn.speaker);
   if (!turn || !speaker) return "movedOn";
 
-  const drawn = drawTopic(game, turn.deck, speaker, context);
+  const drawn = drawTopic(game, { deck: turn.deck, speaker, instead: turn.topic }, context);
   return drawn === null ? "nothingLeft" : { ...game, used: drawn.used, stage: { ...turn, topic: drawn.topic } };
 };
 
 export const startTalking = (game: Game, id: string, { now }: Context): Outcome => {
   const turn = onStage(game, id, "ready");
   if (turn === null) return "movedOn";
-  return { ...game, stage: { ...turn, phase: "talking", endsAt: now + game.settings.talkSeconds * 1000 } };
+  const endsAt = now + game.settings.talkSeconds * 1000;
+  return { ...takeTurn(game, turn), stage: { ...turn, phase: "talking", endsAt } };
 };
 
 export const ratersOf = (game: Game, turn: Turn, context: Context) =>

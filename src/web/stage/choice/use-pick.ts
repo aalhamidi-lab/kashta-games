@@ -14,7 +14,7 @@ export const usePick = ({ id, mine }: ChoiceView) => {
   const pick = async (option: number) => {
     if (picked !== null) return;
     setTapped(option);
-    playCue("tick");
+    playCue("tap");
     const refusal = await act({ type: "answer", ask: id, option, at: now() });
     if (refusal !== null) setTapped(null);
   };

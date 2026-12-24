@@ -7,6 +7,9 @@ export type PuzzleKind = "word" | "line";
 export type RoundKind = ChoiceKind | PuzzleKind;
 export type Segment = "idle" | TalkDeck | RoundKind;
 
+// what: what falls to one person at a time: a talk in each deck, and being the friend in the kind one.
+export type Part = TalkDeck | "friend";
+
 export interface Person {
   id: string;
   name: string;
@@ -15,7 +18,9 @@ export interface Person {
   device: string | null;
   isGone: boolean;
   points: number;
-  turns: number;
+  // why: everyone is to get the same number of each, so each is counted.
+  parts: Record<Part, number>;
+  isPassed: boolean;
 }
 
 export interface Award {
@@ -98,7 +103,7 @@ export interface Round {
   ask: Ask;
 }
 
-export type Pool = "questions" | "talk" | "stories" | "wisdom" | "friends" | "polls" | "words" | "lines";
+export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines";
 
 export interface Game {
   settings: Settings;
@@ -107,6 +112,7 @@ export interface Game {
   segment: Segment;
   stage: Turn | Round | null;
   used: Record<Pool, string[]>;
+  lastSpeaker: string | null;
   ledger: Award[];
 }
 

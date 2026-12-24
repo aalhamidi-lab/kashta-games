@@ -2,9 +2,11 @@ import { useEffect } from "react";
 
 import { playCue } from "#web/sound/cues.ts";
 
-const CUE = { cheer: "right", oops: "wrong", hello: "bell", win: "win" } as const;
+const CUE = { cheer: "right", oops: "wrong", hello: "shaker", win: "win" } as const;
 
-export const useVerdictSound = (mood: keyof typeof CUE) => {
+export type Mood = keyof typeof CUE;
+
+export const useVerdictSound = (mood: Mood) => {
   useEffect(() => {
     playCue(CUE[mood]);
   }, [mood]);
