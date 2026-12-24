@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { openGame, press, pressAndConfirm } from "./game.ts";
+import { test } from "./phone-test.ts";
 import { OWNER_PIN } from "./start.ts";
 
 const signIn = async (page: Page) => {

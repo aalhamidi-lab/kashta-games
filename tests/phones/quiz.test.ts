@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { answersOn, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
+import { test } from "./phone-test.ts";
 
 const MARK = "isTheSameButton";
 

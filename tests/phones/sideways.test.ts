@@ -1,7 +1,19 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
-import { addGuests, addPeople, answersOn, bank, choose, openGame, optionsOf, press, stopRound } from "./game.ts";
-import { roomAbove, roomAboveBar } from "./measure.ts";
+import {
+  addGuests,
+  addPeople,
+  answersOn,
+  bank,
+  choose,
+  openGame,
+  optionsOf,
+  press,
+  questionOn,
+  stopRound,
+} from "./game.ts";
+import { roomAboveBar, sightOf } from "./measure.ts";
+import { test } from "./phone-test.ts";
 
 const EIGHT = ["عبدالرحمن", "نورة", "أبو عبدالعزيز", "سلطان", "أم عبدالله", "ريان", "جدي", "المهندسة"];
 
@@ -17,9 +29,10 @@ const expectAboveBar = async (page: Page, parts: Locator[]) => {
 };
 
 const expectAboveCard = async (card: Locator, answer: Locator) => {
+  await expect.poll(async () => sightOf(answer, card)).toBe("in sight");
   await expect(answer).toBeInViewport({ ratio: 1 });
-  await expect.poll(async () => roomAbove(card, answer)).toBeGreaterThanOrEqual(0);
 };
+const cardOn = (page: Page) => page.getByRole("status").filter({ hasText: "مين جاوب صح؟" });
 
 const topicOn = async (page: Page) => {
   const shown = await page.getByRole("main").innerText();
@@ -64,9 +77,48 @@ test("a race shows its six options, and the right one stays above the names", as
   await expectAboveBar(page, [optionsOf(page).last()]);
   const { right } = await answersOn(page);
   await press(page, "اكشف الجواب");
-  const card = page.getByRole("status").filter({ hasText: "مين جاوب صح؟" });
-  await expectAboveCard(card, right);
-  await expectAboveBar(page, [card.getByRole("button", { name: "المهندسة" })]);
+  await expectAboveCard(cardOn(page), right);
+  await expectAboveBar(page, [cardOn(page).getByRole("button", { name: "المهندسة" })]);
+});
+
+test("the right one comes into sight in a browser that drops the glide to it", async ({ page }) => {
+  await page.addInitScript(() => {
+    const scroll = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function dropGlides(options) {
+      if (typeof options !== "object" || options.behavior !== "smooth") scroll.call(this, options);
+    };
+  });
+  await page.goto("/solo");
+  await addPeople(page, EIGHT);
+  await choose(page, "المسابقة");
+  await press(page, /ابدأ/);
+  await expect(optionsOf(page)).toHaveCount(4);
+  const { right } = await answersOn(page);
+  await press(page, "اكشف الجواب");
+  await expectAboveCard(cardOn(page), right);
+});
+
+test.describe("on a phone that did not ask for less motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  // why: Safari drops a glide only now and then, so a single answer would not show it.
+  test("the right one comes into sight in one question after another", async ({ page }) => {
+    const playOn = async (left: number): Promise<void> => {
+      await expect(optionsOf(page)).toHaveCount(6);
+      const [{ right }, question] = await Promise.all([answersOn(page), questionOn(page)]);
+      await press(page, "اكشف الجواب");
+      await expectAboveCard(cardOn(page), right);
+      if (left === 1) return;
+      await press(page, "التالي");
+      await expect.poll(async () => questionOn(page)).not.toBe(question);
+      await playOn(left - 1);
+    };
+    await page.goto("/solo");
+    await addPeople(page, EIGHT);
+    await choose(page, "أسرع إجابة");
+    await press(page, /ابدأ/);
+    await playOn(5);
+  });
 });
 
 test("the line and the word show whole above eight names, also after the phone is turned", async ({ page }) => {
@@ -76,7 +128,7 @@ test("the line and the word show whole above eight names, also after the phone i
   };
   await page.goto("/solo");
   await addPeople(page, EIGHT);
-  const card = page.getByRole("status").filter({ hasText: "مين جاوب صح؟" });
+  const card = cardOn(page);
   await choose(page, "رتّب البيت");
   await press(page, /ابدأ/);
   await press(page, "اكشف الجواب");

@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { choose, openGame, press } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 // what: a finger that comes down just as the button under it has turned into something else.
 const pressWhenItBecomes = (page: Page, name: string) =>

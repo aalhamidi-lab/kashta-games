@@ -25,4 +25,15 @@ export const roomAbove = async (cover: Locator, part: Locator) => {
   return over.y - shown.y - shown.height;
 };
 
+// why: a Mac at GitHub leaves nothing but its log to look at, so the answer says where the page stood as well.
+export const sightOf = async (part: Locator, cover: Locator) => {
+  const room = await roomAbove(cover, part);
+  if (room >= 0) return "in sight";
+  const place = await part.page().evaluate(() => {
+    const { scrollHeight, style } = document.documentElement;
+    return `the page is ${scrollY} down of ${scrollHeight - innerHeight}, with ${style.cssText}`;
+  });
+  return `${-room} pixels are covered, ${place}`;
+};
+
 export const roomAboveBar = async (page: Page, part: Locator) => roomAbove(page.getByRole("navigation"), part);

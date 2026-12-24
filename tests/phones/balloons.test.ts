@@ -1,9 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { arabicNumber } from "#web/copy/arabic.ts";
 
 import { addPeople, bank, choose, newPhone, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
+import { test } from "./phone-test.ts";
 
 const skyOn = (page: Page) => page.getByRole("group", { name: "البالونات" });
 const pointsOn = (page: Page) => page.getByRole("paragraph").filter({ hasText: "نقاطك" });

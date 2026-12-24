@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { bank, choose, openGame, optionsOf, press } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 const plain = (text: string) => text.replaceAll(/\s+/g, " ").trim();
 

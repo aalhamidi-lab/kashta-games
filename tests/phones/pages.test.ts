@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 
 import { answersOn, choose, openGame, optionsOf, press } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 const expectToFit = async (page: Page, where: string) => {
   // why: a phone zooms out of a page that is too wide, so the page is held against the phone and not against itself.

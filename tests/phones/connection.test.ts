@@ -1,8 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, type Page, type WebSocketRoute } from "@playwright/test";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press, sitDown } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 const WEAK = "الاتصال ضعيف";
 

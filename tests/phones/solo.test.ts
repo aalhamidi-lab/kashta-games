@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { addPeople, answersOn, choose, optionsOf, press, stopRound } from "./game.ts";
 import { brokenWords, roomAbove } from "./measure.ts";
 import { openOwnLine } from "./own-line.ts";
+import { test } from "./phone-test.ts";
 
 // why: a question may have the same name among its options, so a test looks for it in the card alone.
 const cardOn = (page: Page) => page.getByRole("status").filter({ hasText: "مين جاوب صح؟" });

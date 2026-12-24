@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { openGame, press } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 test("points given twice in a row go to the same person", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد", "نورة"]);

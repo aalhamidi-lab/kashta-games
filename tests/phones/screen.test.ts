@@ -1,6 +1,7 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { test } from "./phone-test.ts";
 
 const SIDEWAYS = { width: 852, height: 393 };
 
