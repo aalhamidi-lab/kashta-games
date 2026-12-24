@@ -120,10 +120,10 @@ pages then reload by themselves.
   so a finger on its way down does not end a talk that has just started. Playwright waits for it by itself.
 - Nothing that arrives late may move a button. Keep its place from the start, the way the home page does for the count of
   players.
-- On this machine the phones are Chromium. GitHub runs the same tests on a Mac, with the engine of an iPhone (the `iphone`
-  job), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
+- On this machine the phones are Chromium. GitHub runs the same tests on four Macs, with the engine of an iPhone (the
+  `iphone` jobs), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
   every font.
-- That Mac is five to ten times slower than this machine, and a question stays open for 30 seconds. A test does what it has to
+- Those Macs are five to ten times slower than this machine, and a question stays open for 30 seconds. A test does what it has to
   do on one question quickly, and leaves the rest to another test.
 - A quiz closes when one person is left to answer. With two phones, the first answer closes it.
 

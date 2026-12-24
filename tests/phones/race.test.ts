@@ -41,7 +41,7 @@ test("the first to guess the word takes the points", async ({ browser }) => {
   const found = bank.words.find(word => plain(word.hint) === hint && Array.from(word.word).length === length);
 
   await box.fill("غلط");
-  await noura.getByRole("button", { name: "أرسل" }).click();
+  await box.press("Enter");
   await expect(box).toHaveValue("");
   await box.fill(found?.word ?? "");
   await noura.getByRole("button", { name: "أرسل" }).click();

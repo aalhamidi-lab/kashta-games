@@ -108,12 +108,13 @@ svg {
   white-space: nowrap;
 }
 
+/* why: any transition, however short, makes a new size arrive a frame late, and a part that measures itself reads the old one. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition: none !important;
   }
 }

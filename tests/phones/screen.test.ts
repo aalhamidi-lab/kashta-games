@@ -36,14 +36,14 @@ test("the screen shows the way in, then the question, then who got it right", as
   await expect(crowdOn(screen)).toHaveCount(3);
   await expect(screen.getByText(codeIn(link), { exact: true })).toBeVisible();
   await expect(screen.getByRole("img", { name: "باركود رابط اللعبة" })).toBeVisible();
-  expect(await cutOff(screen)).toEqual([]);
+  await expect.poll(() => cutOff(screen)).toEqual([]);
 
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
   await expect(choicesOn(screen)).toHaveCount(4);
   expect(await questionOn(screen)).toBe(await questionOn(noura));
-  expect(await cutOff(screen)).toEqual([]);
+  await expect.poll(() => cutOff(screen)).toEqual([]);
 
   await (await answersOn(noura)).right.click();
   await (await answersOn(khalid)).wrong.click();
@@ -51,6 +51,19 @@ test("the screen shows the way in, then the question, then who got it right", as
   await expect(verdict).toContainText("نورة");
   await expect(verdict).not.toContainText("خالد");
   await expect(screen.getByRole("complementary")).toContainText("١٠");
+});
+
+// why: the screen measures itself to fit, and a phone that asks for less motion once gave it sizes that were out of date.
+test("the text is as large on a phone that asks for less motion", async ({ browser }) => {
+  const { host, link } = await openGame(browser, ["سعد"]);
+  const path = `/tv?g=${codeIn(link)}`;
+  const [lively, calm] = await Promise.all([openScreen(browser, path), openScreen(browser, path)]);
+  await lively.emulateMedia({ reducedMotion: "no-preference" });
+  await calm.emulateMedia({ reducedMotion: "reduce" });
+  await choose(host, "المسابقة");
+  const sizeOn = (screen: Page) =>
+    screen.getByRole("heading", { name: "المسابقة" }).evaluate(title => getComputedStyle(title).fontSize);
+  await expect(async () => expect(await sizeOn(calm)).toBe(await sizeOn(lively))).toPass();
 });
 
 test("a television without a link asks for the code", async ({ browser }) => {

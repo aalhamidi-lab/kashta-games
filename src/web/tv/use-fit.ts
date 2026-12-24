@@ -26,11 +26,12 @@ export const useFit = () => {
     room.observe(box);
     words.observe(content, { childList: true, characterData: true, subtree: true });
     content.addEventListener("load", fit, true);
-    void document.fonts.ready.then(fit);
+    document.fonts.addEventListener("loadingdone", fit);
     return () => {
       room.disconnect();
       words.disconnect();
       content.removeEventListener("load", fit, true);
+      document.fonts.removeEventListener("loadingdone", fit);
     };
   }, []);
   return { boxRef, contentRef };
