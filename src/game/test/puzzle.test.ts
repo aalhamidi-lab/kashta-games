@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { mostLetters } from "#game/asks/word.ts";
 import { LETTER_MS, PUZZLE_REVEAL_MS, SETTLE_MS } from "#game/index.ts";
 import { isSameAnswer } from "#game/same-text.ts";
-import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
+import { askOn, openRound, rightOrder, setTable, type Table } from "#game/test/table.ts";
 
 const wordOn = (table: Table) => {
   const ask = askOn(table);
@@ -19,17 +19,6 @@ const lineOn = (table: Table) => {
 
 const guess = (table: Table, name: string, text: string, at = table.now) =>
   table.act(name, { type: "guess", ask: askOn(table).id, text, at });
-
-const rightOrder = ({ tiles, halves }: ReturnType<typeof lineOn>) => {
-  const left = tiles.map((tile, place) => ({ tile, place }));
-  return halves
-    .join(" ")
-    .split(" ")
-    .map(word => {
-      const found = left.findIndex(({ tile }) => tile === word);
-      return left.splice(found, 1)[0]?.place ?? -1;
-    });
-};
 
 const arrange = (table: Table, name: string, order: number[]) =>
   table.act(name, { type: "arrange", ask: askOn(table).id, order, at: table.now });

@@ -1,6 +1,6 @@
 import { drawFresh } from "#game/chance.ts";
 import { atTable, average, award, personAt, phonesHere, withoutEmptySeats, withPerson } from "#game/people.ts";
-import { isTalkDeck, SETTLE_MS } from "#game/rules.ts";
+import { isScored, isTalkDeck, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
 
 interface Draw {
@@ -98,7 +98,7 @@ export const ratersOf = (game: Game, turn: Turn, context: Context) =>
   phonesHere(game, context).filter(({ id }) => id !== turn.speaker);
 
 const closeTalk = (game: Game, turn: Turn, context: Context): Game => {
-  if (turn.deck === "kind") return { ...game, stage: { ...turn, phase: "done", endsAt: null } };
+  if (!isScored(turn.deck)) return { ...game, stage: { ...turn, phase: "done", endsAt: null } };
 
   // why: with no phones to rate from, the table agrees out loud and the host enters it, so no clock runs.
   const hasRaters = ratersOf(game, turn, context).length > 0;

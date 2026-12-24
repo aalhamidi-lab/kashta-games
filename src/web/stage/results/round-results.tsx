@@ -1,4 +1,4 @@
-import type { RoundView } from "#game/index.ts";
+import { isScored, type RoundView } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { roundWords } from "#web/stage/results/round-words.ts";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
@@ -19,7 +19,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.detail}>{detail}</p>
       </div>
-      {round.segment !== "poll" && (
+      {isScored(round.segment) && (
         <ScoreLabel title="النتائج" subtitle={`بعد ${SEGMENT_NAME[round.segment]}`} gains={round.gains} />
       )}
     </section>

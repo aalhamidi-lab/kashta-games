@@ -1,25 +1,27 @@
-import { SEGMENTS } from "#game/index.ts";
-import { SEGMENT_NAME, SEGMENT_TEASER } from "#web/copy/segments.ts";
-import { Art } from "#web/ui/art.tsx";
+import { GROUP_NOTE, GROUP_SEGMENTS, GROUPS } from "#web/copy/segments.ts";
+import { GroupHead } from "#web/ui/group-head.tsx";
+import { SegmentFace } from "#web/ui/segment-face.tsx";
 
 import home from "#web/home/home.module.css";
 import styles from "#web/home/ingredients.module.css";
-
-const PLAYED = SEGMENTS.filter(segment => segment !== "idle");
+import cards from "#web/ui/segment-card.module.css";
 
 export const Ingredients = () => (
   <section className={styles.ingredients}>
     <h2 className={home.heading}>المكوّنات</h2>
-    <ul className={styles.list}>
-      {PLAYED.map(segment => (
-        <li key={segment} data-segment={segment}>
-          <div className={styles.card}>
-            <Art name={`segment-${segment}`} className={styles.art} />
-            <h3 className={styles.name}>{SEGMENT_NAME[segment]}</h3>
-            <p className={styles.text}>{SEGMENT_TEASER[segment]}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+    {GROUPS.map(group => (
+      <section key={group} className={styles.group}>
+        <GroupHead group={group} note={GROUP_NOTE[group]} />
+        <ul className={cards.rows}>
+          {GROUP_SEGMENTS[group].map(segment => (
+            <li key={segment} data-segment={segment}>
+              <div className={cards.card}>
+                <SegmentFace segment={segment} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </section>
 );

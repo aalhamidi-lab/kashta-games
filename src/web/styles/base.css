@@ -1,15 +1,8 @@
 @font-face {
-  font-family: "Oi";
-  src: url("../fonts/oi-arabic.woff2") format("woff2");
+  font-family: "Playpen Sans Arabic";
+  src: url("../fonts/playpen.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
-  unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF, U+20, U+A0;
-}
-
-@font-face {
-  font-family: "Oi";
-  src: url("../fonts/oi-marks.woff2") format("woff2");
-  font-display: swap;
-  unicode-range: U+21, U+25, U+28-29, U+2B, U+2D-2E, U+30-3A, U+D7;
 }
 
 @font-face {

@@ -1,0 +1,38 @@
+.head {
+  display: grid;
+  align-items: center;
+  gap: 0 12px;
+  grid-template-columns: auto 1fr;
+}
+
+.mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 19px;
+  grid-row: span 2;
+  place-items: center;
+}
+
+.head[data-group="shares"] .mark {
+  color: #ff8fb8;
+}
+
+.name {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.name:last-child {
+  grid-row: span 2;
+}
+
+.note {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}

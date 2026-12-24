@@ -1,5 +1,25 @@
-import type { RoundKind, Segment } from "#game/index.ts";
+import { CONTESTS, isScored, SHARES, type RoundKind, type Segment } from "#game/index.ts";
 import type { CountedNoun } from "#web/copy/arabic.ts";
+
+export type Group = "contests" | "shares";
+export const GROUPS: readonly Group[] = ["contests", "shares"];
+
+export const GROUP_SEGMENTS: Record<Group, readonly Segment[]> = { contests: CONTESTS, shares: SHARES };
+
+export const GROUP_NAME: Record<Group, string> = { contests: "مسابقات", shares: "مشاركات" };
+
+export const GROUP_NOTE: Record<Group, string> = {
+  contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
+  shares: "كل واحد يشارك بكلامه، والربع يقيّمونه من ١٠",
+};
+
+export const UNSCORED = "بدون نقاط";
+
+// what: tells everyone, before a segment starts, what sort it is and where its points come from.
+export const segmentSort = (segment: Segment) => {
+  if (CONTESTS.includes(segment)) return "مسابقة";
+  return isScored(segment) ? "مشاركة بتقييم الربع" : `مشاركة ${UNSCORED}`;
+};
 
 export const SEGMENT_NAME: Record<Segment, string> = {
   talk: "اسحب وسولف",

@@ -120,6 +120,17 @@ export const choiceOn = (table: Table) => {
   return { ...ask, right: ask.right, wrong: ask.right === 0 ? 1 : 0 };
 };
 
+export const rightOrder = ({ tiles, halves }: { tiles: string[]; halves: string[] }) => {
+  const left = tiles.map((tile, place) => ({ tile, place }));
+  return halves
+    .join(" ")
+    .split(" ")
+    .map(word => {
+      const found = left.findIndex(({ tile }) => tile === word);
+      return left.splice(found, 1)[0]?.place ?? -1;
+    });
+};
+
 export const turnOn = (table: Table) => {
   const { stage } = table.game;
   if (stage?.kind !== "turn") throw new Error("no turn on stage");

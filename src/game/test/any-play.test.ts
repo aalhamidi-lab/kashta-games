@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { nextWake, SEGMENTS, type Command } from "#game/index.ts";
-import { setTable, type Table } from "#game/test/table.ts";
+import { isScored, nextWake, SEGMENTS, type Command, type Segment } from "#game/index.ts";
+import { rightOrder, setTable, type Table } from "#game/test/table.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
+const GAMES = Array.from({ length: 40 }, (_, place) => place + 1);
 
 const randomFrom = (seed: number) => {
   const state = { value: seed * 7919 + 13 };
@@ -54,6 +55,46 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
   ];
 };
 
+// what: an answer to what is on stage, right about half of the time.
+const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => number): Command => {
+  if (stage?.kind !== "round") return { type: "leave" };
+  const { ask } = stage;
+  const isRight = random(2) === 0;
+  if (ask.kind === "word") return { type: "guess", ask: ask.id, text: isRight ? ask.word : "كبسة", at: now };
+  if (ask.kind === "choice") {
+    return { type: "answer", ask: ask.id, option: isRight ? (ask.right ?? 0) : random(ask.options.length), at: now };
+  }
+  const order = rightOrder(ask);
+  return { type: "arrange", ask: ask.id, order: isRight ? order : [...order].reverse(), at: now };
+};
+
+// why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
+const fittingMove = (table: Table, random: (count: number) => number): [device: string, command: Command] => {
+  const { stage, segment } = table.game;
+  const name = PHONES[random(PHONES.length)] ?? "أ";
+  if (stage === null) {
+    const opening: Command[] = [
+      { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" },
+      { type: "startRound" },
+      { type: "draw", after: null },
+    ];
+    return ["host-phone", opening[segment === "idle" ? 0 : random(opening.length)] ?? { type: "startRound" }];
+  }
+  if (stage.kind === "round") {
+    return stage.ask.isRevealed ? ["host-phone", { type: "next", ask: stage.ask.id }] : [name, answerTo(table, random)];
+  }
+  if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
+  const steps = {
+    ready: { type: "begin", turn: stage.id },
+    talking: { type: "finish", turn: stage.id },
+    done: { type: "draw", after: stage.id },
+  } as const;
+  return ["host-phone", steps[stage.phase]];
+};
+
+const hasGivenPoints = ({ game: { stage } }: Table) =>
+  stage?.kind === "round" ? stage.ask.awards.length > 0 : (stage?.average ?? null) !== null;
+
 const checkTable = (table: Table) => {
   const { people, ledger, stage } = table.game;
   const total = people.reduce((sum, { points }) => sum + points, 0);
@@ -75,10 +116,15 @@ const oneMove = (table: Table, random: (count: number) => number) => {
     table.act(device, moves[random(moves.length)] ?? { type: "undo" });
   const byHost = () => doOneOf("host-phone", hostMoves(table, random));
   const byPlayer = () => doOneOf(name, playerMoves(table, name, random));
-  const wait = () => table.wait(random(9000));
+  const byWhoeverFits = () => table.act(...fittingMove(table, random));
   const kinds = [
-    wait,
-    wait,
+    byWhoeverFits,
+    byWhoeverFits,
+    byWhoeverFits,
+    byWhoeverFits,
+    byWhoeverFits,
+    () => table.wait(random(2000)),
+    () => table.wait(random(9000)),
     () => table.sleep(random(90_000)),
     () => table.drop(name),
     () => table.present.add(name),
@@ -91,16 +137,30 @@ const oneMove = (table: Table, random: (count: number) => number) => {
   kinds[random(kinds.length)]?.();
 };
 
+const playAnyhow = (seed: number, look: (table: Table) => void) => {
+  const random = randomFrom(seed);
+  const table = setTable({ seed, settings: { quizCount: 2, fastCount: 2 } });
+  table.join("أ", "ب");
+  for (let move = 0; move < MOVES; move += 1) {
+    oneMove(table, random);
+    table.settle();
+    look(table);
+  }
+};
+
 describe("any order of moves", () => {
-  it.each(Array.from({ length: 40 }, (_, seed) => seed + 1))("keeps the table sound, game %i", seed => {
-    const random = randomFrom(seed);
-    const table = setTable({ seed, settings: { quizCount: 2, fastCount: 2 } });
-    table.join("أ", "ب");
-    for (let move = 0; move < MOVES; move += 1) {
-      oneMove(table, random);
-      table.settle();
-      checkTable(table);
+  it.each(GAMES)("keeps the table sound, game %i", seed => {
+    playAnyhow(seed, checkTable);
+  });
+
+  it("gives points in every segment that promises them, and in no other", () => {
+    const paid = new Set<Segment>();
+    for (const seed of GAMES) {
+      playAnyhow(seed, table => {
+        if (hasGivenPoints(table)) paid.add(table.game.segment);
+      });
     }
+    expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
   it.each(["quiz", "verse", "fast", "word", "line"] as const)("finishes %s with nobody touching it", segment => {

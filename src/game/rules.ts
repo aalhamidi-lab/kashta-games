@@ -1,18 +1,12 @@
 import type { ChoiceKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
-export const SEGMENTS: readonly Segment[] = [
-  "talk",
-  "quiz",
-  "fast",
-  "word",
-  "line",
-  "verse",
-  "story",
-  "poll",
-  "kind",
-  "wisdom",
-  "idle",
-];
+// what: a contest has a right answer to find. In a share everyone brings something of their own.
+export const CONTESTS: readonly Segment[] = ["quiz", "fast", "verse", "word", "line"];
+export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
+export const SEGMENTS: readonly Segment[] = [...CONTESTS, ...SHARES, "idle"];
+
+const UNSCORED: ReadonlySet<Segment> = new Set(["kind", "poll", "idle"]);
+export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
 const CHOICE_KINDS: readonly Segment[] = ["quiz", "verse", "poll", "fast"] satisfies ChoiceKind[];

@@ -1,5 +1,5 @@
 import type { Segment } from "#game/index.ts";
-import { HOST_GUIDE, PLAYER_GUIDE, SEGMENT_NAME, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { HOST_GUIDE, PLAYER_GUIDE, SEGMENT_NAME, segmentSort, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -13,6 +13,7 @@ export const SegmentIntro = ({ segment }: { segment: Segment }) => {
     <section className={styles.intro}>
       <div className={styles.hero}>
         <Art name={`segment-${segment}`} className={styles.art} />
+        <p className={styles.sort}>{segmentSort(segment)}</p>
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
         <p className={styles.guide}>{(isHost ? hostGuide : PLAYER_GUIDE)[segment]}</p>
       </div>

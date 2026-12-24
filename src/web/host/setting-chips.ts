@@ -64,20 +64,24 @@ const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: 
   };
 };
 
-// what: every setting the host can change with one tap, in the order they are shown.
+// what: every setting the host can change with one tap, beside the segments it changes.
 export const settingChips = (settings: Settings, categories: string[], change: Change) => {
   const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
-  return [
-    group("وقت الكلام", seconds(30, 60, 90), { current: talkSeconds, choose: v => change({ talkSeconds: v }) }),
-    group("وقت التقييم", seconds(10, 15, 20), { current: rateSeconds, choose: v => change({ rateSeconds: v }) }),
-    group("«اسحب وسولف» تطلع", TOPICS, { current: topics, choose: v => change({ topics: v }) }),
-    group("وقت كل سؤال", seconds(20, 30, 45), { current: answerSeconds, choose: v => change({ answerSeconds: v }) }),
-    group("أسئلة المسابقة", amounts(5, 10, 15, 20), { current: quizCount, choose: v => change({ quizCount: v }) }),
-    group("أسئلة «أسرع إجابة»", amounts(5, 10, 15, 20), {
-      current: fastCount,
-      choose: v => change({ fastCount: v }),
-    }),
-    group("مستوى الأسئلة", LEVELS, { current: level, choose: v => change({ level: v }) }),
-    categoryGroup(settings, categories, change),
-  ];
+  return {
+    contests: [
+      group("وقت كل سؤال", seconds(20, 30, 45), { current: answerSeconds, choose: v => change({ answerSeconds: v }) }),
+      group("أسئلة المسابقة", amounts(5, 10, 15, 20), { current: quizCount, choose: v => change({ quizCount: v }) }),
+      group("أسئلة «أسرع إجابة»", amounts(5, 10, 15, 20), {
+        current: fastCount,
+        choose: v => change({ fastCount: v }),
+      }),
+      group("مستوى الأسئلة", LEVELS, { current: level, choose: v => change({ level: v }) }),
+      categoryGroup(settings, categories, change),
+    ],
+    shares: [
+      group("وقت الكلام", seconds(30, 60, 90), { current: talkSeconds, choose: v => change({ talkSeconds: v }) }),
+      group("وقت التقييم", seconds(10, 15, 20), { current: rateSeconds, choose: v => change({ rateSeconds: v }) }),
+      group("«اسحب وسولف» تطلع", TOPICS, { current: topics, choose: v => change({ topics: v }) }),
+    ],
+  };
 };

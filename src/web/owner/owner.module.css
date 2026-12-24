@@ -38,6 +38,11 @@
   font-weight: 800;
 }
 
+.group {
+  display: grid;
+  gap: 12px;
+}
+
 .form {
   display: grid;
   gap: 18px;

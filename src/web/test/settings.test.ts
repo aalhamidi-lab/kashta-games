@@ -7,8 +7,8 @@ const ALL = ["تاريخ", "جغرافيا", "رياضة"];
 
 const press = (chosen: string[], label: string) => {
   const change = vi.fn<(patch: SettingsPatch) => void>();
-  const groups = settingChips({ ...DEFAULT_SETTINGS, categories: chosen }, ALL, change);
-  const chips = groups.find(group => group.label === "فئات المسابقة")?.chips ?? [];
+  const { contests } = settingChips({ ...DEFAULT_SETTINGS, categories: chosen }, ALL, change);
+  const chips = contests.find(group => group.label === "فئات المسابقة")?.chips ?? [];
   chips.find(chip => chip.label === label)?.onPress();
   return { patch: change.mock.lastCall?.[0], on: chips.filter(({ isOn }) => isOn).map(chip => chip.label) };
 };

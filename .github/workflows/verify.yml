@@ -50,7 +50,7 @@ jobs:
           path: test-results
           retention-days: 7
 
-  # For one look only: a picture of every screen and every verse, printed into the log. It goes away in the next push.
+  # For one look only: a picture of the screens that changed, printed into the log. It goes away in the next push.
   look:
     runs-on: macos-26-intel
     timeout-minutes: 20
@@ -64,84 +64,47 @@ jobs:
       - run: npx playwright install webkit
       - run: |
           cat > look.ts <<'EOF'
-          import { mkdirSync, readFileSync } from "node:fs";
+          import { mkdirSync } from "node:fs";
           import { chromium, devices, webkit } from "@playwright/test";
           import { runSite } from "./tests/run-site.ts";
           const engine = process.env.LOOK === "chromium" ? chromium : webkit;
           mkdirSync("look", { recursive: true });
-          const bank = JSON.parse(readFileSync("src/content/bank.json", "utf8"));
           const { address, stop } = await runSite(9330, "look-pin-1");
           const began = Date.now();
           const say = (...words: unknown[]) => console.log(`LOOK ${((Date.now() - began) / 1000).toFixed(1)}s`, ...words);
           const browser = await engine.launch();
-          const watch = (page: any, who: string) => {
+          const phone = async (who: string, height = 660) => {
+            const page = await (await browser.newContext({ ...devices["iPhone 15"], viewport: { width: 393, height }, locale: "ar-SA", serviceWorkers: "block", reducedMotion: "reduce" })).newPage();
             page.setDefaultTimeout(40_000);
             page.on("pageerror", (error: unknown) => say(who, "PAGEERROR", String(error).slice(0, 300)));
-            page.on("console", (message: any) => { if (message.type() === "error" || message.type() === "warning") say(who, "CONSOLE", message.text().slice(0, 300)); });
             return page;
           };
-          const phone = async (who: string) => watch(await (await browser.newContext({ ...devices["iPhone 15"], locale: "ar-SA", serviceWorkers: "block", reducedMotion: "reduce" })).newPage(), who);
-          const shoot = async (page: any, name: string) => { await page.screenshot({ path: `look/${name}.jpg`, type: "jpeg", quality: 55, scale: "css" }); say("shot", name); };
+          const shoot = async (page: any, name: string, more = {}) => { await page.screenshot({ path: `look/${name}.jpg`, type: "jpeg", quality: 55, scale: "css", ...more }); say("shot", name); };
           const dock = (page: any, name: string | RegExp) => page.getByRole("navigation").getByRole("button", { name }).click();
           const choose = async (page: any, name: string) => {
-            if (await page.getByRole("button", { name: "أوقف" }).isVisible()) { await dock(page, "أوقف"); await page.waitForTimeout(700); await dock(page, "أكيد؟"); await page.waitForTimeout(500); }
             await dock(page, "الفقرات");
             await page.getByRole("dialog").getByRole("button", { name: new RegExp(name) }).click();
-            const sure = page.getByRole("button", { name: "انتقل وأنهِ الجولة" });
-            await page.waitForTimeout(400);
-            if (await sure.isVisible()) await sure.click();
-            await page.waitForTimeout(600);
+            await page.waitForTimeout(700);
           };
-          const verses = async () => {
-            const page = watch(await (await browser.newContext({ viewport: { width: 760, height: 900 }, deviceScaleFactor: 2, locale: "ar-SA", serviceWorkers: "block" })).newPage(), "verses");
-            await page.goto(address);
-            const all = bank.questions.filter((question: any) => question.category === "أكمل الآية").flatMap(({ text, answer }: any) => [`${text.replace("أكمل: ", "")}   ${answer}`]);
-            for (let part = 0; part * 10 < all.length; part += 1) {
-              await page.evaluate(async (lines: string[]) => {
-                document.querySelector("#sheet")?.remove();
-                const sheet = Object.assign(document.createElement("div"), { id: "sheet" });
-                Object.assign(sheet.style, { position: "absolute", top: "0", left: "0", width: "760px", background: "#fff", color: "#000", zIndex: "9", direction: "rtl", padding: "6px 14px", boxSizing: "border-box", fontFamily: '"KFGQPC Hafs"', fontSize: "27px", lineHeight: "1.95" });
-                for (const line of lines) sheet.append(Object.assign(document.createElement("div"), { textContent: line }));
-                document.body.append(sheet);
-                await document.fonts.load('27px "KFGQPC Hafs"', lines.join(""));
-              }, all.slice(part * 10, part * 10 + 10));
-              await page.waitForTimeout(500);
-              await page.locator("#sheet").screenshot({ path: `look/verses-${part + 1}.jpg`, type: "jpeg", quality: 62 });
-              say("shot verses", part + 1);
-            }
+          const home = async () => { const page = await phone("home"); await page.goto(address); await page.waitForTimeout(1500); await shoot(page, "30-home", { fullPage: true }); await page.context().close(); };
+          const alone = async () => {
+            const page = await phone("solo", 2050); await page.goto(`${address}/solo`);
+            for (const name of ["خالد", "منيرة", "فهد"]) { await page.getByRole("textbox", { name: "اسم اللاعب" }).fill(name); await page.getByRole("button", { name: "ضيفه" }).click(); await page.waitForTimeout(150); }
+            await dock(page, "الفقرات"); await page.waitForTimeout(700); await shoot(page, "31-menu"); await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+            await dock(page, "الإدارة"); await page.getByRole("button", { name: "الإعدادات" }).click(); await page.waitForTimeout(500); await shoot(page, "32-settings"); await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+            await page.setViewportSize({ width: 393, height: 660 });
+            for (const [place, name] of ["المسابقة", "أسرع إجابة", "أكمل الآية", "تخمين الكلمة", "رتّب البيت", "اسحب وسولف", "قصة وعبرة", "كلمة طيبة", "حكمة ومعنى", "وش تسوي لو"].entries()) { await choose(page, name); await shoot(page, `33-intro-${place}`); }
+            await dock(page, /ابدأ/); await page.waitForTimeout(5200); await dock(page, /اعرض/); await page.waitForTimeout(900); await shoot(page, "34-poll-shown");
+            await dock(page, "أوقف"); await page.waitForTimeout(700); await dock(page, "أكيد؟"); await page.waitForTimeout(1200); await shoot(page, "35-poll-over");
             await page.context().close();
           };
-          const together = async () => {
-            const host = await phone("host");
-            await host.goto(address); await host.waitForTimeout(900); await shoot(host, "01-home");
-            await host.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
-            await host.getByRole("textbox", { name: "اسمك" }).fill("سعد"); await shoot(host, "02-join");
-            await host.getByRole("button", { name: "ادخل اللعبة" }).click(); await host.getByRole("button", { name: "أنت", exact: true }).waitFor();
-            const noura = await phone("noura"); await noura.goto(host.url());
-            await noura.getByRole("textbox", { name: "اسمك" }).fill("نورة"); await noura.getByRole("button", { name: "ادخل اللعبة" }).click(); await noura.getByRole("button", { name: "أنت", exact: true }).waitFor();
-            await host.waitForTimeout(500); await shoot(host, "03-lobby-host"); await shoot(noura, "04-lobby-player");
-            await dock(host, "الفقرات"); await host.waitForTimeout(700); await shoot(host, "05-segments"); await host.keyboard.press("Escape");
-            await dock(host, "الإدارة"); await host.waitForTimeout(700); await shoot(host, "06-manage"); await host.keyboard.press("Escape"); await host.waitForTimeout(300);
-            await choose(host, "المسابقة"); await dock(host, /ابدأ/);
-            await noura.locator("[aria-label='الخيارات'] button:not([disabled])").first().waitFor(); await shoot(noura, "07-quiz-player");
-            await noura.locator("[aria-label='الخيارات'] button").first().click(); await noura.waitForTimeout(500); await shoot(noura, "08-quiz-answered"); await shoot(host, "09-quiz-host");
-            await dock(host, "اكشف الجواب").catch((error: unknown) => say("reveal", String(error).slice(0, 120))); await noura.waitForTimeout(900); await shoot(noura, "10-quiz-revealed");
-            await host.context().close(); await noura.context().close();
+          const owner = async () => {
+            const page = await phone("owner", 1100); await page.goto(`${address}/admin`);
+            await page.getByLabel("الرمز السري").fill("look-pin-1"); await page.getByRole("button", { name: "ادخل" }).click(); await page.getByText("آخر أسبوعين").waitFor(); await shoot(page, "40-numbers");
+            await page.getByRole("button", { name: "المحتوى" }).click(); await page.waitForTimeout(700); await shoot(page, "41-content");
+            await page.setViewportSize({ width: 393, height: 1900 }); await page.getByRole("button", { name: "الإعدادات" }).click(); await page.waitForTimeout(700); await shoot(page, "42-defaults"); await page.context().close();
           };
-          const alone = async () => {
-            const page = await phone("solo"); await page.goto(`${address}/solo`);
-            for (const name of ["خالد", "منيرة", "فهد"]) { await page.getByRole("textbox", { name: "اسم اللاعب" }).fill(name); await page.getByRole("button", { name: "ضيفه" }).click(); await page.waitForTimeout(150); }
-            await shoot(page, "20-solo");
-            for (const [place, name] of ["أكمل الآية", "أسرع إجابة", "تخمين الكلمة", "رتّب البيت", "وش تسوي لو؟"].entries()) {
-              await choose(page, name.replace("؟", "")); if (place === 0) await shoot(page, "21-intro-verse");
-              await dock(page, /ابدأ/); await page.waitForTimeout(5200); await shoot(page, `22-round-${place + 1}`);
-            }
-            for (const [place, name] of ["اسحب وسولف", "قصة وعبرة", "كلمة طيبة", "حكمة ومعنى"].entries()) {
-              await choose(page, name); await dock(page, /اسحب|ابدأ/); await page.waitForTimeout(1300); await shoot(page, `23-talk-${place + 1}`);
-            }
-            await page.getByRole("button", { name: "النقاط" }).click(); await page.waitForTimeout(600); await shoot(page, "24-points"); await page.context().close();
-          };
-          for (const [name, part] of Object.entries({ verses, together, alone })) {
+          for (const [name, part] of Object.entries({ home, alone, owner })) {
             try { await part(); } catch (error) { say(name, "FAILED", String(error).slice(0, 700)); }
           }
           await browser.close();

@@ -29,16 +29,27 @@ test("three phones play a question together", async ({ browser }) => {
   await Promise.all([host, noura, khalid].map(page => expect(optionsOf(page)).toHaveCount(4)));
   expect(await questionOn(noura)).toBe(await questionOn(khalid));
 
-  await markOptions(khalid);
   await (await answersOn(noura)).right.click();
-  await expect(optionsOf(noura).and(noura.getByRole("button", { pressed: true }))).toHaveCount(1);
-  await khalid.waitForTimeout(2500);
-  expect(await markedOptions(khalid), "a waiting phone keeps the same buttons under the finger").toBe(4);
-
   await (await answersOn(khalid)).wrong.click();
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
   await expect(khalid.getByText("كفو عليك!")).toBeHidden();
   await expect.poll(() => pointsOf(khalid, "نورة")).toContain("١٠");
+});
+
+test("a waiting phone keeps the same buttons under the finger", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura] = players;
+  if (noura === undefined) throw new Error("the player did not arrive");
+  // why: a quiz would close as soon as one of the two answers, and a poll waits for both.
+  await choose(host, "وش تسوي لو؟");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  const count = await optionsOf(host).count();
+  await markOptions(host);
+  await optionsOf(noura).first().click();
+  await expect(optionsOf(noura).and(noura.getByRole("button", { pressed: true }))).toHaveCount(1);
+  await host.waitForTimeout(2500);
+  expect(await markedOptions(host)).toBe(count);
 });
 
 test("stopping a round asks first, even when the finger lands twice", async ({ browser }) => {

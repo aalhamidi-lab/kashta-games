@@ -21,14 +21,14 @@ const SALT = "#fff";
 const BEST = "#fff1c4";
 const LINE = "#d5e0ec";
 
-const DISPLAY = '"Oi", "Baloo Bhaijaan 2", sans-serif';
+const DISPLAY = '"Playpen Sans Arabic", "Baloo Bhaijaan 2", sans-serif';
 const BODY = '"Baloo Bhaijaan 2", sans-serif';
 
 type Brush = CanvasRenderingContext2D;
 
 const loadFonts = () =>
   Promise.all([
-    document.fonts.load(`80px ${DISPLAY}`, "ملح"),
+    document.fonts.load(`700 80px ${DISPLAY}`, "ملح"),
     document.fonts.load(`800 44px ${BODY}`, "ملح ٠١"),
     document.fonts.load(`800 44px ${BODY}`, "abc"),
   ]);
@@ -109,7 +109,7 @@ export const paintScores = async (people: PersonView[], title: string, address: 
   brush.font = `800 38px ${BODY}`;
   write(brush, footerFor(all, address), [WIDTH / 2, canvas.height - 46], WIDTH - 2 * EDGE);
   if (isNamed) {
-    brush.font = `400 62px ${DISPLAY}`;
+    brush.font = `700 60px ${DISPLAY}`;
     write(brush, title, [WIDTH / 2, EDGE + LOGO.height + 70], WIDTH - 2 * EDGE);
   }
   return canvas;

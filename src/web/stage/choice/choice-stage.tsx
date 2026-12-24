@@ -1,4 +1,4 @@
-import type { ChoiceView, RoundKind } from "#game/index.ts";
+import { isScored, type ChoiceView, type RoundKind } from "#game/index.ts";
 import { choiceStatus } from "#web/stage/choice/choice-status.ts";
 import { Option } from "#web/stage/choice/option.tsx";
 import { usePick } from "#web/stage/choice/use-pick.ts";
@@ -50,7 +50,7 @@ export const ChoiceStage = ({ ask, segment }: ChoiceStageProps) => {
         ))}
       </div>
       {!isRevealed && <p className={stage.status}>{choiceStatus(ask, { picked, isPlaying: me !== null })}</p>}
-      {segment !== "poll" && <HandAwards />}
+      {isScored(segment) && <HandAwards />}
       {isRevealed ? <Verdict ask={ask} segment={segment} reference={reference} /> : <Waiting ask={ask} />}
     </>
   );

@@ -1,0 +1,11 @@
+.group {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px;
+  border-top: 3px solid var(--mist);
+}
+
+.note {
+  color: var(--ink-soft);
+  font-weight: 600;
+}

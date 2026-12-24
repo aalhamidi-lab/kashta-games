@@ -1,13 +1,11 @@
 .field {
-  display: grid;
-  gap: 9px;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
 .label {
-  padding: 0;
+  padding: 0 0 8px;
   font-size: 17px;
   font-weight: 800;
 }

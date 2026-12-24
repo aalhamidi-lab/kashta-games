@@ -67,14 +67,16 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 **Add or fix a question.** Edit `src/content/bank.json`. An id never changes and is never used again, because the owner's
 edits and removals point to it. Religious content also needs a line in `docs/religious-review.csv`.
 
-**Add a setting.** `src/game/settings.ts` (schema, `withPatch`, default), then a row in `src/web/host/setting-chips.ts`.
-It shows up in the host's sheet and in the owner's page by itself. A room saved before it needs a default: see "Change what
-a saved game looks like".
+**Add a setting.** `src/game/settings.ts` (schema, `withPatch`, default), then a row in `src/web/host/setting-chips.ts`, under
+`contests` or `shares`. It shows up in the host's sheet and in the owner's page by itself. A room saved before it needs a
+default: see "Change what a saved game looks like".
 
 **Add a segment of an existing kind** (a new deck to talk about, or a new sort of question with options). Add its name to
 `TalkDeck` or `ChoiceKind` in `src/game/types.ts` and follow the compiler: rules, wording, colour and drawing are all
-records with one entry for each segment. Then add it to `SEGMENTS` (the order of the menu) and to the list in
-`src/game/commands.ts`, give it a drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`.
+records with one entry for each segment. Then add it to `CONTESTS` or `SHARES` in `src/game/rules.ts` (the order there is the
+order of the menu), to `UNSCORED` beside them when it gives no points, and to the list in `src/game/commands.ts`. Give it a
+drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`. A deck of its own also goes into
+`GROUP_DECKS` in `src/web/owner/decks.ts`, or the owner will not find it.
 
 **Add a new kind of question.** `word` is a good example to follow. The rules are in `src/game/asks/word.ts`, its command
 is `guess`, its part of the view is `WordView`, and its screen is `src/web/stage/word/`. Start with tests in
@@ -108,6 +110,9 @@ pages then reload by themselves.
 - On this machine the phones are Chromium. GitHub runs the same tests on a Mac, with the engine of an iPhone (the `iphone`
   job), and keeps a picture of how each one ended for a week. Judge Arabic marks there: WebKit on Linux misplaces them in
   every font.
+- That Mac is five to ten times slower than this machine, and a question stays open for 30 seconds. A test does what it has to
+  do on one question quickly, and leaves the rest to another test.
+- A quiz closes when one person is left to answer. With two phones, the first answer closes it.
 
 ## Words
 
@@ -118,6 +123,8 @@ pages then reload by themselves.
 | person  | Someone at the table, with a name, a face and points. May have no phone |
 | device  | A phone, known by a random cookie                                       |
 | segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break     |
+| contest | A segment with a right answer to find                                   |
+| share   | A segment where everyone brings something of their own                  |
 | stage   | What is on now: a turn, a round, or nothing                             |
 | turn    | One person talks about a topic, and the rest rate it                    |
 | round   | A row of questions, with results at the end                             |

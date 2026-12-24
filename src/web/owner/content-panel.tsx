@@ -1,14 +1,15 @@
 import { useState } from "react";
 
-import { DECKS } from "#content/edits.ts";
 import type { Bank } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { DECK_FORMS, type Row } from "#web/owner/decks.ts";
+import { GROUP_NAME, GROUPS, SEGMENT_NAME } from "#web/copy/segments.ts";
+import { DECK_FORMS, DECK_SEGMENTS, GROUP_DECKS, type Row } from "#web/owner/decks.ts";
 import { ItemSheet } from "#web/owner/item-sheet.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
 import { useRows } from "#web/owner/use-rows.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Chips } from "#web/ui/chips.tsx";
+import { GroupHead } from "#web/ui/group-head.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
 import { Select } from "#web/ui/select.tsx";
@@ -27,15 +28,24 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
   const { one } = DECK_FORMS[deck];
   return (
     <section className={styles.panel}>
-      <Chips
-        label="القسم"
-        chips={DECKS.map(name => ({
-          key: name,
-          label: `${DECK_FORMS[name].title} (${arabicNumber(bank[name].length)})`,
-          isOn: name === deck,
-          onPress: () => chooseDeck(name),
-        }))}
-      />
+      {GROUPS.map(group => (
+        <section key={group} className={styles.group}>
+          <GroupHead group={group} />
+          <Chips
+            label={GROUP_NAME[group]}
+            isLabelHidden
+            chips={GROUP_DECKS[group].map(name => ({
+              key: name,
+              label: `${DECK_FORMS[name].title} (${arabicNumber(bank[name].length)})`,
+              isOn: name === deck,
+              onPress: () => chooseDeck(name),
+            }))}
+          />
+        </section>
+      ))}
+      <p className={styles.count}>
+        {`تطلع في ${DECK_SEGMENTS[deck].map(segment => `«${SEGMENT_NAME[segment]}»`).join(" و")}`}
+      </p>
       {deck === "questions" && (
         <Select
           label="الفئة"

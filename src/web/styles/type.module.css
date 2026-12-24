@@ -1,9 +1,6 @@
-/* why: this face is made for signs. Under 40px its letters close up, so smaller words use the body face at 800. */
 .display {
   font-family: var(--display);
-  font-size: var(--size, clamp(40px, 11.5vw, 64px));
-  font-weight: 400;
-  line-height: var(--leading, 1.35);
-  /* why: its joined letters leave a hairline between them, and a hair of ink closes it. */
-  -webkit-text-stroke: 0.014em currentcolor;
+  font-size: clamp(38px, 11vw, 60px);
+  font-weight: 700;
+  line-height: 1.35;
 }

@@ -1,12 +1,13 @@
-import { SEGMENTS } from "#game/index.ts";
-import { SEGMENT_NAME, SEGMENT_TEASER } from "#web/copy/segments.ts";
+import type { Segment } from "#game/index.ts";
+import { GROUP_NOTE, GROUP_SEGMENTS, GROUPS, SEGMENT_NAME } from "#web/copy/segments.ts";
+import { SegmentChoice } from "#web/host/segment-choice.tsx";
 import { useChooseSegment } from "#web/host/use-choose-segment.ts";
-import { Art } from "#web/ui/art.tsx";
 import { Button } from "#web/ui/button.tsx";
-import { cx } from "#web/ui/cx.ts";
+import { GroupHead } from "#web/ui/group-head.tsx";
 import { Sheet } from "#web/ui/sheet.tsx";
 
 import styles from "#web/host/segment-sheet.module.css";
+import cards from "#web/ui/segment-card.module.css";
 
 export const SegmentSheet = ({ onClose }: { onClose: () => void }) => {
   const { current, asking, choose, confirm, cancel } = useChooseSegment(onClose);
@@ -25,24 +26,22 @@ export const SegmentSheet = ({ onClose }: { onClose: () => void }) => {
       </Sheet>
     );
   }
+  const choices = (segments: readonly Segment[]) => (
+    <ul className={cards.list}>
+      {segments.map(segment => (
+        <SegmentChoice key={segment} segment={segment} isCurrent={segment === current} onChoose={choose} />
+      ))}
+    </ul>
+  );
   return (
     <Sheet title="اختر الفقرة" onClose={onClose}>
-      <ul className={styles.list}>
-        {SEGMENTS.map(segment => (
-          <li key={segment} data-segment={segment}>
-            <button
-              type="button"
-              className={cx(styles.card, segment === current && styles.current)}
-              aria-pressed={segment === current}
-              onClick={() => choose(segment)}
-            >
-              <Art name={`segment-${segment}`} className={styles.art} />
-              <span className={styles.name}>{SEGMENT_NAME[segment]}</span>
-              <span className={styles.teaser}>{SEGMENT_TEASER[segment]}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map(group => (
+        <section key={group} className={styles.group}>
+          <GroupHead group={group} note={GROUP_NOTE[group]} />
+          {choices(GROUP_SEGMENTS[group])}
+        </section>
+      ))}
+      {choices(["idle"])}
     </Sheet>
   );
 };

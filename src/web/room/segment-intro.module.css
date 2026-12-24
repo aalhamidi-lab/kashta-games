@@ -18,6 +18,14 @@
   animation: arrive 620ms var(--bounce);
 }
 
+.sort {
+  padding: 5px 16px 3px;
+  border-radius: 999px;
+  background: var(--ground-shade);
+  font-size: 16px;
+  font-weight: 800;
+}
+
 .name {
   composes: display from "../styles/type.module.css";
 }

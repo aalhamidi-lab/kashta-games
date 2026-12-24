@@ -1,12 +1,11 @@
 import { useState, type SyntheticEvent } from "react";
 
 import { MAX_TITLE, withPatch, type Settings, type SettingsPatch } from "#game/index.ts";
-import { settingChips } from "#web/host/setting-chips.ts";
+import { SettingGroups } from "#web/host/setting-groups.tsx";
 import { Stepper } from "#web/host/stepper.tsx";
 import { saveSettings } from "#web/owner/owner-api.ts";
 import type { Change } from "#web/owner/use-owner.ts";
 import { Button } from "#web/ui/button.tsx";
-import { Chips } from "#web/ui/chips.tsx";
 import { Field } from "#web/ui/field.tsx";
 
 import styles from "#web/owner/owner.module.css";
@@ -41,9 +40,7 @@ export const DefaultsPanel = ({ settings, categories, change }: DefaultsPanelPro
         onChange={({ target }) => patch({ tagline: target.value })}
       />
       <Stepper seats={draft.seats} onChange={seats => patch({ seats })} />
-      {settingChips(draft, categories, patch).map(({ label, chips }) => (
-        <Chips key={label} label={label} chips={chips} />
-      ))}
+      <SettingGroups settings={draft} categories={categories} onChange={patch} />
       <Button
         type="submit"
         tone="chili"
