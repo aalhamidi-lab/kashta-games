@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
-import { bank, choose, openGame, optionsOf, press } from "./game.ts";
+import { addGuests, bank, choose, openGame, optionsOf, press } from "./game.ts";
+import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
 const plain = (text: string) => text.replaceAll(/\s+/g, " ").trim();
@@ -27,6 +28,18 @@ test("a fast question opens on every phone at the same moment", async ({ browser
   const moments = await opened;
   expect(Math.max(...moments) - Math.min(...moments)).toBeLessThan(250);
   await Promise.all(players.map(page => expect(optionsOf(page)).toHaveCount(6)));
+});
+
+// why: a tall phone once had larger options as well, and they left the names under the host's bar.
+test("the names of those without a phone show under an open question on a tall phone", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await host.setViewportSize({ width: 412, height: 780 });
+  await addGuests(host, ["جدتي", "أبو عبدالله"]);
+  await choose(host, "أسرع إجابة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  const name = host.getByRole("main").getByRole("button", { name: "جدتي" });
+  await expect.poll(async () => roomAboveBar(host, name)).toBeGreaterThanOrEqual(0);
 });
 
 test("the first to guess the word takes the points", async ({ browser }) => {

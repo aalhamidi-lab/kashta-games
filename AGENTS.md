@@ -107,7 +107,8 @@ none of them may hold a tune.
 **Change the nasheed.** `src/web/sound/nasheed.mp3` is the one recording, made by the owner. For another one, cut the silence at
 its start and keep it near 1.5 MB. `useNasheed` plays it behind the lobby and the break. Two phones that play it at once are never
 in time, so one plays it for the room: `Phones.speaker` picks a screen before a host, and each view says beside it whether this is
-the one (`isSpeaker`). `vite.config.ts` keeps it out of the files that every phone stores. A test hears it through `data-nasheed` on
+the one (`isSpeaker`). A device whose line is weak falls silent by itself, and one that takes over in the middle of a wait lets
+`TAKE_OVER_MS` go by first, so that the two are never heard together. `vite.config.ts` keeps it out of the files that every phone stores. A test hears it through `data-nasheed` on
 the page (`tests/note-nasheed.js`).
 
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in

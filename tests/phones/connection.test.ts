@@ -1,38 +1,10 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { expect, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press, sitDown } from "./game.ts";
+import { lineOf, WEAK } from "./line.ts";
 import { test } from "./phone-test.ts";
-
-const WEAK = "الاتصال ضعيف";
-
-// what: a phone line that can go dead without telling anybody, the way it does between two hills.
-const lineOf = async (page: Page) => {
-  const line = { isDead: false, opensAfter: 0, speaksAfter: 0 };
-  const sockets = new Set<WebSocketRoute>();
-  await page.routeWebSocket(/\/live/, async socket => {
-    if (line.isDead) {
-      await socket.close();
-      return;
-    }
-    await sleep(line.opensAfter);
-    const server = socket.connectToServer();
-    socket.onMessage(message => {
-      if (!line.isDead) server.send(message);
-    });
-    server.onMessage(async message => {
-      await sleep(line.speaksAfter);
-      if (!line.isDead) socket.send(message);
-    });
-    sockets.add(socket);
-  });
-  const comeBack = async ({ opensAfter = 0, speaksAfter = 0 } = {}) => {
-    Object.assign(line, { isDead: false, opensAfter, speaksAfter });
-    await Promise.all([...sockets].map(socket => socket.close()));
-  };
-  return { goDead: () => Object.assign(line, { isDead: true }), comeBack };
-};
 
 test("an answer given without a connection still counts", async ({ browser, page: noura }) => {
   const { host, players, link } = await openGame(browser, ["سعد", "خالد"]);
@@ -157,6 +129,19 @@ test("a host writes the next name while the last one is still on its way", async
   await box.press("Enter");
   await expect(host.getByText("الاسم «سعد» موجود، اكتب اسم ثاني")).toBeVisible();
   await expect(box).toHaveValue("سعد");
+});
+
+test("quick taps on the number of players all count on a slow line", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  const line = await lineOf(host);
+  await host.reload();
+  await expect(host.getByText("١ من ٨")).toBeVisible();
+  await line.comeBack({ speaksAfter: 400 });
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  await sheet.getByRole("button", { name: "الإعدادات" }).click();
+  await sheet.getByRole("button", { name: "زوّد" }).click({ clickCount: 4 });
+  await expect(host.getByText("١ من ١٢")).toBeVisible();
 });
 
 test("moves arrive in the order they were made", async ({ browser }) => {

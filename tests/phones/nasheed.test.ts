@@ -1,18 +1,25 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
 import { choose, press, sitDown } from "./game.ts";
+import { lineOf } from "./line.ts";
 import { test } from "./phone-test.ts";
 
-const openListening = async (browser: Browser, path = "/") => {
+const newListener = async (browser: Browser) => {
   const context = await browser.newContext();
   await context.addInitScript({ path: "tests/note-nasheed.js" });
-  const page = await context.newPage();
+  return context.newPage();
+};
+
+const openListening = async (browser: Browser, path = "/") => {
+  const page = await newListener(browser);
   await page.goto(path);
   return page;
 };
 
 const PLAYS = "data-nasheed";
 const pageOf = (phone: Page) => phone.locator("html");
+const screenOf = (host: Page) => new URL(host.url()).search.replace("?", "/tv?");
+const hintOn = (screen: Page) => screen.getByText("اضغط أي مكان ويشتغل الصوت");
 
 const openGame = async (browser: Browser) => {
   const host = await openListening(browser);
@@ -41,10 +48,10 @@ test("the host's phone alone plays the nasheed while everyone waits, and goes on
 test("a screen takes the nasheed over, and the host turns it off there from their own phone", async ({ browser }) => {
   const host = await openGame(browser);
   await expect(pageOf(host)).toHaveAttribute(PLAYS);
-  const screen = await openListening(browser, new URL(host.url()).search.replace("?", "/tv?"));
+  const screen = await openListening(browser, screenOf(host));
   await screen.setViewportSize({ width: 852, height: 393 });
   await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
-  const hint = screen.getByText("اضغط أي مكان ويشتغل الصوت");
+  const hint = hintOn(screen);
   await expect(hint).toBeVisible();
   await hint.click();
   await expect(pageOf(screen)).toHaveAttribute(PLAYS);
@@ -60,6 +67,25 @@ test("a screen takes the nasheed over, and the host turns it off there from thei
   await expect(pageOf(screen)).toHaveAttribute(PLAYS);
   await screen.close();
   await expect(pageOf(host)).toHaveAttribute(PLAYS);
+});
+
+test("a screen without a connection falls silent, because the host's phone plays by then", async ({ browser }) => {
+  const host = await openGame(browser);
+  const screen = await newListener(browser);
+  const line = await lineOf(screen);
+  await screen.goto(screenOf(host));
+  await screen.setViewportSize({ width: 852, height: 393 });
+  await hintOn(screen).click();
+  await expect(pageOf(screen)).toHaveAttribute(PLAYS);
+
+  line.goDead();
+  // why: cutting the network from a test does not tell the page of it in every engine, the way a phone does.
+  await screen.evaluate(() => window.dispatchEvent(new Event("offline")));
+  await expect(pageOf(screen)).not.toHaveAttribute(PLAYS);
+  await expect(pageOf(host)).toHaveAttribute(PLAYS);
+  await line.comeBack();
+  await expect(pageOf(screen)).toHaveAttribute(PLAYS);
+  await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
 });
 
 test("a phone that plays alone has the nasheed too, and its sound button silences it", async ({ browser }) => {

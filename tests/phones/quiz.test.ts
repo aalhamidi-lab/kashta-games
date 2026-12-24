@@ -124,3 +124,14 @@ test("the game goes on after the host's page is closed", async ({ browser }) => 
   await expect(noura.getByText("كفو عليك!")).toBeVisible({ timeout: 25_000 });
   await expect.poll(() => questionOn(noura), { timeout: 15_000 }).not.toBe(first);
 });
+
+// why: the host's bar once lay over the last option of a tall phone whenever the question took a second line.
+test("a host on a tall phone sees every option above the bar, under a long question too", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await host.setViewportSize({ width: 412, height: 780 });
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host)).toHaveCount(4);
+  await host.locator("main h2").evaluate(question => question.append(" وهذا كلام يطوّل السؤال لين يصير سطرين"));
+  await expect.poll(async () => roomAboveBar(host, optionsOf(host).last())).toBeGreaterThanOrEqual(0);
+});

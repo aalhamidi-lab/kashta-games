@@ -86,6 +86,38 @@
   }
 }
 
+/* why: the host's bar takes room on a tall phone too, and the options and the names under them have to show above it. */
+@media (min-height: 741px) and (max-height: 960px) {
+  .hosted {
+    --mushaf-leading: 1.8;
+    --category: none;
+    --options-gap: 9px;
+    --option-least: 57px;
+    --option-pad: 3px;
+    --letter: 38px;
+
+    gap: 10px;
+  }
+
+  .hosted .art {
+    display: none;
+  }
+
+  .hosted .name {
+    font-size: 23px;
+  }
+
+  .hosted .card {
+    gap: 6px;
+    padding: 15px 18px 13px;
+  }
+
+  .hosted .status {
+    min-height: 26px;
+    line-height: 26px;
+  }
+}
+
 /* why: Safari leaves about 550px of a small iPhone, and all the options have to show above the host's bar. */
 @media (max-height: 640px) {
   .round {

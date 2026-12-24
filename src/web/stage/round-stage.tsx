@@ -10,7 +10,9 @@ import { RoundClock } from "#web/stage/round-clock.tsx";
 import type { AnswerView } from "#web/stage/verdict-words.ts";
 import { WordStage } from "#web/stage/word/word-stage.tsx";
 import { useHasPassed } from "#web/table/use-clock.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/stage/stage.module.css";
 
@@ -27,12 +29,13 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
 
 export const RoundStage = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
+  const { isHost } = useView();
   const isOpen = useHasPassed(ask.opensAt);
   if (!isOpen) return <Countdown round={round} />;
   if (ask.kind === "balloons") return <BalloonsStage key={ask.id} round={round} ask={ask} />;
 
   return (
-    <section className={styles.round}>
+    <section className={cx(styles.round, isHost && styles.hosted)}>
       <header className={styles.head}>
         <Art name={`segment-${segment}`} className={styles.art} />
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>

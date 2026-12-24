@@ -50,11 +50,13 @@
   padding-top: calc(var(--u) * 14);
 }
 
+/* why: a phone on its side leaves this side so narrow that five or six in a row would stand on each other. */
 .one {
   --face-size: calc(var(--u) * 118);
 
   display: grid;
   width: calc(99.9% / var(--columns));
+  min-width: calc(var(--u) * 130);
   padding: 0 calc(var(--u) * 7);
   justify-items: center;
   animation: arrive 520ms var(--bounce);

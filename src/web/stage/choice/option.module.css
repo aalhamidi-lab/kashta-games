@@ -7,10 +7,10 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 68px;
+  min-height: var(--option-least, 68px);
   overflow: hidden;
   scroll-margin: clamp(8px, calc(100dvh - var(--under) - 96px), 96px) 0 var(--under);
-  padding: 6px 10px 4px;
+  padding: var(--option-pad, 6px) 10px var(--option-pad, 4px);
   border: 4px solid transparent;
   background-clip: border-box;
   border-radius: 20px;
@@ -39,8 +39,8 @@
 
 .letter {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: var(--letter, 44px);
+  height: var(--letter, 44px);
   flex: none;
   place-items: center;
   border-radius: 13px;

@@ -1,9 +1,11 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
-import { answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { addGuests, answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const SIDEWAYS = { width: 852, height: 393 };
+const SMALLEST = { width: 667, height: 331 };
+const ELEVEN = ["نورة", "خالد", "منيرة", "فهد", "أم خالد", "سلطان", "جدتي", "ريان", "هيا", "تركي", "المهندسة"];
 
 const openScreen = async (browser: Browser, path: string) => {
   const page = await newPhone(browser, path);
@@ -46,7 +48,7 @@ test("the screen shows the way in, then the question, then who got it right", as
   await expect(screen.getByRole("img", { name: "باركود رابط اللعبة" })).toBeVisible();
   await expect.poll(() => cutOff(screen)).toEqual([]);
   // why: the smallest iPhone has the least room beside the code to scan.
-  await screen.setViewportSize({ width: 667, height: 331 });
+  await screen.setViewportSize(SMALLEST);
   await expect.poll(() => cutOff(screen)).toEqual([]);
   await screen.setViewportSize(SIDEWAYS);
 
@@ -63,6 +65,34 @@ test("the screen shows the way in, then the question, then who got it right", as
   await expect(verdict).toContainText("نورة");
   await expect(verdict).not.toContainText("خالد");
   await expect(screen.getByRole("complementary")).toContainText("١٠");
+});
+
+// what: how many faces stand on the face beside them, or on the one below.
+const crowdedOn = (screen: Page) =>
+  crowdOn(screen).evaluateAll(people => {
+    const faces = people.map(one => (one.firstElementChild ?? one).getBoundingClientRect());
+    const isOn = (one: DOMRect, other: DOMRect) =>
+      one !== other &&
+      one.left < other.right &&
+      other.left < one.right &&
+      one.top < other.bottom &&
+      other.top < one.bottom;
+    return faces.filter(one => faces.some(other => isOn(one, other))).length;
+  });
+
+test("twelve people have room on the smallest phone held sideways", async ({ browser }) => {
+  const { host, link } = await openGame(browser, ["سعد"]);
+  await press(host, "الإدارة");
+  const tools = host.getByRole("dialog");
+  await tools.getByRole("button", { name: "الإعدادات" }).click();
+  await tools.getByRole("button", { name: "زوّد" }).click({ clickCount: 4 });
+  await tools.getByRole("button", { name: "إغلاق" }).click();
+  await addGuests(host, ELEVEN);
+  const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
+  await screen.setViewportSize(SMALLEST);
+  await expect(crowdOn(screen)).toHaveCount(12);
+  await expect.poll(() => crowdedOn(screen)).toBe(0);
+  await expect.poll(() => cutOff(screen)).toEqual([]);
 });
 
 // why: the screen measures itself to fit, and a phone that asks for less motion once gave it sizes that were out of date.
