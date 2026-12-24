@@ -11,7 +11,7 @@ const MOST_SHOWN = 7;
 
 const titleFor = (segment: RoundKind, isWon: boolean) => {
   if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
-  if (segment === "balloons") return isWon ? "جمعوا" : "ما أحد جمع نقاط";
+  if (segment === "balloons") return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   return isWon ? "جابها صح" : "ما أحد جابها صح";
 };
 
