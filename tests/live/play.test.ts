@@ -2,7 +2,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { describe, expect, it } from "vitest";
 
-import { setLiveTable, type Phone } from "./phone.ts";
+import { setLiveTable } from "./phone.ts";
+import type { Phone } from "./pretend-phone.ts";
 
 const pointsOf = ({ view }: Phone, name: string) => view?.people.find(person => person.name === name)?.points;
 
@@ -61,6 +62,24 @@ describe.concurrent("a live room", () => {
     expect(first?.view?.me).toBe(me);
   });
 
+  it("shows a pop to whoever watches, and leaves the other players in peace", async () => {
+    const { host, players } = await setLiveTable("أ", "ب");
+    const [first, second] = players;
+    await host.send({ type: "segment", segment: "balloons" });
+    await host.send({ type: "startRound" });
+    await first?.until(() => first.ask !== null);
+    const ask = first?.ask;
+    if (ask?.kind !== "balloons") throw new Error("no balloons");
+    const right = (await host.bank()).balloons.find(({ topic }) => topic === ask.topic)?.right ?? [];
+    const balloon = ask.balloons.findIndex(({ word }) => right.includes(word));
+    await sleep(ask.opensAt + (ask.balloons[balloon]?.after ?? 0) + 100 - Date.now());
+    const heard = second?.views;
+    expect(await first?.send({ type: "pop", ask: ask.id, balloon, at: Date.now() })).toBeNull();
+    await host.until(() => host.ask?.kind === "balloons" && Object.values(host.ask.scores ?? {}).includes(2));
+    expect(first?.ask).toMatchObject({ mine: [{ balloon, isRight: true }], points: 2, scores: null });
+    expect(second?.views).toBe(heard);
+  });
+
   it("gives the race to the earliest tap, not to the best connection", async () => {
     const { host, players } = await setLiveTable("بطيء", "سريع");
     const [slow, quick] = players;
@@ -71,10 +90,8 @@ describe.concurrent("a live room", () => {
     const ask = slow?.ask;
     if (ask?.kind !== "choice") throw new Error("no question");
     const text = ask.options;
-    const { bank } = (await (await fetch(`${host.address}/api/bank`)).json()) as {
-      bank: { questions: { text: string; answer: string }[] };
-    };
-    const right = text.indexOf(bank.questions.find(question => question.text === ask.text)?.answer ?? "");
+    const { questions } = await host.bank();
+    const right = text.indexOf(questions.find(question => question.text === ask.text)?.answer ?? "");
     await sleep(ask.opensAt - Date.now() + 400);
     const tapped = Date.now() - 200;
     await quick?.send({ type: "answer", ask: ask.id, option: right, at: Date.now() });

@@ -13,6 +13,7 @@ npm run dev                         # http://localhost:8787, with its real stora
 npm run verify                      # every check there is, about a minute and a half
 npm run fix                         # format, and fix what the linter can
 npx vitest run --project rules      # the rules of the game alone, about a second
+node scripts/arena/open.ts          # pretend phones and a pretend crowd, to play with from the command line
 ```
 
 `npm run verify` must end with "Everything holds." before a push. GitHub runs the same on a clean machine
@@ -33,19 +34,20 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 
 ## Map
 
-| Folder         | What it holds                                                                                       |
-| -------------- | --------------------------------------------------------------------------------------------------- |
-| `src/game`     | The rules: people, points, turns, rounds, answers. No network, no clock, no storage                 |
-| `src/content`  | `bank.json` with every question, its schema, and the owner's edits laid over it                     |
-| `src/protocol` | The shape of what goes over the socket and the owner's API                                          |
-| `src/server`   | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
-| `src/web`      | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
-| `src/web/tv`   | The screen at `/tv`: the same game, large and sideways, for a television or a mirrored phone        |
-| `src/web/copy` | Every sentence that is used in more than one place, and how Arabic counts                           |
-| `src/web/art`  | The drawings, as symbols in SVG files                                                               |
-| `src/offline`  | The service worker that opens the page without a connection                                         |
-| `tests/live`   | Tests against the real Worker with its real storage, sockets and alarms                             |
-| `tests/phones` | Tests on pretend phones in a real browser                                                           |
+| Folder          | What it holds                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| `src/game`      | The rules: people, points, turns, rounds, answers. No network, no clock, no storage                 |
+| `src/content`   | `bank.json` with every question, its schema, and the owner's edits laid over it                     |
+| `src/protocol`  | The shape of what goes over the socket and the owner's API                                          |
+| `src/server`    | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
+| `src/web`       | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
+| `src/web/tv`    | The screen at `/tv`: the same game, large and sideways, for a television or a mirrored phone        |
+| `src/web/copy`  | Every sentence that is used in more than one place, and how Arabic counts                           |
+| `src/web/art`   | The drawings, as symbols in SVG files                                                               |
+| `src/offline`   | The service worker that opens the page without a connection                                         |
+| `scripts/arena` | Pretend phones that stay open between commands, and people who play like people do                  |
+| `tests/live`    | Tests against the real Worker with its real storage, sockets and alarms                             |
+| `tests/phones`  | Tests on pretend phones in a real browser                                                           |
 
 ## Rules
 
@@ -83,9 +85,13 @@ drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.c
 picker, the home page, the settings and `play` all read the same one. `REMOVED_AT_FIRST` in `src/game/rules.ts` is only where a
 site starts that has never been asked. The rules and the content of a removed segment stay, with their tests.
 
-**Add a new kind of question.** `word` is a good example to follow. The rules are in `src/game/asks/word.ts`, its command
-is `guess`, its part of the view is `WordView`, and its screen is `src/web/stage/word/`. Start with tests in
-`src/game/test/puzzle.test.ts`.
+**See a change the way players do.** Send Abu Miteb, the critic (`.claude/agents/abu-miteb.md`). The owner wants him content
+before hearing that something is ready. He plays in the arena, where each step is JavaScript with `phone`, `see`, `film` and
+`crowd` at hand. Give him a copy of the folder when you mean to go on working: `wrangler dev` rebuilds the page at every change.
+
+**Add a new kind of question.** `word` is a good example to follow, and `balloons` when one question takes many answers. The
+rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the view is `WordView`, and its screen is
+`src/web/stage/word/`. Start with tests in `src/game/test/puzzle.test.ts`.
 
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
@@ -105,6 +111,10 @@ pages then reload by themselves.
 
 ## Traps
 
+- A phone is not sent a view that it already has (`Phones.show`). When something changes for one person alone, keep it out of
+  what the others see, or thirty phones will hear of every tap. The balloons do this with `scores`.
+- Android zooms out of a page that is wider than the phone, even for a moment, and the host's bar then slides out of sight.
+  `.screen` clips what lands from twice its size, and `pages.test.ts` holds each screen against the width of the phone.
 - `wrangler dev` builds into `dist/`. Two of them building at once break each other's page, so `verify` runs its two
   server suites one after the other.
 - `exports` in `wrangler.jsonc` ties the Durable Object classes to their stored data. Cloudflare refuses to publish when one
@@ -147,7 +157,10 @@ pages then reload by themselves.
 | lap     | Everyone at the table has had one turn in a deck                        |
 | part    | What falls to one person: a talk in one deck, or being its friend       |
 | round   | A row of questions, with results at the end                             |
-| ask     | One question of a round: `choice`, `word` or `line`                     |
+| ask     | One question of a round: `choice`, `word`, `line` or `balloons`         |
+| sky     | One topic of `balloons`, with everything that flies in it               |
+| queue   | Who still has to play when one phone goes around for `balloons`         |
+| crowd   | Pretend people in the arena                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game        |
 | view    | What one phone is allowed to see of the game                            |
 | bank    | All the content. A deck is one kind of it                               |

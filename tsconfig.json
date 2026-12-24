@@ -5,5 +5,5 @@
     "types": ["node"]
   },
   "include": ["*.ts", "*.mts", "scripts", "tests"],
-  "exclude": ["tests/live", "node_modules", "dist"]
+  "exclude": ["tests/live", "scripts/arena", "node_modules", "dist"]
 }

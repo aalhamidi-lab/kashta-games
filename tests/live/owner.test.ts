@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Bank } from "#content/schema.ts";
 import type { Settings } from "#game/index.ts";
 
-import { newPhone, setLiveTable, type Phone } from "./phone.ts";
+import { newPhone, setLiveTable } from "./phone.ts";
+import type { Phone } from "./pretend-phone.ts";
 import { OWNER_PIN } from "./server.ts";
 
 interface Overview {

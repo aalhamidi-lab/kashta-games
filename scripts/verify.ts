@@ -19,7 +19,7 @@ const run = ([name, ...args]: Check) =>
     });
   });
 
-const projects = globSync(["tsconfig.json", "src/**/tsconfig.json", "tests/**/tsconfig.json"]).map(dirname);
+const projects = globSync(["tsconfig.json", "{src,tests,scripts}/**/tsconfig.json"]).map(dirname);
 
 const QUICK: Check[] = [
   ["format", "oxfmt", "--check", "."],

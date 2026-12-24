@@ -50,16 +50,17 @@ test("a right balloon gives points and a wrong one takes them", async ({ browser
 });
 
 test("one phone goes around, and each one pops in turn", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
   await choose(page, "فقّع البالون");
   await press(page, /ابدأ/);
   const turn = page.getByText(/^الدور على/);
   const isKhalid = (await turn.innerText()).includes("خالد");
+  await page.clock.fastForward(8000);
   await expect(skyOn(page)).toBeVisible();
   await popAsTheyCome(page, (await topicOn(page)).right, 1);
   await expect(pointsOn(page)).toContainText(arabicNumber(2));
-  await expect(page.getByRole("status").getByText(`الدور الجاي: ${isKhalid ? "منيرة" : "خالد"}`)).toBeVisible({
-    timeout: 60_000,
-  });
+  await page.clock.fastForward(40_000);
+  await expect(page.getByRole("status").getByText(`الدور الجاي: ${isKhalid ? "منيرة" : "خالد"}`)).toBeVisible();
 });

@@ -63,7 +63,7 @@ const wordList = (name: string, label: string): FieldSpec => ({
   name,
   label,
   max: MAX_BALLOONS * (MAX_ON_BALLOON + 2),
-  hint: `كل كلمة في سطر، من ${arabicNumber(FEWEST_BALLOONS)} إلى ${arabicNumber(MAX_BALLOONS)} كلمة، وأطول وحدة ${arabicNumber(MAX_ON_BALLOON)} حرف`,
+  hint: `بين كل كلمة وكلمة فاصلة، من ${arabicNumber(FEWEST_BALLOONS)} إلى ${arabicNumber(MAX_BALLOONS)} كلمة، وأطول وحدة ${arabicNumber(MAX_ON_BALLOON)} حرف`,
   isLong: true,
 });
 
@@ -176,7 +176,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
         id,
         title: topic,
         note: right.join("، "),
-        draft: { topic, right: right.join("\n"), wrong: wrong.join("\n") },
+        draft: { topic, right: right.join("، "), wrong: wrong.join("، ") },
       })),
     item: ({ topic, right, wrong }) => ({ topic, right: listed(right), wrong: listed(wrong) }),
   },
