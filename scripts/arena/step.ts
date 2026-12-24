@@ -1,7 +1,13 @@
-import { text } from "node:stream/consumers";
+import { request } from "node:http";
 
-import { ARENA_PORT } from "./ports.ts";
+import { ARENA_SOCKET } from "./places.ts";
 
-const answer = await fetch(`http://127.0.0.1:${ARENA_PORT}`, { method: "POST", body: await text(process.stdin) });
-console.log(await answer.text());
-process.exitCode = answer.ok ? 0 : 1;
+const step = request({ socketPath: ARENA_SOCKET, method: "POST" }, answer => {
+  answer.pipe(process.stdout);
+  process.exitCode = answer.statusCode === 200 ? 0 : 1;
+});
+step.on("error", () => {
+  console.error("The arena is closed. Open it with: node scripts/arena/open.ts");
+  process.exitCode = 1;
+});
+process.stdin.pipe(step);

@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -11,7 +11,7 @@ import * as v from "valibot";
 import { runSite } from "../../tests/run-site.ts";
 import { bringCrowd } from "./crowd.ts";
 import { openPhones } from "./phones.ts";
-import { ARENA_PORT, OWNER_PIN, SITE_PORT } from "./ports.ts";
+import { ARENA_SOCKET, OWNER_PIN, SITE_PORT } from "./places.ts";
 
 const [, , album = join(tmpdir(), "milh-arena")] = process.argv;
 
@@ -55,7 +55,8 @@ const arena = createServer((request, response) => {
       }
     );
 });
-arena.listen(ARENA_PORT, "127.0.0.1", () => console.log(`The arena is open. Pictures go to ${resolve(album)}`));
+rmSync(ARENA_SOCKET, { force: true });
+arena.listen(ARENA_SOCKET, () => console.log(`The arena is open. Pictures go to ${resolve(album)}`));
 
 const leave = async () => {
   arena.close();
