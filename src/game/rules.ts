@@ -3,7 +3,17 @@ import type { ChoiceKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
 export const CONTESTS: readonly Segment[] = ["quiz", "fast", "verse", "word", "line"];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
-export const SEGMENTS: readonly Segment[] = [...CONTESTS, ...SHARES, "idle"];
+export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
+export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle"];
+
+// why: the owner took these out, and can bring each one back from their page.
+export const REMOVED_AT_FIRST: readonly Segment[] = ["poll", "wisdom", "kind", "story"];
+
+// what: the removed segments with one more, or null when that would leave nothing to play.
+export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
+  const next = PLAYABLE.filter(name => name === segment || removed.includes(name));
+  return next.length === PLAYABLE.length ? null : next;
+};
 
 const UNSCORED: ReadonlySet<Segment> = new Set(["kind", "poll", "idle"]);
 export const isScored = (segment: Segment) => !UNSCORED.has(segment);

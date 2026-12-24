@@ -17,7 +17,11 @@ import { close, nextAsk, runningRound, startRound, stopRound } from "#game/round
 import { FULL_POINTS } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
-import type { Actor, Context, Game, Outcome, Person } from "#game/types.ts";
+import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
+
+// why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
+const goTo = (game: Game, segment: Segment, { bank }: Context): Outcome =>
+  bank.removed.includes(segment) ? "segmentRemoved" : { ...withoutEmptySeats(game), segment, stage: null };
 
 const revealNow = (game: Game, ask: string, context: Context): Outcome => {
   const round = runningRound(game);
@@ -42,7 +46,7 @@ const promote = (game: Game, person: string): Outcome => {
 const playStage = (game: Game, command: HostCommand, context: Context): Outcome | null => {
   switch (command.type) {
     case "segment":
-      return { ...withoutEmptySeats(game), segment: command.segment, stage: null };
+      return goTo(game, command.segment, context);
     case "draw":
       return drawTurn(game, command.after, context);
     case "changeTopic":

@@ -6,6 +6,7 @@ import { ContentPanel } from "#web/owner/content-panel.tsx";
 import { DefaultsPanel } from "#web/owner/defaults-panel.tsx";
 import { ImagesPanel } from "#web/owner/images-panel.tsx";
 import { ImportPanel } from "#web/owner/import-panel.tsx";
+import { SegmentsPanel } from "#web/owner/segments-panel.tsx";
 import { StatsPanel } from "#web/owner/stats-panel.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -16,6 +17,7 @@ import styles from "#web/owner/owner.module.css";
 
 const TABS = [
   { value: "stats", label: "الأرقام" },
+  { value: "segments", label: "الفقرات" },
   { value: "content", label: "المحتوى" },
   { value: "images", label: "الصور" },
   { value: "settings", label: "الإعدادات" },
@@ -45,6 +47,7 @@ export const OwnerPanel = ({ overview, change, onExit }: OwnerPanelProps) => {
       </header>
       <Tabs label="أقسام الإدارة" tabs={TABS} current={tab} onChange={setTab} />
       {tab === "stats" && <StatsPanel stats={stats} />}
+      {tab === "segments" && <SegmentsPanel removed={bank.removed} change={change} />}
       {tab === "content" && <ContentPanel bank={bank} change={change} />}
       {tab === "images" && <ImagesPanel images={bank.images} change={change} />}
       {tab === "settings" && (
@@ -52,6 +55,7 @@ export const OwnerPanel = ({ overview, change, onExit }: OwnerPanelProps) => {
           key={JSON.stringify(settings)}
           settings={settings}
           categories={quizCategories(bank.questions)}
+          removed={bank.removed}
           change={change}
         />
       )}

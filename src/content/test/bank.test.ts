@@ -1,10 +1,12 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
 import { activeCategories, quizCategories, VERSE_CATEGORY } from "#content/categories.ts";
 import { withEdits } from "#content/edits.ts";
+import { BankSchema } from "#content/schema.ts";
 
-const { images, ...decks } = bundledBank;
+const { images, removed, ...decks } = bundledBank;
 
 describe("the bundled bank", () => {
   it("has every deck and no id twice", () => {
@@ -14,6 +16,15 @@ describe("the bundled bank", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(Object.values(decks).every(items => items.length >= 10)).toBe(true);
     expect(images).toEqual([]);
+  });
+
+  it("starts without the segments that the owner took out", () => {
+    expect(new Set(removed)).toEqual(new Set(["poll", "wisdom", "kind", "story"]));
+  });
+
+  it("passes over a segment it does not know, and never takes out the break", () => {
+    const { removed: known } = v.parse(BankSchema, { ...bundledBank, removed: ["juggling", "idle", "line"] });
+    expect(known).toEqual(["line"]);
   });
 
   it("gives a source for every question about religion", () => {

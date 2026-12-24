@@ -81,7 +81,7 @@ describe("a room", () => {
 
   it("lets two phones use the same move name", () => {
     const { room } = box;
-    room.send("host", "x", { type: "segment", segment: "poll" });
+    room.send("host", "x", { type: "segment", segment: "quiz" });
     room.send("host", "y", { type: "startRound" });
     room.wait(4000);
     const ask = room.record.game.stage?.kind === "round" ? room.record.game.stage.ask.id : "";

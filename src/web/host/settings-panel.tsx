@@ -5,12 +5,12 @@ import { useAct, useView } from "#web/table/use-table.ts";
 
 export const SettingsPanel = () => {
   const act = useAct();
-  const { settings, categories } = useView();
+  const { settings, categories, removed } = useView();
   const change = (patch: SettingsPatch) => void act({ type: "settings", patch });
   return (
     <>
       <Stepper seats={settings.seats} onChange={seats => change({ seats })} />
-      <SettingGroups settings={settings} categories={categories} onChange={change} />
+      <SettingGroups settings={settings} categories={categories} removed={removed} onChange={change} />
     </>
   );
 };

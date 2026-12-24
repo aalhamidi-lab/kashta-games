@@ -13,14 +13,14 @@
   grid-column: 1 / -1;
 }
 
-/* what: on a wide page each group is one row. */
+/* what: the same cards where a wide page has room for three side by side. */
 .rows {
   composes: list;
 }
 
 @media (min-width: 1100px) {
   .rows {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .rows > li:first-child:nth-last-child(odd) {

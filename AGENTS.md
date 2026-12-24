@@ -77,7 +77,11 @@ default: see "Change what a saved game looks like".
 records with one entry for each segment. Then add it to `CONTESTS` or `SHARES` in `src/game/rules.ts` (the order there is the
 order of the menu), to `UNSCORED` beside them when it gives no points, and to the list in `src/game/commands.ts`. Give it a
 drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`. A deck of its own also goes into
-`GROUP_DECKS` in `src/web/owner/decks.ts`, or the owner will not find it.
+`GROUP_DECKS` in `src/web/owner/deck-groups.ts`, or the owner will not find it.
+
+**Take a segment out of the game, or bring it back.** The owner does it in `/admin`. The list travels as `bank.removed`, so the
+picker, the home page, the settings and `play` all read the same one. `REMOVED_AT_FIRST` in `src/game/rules.ts` is only where a
+site starts that has never been asked. The rules and the content of a removed segment stay, with their tests.
 
 **Add a new kind of question.** `word` is a good example to follow. The rules are in `src/game/asks/word.ts`, its command
 is `guess`, its part of the view is `WordView`, and its screen is `src/web/stage/word/`. Start with tests in
@@ -148,4 +152,5 @@ pages then reload by themselves.
 | view    | What one phone is allowed to see of the game                            |
 | bank    | All the content. A deck is one kind of it                               |
 | edit    | One thing the owner added, changed or removed, kept apart from the bank |
+| removed | A segment that the owner took out of the game. Its content is kept      |
 | owner   | Whoever has the PIN of `/admin`                                         |

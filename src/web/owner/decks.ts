@@ -1,8 +1,6 @@
 import type { Deck } from "#content/edits.ts";
 import { MAX_POLL_OPTIONS, MAX_SHORT, MAX_TEXT, WRONG_OPTIONS, type Bank, type Prompt } from "#content/schema.ts";
-import type { Segment } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import type { Group } from "#web/copy/segments.ts";
 
 export type Draft = Record<string, string>;
 
@@ -138,22 +136,6 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       })),
     item: ({ first, second, poet = "" }) => ({ halves: [first, second], poet }),
   },
-};
-
-export const GROUP_DECKS: Record<Group, readonly Deck[]> = {
-  contests: ["questions", "words", "lines"],
-  shares: ["topics", "stories", "wisdom", "polls"],
-};
-
-// what: where the owner's words turn up in the game.
-export const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
-  questions: ["quiz", "fast", "verse"],
-  words: ["word"],
-  lines: ["line"],
-  topics: ["talk"],
-  stories: ["story"],
-  wisdom: ["wisdom"],
-  polls: ["poll"],
 };
 
 export const LEVEL_CHOICES = [

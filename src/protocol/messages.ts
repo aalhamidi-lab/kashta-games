@@ -1,5 +1,6 @@
 import * as v from "valibot";
 
+import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
@@ -55,6 +56,11 @@ export const ServerMessageSchema = v.variant("type", [
 
 export type ServerMessage = v.InferOutput<typeof ServerMessageSchema>;
 
-export const HomeSchema = v.object({ online: v.number(), title: v.string(), tagline: v.string() });
+export const HomeSchema = v.object({
+  online: v.number(),
+  title: v.string(),
+  tagline: v.string(),
+  removed: SegmentsSchema,
+});
 
 export type Home = v.InferOutput<typeof HomeSchema>;

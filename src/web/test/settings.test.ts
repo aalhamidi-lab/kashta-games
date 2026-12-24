@@ -1,13 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_SETTINGS, type SettingsPatch } from "#game/index.ts";
+import { DEFAULT_SETTINGS, SEGMENTS, type Segment, type SettingsPatch } from "#game/index.ts";
 import { settingChips } from "#web/host/setting-chips.ts";
 
 const ALL = ["تاريخ", "جغرافيا", "رياضة"];
 
 const press = (chosen: string[], label: string) => {
   const change = vi.fn<(patch: SettingsPatch) => void>();
-  const { contests } = settingChips({ ...DEFAULT_SETTINGS, categories: chosen }, ALL, change);
+  const { contests } = settingChips(
+    { ...DEFAULT_SETTINGS, categories: chosen },
+    { categories: ALL, removed: [] },
+    change
+  );
   const chips = contests.find(group => group.label === "فئات المسابقة")?.chips ?? [];
   chips.find(chip => chip.label === label)?.onPress();
   return { patch: change.mock.lastCall?.[0], on: chips.filter(({ isOn }) => isOn).map(chip => chip.label) };
@@ -25,5 +29,25 @@ describe("the quiz categories", () => {
     expect(press(["تاريخ"], "تاريخ").patch).toEqual({ categories: ["تاريخ"] });
     expect(press(["تاريخ"], "الكل").patch).toEqual({ categories: [] });
     expect(press(["تاريخ", "رياضة"], "جغرافيا").patch, "all of them, and any added later").toEqual({ categories: [] });
+  });
+});
+
+describe("the settings of a removed segment", () => {
+  const labelsWith = (...inGame: Segment[]) => {
+    const removed = SEGMENTS.filter(segment => !inGame.includes(segment));
+    const { contests, shares } = settingChips(DEFAULT_SETTINGS, { categories: ALL, removed }, () => {});
+    return { contests: contests.map(({ label }) => label), shares: shares.map(({ label }) => label) };
+  };
+
+  it("go with the last segment that they serve", () => {
+    expect(labelsWith("word")).toEqual({ contests: [], shares: [] });
+    expect(labelsWith("verse")).toEqual({ contests: ["وقت كل سؤال", "أسئلة المسابقة"], shares: [] });
+    expect(labelsWith("kind").shares).toEqual(["وقت الكلام"]);
+    expect(labelsWith("talk", "fast").shares).toHaveLength(3);
+    expect(labelsWith("talk", "fast").contests).toContain("أسئلة «أسرع إجابة»");
+  });
+
+  it("stay for a poll, which borrows them from the quiz", () => {
+    expect(labelsWith("poll").contests).toEqual(["وقت كل سؤال", "أسئلة المسابقة"]);
   });
 });

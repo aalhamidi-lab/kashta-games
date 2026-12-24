@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Bank } from "#content/schema.ts";
 import type { Settings } from "#game/index.ts";
 
-import { newPhone, type Phone } from "./phone.ts";
+import { newPhone, setLiveTable, type Phone } from "./phone.ts";
 import { OWNER_PIN } from "./server.ts";
 
 interface Overview {
@@ -20,6 +20,8 @@ const signIn = async () => {
 };
 
 const overview = async (owner: Phone) => (await (await owner.call("GET", "owner/")).json()) as Overview;
+
+const STORY = { type: "segment", segment: "story" } as const;
 
 const topic = (id: string, text: string) => ({ deck: "topics", item: { id, text } });
 
@@ -43,6 +45,25 @@ describe("the owner's page", () => {
     const { bank } = (await (await fetch(`${owner.address}/api/bank`)).json()) as { bank: Bank };
     expect(bank.topics.map(({ id }) => id)).toContain("t-mine1");
     expect(bank.topics.map(({ id }) => id)).not.toContain(first?.id);
+  });
+
+  it("brings a removed segment back to every game, and takes it out again", async () => {
+    const owner = await signIn();
+    const bringBack = async () => (await owner.call("DELETE", "owner/removed", { segment: "story" })).status;
+    const remove = async () => (await owner.call("POST", "owner/removed", { segment: "story" })).status;
+    const pick = async () => {
+      const { host } = await setLiveTable("أ");
+      return { isListed: host.view?.removed.includes("story"), refusal: await host.send(STORY) };
+    };
+    expect(await pick()).toEqual({ isListed: true, refusal: "segmentRemoved" });
+    expect(await bringBack()).toBe(200);
+    expect(await pick()).toEqual({ isListed: false, refusal: null });
+    const visitor = await newPhone();
+    const home = await (await visitor.call("POST", "visit", { isPlaying: false })).json();
+    expect(home).toMatchObject({ removed: ["wisdom", "kind", "poll"] });
+    expect(await remove()).toBe(200);
+    expect((await overview(owner)).bank.removed).toContain("story");
+    expect((await owner.call("POST", "owner/removed", { segment: "idle" })).status).toBe(400);
   });
 
   it("refuses a question with a repeated option", async () => {

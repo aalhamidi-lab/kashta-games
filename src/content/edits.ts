@@ -65,5 +65,6 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     words: merged(bank.words, put.words, removed),
     lines: merged(bank.lines, put.lines, removed),
     images: bank.images,
+    removed: bank.removed,
   };
 };

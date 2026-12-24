@@ -1,11 +1,20 @@
 import { DurableObject } from "cloudflare:workers";
 import * as v from "valibot";
 
-import type { Edit, SavedEdit } from "#content/edits.ts";
-import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts";
+import type { Edit } from "#content/edits.ts";
+import { SegmentsSchema } from "#content/schema.ts";
+import {
+  DEFAULT_SETTINGS,
+  REMOVED_AT_FIRST,
+  SettingsSchema,
+  withRemoved,
+  type Segment,
+  type Settings,
+} from "#game/index.ts";
 import type { Home } from "#protocol/messages.ts";
 import type { DayStats } from "#protocol/owner.ts";
 import type { Env } from "#server/env.ts";
+import type { OwnerContent } from "#server/owner-content.ts";
 import { importOldSite } from "#server/owner-import.ts";
 import { TABLES } from "#server/schema.sql.ts";
 
@@ -25,12 +34,6 @@ const LIMITS = {
 
 type Counted = "visitors" | "games" | "players";
 type Limited = keyof typeof LIMITS;
-
-export interface OwnerContent {
-  version: number;
-  edits: SavedEdit[];
-  images: string[];
-}
 
 // why: a day in the owner's table starts at midnight in Saudi Arabia, not in London.
 const saudiDay = (at: number) => new Date(at + SAUDI_MS).toISOString().slice(0, 10);
@@ -53,7 +56,7 @@ export class Site extends DurableObject<Env> {
       this.sql("DELETE FROM visitors WHERE day < ?", saudiDay(now - DAY_MS));
     }
     const { title, tagline } = this.settings();
-    return { online: this.online(now), title, tagline };
+    return { online: this.online(now), title, tagline, removed: this.removed() };
   }
 
   count(what: Counted) {
@@ -90,6 +93,22 @@ export class Site extends DurableObject<Env> {
     this.ctx.storage.kv.put("settings", settings);
   }
 
+  removed(): Segment[] {
+    const saved = v.safeParse(SegmentsSchema, this.ctx.storage.kv.get("removed"));
+    return saved.success ? saved.output : [...REMOVED_AT_FIRST];
+  }
+
+  removeSegment(segment: Segment) {
+    const removed = withRemoved(this.removed(), segment);
+    if (removed === null) return false;
+    this.saveRemoved(removed);
+    return true;
+  }
+
+  bringBack(segment: Segment) {
+    this.saveRemoved(this.removed().filter(name => name !== segment));
+  }
+
   contentAfter(version: number | null): OwnerContent | null {
     return version === this.version() ? null : this.content();
   }
@@ -101,6 +120,7 @@ export class Site extends DurableObject<Env> {
       version: this.version(),
       edits: edits.toArray(),
       images: images.toArray().map(({ id }) => id),
+      removed: this.removed(),
     };
   }
 
@@ -168,6 +188,11 @@ export class Site extends DurableObject<Env> {
     for (const [device, at] of this.browsing) if (at < now - BROWSING_MS) this.browsing.delete(device);
     const playing = this.total("SELECT SUM(phones) AS total FROM rooms WHERE reported_at > ?", now - ROOM_REPORT_MS);
     return playing + this.browsing.size;
+  }
+
+  private saveRemoved(removed: Segment[]) {
+    this.ctx.storage.kv.put("removed", removed);
+    this.raiseVersion();
   }
 
   private version() {

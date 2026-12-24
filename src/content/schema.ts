@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+import { PLAYABLE, REMOVED_AT_FIRST } from "#game/rules.ts";
+
 export const MAX_TEXT = 400;
 export const MAX_SHORT = 80;
 export const WRONG_OPTIONS = 5;
@@ -49,6 +51,12 @@ export const LineSchema = v.pipe(
   v.check(({ halves }) => wordsOf(halves).length <= MAX_LINE_WORDS, "tooManyWords")
 );
 
+// why: a name from another release is passed over, so that it does not stop the rest from being read.
+export const SegmentsSchema = v.pipe(
+  v.array(v.string()),
+  v.transform(names => PLAYABLE.filter(segment => names.includes(segment)))
+);
+
 export const BankSchema = v.object({
   questions: v.array(QuestionSchema),
   topics: v.array(PromptSchema),
@@ -58,6 +66,8 @@ export const BankSchema = v.object({
   words: v.array(WordSchema),
   lines: v.array(LineSchema),
   images: v.optional(v.array(v.string()), []),
+  // what: the segments that the owner took out of the game. Their content stays where it is.
+  removed: v.optional(SegmentsSchema, [...REMOVED_AT_FIRST]),
 });
 
 export type Question = v.InferOutput<typeof QuestionSchema>;

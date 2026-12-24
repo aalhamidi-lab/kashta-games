@@ -1,6 +1,6 @@
 import { bundledBank } from "#content/bundled.ts";
 import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, viewFor } from "#game/index.ts";
-import type { Command, GameView, Refusal, Settings } from "#game/index.ts";
+import type { Command, GameView, Refusal, Segment, Settings } from "#game/index.ts";
 
 const HOST = "host-phone";
 const START = 1_800_000_000_000;
@@ -16,11 +16,13 @@ const seededRandom = (seed: number) => {
 interface Options {
   seed?: number;
   settings?: Partial<Settings>;
+  removed?: Segment[];
 }
 
 // what: a table of pretend phones around the real engine, with a clock the test moves by hand.
-export const setTable = ({ seed = 7, settings = {} }: Options = {}) => {
+export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}) => {
   const random = seededRandom(seed);
+  const bank = { ...bundledBank, removed };
   const present = new Set<string>([HOST]);
   const table = {
     game: newGame({ ...DEFAULT_SETTINGS, ...settings }, [HOST]),
@@ -31,7 +33,7 @@ export const setTable = ({ seed = 7, settings = {} }: Options = {}) => {
 
   const context = () => ({
     now: table.now,
-    bank: bundledBank,
+    bank,
     random,
     newId: () => {
       table.ids += 1;
@@ -55,7 +57,7 @@ export const setTable = ({ seed = 7, settings = {} }: Options = {}) => {
   };
 
   return {
-    bank: bundledBank,
+    bank,
     present,
     act,
     settle,

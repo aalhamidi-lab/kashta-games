@@ -15,6 +15,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   needsTwoPlayers: "هذي الفقرة تحتاج لاعبين اثنين على الأقل",
   nothingLeft: "ما فيه شي يناسب إعداداتك. غيّر الفئات أو المستوى",
   noSegment: "اختر فقرة أول",
+  segmentRemoved: "هذي الفقرة انحذفت من اللعبة، اختر غيرها",
   tooEarly: "لحظة، ما بدأ السؤال",
   late: "اتقفل السؤال، سبقوك",
   alreadyAnswered: "جاوبت من قبل",
@@ -47,6 +48,7 @@ const REQUEST_TEXT: Record<string, string> = {
   notOwner: "انتهى دخولك، ادخل مرة ثانية",
   wrongPin: "الرمز غلط",
   noPin: "ما انحط رمز للمدير في إعدادات الموقع (ADMIN_PIN)",
+  lastSegment: "لازم تبقى فقرة وحدة على الأقل",
   noOldSite: "قاعدة الموقع القديم مو مربوطة",
   oldSiteSilent: "ما قدرنا نقرأ الموقع القديم، جرّب بعد شوي",
 };

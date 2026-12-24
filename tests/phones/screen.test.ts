@@ -90,7 +90,7 @@ test("a host who shows the screen from their own phone runs the game from it", a
   await host.setViewportSize(SIDEWAYS);
   await expect(turnIt).toBeHidden();
 
-  await choose(host, "وش تسوي لو؟");
+  await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
   await expect(choicesOn(host).first()).toBeVisible();

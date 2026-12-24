@@ -37,11 +37,11 @@ test("three phones play a question together", async ({ browser }) => {
 });
 
 test("a waiting phone keeps the same buttons under the finger", async ({ browser }) => {
-  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  // why: a question closes when one phone is left to answer, so it takes three for one of them to wait.
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
   const [noura] = players;
   if (noura === undefined) throw new Error("the player did not arrive");
-  // why: a quiz would close as soon as one of the two answers, and a poll waits for both.
-  await choose(host, "وش تسوي لو؟");
+  await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(host).first()).toBeEnabled();
   const count = await optionsOf(host).count();

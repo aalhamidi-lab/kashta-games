@@ -106,7 +106,9 @@ export interface GameView {
   isHost: boolean;
   isHostAway: boolean;
   lastAward: Award | null;
+  // what: what only a host needs, to choose from.
   categories: string[];
+  removed: Segment[];
 }
 
 const personView = (game: Game, person: Person, { present }: Context): PersonView => {
@@ -216,5 +218,6 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isHostAway: context.isHostAway,
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
+    removed: actor.isHost ? context.bank.removed : [],
   };
 };

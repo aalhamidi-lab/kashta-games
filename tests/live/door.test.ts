@@ -51,7 +51,7 @@ describe("the door of a room", () => {
       host.raw(text);
     }
     host.raw("x".repeat(20_000));
-    expect(await host.send({ type: "segment", segment: "poll" })).toBeNull();
+    expect(await host.send({ type: "segment", segment: "quiz" })).toBeNull();
   });
 
   it("answers a move it cannot read, so that the phone stops sending it", async () => {

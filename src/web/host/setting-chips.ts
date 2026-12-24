@@ -1,5 +1,5 @@
 import { chosenOrEvery } from "#content/categories.ts";
-import type { Settings, SettingsPatch } from "#game/index.ts";
+import type { Segment, Settings, SettingsPatch } from "#game/index.ts";
 import { arabicNumber, counted, SECONDS } from "#web/copy/arabic.ts";
 
 type Change = (patch: SettingsPatch) => void;
@@ -27,12 +27,20 @@ const LEVELS: Choice<Settings["level"]>[] = [
   { value: 3, label: "صعب" },
 ];
 
+interface Row {
+  label: string;
+  serves: readonly Segment[];
+  chips: { key: string; label: string; isOn: boolean; onPress: () => void }[];
+}
+
 const group = <T extends string | number | null>(
   label: string,
+  serves: readonly Segment[],
   choices: Choice<T>[],
   { current, choose }: { current: T; choose: (value: T) => void }
-) => ({
+): Row => ({
   label,
+  serves,
   chips: choices.map(({ value, label: text }) => ({
     key: String(value),
     label: text,
@@ -48,10 +56,14 @@ const toggled = (all: string[], chosen: string[], category: string) => {
   return rest.length > 0 ? chosenOrEvery(all, rest) : active;
 };
 
-const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: Change) => {
+// why: these two draw from every category and level, and the verses are a category of their own.
+const QUIZZES: readonly Segment[] = ["quiz", "fast"];
+
+const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: Change): Row => {
   const isAll = !all.some(name => chosen.includes(name)) || all.every(name => chosen.includes(name));
   return {
     label: "فئات المسابقة",
+    serves: QUIZZES,
     chips: [
       { key: "all", label: "الكل", isOn: isAll, onPress: () => change({ categories: [] }) },
       ...all.map(name => ({
@@ -64,24 +76,41 @@ const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: 
   };
 };
 
-// what: every setting the host can change with one tap, beside the segments it changes.
-export const settingChips = (settings: Settings, categories: string[], change: Change) => {
+interface Choices {
+  categories: string[];
+  removed: Segment[];
+}
+
+// what: every setting the host can change with one tap, as long as a segment that it serves is in the game.
+export const settingChips = (settings: Settings, { categories, removed }: Choices, change: Change) => {
   const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
-  return {
-    contests: [
-      group("وقت كل سؤال", seconds(20, 30, 45), { current: answerSeconds, choose: v => change({ answerSeconds: v }) }),
-      group("أسئلة المسابقة", amounts(5, 10, 15, 20), { current: quizCount, choose: v => change({ quizCount: v }) }),
-      group("أسئلة «أسرع إجابة»", amounts(5, 10, 15, 20), {
-        current: fastCount,
-        choose: v => change({ fastCount: v }),
-      }),
-      group("مستوى الأسئلة", LEVELS, { current: level, choose: v => change({ level: v }) }),
-      categoryGroup(settings, categories, change),
-    ],
-    shares: [
-      group("وقت الكلام", seconds(30, 60, 90), { current: talkSeconds, choose: v => change({ talkSeconds: v }) }),
-      group("وقت التقييم", seconds(10, 15, 20), { current: rateSeconds, choose: v => change({ rateSeconds: v }) }),
-      group("«اسحب وسولف» تطلع", TOPICS, { current: topics, choose: v => change({ topics: v }) }),
-    ],
-  };
+  const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
+  const contests = [
+    group("وقت كل سؤال", ["quiz", "fast", "verse", "poll"], seconds(20, 30, 45), {
+      current: answerSeconds,
+      choose: v => change({ answerSeconds: v }),
+    }),
+    group("أسئلة المسابقة", ["quiz", "verse", "poll"], amounts(5, 10, 15, 20), {
+      current: quizCount,
+      choose: v => change({ quizCount: v }),
+    }),
+    group("أسئلة «أسرع إجابة»", ["fast"], amounts(5, 10, 15, 20), {
+      current: fastCount,
+      choose: v => change({ fastCount: v }),
+    }),
+    group("مستوى الأسئلة", QUIZZES, LEVELS, { current: level, choose: v => change({ level: v }) }),
+    categoryGroup(settings, categories, change),
+  ];
+  const shares = [
+    group("وقت الكلام", ["talk", "story", "wisdom", "kind"], seconds(30, 60, 90), {
+      current: talkSeconds,
+      choose: v => change({ talkSeconds: v }),
+    }),
+    group("وقت التقييم", ["talk", "story", "wisdom"], seconds(10, 15, 20), {
+      current: rateSeconds,
+      choose: v => change({ rateSeconds: v }),
+    }),
+    group("«اسحب وسولف» تطلع", ["talk"], TOPICS, { current: topics, choose: v => change({ topics: v }) }),
+  ];
+  return { contests: contests.filter(isUseful), shares: shares.filter(isUseful) };
 };

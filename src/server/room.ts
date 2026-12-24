@@ -49,6 +49,8 @@ export class Room extends DurableObject<Env> {
   }
 
   override async fetch(request: Request) {
+    // why: an owner who changes something and comes straight to the game sees it in the first view.
+    if (this.record !== null) await this.keeper.refresh();
     const { 0: client, 1: server } = new WebSocketPair();
     const response = new Response(null, { status: 101, webSocket: client });
     const device = request.headers.get(DEVICE_HEADER) ?? "";

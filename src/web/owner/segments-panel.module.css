@@ -1,0 +1,44 @@
+.group {
+  display: grid;
+  gap: 6px;
+}
+
+/* why: the row takes the ground of its segment, and only the drawing may show it. */
+.row {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: 84px 1fr auto;
+  padding: 12px 0;
+  border-top: 2px solid var(--mist);
+}
+
+.group .row:first-child {
+  border-top: 0;
+}
+
+.art {
+  width: 84px;
+  height: 63px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--ground);
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.words strong {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.words small {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.4;
+}

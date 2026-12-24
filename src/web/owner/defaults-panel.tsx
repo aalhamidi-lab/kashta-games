@@ -1,6 +1,6 @@
 import { useState, type SyntheticEvent } from "react";
 
-import { MAX_TITLE, withPatch, type Settings, type SettingsPatch } from "#game/index.ts";
+import { MAX_TITLE, withPatch, type Segment, type Settings, type SettingsPatch } from "#game/index.ts";
 import { SettingGroups } from "#web/host/setting-groups.tsx";
 import { Stepper } from "#web/host/stepper.tsx";
 import { saveSettings } from "#web/owner/owner-api.ts";
@@ -13,10 +13,11 @@ import styles from "#web/owner/owner.module.css";
 interface DefaultsPanelProps {
   settings: Settings;
   categories: string[];
+  removed: Segment[];
   change: Change;
 }
 
-export const DefaultsPanel = ({ settings, categories, change }: DefaultsPanelProps) => {
+export const DefaultsPanel = ({ settings, categories, removed, change }: DefaultsPanelProps) => {
   const [draft, setDraft] = useState(settings);
   const patch = (part: SettingsPatch) => setDraft(withPatch(draft, part));
   const submit = (event: SyntheticEvent) => {
@@ -40,7 +41,7 @@ export const DefaultsPanel = ({ settings, categories, change }: DefaultsPanelPro
         onChange={({ target }) => patch({ tagline: target.value })}
       />
       <Stepper seats={draft.seats} onChange={seats => patch({ seats })} />
-      <SettingGroups settings={draft} categories={categories} onChange={patch} />
+      <SettingGroups settings={draft} categories={categories} removed={removed} onChange={patch} />
       <Button
         type="submit"
         tone="chili"

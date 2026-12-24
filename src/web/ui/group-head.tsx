@@ -3,9 +3,14 @@ import { Icon, type IconName } from "#web/ui/icon.tsx";
 
 import styles from "#web/ui/group-head.module.css";
 
-const ICONS: Record<Group, IconName> = { contests: "trophy", shares: "talk" };
+const ICONS: Record<Group | "removed", IconName> = { contests: "trophy", shares: "talk", removed: "remove" };
 
-export const GroupHead = ({ group, note }: { group: Group; note?: string }) => (
+interface GroupHeadProps {
+  group: Group | "removed";
+  note?: string | undefined;
+}
+
+export const GroupHead = ({ group, note }: GroupHeadProps) => (
   <header className={styles.head} data-group={group}>
     <span className={styles.mark}>
       <Icon name={ICONS[group]} />

@@ -6,6 +6,7 @@ export type Failure =
   | "notOwner"
   | "wrongPin"
   | "noPin"
+  | "lastSegment"
   | "noOldSite"
   | "oldSiteSilent"
   | "unknown";
@@ -18,6 +19,7 @@ const STATUS: Record<Failure, number> = {
   notOwner: 401,
   wrongPin: 403,
   noPin: 503,
+  lastSegment: 409,
   noOldSite: 503,
   oldSiteSilent: 502,
   unknown: 500,

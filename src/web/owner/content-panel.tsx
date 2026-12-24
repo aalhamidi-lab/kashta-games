@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import type { Bank } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { GROUP_NAME, GROUPS, SEGMENT_NAME } from "#web/copy/segments.ts";
-import { DECK_FORMS, DECK_SEGMENTS, GROUP_DECKS, type Row } from "#web/owner/decks.ts";
+import { GROUP_NAME } from "#web/copy/segments.ts";
+import { deckGroups, whereShown } from "#web/owner/deck-groups.ts";
+import { DECK_FORMS, type Row } from "#web/owner/decks.ts";
 import { ItemSheet } from "#web/owner/item-sheet.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
 import { useRows } from "#web/owner/use-rows.ts";
@@ -28,13 +29,13 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
   const { one } = DECK_FORMS[deck];
   return (
     <section className={styles.panel}>
-      {GROUPS.map(group => (
+      {deckGroups(bank.removed).map(({ group, decks }) => (
         <section key={group} className={styles.group}>
           <GroupHead group={group} />
           <Chips
             label={GROUP_NAME[group]}
             isLabelHidden
-            chips={GROUP_DECKS[group].map(name => ({
+            chips={decks.map(name => ({
               key: name,
               label: `${DECK_FORMS[name].title} (${arabicNumber(bank[name].length)})`,
               isOn: name === deck,
@@ -43,9 +44,7 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
           />
         </section>
       ))}
-      <p className={styles.count}>
-        {`تطلع في ${DECK_SEGMENTS[deck].map(segment => `«${SEGMENT_NAME[segment]}»`).join(" و")}`}
-      </p>
+      <p className={styles.count}>{whereShown(deck, bank.removed)}</p>
       {deck === "questions" && (
         <Select
           label="الفئة"

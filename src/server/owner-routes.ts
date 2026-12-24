@@ -1,13 +1,13 @@
 import * as v from "valibot";
 
-import { bundledBank } from "#content/bundled.ts";
-import { DECKS, EditSchema, withEdits } from "#content/edits.ts";
+import { DECKS, EditSchema } from "#content/edits.ts";
 import { ItemIdSchema } from "#content/schema.ts";
-import { SettingsSchema } from "#game/index.ts";
+import { PLAYABLE, SettingsSchema } from "#game/index.ts";
 import type { Overview } from "#protocol/owner.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, randomHex } from "#server/identity.ts";
+import { ownerBank } from "#server/owner-content.ts";
 import { MAX_IMAGE_BYTES } from "#server/owner-import.ts";
 import { isOwner, isRightPin, noOwnerCookie, ownerCookie } from "#server/owner-session.ts";
 
@@ -21,6 +21,7 @@ const RemovalSchema = v.object({
   deck: v.picklist(DECKS),
   ids: v.pipe(v.array(ItemIdSchema), v.minLength(1), v.maxLength(MOST_ITEMS)),
 });
+const SegmentSchema = v.object({ segment: v.picklist(PLAYABLE) });
 
 const signIn = async (request: Request, env: Env) => {
   if ((env.ADMIN_PIN ?? "") === "") return fail("noPin");
@@ -40,8 +41,7 @@ const signIn = async (request: Request, env: Env) => {
 const overview = async (env: Env) => {
   const site = siteOf(env);
   const [content, settings, stats] = await Promise.all([site.content(), site.settings(), site.stats()]);
-  const bank = { ...withEdits(bundledBank, content.edits), images: content.images };
-  const page: Overview = { bank, settings, stats, canImport: env.OLD_DATABASE !== undefined };
+  const page: Overview = { bank: ownerBank(content), settings, stats, canImport: env.OLD_DATABASE !== undefined };
   return reply(page);
 };
 
@@ -63,6 +63,20 @@ const saveSettings = async (request: Request, env: Env) => {
   const parsed = v.safeParse(SettingsSchema, await readJson(request));
   if (!parsed.success) return fail("badRequest");
   await siteOf(env).saveSettings(parsed.output);
+  return overview(env);
+};
+
+const removeSegment = async (request: Request, env: Env) => {
+  const parsed = v.safeParse(SegmentSchema, await readJson(request));
+  if (!parsed.success) return fail("badRequest");
+  const isOut = await siteOf(env).removeSegment(parsed.output.segment);
+  return isOut ? overview(env) : fail("lastSegment");
+};
+
+const bringBack = async (request: Request, env: Env) => {
+  const parsed = v.safeParse(SegmentSchema, await readJson(request));
+  if (!parsed.success) return fail("badRequest");
+  await siteOf(env).bringBack(parsed.output.segment);
   return overview(env);
 };
 
@@ -92,6 +106,8 @@ const ROUTES: Record<string, Route> = {
   "POST /items": saveItems,
   "DELETE /items": removeItems,
   "PUT /settings": saveSettings,
+  "POST /removed": removeSegment,
+  "DELETE /removed": bringBack,
   "POST /images": addImage,
   "POST /import": (_, env) => importFromOldSite(env),
 };

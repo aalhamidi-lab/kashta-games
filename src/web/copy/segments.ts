@@ -4,9 +4,20 @@ import type { CountedNoun } from "#web/copy/arabic.ts";
 export type Group = "contests" | "shares";
 export const GROUPS: readonly Group[] = ["contests", "shares"];
 
-export const GROUP_SEGMENTS: Record<Group, readonly Segment[]> = { contests: CONTESTS, shares: SHARES };
+const GROUP_SEGMENTS: Record<Group, readonly Segment[]> = { contests: CONTESTS, shares: SHARES };
 
-export const GROUP_NAME: Record<Group, string> = { contests: "مسابقات", shares: "مشاركات" };
+// what: each group with its segments that are still in the game, without a group that has none left.
+export const groupsWithout = (removed: readonly Segment[]) =>
+  GROUPS.map(group => ({
+    group,
+    segments: GROUP_SEGMENTS[group].filter(segment => !removed.includes(segment)),
+  })).filter(({ segments }) => segments.length > 0);
+
+export const GROUP_NAME: Record<Group | "removed", string> = {
+  contests: "مسابقات",
+  shares: "مشاركات",
+  removed: "فقرات محذوفة",
+};
 
 export const GROUP_NOTE: Record<Group, string> = {
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",

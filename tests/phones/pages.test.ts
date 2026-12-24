@@ -52,7 +52,7 @@ test("the start button does not move when the count of players arrives late", as
   const { title, tagline } = DEFAULT_SETTINGS;
   await page.route("**/api/visit", async route => {
     await page.waitForTimeout(700);
-    await route.fulfill({ json: { online: 7, title, tagline } });
+    await route.fulfill({ json: { online: 7, title, tagline, removed: [] } });
   });
   await page.goto("/");
   const start = page.getByRole("button", { name: "ابدأ لعبة جديدة" });

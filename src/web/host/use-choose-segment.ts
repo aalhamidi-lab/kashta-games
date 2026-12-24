@@ -9,7 +9,7 @@ const isBusy = (stage: StageView | null) => {
 };
 
 export const useChooseSegment = (onDone: () => void) => {
-  const { segment: current, stage } = useView();
+  const { segment: current, stage, removed } = useView();
   const act = useAct();
   const [asking, setAsking] = useState<Segment | null>(null);
 
@@ -24,5 +24,5 @@ export const useChooseSegment = (onDone: () => void) => {
   const confirm = () => {
     if (asking !== null) go(asking);
   };
-  return { current, asking, choose, confirm, cancel: () => setAsking(null) };
+  return { current, removed, asking, choose, confirm, cancel: () => setAsking(null) };
 };

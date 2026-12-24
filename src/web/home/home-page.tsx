@@ -17,7 +17,7 @@ const PLAYING: CountedNoun = {
 };
 
 export const HomePage = () => {
-  const { online, tagline } = useHome();
+  const { online, tagline, removed } = useHome();
   return (
     <main className={styles.home}>
       <header className={styles.hero}>
@@ -39,7 +39,7 @@ export const HomePage = () => {
         text="بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت"
       />
       <Directions />
-      <Ingredients />
+      <Ingredients removed={removed} />
     </main>
   );
 };

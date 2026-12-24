@@ -147,6 +147,7 @@ export type Refusal =
   | "needsTwoPlayers"
   | "nothingLeft"
   | "noSegment"
+  | "segmentRemoved"
   | "tooEarly"
   | "late"
   | "alreadyAnswered"

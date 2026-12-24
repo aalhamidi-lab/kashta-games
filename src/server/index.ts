@@ -1,11 +1,10 @@
 import * as v from "valibot";
 
-import { bundledBank } from "#content/bundled.ts";
-import { withEdits } from "#content/edits.ts";
 import { CLOSE, isCode, newCode, PROTOCOL } from "#protocol/messages.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, deviceOf, isFromHere, knownDevice } from "#server/identity.ts";
+import { ownerBank } from "#server/owner-content.ts";
 import { ownerRoutes } from "#server/owner-routes.ts";
 import { DEVICE_HEADER } from "#server/room.ts";
 
@@ -66,8 +65,8 @@ const joinRoom = async (request: Request, code: string, env: Env) => {
 
 const soloBank = async (env: Env) => {
   const site = siteOf(env);
-  const [{ edits, images }, settings] = await Promise.all([site.content(), site.settings()]);
-  return reply({ bank: { ...withEdits(bundledBank, edits), images }, settings });
+  const [content, settings] = await Promise.all([site.content(), site.settings()]);
+  return reply({ bank: ownerBank(content), settings });
 };
 
 const image = async (id: string, env: Env) => {
