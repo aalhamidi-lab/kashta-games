@@ -42,6 +42,14 @@ export const openGame = async (browser: Browser, [hostName = "سعد", ...names]
   return { host, players, link };
 };
 
+export const addPeople = async (page: Page, names: string[]) => {
+  const [name, ...rest] = names;
+  if (name === undefined) return;
+  await page.getByRole("textbox", { name: "اسم اللاعب" }).fill(name);
+  await page.getByRole("button", { name: "ضيفه" }).click();
+  await addPeople(page, rest);
+};
+
 const dock = (page: Page) => page.getByRole("navigation");
 export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
 

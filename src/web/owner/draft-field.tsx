@@ -14,13 +14,13 @@ interface DraftFieldProps {
 }
 
 export const DraftField = ({ field, value, isList, suggestions, onFill }: DraftFieldProps) => {
-  const { label, max, isLong = false, isOptional = false } = field;
+  const { label, max, hint, isLong = false, isOptional = false } = field;
   const shared = { value, required: !isOptional, label: isOptional ? `${label} (اختياري)` : label };
   return isLong ? (
     <TextArea
       {...shared}
       maxLength={isList ? MOST_PASTED : max}
-      hint={isList ? "تقدر تلصق أكثر من واحد، كل واحد في سطر" : undefined}
+      hint={isList ? "تقدر تلصق أكثر من واحد، كل واحد في سطر" : hint}
       onChange={({ target }) => onFill(target.value)}
     />
   ) : (

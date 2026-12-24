@@ -3,7 +3,7 @@ import type { Settings } from "#game/settings.ts";
 
 export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
-export type PuzzleKind = "word" | "line";
+export type PuzzleKind = "word" | "line" | "balloons";
 export type RoundKind = ChoiceKind | PuzzleKind;
 export type Segment = "idle" | TalkDeck | RoundKind;
 
@@ -90,7 +90,24 @@ export interface LineAsk extends Timed {
   tried: Record<string, { at: number; isRight: boolean }>;
 }
 
-export type Ask = ChoiceAsk | WordAsk | LineAsk;
+export interface Balloon {
+  word: string;
+  isRight: boolean;
+  lane: number;
+  after: number;
+}
+
+export interface BalloonsAsk extends Timed {
+  kind: "balloons";
+  topic: string;
+  // why: when one phone goes around these are for one person, and otherwise everyone pops on a phone of their own.
+  player: string | null;
+  flight: number;
+  balloons: Balloon[];
+  pops: Record<string, number[]>;
+}
+
+export type Ask = ChoiceAsk | WordAsk | LineAsk | BalloonsAsk;
 
 export interface Round {
   kind: "round";
@@ -100,10 +117,12 @@ export interface Round {
   total: number;
   isOver: boolean;
   gains: Record<string, number>;
+  // what: whose turn is still to come, when one phone goes around.
+  queue: string[];
   ask: Ask;
 }
 
-export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines";
+export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines" | "balloons";
 
 export interface Game {
   settings: Settings;

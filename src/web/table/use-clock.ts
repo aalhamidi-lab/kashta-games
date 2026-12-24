@@ -37,6 +37,12 @@ export const useShareLeft = (startsAt: number, endsAt: number) => {
   });
 };
 
+// what: how many of these moments have passed.
+export const useCountPassed = (moments: number[]) => {
+  const { now } = useTable();
+  return useSyncExternalStore(subscribe, () => moments.filter(at => now() >= at).length);
+};
+
 export const useHasPassed = (at: number) => {
   const { now } = useTable();
   return useSyncExternalStore(subscribe, () => now() >= at);

@@ -129,6 +129,23 @@
       stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
   </symbol>
 
+  <symbol id="balloon-body" viewBox="0 0 100 120">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round">
+      <path d="M41 117C44 112 47 109 50 105C53 109 56 112 59 117C53 120 47 120 41 117Z" />
+      <path d="M50 107C22 99 3 77 3 50C3 22 23 3 50 3C77 3 97 22 97 50C97 77 78 99 50 107Z" />
+    </g>
+    <path d="M15 46C17 30 26 19 38 15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.850" />
+  </symbol>
+
+  <symbol id="balloon" viewBox="0 0 100 150">
+    <path d="M50 118C60 126 41 134 49 148" fill="none" stroke="#0E1B2C" stroke-width="3" stroke-linecap="round" />
+    <use href="#balloon-body" width="100" height="120" />
+  </symbol>
+
+  <symbol id="cloud" viewBox="0 0 160 76">
+    <path d="M32 72C8 74 0 52 17 43C12 24 36 15 48 28C57 4 97 5 102 30C121 20 143 34 137 51C156 54 154 73 134 72Z" fill="#fff" />
+  </symbol>
+
   <symbol id="crown" viewBox="0 0 60 44">
     <path d="M6 38L3 12L17 22L30 4L43 22L57 12L54 38Z" fill="#FFC414" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
     <path d="M8 31H52" stroke="#E5322D" stroke-width="5" />

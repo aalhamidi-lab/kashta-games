@@ -1,0 +1,16 @@
+.player {
+  --face-size: var(--player-size, 104px);
+
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.name {
+  composes: display from "../../styles/type.module.css";
+}
+
+.hint {
+  font-size: var(--hint-size, 22px);
+  font-weight: 800;
+}

@@ -9,6 +9,8 @@ export type ArtName =
   | "logo"
   | "logo-line"
   | "badge"
+  | "balloon"
+  | "cloud"
   | "crown";
 
 interface ArtProps {

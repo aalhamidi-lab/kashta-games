@@ -41,6 +41,13 @@
   --tile-size: calc(var(--u) * 56);
   --tile-gap: calc(var(--u) * 30);
   --photo-height: calc(var(--u) * 660);
+  --balloon: calc(var(--u) * 224);
+  --sky-least: 0;
+  --sky-bleed: 0;
+  --sky-fade: calc(var(--u) * 60);
+  --sky-floor: block;
+  --chip: calc(var(--u) * 50);
+  --player-size: calc(var(--u) * 240);
 }
 
 .slack {

@@ -1,0 +1,49 @@
+/* what: --chip is the size of the text, and the rest follows it. */
+.words {
+  --size: var(--chip, 20px);
+
+  display: grid;
+  gap: calc(var(--size) * 0.8);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--size) * 0.5);
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--size) * 0.35);
+  padding: calc(var(--size) * 0.4) calc(var(--size) * 0.9) calc(var(--size) * 0.25);
+  border-radius: calc(var(--size) * 0.9);
+  background: var(--salt);
+  box-shadow: 0 calc(var(--size) * 0.2) 0 rgb(14 27 44 / 24%);
+  color: var(--ink);
+  font-size: var(--size);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.word svg {
+  width: 1em;
+  height: 1em;
+}
+
+.found {
+  background: var(--mint);
+  color: #fff;
+}
+
+.wrong {
+  background: var(--chili);
+  color: #fff;
+}
+
+@media (max-height: 740px) {
+  .words {
+    --size: var(--chip, 18px);
+  }
+}

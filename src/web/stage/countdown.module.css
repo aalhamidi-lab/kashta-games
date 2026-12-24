@@ -18,6 +18,11 @@
   animation: land 1s var(--bounce);
 }
 
+/* why: when a phone goes around, whose turn it is matters more than the seconds. */
+.small {
+  --size: calc(var(--count-size, 210px) * 0.62);
+}
+
 .number svg {
   position: absolute;
   top: 0;

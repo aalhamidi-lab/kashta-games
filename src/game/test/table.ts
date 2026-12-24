@@ -1,6 +1,6 @@
 import { bundledBank } from "#content/bundled.ts";
 import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, viewFor } from "#game/index.ts";
-import type { Command, GameView, Refusal, Segment, Settings } from "#game/index.ts";
+import type { Command, GameView, Refusal, RoundKind, Segment, Settings } from "#game/index.ts";
 
 const HOST = "host-phone";
 const START = 1_800_000_000_000;
@@ -139,7 +139,7 @@ export const turnOn = (table: Table) => {
   return stage;
 };
 
-export const openRound = (table: Table, segment: "quiz" | "verse" | "poll" | "fast" | "word" | "line") => {
+export const openRound = (table: Table, segment: RoundKind) => {
   table.host({ type: "segment", segment });
   table.host({ type: "startRound" });
   table.wait(askOn(table).opensAt - table.now);

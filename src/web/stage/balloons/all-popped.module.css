@@ -1,0 +1,34 @@
+.done {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+}
+
+.mascot {
+  width: 190px;
+  height: 198px;
+  animation: dance 1s 2 var(--settle);
+}
+
+.title {
+  composes: display from "../../styles/type.module.css";
+}
+
+@keyframes dance {
+  25% {
+    transform: rotate(-8deg) translateY(-3%);
+  }
+
+  75% {
+    transform: rotate(8deg) translateY(-3%);
+  }
+}
+
+@media (max-height: 740px) {
+  .mascot {
+    width: 130px;
+    height: 135px;
+  }
+}

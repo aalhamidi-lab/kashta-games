@@ -6,6 +6,9 @@
   margin: 0 auto;
   padding: 0 16px;
   color: var(--on-ground);
+
+  /* why: what lands from twice its size is wider than the phone for a moment, and Android then zooms the whole page out. */
+  overflow-x: clip;
 }
 
 .hosting {

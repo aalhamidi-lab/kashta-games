@@ -48,6 +48,11 @@ const EFFECTS = {
     { wave: "noise", at: 0.004, lasts: 0.035, volume: 0.5, from: 2100 },
   ],
   pop: () => [{ wave: "tone", at: 0, lasts: 0.085, volume: 0.7, from: 260, to: 920 }],
+  burst: () => [
+    { wave: "noise", at: 0, lasts: 0.03, volume: 1, from: 3400, to: 1500, rise: 0.001 },
+    { wave: "noise", at: 0.004, lasts: 0.09, volume: 0.8, from: 900, to: 380 },
+    { wave: "tone", at: 0, lasts: 0.07, volume: 0.5, from: 520, to: 110 },
+  ],
   go: () => [
     { wave: "noise", at: 0, lasts: 0.36, volume: 0.8, from: 420, to: 3800, rise: 0.26 },
     { wave: "tone", at: 0.31, lasts: 0.09, volume: 0.7, from: 240, to: 900 },

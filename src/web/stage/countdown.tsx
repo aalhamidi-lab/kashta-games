@@ -1,6 +1,7 @@
 import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
+import { SkyCountdown } from "#web/stage/balloons/sky-countdown.tsx";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -12,6 +13,7 @@ export const Countdown = ({ round }: { round: RoundView }) => {
   const { no, total, ask } = round;
   const seconds = useSecondsLeft(ask.opensAt);
   const isFirst = no === 1;
+  if (ask.kind === "balloons") return <SkyCountdown round={round} ask={ask} />;
   return (
     <div className={styles.box}>
       {isFirst || seconds > 1 ? (

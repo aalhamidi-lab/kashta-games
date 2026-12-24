@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { viewFor } from "#game/index.ts";
+import { balloonsOn } from "#game/test/sky.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const seenBy = (table: Table, device: string) => JSON.stringify(table.view(device));
@@ -57,6 +58,34 @@ describe("what a phone receives before the answer is out", () => {
     const halves = ask.kind === "line" ? ask.halves : ["", ""];
     expect(seenBy(table, "أ")).not.toContain(halves[0]);
     expect(seenBy(table, "أ")).not.toContain(halves[1]);
+  });
+
+  it("never says which balloon is right, nor which one someone else popped", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "balloons");
+    const ask = askOn(table);
+    const { balloons } = balloonsOn(table);
+    const right = balloons.findIndex(({ isRight }) => isRight);
+    table.wait((balloons[right]?.after ?? 0) + 500);
+    table.act("أ", { type: "pop", ask: ask.id, balloon: right, at: table.now });
+    const mine = [{ balloon: right, isRight: true }];
+    expect(table.view("أ").stage).toMatchObject({ ask: { right: null, mine, points: 2, scores: null } });
+    for (const device of ["host-phone", "ب", "stranger"]) {
+      expect(table.view(device).stage).toMatchObject({ ask: { right: null, mine: [], points: 0 } });
+      expect(seenBy(table, device)).not.toMatch(/"isRight"|"pops"/);
+    }
+  });
+
+  it("leaves the phones that play alone when someone else pops a balloon", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "balloons");
+    table.wait(1500);
+    const before = { player: seenBy(table, "ب"), screen: seenBy(table, "screen") };
+    expect(table.act("أ", { type: "pop", ask: askOn(table).id, balloon: 0, at: table.now })).toBeNull();
+    expect(seenBy(table, "ب")).toBe(before.player);
+    expect(seenBy(table, "screen")).not.toBe(before.screen);
   });
 
   it("never sends a phone's secret id to anyone", () => {

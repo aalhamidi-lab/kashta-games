@@ -1,0 +1,53 @@
+/* why: it goes to the edges of the page and under the host's buttons, so the balloons have all the room there is. */
+.sky {
+  position: relative;
+  min-height: var(--sky-least, 300px);
+  flex: 1;
+  margin: 0 var(--sky-bleed, -16px) calc(var(--rest, 0px) * -1);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* why: a balloon that leaves fades out behind the clock, and is not cut off by a line in the air. */
+.sky::before,
+.sky::after {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 100%;
+  height: var(--sky-fade, 26px);
+  background: linear-gradient(var(--ground), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.sky::before {
+  top: 0;
+}
+
+.sky::after {
+  bottom: 0;
+  display: var(--sky-floor, none);
+  transform: scaleY(-1);
+}
+
+.cloud,
+.far {
+  position: absolute;
+  width: 46%;
+  height: 24%;
+  opacity: 0.55;
+}
+
+.cloud {
+  top: 12%;
+  left: -8%;
+}
+
+.far {
+  top: 52%;
+  right: -10%;
+  opacity: 0.4;
+}

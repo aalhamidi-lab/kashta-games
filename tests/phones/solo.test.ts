@@ -1,15 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { choose, optionsOf, press } from "./game.ts";
+import { addPeople, choose, optionsOf, press } from "./game.ts";
 import { openOwnLine } from "./own-line.ts";
-
-const addPeople = async (page: Page, names: string[]) => {
-  const [name, ...rest] = names;
-  if (name === undefined) return;
-  await page.getByRole("textbox", { name: "اسم اللاعب" }).fill(name);
-  await page.getByRole("button", { name: "ضيفه" }).click();
-  await addPeople(page, rest);
-};
 
 test("one phone runs the whole game", async ({ page }) => {
   await page.goto("/solo");

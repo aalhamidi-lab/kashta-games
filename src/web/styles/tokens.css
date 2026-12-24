@@ -47,6 +47,11 @@
   --on-ground: #fff;
 }
 
+[data-segment="balloons"] {
+  --ground: #6fcbff;
+  --ground-shade: #45b0ee;
+}
+
 [data-segment="word"] {
   --ground: #ff8a1f;
   --ground-shade: #e77207;
@@ -75,8 +80,8 @@
 }
 
 [data-segment="kind"] {
-  --ground: #7cc8ff;
-  --ground-shade: #55aff0;
+  --ground: #c6b2ff;
+  --ground-shade: #ab92f5;
 }
 
 [data-segment="wisdom"] {

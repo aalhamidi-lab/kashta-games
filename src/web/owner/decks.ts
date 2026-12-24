@@ -1,5 +1,16 @@
 import type { Deck } from "#content/edits.ts";
-import { MAX_POLL_OPTIONS, MAX_SHORT, MAX_TEXT, WRONG_OPTIONS, type Bank, type Prompt } from "#content/schema.ts";
+import {
+  FEWEST_BALLOONS,
+  MAX_BALLOONS,
+  MAX_ON_BALLOON,
+  MAX_POLL_OPTIONS,
+  MAX_SHORT,
+  MAX_TEXT,
+  MAX_TOPIC,
+  WRONG_OPTIONS,
+  type Bank,
+  type Prompt,
+} from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 
 export type Draft = Record<string, string>;
@@ -15,6 +26,7 @@ export interface FieldSpec {
   name: string;
   label: string;
   max: number;
+  hint?: string;
   isLong?: boolean;
   isOptional?: boolean;
 }
@@ -40,6 +52,20 @@ const LEVELS: Record<string, string> = { 1: "سهل", 2: "متوسط", 3: "صع�
 const filled = (draft: Draft, names: string[]) => names.map(name => (draft[name] ?? "").trim()).filter(Boolean);
 const spread = (names: string[], values: string[]) =>
   Object.fromEntries(names.map((name, place) => [name, values[place] ?? ""]));
+
+const listed = (text = "") =>
+  text
+    .split(/[\n،,]/)
+    .map(word => word.trim())
+    .filter(Boolean);
+
+const wordList = (name: string, label: string): FieldSpec => ({
+  name,
+  label,
+  max: MAX_BALLOONS * (MAX_ON_BALLOON + 2),
+  hint: `كل كلمة في سطر، من ${arabicNumber(FEWEST_BALLOONS)} إلى ${arabicNumber(MAX_BALLOONS)} كلمة، وأطول وحدة ${arabicNumber(MAX_ON_BALLOON)} حرف`,
+  isLong: true,
+});
 
 const promptRow = ({ id, text }: Prompt): Row => ({ id, title: text, note: "", draft: { text } });
 
@@ -135,6 +161,24 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
         draft: { first: halves[0], second: halves[1], poet },
       })),
     item: ({ first, second, poet = "" }) => ({ halves: [first, second], poet }),
+  },
+  balloons: {
+    title: "البالونات",
+    one: "موضوع بالونات",
+    letter: "b",
+    fields: [
+      { name: "topic", label: "الموضوع", max: MAX_TOPIC },
+      wordList("right", "الكلمات اللي تناسبه"),
+      wordList("wrong", "الكلمات اللي ما تناسبه"),
+    ],
+    rows: ({ balloons }) =>
+      balloons.map(({ id, topic, right, wrong }) => ({
+        id,
+        title: topic,
+        note: right.join("، "),
+        draft: { topic, right: right.join("\n"), wrong: wrong.join("\n") },
+      })),
+    item: ({ topic, right, wrong }) => ({ topic, right: listed(right), wrong: listed(wrong) }),
   },
 };
 

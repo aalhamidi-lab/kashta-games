@@ -1,7 +1,8 @@
 import { quizCategories } from "#content/categories.ts";
-import { isDone } from "#game/answers.ts";
+import { isDone, playersOf, popperOn } from "#game/answers.ts";
+import { popPoints, popsOf, rightBalloons } from "#game/asks/balloons.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
-import { personOn, phonesHere } from "#game/people.ts";
+import { personOn } from "#game/people.ts";
 import { MAX_NAME, WORD_TRIES } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { ratersOf } from "#game/talk.ts";
@@ -9,6 +10,8 @@ import type {
   Actor,
   Ask,
   Award,
+  Balloon,
+  BalloonsAsk,
   ChoiceAsk,
   Context,
   Game,
@@ -82,7 +85,22 @@ export interface LineView extends AskViewBase {
   isMineRight: boolean | null;
 }
 
-export type AskView = ChoiceView | WordView | LineView;
+export interface BalloonsView extends AskViewBase {
+  kind: "balloons";
+  topic: string;
+  player: string | null;
+  flight: number;
+  balloons: Omit<Balloon, "isRight">[];
+  canPop: boolean;
+  mine: { balloon: number; isRight: boolean }[];
+  points: number;
+  rightCount: number;
+  // why: only a screen that watches gets these, or thirty phones would hear of each other's every pop.
+  scores: Record<string, number> | null;
+  right: number[] | null;
+}
+
+export type AskView = ChoiceView | WordView | LineView | BalloonsView;
 
 export interface RoundView {
   kind: "round";
@@ -92,6 +110,7 @@ export interface RoundView {
   total: number;
   isOver: boolean;
   gains: Record<string, number>;
+  queue: string[];
   ask: AskView;
 }
 
@@ -145,7 +164,7 @@ const askBase = (game: Game, ask: Ask, context: Context): AskViewBase => ({
   nextAt: ask.nextAt,
   awards: ask.awards,
   done: game.people.filter(({ id }) => isDone(ask, id)).map(({ id }) => id),
-  waiting: phonesHere(game, context)
+  waiting: playersOf(game, ask, context)
     .filter(({ id }) => !isDone(ask, id))
     .map(({ id }) => id),
 });
@@ -191,18 +210,44 @@ const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): LineView 
   isMineRight: me === null ? null : (ask.tried[me]?.isRight ?? null),
 });
 
-const askView = (game: Game, { ask, segment }: Round, me: string | null, context: Context): AskView => {
+const scoresOf = (ask: BalloonsAsk) =>
+  Object.fromEntries(Object.keys(ask.pops).map(person => [person, popPoints(ask, person)]));
+
+const balloonsView = (ask: BalloonsAsk, popper: string | null, base: AskViewBase): BalloonsView => ({
+  ...base,
+  kind: "balloons",
+  topic: ask.topic,
+  player: ask.player,
+  flight: ask.flight,
+  balloons: ask.balloons.map(({ word, lane, after }) => ({ word, lane, after })),
+  canPop: popper !== null,
+  mine: popsOf(ask, popper),
+  points: popper === null ? 0 : popPoints(ask, popper),
+  rightCount: rightBalloons(ask).length,
+  scores: popper === null ? scoresOf(ask) : null,
+  right: ask.isRevealed ? rightBalloons(ask) : null,
+});
+
+const askView = (game: Game, { ask, segment }: Round, actor: Actor, context: Context): AskView => {
+  const me = personOn(game, actor.device)?.id ?? null;
   const base = askBase(game, ask, context);
-  if (ask.kind === "word") return wordView(ask, me, base, context);
-  return ask.kind === "line" ? lineView(ask, me, base) : choiceView(ask, segment, me, base);
+  switch (ask.kind) {
+    case "word":
+      return wordView(ask, me, base, context);
+    case "line":
+      return lineView(ask, me, base);
+    case "choice":
+      return choiceView(ask, segment, me, base);
+    case "balloons":
+      return balloonsView(ask, popperOn(game, ask, actor, context)?.id ?? null, base);
+  }
 };
 
-const stageView = (game: Game, me: string | null, context: Context): StageView | null => {
+const stageView = (game: Game, actor: Actor, context: Context): StageView | null => {
   const { stage } = game;
   if (stage === null) return null;
-  return stage.kind === "turn"
-    ? turnView(game, stage, me, context)
-    : { ...stage, ask: askView(game, stage, me, context) };
+  if (stage.kind === "round") return { ...stage, ask: askView(game, stage, actor, context) };
+  return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
 };
 
 // why: this is all a phone ever receives, so an answer that is not out yet must never be in it.
@@ -212,7 +257,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     settings: game.settings,
     people: game.people.map(person => personView(game, person, context)),
     segment: game.segment,
-    stage: stageView(game, me, context),
+    stage: stageView(game, actor, context),
     me,
     isHost: actor.isHost,
     isHostAway: context.isHostAway,

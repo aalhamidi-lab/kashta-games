@@ -1,17 +1,19 @@
-import type { AskView, RoundView } from "#game/index.ts";
+import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import type { AnswerView } from "#web/stage/verdict-words.ts";
 import { useHasPassed } from "#web/table/use-clock.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
+import { TvBalloons } from "#web/tv/tv-balloons.tsx";
 import { TvChoice } from "#web/tv/tv-choice.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 import { TvWord } from "#web/tv/tv-word.tsx";
 
-const askFor = (ask: AskView, segment: RoundView["segment"]) => {
+const askFor = (ask: AnswerView, segment: RoundView["segment"]) => {
   switch (ask.kind) {
     case "choice":
       return <TvChoice ask={ask} segment={segment} />;
@@ -27,13 +29,13 @@ export const TvRound = ({ round }: { round: RoundView }) => {
   const isOpen = useHasPassed(ask.opensAt);
   if (!isOpen) return <Countdown round={round} />;
 
+  const note = `${arabicNumber(no)} من ${arabicNumber(total)}`;
+  const clock = <RoundClock round={round} />;
+  if (ask.kind === "balloons") return <TvBalloons key={ask.id} ask={ask} note={note} clock={clock} />;
+
   return (
     <>
-      <TvHead
-        segment={segment}
-        note={`${arabicNumber(no)} من ${arabicNumber(total)}`}
-        clock={<RoundClock round={round} />}
-      />
+      <TvHead segment={segment} note={note} clock={clock} />
       <Fit key={ask.id}>{askFor(ask, segment)}</Fit>
       {ask.isRevealed ? (
         <TvVerdict key={ask.id} ask={ask} segment={segment} />

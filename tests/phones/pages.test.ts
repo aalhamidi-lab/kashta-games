@@ -2,14 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 
-import { choose, openGame, optionsOf, press } from "./game.ts";
+import { answersOn, choose, openGame, optionsOf, press } from "./game.ts";
 
 const expectToFit = async (page: Page, where: string) => {
-  const { wide, has } = await page.evaluate(() => ({
-    wide: document.documentElement.scrollWidth,
-    has: document.documentElement.clientWidth,
-  }));
-  expect(wide, `${where} is wider than the phone`).toBeLessThanOrEqual(has);
+  // why: a phone zooms out of a page that is too wide, so the page is held against the phone and not against itself.
+  const wide = await page.evaluate(() => Math.max(innerWidth, document.documentElement.scrollWidth));
+  expect(wide, `${where} is wider than the phone`).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
 };
 
 const watchForErrors = (page: Page) => {
@@ -38,8 +36,8 @@ for (const [width, height] of [
     await press(host, /ابدأ/);
     await expect(optionsOf(player).first()).toBeEnabled();
     await expectToFit(player, "a question");
-    await press(host, "اكشف الجواب");
-    await expect(player.getByText("فاتك السؤال")).toBeVisible();
+    await (await answersOn(player)).right.click();
+    await expect(player.getByRole("status").getByText("+١٠")).toBeVisible();
     await expectToFit(player, "the answer");
     await press(host, "الإدارة");
     await expect(host.getByRole("dialog")).toBeVisible();

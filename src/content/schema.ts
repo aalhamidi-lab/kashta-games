@@ -7,6 +7,10 @@ export const MAX_SHORT = 80;
 export const WRONG_OPTIONS = 5;
 export const MAX_POLL_OPTIONS = 6;
 export const MAX_LINE_WORDS = 60;
+export const MAX_TOPIC = 40;
+export const MAX_ON_BALLOON = 18;
+export const FEWEST_BALLOONS = 4;
+export const MAX_BALLOONS = 40;
 
 const line = (max: number) => v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(max));
 
@@ -51,6 +55,14 @@ export const LineSchema = v.pipe(
   v.check(({ halves }) => wordsOf(halves).length <= MAX_LINE_WORDS, "tooManyWords")
 );
 
+const balloonWords = v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(FEWEST_BALLOONS), v.maxLength(MAX_BALLOONS));
+
+// what: a topic with the words that belong to it, and others to stay away from.
+export const BalloonsSchema = v.pipe(
+  v.object({ id: ItemIdSchema, topic: line(MAX_TOPIC), right: balloonWords, wrong: balloonWords }),
+  v.check(({ right, wrong }) => distinct([...right, ...wrong]), "repeatedOption")
+);
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -65,6 +77,7 @@ export const BankSchema = v.object({
   polls: v.array(PollSchema),
   words: v.array(WordSchema),
   lines: v.array(LineSchema),
+  balloons: v.array(BalloonsSchema),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, [...REMOVED_AT_FIRST]),
@@ -72,4 +85,5 @@ export const BankSchema = v.object({
 
 export type Question = v.InferOutput<typeof QuestionSchema>;
 export type Prompt = v.InferOutput<typeof PromptSchema>;
+export type BalloonTopic = v.InferOutput<typeof BalloonsSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;

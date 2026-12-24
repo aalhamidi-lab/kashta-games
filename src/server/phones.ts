@@ -1,5 +1,6 @@
 import * as v from "valibot";
 
+import type { GameView } from "#game/index.ts";
 import { ClientMessageSchema, MAX_MESSAGE, type ServerMessage } from "#protocol/messages.ts";
 
 const SILENT_MS = 40_000;
@@ -28,6 +29,7 @@ export const send = (socket: WebSocket, message: ServerMessage) => {
 export class Phones {
   private readonly ctx: DurableObjectState;
   private readonly bursts = new Map<WebSocket, { since: number; count: number }>();
+  private readonly shown = new Map<WebSocket, string>();
 
   constructor(ctx: DurableObjectState) {
     this.ctx = ctx;
@@ -66,7 +68,16 @@ export class Phones {
     return current.count >= BURST.most;
   }
 
+  // why: most of what one person does changes nothing on the other phones, and those are left in peace.
+  show(socket: WebSocket, view: GameView) {
+    const message = JSON.stringify({ type: "view", view } satisfies ServerMessage);
+    if (socket.readyState !== WebSocket.OPEN || this.shown.get(socket) === message) return;
+    this.shown.set(socket, message);
+    socket.send(message);
+  }
+
   forget(socket: WebSocket) {
     this.bursts.delete(socket);
+    this.shown.delete(socket);
   }
 }

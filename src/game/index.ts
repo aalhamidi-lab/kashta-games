@@ -30,6 +30,7 @@ export type {
 export {
   viewFor,
   type AskView,
+  type BalloonsView,
   type ChoiceView,
   type GameView,
   type LineView,

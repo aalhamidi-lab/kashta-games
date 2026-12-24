@@ -50,6 +50,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "answer", ask, option: random(6), at },
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
+    { type: "pop", ask, balloon: random(20), at },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
     { type: "leave" },
   ];
@@ -61,6 +62,13 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
   const { ask } = stage;
   const isRight = random(2) === 0;
   if (ask.kind === "word") return { type: "guess", ask: ask.id, text: isRight ? ask.word : "كبسة", at: now };
+  if (ask.kind === "balloons") {
+    const inAir = ask.balloons.findIndex(balloon => {
+      const upFor = now - ask.opensAt - balloon.after;
+      return balloon.isRight === isRight && upFor >= 0 && upFor <= ask.flight;
+    });
+    return { type: "pop", ask: ask.id, balloon: Math.max(0, inAir), at: now };
+  }
   if (ask.kind === "choice") {
     return { type: "answer", ask: ask.id, option: isRight ? (ask.right ?? 0) : random(ask.options.length), at: now };
   }
@@ -169,14 +177,17 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "word", "line"] as const)("finishes %s with nobody touching it", segment => {
-    const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });
-    table.join("أ", "ب");
-    table.host({ type: "segment", segment });
-    table.host({ type: "startRound" });
-    let moments = 0;
-    while (table.untilNext()) moments += 1;
-    expect(moments).toBeLessThan(200);
-    expect(table.game.stage).toMatchObject({ isOver: true });
-  });
+  it.each(["quiz", "verse", "fast", "word", "line", "balloons"] as const)(
+    "finishes %s with nobody touching it",
+    segment => {
+      const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });
+      table.join("أ", "ب");
+      table.host({ type: "segment", segment });
+      table.host({ type: "startRound" });
+      let moments = 0;
+      while (table.untilNext()) moments += 1;
+      expect(moments).toBeLessThan(200);
+      expect(table.game.stage).toMatchObject({ isOver: true });
+    }
+  );
 });

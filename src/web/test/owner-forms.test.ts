@@ -29,6 +29,19 @@ describe("the owner's forms", () => {
     expect(editsFrom("topics", { text: " \n " }, null)).toBeNull();
   });
 
+  it("reads the words of the balloons from lines or commas, and refuses too few, too long or repeated", () => {
+    const draft = { topic: "فواكه", right: "تفاح\nموز\n\nتين\nعنب", wrong: "جزر، خس، ثوم, بصل" };
+    expect(editsFrom("balloons", draft, "b-aaaa")?.[0]?.item).toEqual({
+      id: "b-aaaa",
+      topic: "فواكه",
+      right: ["تفاح", "موز", "تين", "عنب"],
+      wrong: ["جزر", "خس", "ثوم", "بصل"],
+    });
+    expect(editsFrom("balloons", { ...draft, right: "تفاح\nموز\nتين" }, null)).toBeNull();
+    expect(editsFrom("balloons", { ...draft, right: `${draft.right}\n${"طويلة".repeat(4)}` }, null)).toBeNull();
+    expect(editsFrom("balloons", { ...draft, wrong: "جزر، خس، ثوم، تفاح" }, null)).toBeNull();
+  });
+
   it("refuses a line of poetry with more words than a player could put back in order", () => {
     const half = "كلمة ".repeat(31);
     expect(editsFrom("lines", { first: half, second: half }, null)).toBeNull();

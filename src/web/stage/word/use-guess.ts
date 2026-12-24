@@ -19,7 +19,8 @@ export const useGuess = ({ id }: WordView) => {
 
     setText("");
     const stage = getState().view?.stage;
-    const isWrong = stage?.kind === "round" && stage.ask.id === id && stage.ask.isMineRight === false;
+    const ask = stage?.kind === "round" ? stage.ask : null;
+    const isWrong = ask?.kind === "word" && ask.id === id && !ask.isMineRight;
     if (!isWrong) return;
     playCue("wrong");
     say("مو هي، جرّب مرة ثانية");

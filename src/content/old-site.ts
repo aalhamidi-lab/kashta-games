@@ -7,6 +7,10 @@ import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts"
 
 const COMPLETE_VERSION = 10;
 
+// why: the old site had no balloons, and a deck it never knew must not count as emptied by the owner.
+type OldDeck = Exclude<Deck, "balloons">;
+const isOldDeck = (deck: Deck): deck is OldDeck => deck !== "balloons";
+
 const list = v.optional(v.array(v.unknown()), []);
 const texts = v.optional(v.array(v.string()), []);
 const text = v.fallback(v.string(), "");
@@ -32,7 +36,7 @@ const nameFor = (source: string) => {
 
 const EMPTY_ROW = "سطر فاضي";
 
-const LETTER: Record<Deck, string> = {
+const LETTER: Record<OldDeck, string> = {
   questions: "q",
   topics: "t",
   stories: "s",
@@ -50,7 +54,7 @@ const labelOf = (item: object) => {
 
 const tuple = (raw: unknown) => (Array.isArray(raw) ? (raw as unknown[]) : []);
 
-const READ: Record<Deck, (raw: unknown) => object> = {
+const READ: Record<OldDeck, (raw: unknown) => object> = {
   questions: raw => {
     const [category, question, answer, wrong, reference, level] = tuple(raw);
     return {
@@ -85,7 +89,7 @@ const READ: Record<Deck, (raw: unknown) => object> = {
   },
 };
 
-const readDeck = (deck: Deck, raws: unknown[], bank: Bank) => {
+const readDeck = (deck: OldDeck, raws: unknown[], bank: Bank) => {
   const bundled = new Map<string, { id: string }>(bank[deck].map(item => [labelOf(item), item]));
   const rows = raws.map(raw => {
     const item = READ[deck](raw);
@@ -138,7 +142,7 @@ export interface OldSite {
 
 export const fromOldSite = (raw: unknown, bank: Bank): OldSite => {
   const old = v.parse(OldContentSchema, raw);
-  const decks = DECKS.map(deck => readDeck(deck, old[deck], bank));
+  const decks = DECKS.filter(isOldDeck).map(deck => readDeck(deck, old[deck], bank));
   // why: an old copy that was never upgraded lacks newer questions because it is old, not because the owner removed them.
   const isComplete = old.qbank >= COMPLETE_VERSION;
   return {

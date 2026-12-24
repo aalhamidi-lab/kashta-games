@@ -1,6 +1,7 @@
 import * as v from "valibot";
 
 import {
+  BalloonsSchema,
   BankSchema,
   LineSchema,
   PollSchema,
@@ -10,7 +11,7 @@ import {
   type Bank,
 } from "#content/schema.ts";
 
-export const DECKS = ["questions", "topics", "stories", "wisdom", "polls", "words", "lines"] as const;
+export const DECKS = ["questions", "topics", "stories", "wisdom", "polls", "words", "lines", "balloons"] as const;
 export type Deck = (typeof DECKS)[number];
 
 export const EditSchema = v.variant("deck", [
@@ -21,6 +22,7 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("polls"), item: PollSchema }),
   v.object({ deck: v.literal("words"), item: WordSchema }),
   v.object({ deck: v.literal("lines"), item: LineSchema }),
+  v.object({ deck: v.literal("balloons"), item: BalloonsSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -64,6 +66,7 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     polls: merged(bank.polls, put.polls, removed),
     words: merged(bank.words, put.words, removed),
     lines: merged(bank.lines, put.lines, removed),
+    balloons: merged(bank.balloons, put.balloons, removed),
     images: bank.images,
     removed: bank.removed,
   };

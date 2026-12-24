@@ -1,0 +1,102 @@
+/* what: a column as tall as the sky, so that moving it by its own height carries the balloon from the bottom to the top. */
+.track {
+  --size: var(--balloon, min(calc(31.3vw - 8px), 150px));
+
+  position: absolute;
+  top: 0;
+  left: calc(var(--lane) * 33.333%);
+  width: 33.333%;
+  height: 100%;
+  animation: fly var(--flight) var(--since) linear both;
+  pointer-events: none;
+}
+
+.stopped {
+  animation-play-state: paused;
+}
+
+.balloon {
+  display: flex;
+  width: 100%;
+  height: calc(var(--size) * 1.5);
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.balloon:focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+
+.swinging {
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: 100%;
+  animation: swing 2.4s infinite alternate ease-in-out;
+  transform-origin: 50% 100%;
+}
+
+.shape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--paint);
+}
+
+/* what: the longest part of the word decides its size, so that it stays inside the balloon. */
+.word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: calc(var(--size) * 1.04);
+  align-items: center;
+  justify-content: center;
+  padding: 0 calc(var(--size) * 0.1);
+  font-size: calc(var(--size) * min(0.215, 1.5 / var(--letters)));
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  text-align: center;
+}
+
+@keyframes fly {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(calc(var(--size) * -1.5));
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-3deg);
+  }
+
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+/* why: for whoever asks for less motion the balloons stay in place, and are there for just as long. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+    transform: translateY(calc(var(--row) * 33.333%));
+  }
+
+  .swinging {
+    animation: none;
+  }
+}

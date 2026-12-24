@@ -1,0 +1,38 @@
+import type { BalloonsView, RoundView } from "#game/index.ts";
+import { pointsOf } from "#web/stage/awards.ts";
+import { AllPopped } from "#web/stage/balloons/all-popped.tsx";
+import { RightWords } from "#web/stage/balloons/right-words.tsx";
+import { SkyTopic } from "#web/stage/balloons/sky-topic.tsx";
+import { skyWords } from "#web/stage/balloons/sky-words.ts";
+import { Sky } from "#web/stage/balloons/sky.tsx";
+import { usePops } from "#web/stage/balloons/use-pops.ts";
+import { RoundClock } from "#web/stage/round-clock.tsx";
+import { VerdictCard } from "#web/stage/verdict-card.tsx";
+import { useView } from "#web/table/use-table.ts";
+
+import styles from "#web/stage/stage.module.css";
+
+interface BalloonsStageProps {
+  round: RoundView;
+  ask: BalloonsView;
+}
+
+const hasAll = ({ mine, rightCount }: BalloonsView) => mine.filter(({ isRight }) => isRight).length === rightCount;
+
+export const BalloonsStage = ({ round, ask }: BalloonsStageProps) => {
+  const { people, me } = useView();
+  const { pop, outcomeOf } = usePops(ask);
+  const words = ask.isRevealed ? skyWords(ask, { people, me, next: round.queue[0] }) : null;
+  return (
+    <section className={styles.round}>
+      <SkyTopic ask={ask} />
+      <RoundClock round={round} />
+      {words !== null && <RightWords ask={ask} />}
+      {words === null && hasAll(ask) && <AllPopped ask={ask} />}
+      {words === null && !hasAll(ask) && (
+        <Sky ask={ask} outcomeOf={outcomeOf} onPop={ask.canPop && !ask.isClosing ? pop : undefined} />
+      )}
+      {words !== null && <VerdictCard words={words} points={pointsOf(ask, ask.player ?? me)} />}
+    </section>
+  );
+};

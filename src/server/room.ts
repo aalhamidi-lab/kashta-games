@@ -137,7 +137,7 @@ export class Room extends DurableObject<Env> {
     for (const socket of this.phones.all()) {
       const device = deviceOn(socket);
       const actor = { device, isHost: current.game.hosts.includes(device) };
-      send(socket, { type: "view", view: viewFor(current.game, actor, context) });
+      this.phones.show(socket, viewFor(current.game, actor, context));
     }
     this.report(current.code, moment.connected.size);
   }

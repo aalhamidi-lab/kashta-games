@@ -1,16 +1,25 @@
+import { hasPoppedAll, popRefusal, type Pop } from "#game/asks/balloons.ts";
 import { rightPicks } from "#game/asks/choice.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { firstSolver, isOutOfTries, nextLetterAt } from "#game/asks/word.ts";
-import { atTable, phonesHere } from "#game/people.ts";
+import { atTable, personAt, personOn, phonesHere } from "#game/people.ts";
 import { close, nextAsk, reveal, runningRound, withAsk } from "#game/round.ts";
 import { SETTLE_MS } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
-import type { Ask, Context, Game, Outcome, Refusal, Round } from "#game/types.ts";
+import type { Actor, Ask, BalloonsAsk, Context, Game, Outcome, Person, Refusal, Round } from "#game/types.ts";
 
 // what: whether this person has nothing left to do on this question.
 export const isDone = (ask: Ask, person: string) => {
-  if (ask.kind === "choice") return person in ask.picks;
-  return ask.kind === "word" ? person in ask.solved || isOutOfTries(ask, person) : person in ask.tried;
+  switch (ask.kind) {
+    case "choice":
+      return person in ask.picks;
+    case "word":
+      return person in ask.solved || isOutOfTries(ask, person);
+    case "line":
+      return person in ask.tried;
+    case "balloons":
+      return hasPoppedAll(ask, person);
+  }
 };
 
 interface Tap {
@@ -59,11 +68,44 @@ export const arrangeLine = (game: Game, tap: Tap, order: number[], context: Cont
     return { ...ask, tried: { ...ask.tried, [tap.person]: { at, isRight: isInOrder(ask, order) } } };
   });
 
+// why: whoever has no phone pops on the host's, and the pops are theirs and not the host's.
+export const popperOn = (game: Game, ask: BalloonsAsk, actor: Actor, context: Context): Person | undefined => {
+  const own = personOn(game, actor.device);
+  if (ask.player === null || own?.id === ask.player) return own;
+  const hasOwnPhone = phonesHere(game, context).some(({ id }) => id === ask.player);
+  return actor.isHost && !hasOwnPhone ? personAt(game, ask.player) : undefined;
+};
+
+interface PopTap extends Pop {
+  ask: string;
+}
+
+// why: nobody races for a balloon, so a pop counts by its own time however late it arrives, as long as the end is not out.
+export const popBalloon = (game: Game, actor: Actor, tap: PopTap, context: Context): Outcome => {
+  const round = runningRound(game);
+  if (round?.ask.id !== tap.ask || round.ask.kind !== "balloons" || round.ask.isRevealed) return "late";
+
+  const { ask } = round;
+  const person = popperOn(game, ask, actor, context);
+  if (person === undefined) return ask.player === null ? "notSeated" : "notYourTurn";
+
+  const refusal = popRefusal(ask, person.id, { balloon: tap.balloon, at: Math.min(tap.at, context.now) });
+  if (refusal !== null) return refusal;
+  const pops = { ...ask.pops, [person.id]: [...(ask.pops[person.id] ?? []), tap.balloon] };
+  return withAsk(game, round, { ...ask, pops });
+};
+
+// what: whoever this question waits for: everyone whose phone is here, or the one whose turn it is.
+export const playersOf = (game: Game, ask: Ask, context: Context) =>
+  ask.kind === "balloons" && ask.player !== null
+    ? atTable(game).filter(({ id }) => id === ask.player)
+    : phonesHere(game, context);
+
 const waitingFor = (game: Game, ask: Ask, context: Context) =>
-  phonesHere(game, context).filter(({ id }) => !isDone(ask, id));
+  playersOf(game, ask, context).filter(({ id }) => !isDone(ask, id));
 
 const isEveryoneIn = (game: Game, ask: Ask, context: Context) =>
-  phonesHere(game, context).length > 0 && waitingFor(game, ask, context).length === 0;
+  playersOf(game, ask, context).length > 0 && waitingFor(game, ask, context).length === 0;
 
 // why: the quiz closes on the slowest phone, so nobody can wait to hear the answer from the others.
 const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) => {

@@ -104,6 +104,31 @@
   animation: pop 420ms 200ms var(--bounce) both;
 }
 
+/* what: the points of whoever is still popping. The number jumps when it changes. */
+.score {
+  position: absolute;
+  bottom: calc(var(--u) * -8);
+  left: calc(var(--u) * -22);
+  min-width: calc(var(--u) * 58);
+  padding: calc(var(--u) * 4) calc(var(--u) * 12) 0;
+  border: calc(var(--u) * 4) solid var(--ink);
+  border-radius: 999px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: calc(var(--u) * 32);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  animation: pop 320ms var(--bounce);
+}
+
+.crowded .score {
+  min-width: calc(var(--u) * 40);
+  padding: calc(var(--u) * 2) calc(var(--u) * 8) 0;
+  border-width: calc(var(--u) * 3);
+  font-size: calc(var(--u) * 24);
+}
+
 @keyframes pop {
   from {
     transform: scale(0);

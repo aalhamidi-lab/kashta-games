@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
+import { MAX_BALLOONS, MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
 import { FACES, MAX_RATING } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
 
@@ -25,6 +25,7 @@ const segmentSchema = v.picklist([
   "fast",
   "word",
   "line",
+  "balloons",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -42,6 +43,7 @@ const PlayerCommandSchema = v.variant("type", [
     order: v.pipe(v.array(placeSchema(MAX_LINE_WORDS)), v.maxLength(MAX_LINE_WORDS)),
     at: momentSchema,
   }),
+  v.object({ type: v.literal("pop"), ask: idSchema, balloon: placeSchema(MAX_BALLOONS), at: momentSchema }),
   v.object({ type: v.literal("takeOver") }),
 ]);
 

@@ -3,13 +3,15 @@ import {
   isRoundKind,
   isTalkDeck,
   PUZZLES_PER_ROUND,
+  SKIES_PER_ROUND,
+  takesTurns,
   type Command,
   type GameView,
   type RoundKind,
   type RoundView,
   type TurnView,
 } from "#game/index.ts";
-import { counted } from "#web/copy/arabic.ts";
+import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 
 export interface Step {
@@ -57,21 +59,34 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   }
 };
 
-const itemsIn = (segment: RoundKind, { quizCount, fastCount }: GameView["settings"]) => {
-  if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
-  return segment === "fast" ? fastCount : quizCount;
+const skiesFor = ({ people }: GameView) => {
+  const here = people.filter(({ isGone }) => !isGone);
+  return takesTurns(here.length, here.filter(({ isHere }) => isHere).length)
+    ? counted(here.length, TURNS)
+    : counted(SKIES_PER_ROUND, ROUND_ITEM.balloons);
 };
 
-const startStep = (segment: RoundKind, { settings }: GameView, isAgain: boolean): Step => ({
-  label: isAgain ? "جولة ثانية" : `ابدأ ${counted(itemsIn(segment, settings), ROUND_ITEM[segment])}`,
+const itemsIn = (segment: RoundKind, view: GameView) => {
+  if (segment === "balloons") return skiesFor(view);
+  const { quizCount, fastCount } = view.settings;
+  const count = segment === "fast" ? fastCount : quizCount;
+  return counted(isPuzzleKind(segment) ? PUZZLES_PER_ROUND : count, ROUND_ITEM[segment]);
+};
+
+const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step => ({
+  label: isAgain ? "جولة ثانية" : `ابدأ ${itemsIn(segment, view)}`,
   command: { type: "startRound" },
 });
+
+const REVEAL_LABEL: Partial<Record<RoundKind, string>> = { poll: "اعرض النتيجة", balloons: "البالونات طايرة…" };
 
 const roundSteps = ({ id, segment, ask }: RoundView, isOpen: boolean): Steps => {
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
   if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
-  const label = segment === "poll" ? "اعرض النتيجة" : "اكشف الجواب";
-  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff: !isOpen }, stop };
+  // why: the balloons come up from behind this button, and a finger that misses one must not end them for everybody.
+  const isOff = !isOpen || segment === "balloons";
+  const label = REVEAL_LABEL[segment] ?? "اكشف الجواب";
+  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, stop };
 };
 
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.

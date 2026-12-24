@@ -1,6 +1,15 @@
-import { WORD_TRIES, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
+import { WORD_TRIES, type AskView, type BalloonsView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
+
+export interface VerdictWords {
+  mood: "hello" | "cheer" | "oops";
+  title: string;
+  detail: string;
+}
+
+// what: every question with one answer. The balloons end in their own words.
+export type AnswerView = Exclude<AskView, BalloonsView>;
 
 type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
 
@@ -30,12 +39,12 @@ const winnersText = (names: string[]) => {
     : `جابها صح: ${list}`;
 };
 
-const didTry = (ask: AskView) => {
+const didTry = (ask: AnswerView) => {
   if (ask.kind === "choice") return ask.mine !== null;
   return ask.kind === "word" ? ask.triesLeft < WORD_TRIES : ask.isMineRight !== null;
 };
 
-const outcomeFor = (ask: AskView, me: string | null): Outcome => {
+const outcomeFor = (ask: AnswerView, me: string | null): Outcome => {
   if (me === null) return "watched";
   if (pointsOf(ask, me) > 0) return "won";
   if (ask.isMineRight === true) return "late";
@@ -45,9 +54,9 @@ const outcomeFor = (ask: AskView, me: string | null): Outcome => {
 const MOOD = { won: "cheer", late: "hello", wrong: "oops", missed: "oops", watched: "hello" } as const;
 
 // what: the line that ends a question: what happened to me, and who took the points.
-export const verdictWords = (ask: AskView, { people, me, segment, isSolo }: Around) => {
-  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" } as const;
-  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "اللي جاوب صح، اضغط اسمه" } as const;
+export const verdictWords = (ask: AnswerView, { people, me, segment, isSolo }: Around): VerdictWords => {
+  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" };
+  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "اللي جاوب صح، اضغط اسمه" };
 
   const winners = ask.awards.map(({ person }) => person);
   const outcome = outcomeFor(ask, me);

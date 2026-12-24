@@ -1,0 +1,84 @@
+.topic {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px 11px;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.label {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: clamp(24px, 6.8vw, 32px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.pips {
+  display: flex;
+  gap: 5px;
+  padding-top: 5px;
+}
+
+.pip {
+  width: 13px;
+  height: 15px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+  transition: background 200ms;
+}
+
+.found {
+  background: var(--mint);
+  animation: pop 320ms var(--bounce);
+}
+
+.score {
+  display: grid;
+  min-width: 62px;
+  justify-items: center;
+}
+
+.points {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  animation: pop 320ms var(--bounce);
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@media (max-height: 740px) {
+  .topic {
+    padding: 8px 18px 8px;
+  }
+
+  .label {
+    font-size: 14px;
+  }
+
+  .name {
+    font-size: 23px;
+  }
+
+  .points {
+    font-size: 29px;
+  }
+}

@@ -9,4 +9,4 @@ export const pointsOf = ({ awards }: AskView, person: string | null) =>
 
 export const inWords = (names: string[]) => new Intl.ListFormat("ar", { type: "conjunction" }).format(names);
 
-export const signed = (points: number) => `+${arabicNumber(points)}`;
+export const signed = (points: number) => `${points < 0 ? "–" : "+"}${arabicNumber(Math.abs(points))}`;
