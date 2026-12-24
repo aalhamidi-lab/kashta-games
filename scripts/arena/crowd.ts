@@ -1,5 +1,16 @@
 import type { Bank } from "#content/schema.ts";
-import type { AskView, BalloonsView, Command, LineView, TurnView, WordView } from "#game/index.ts";
+import type {
+  AskView,
+  BalloonsView,
+  ClosingView,
+  Command,
+  GameView,
+  LineView,
+  StageView,
+  TurnView,
+  WordView,
+} from "#game/index.ts";
+import type { Review } from "#protocol/review.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
 
@@ -72,18 +83,49 @@ const turnMoves = ({ id, phase, speaker, raters, myRating }: TurnView, me: strin
   return [{ after: between(1000, 3500), command: () => ({ type: "rate", turn: id, value }) }];
 };
 
+const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
+  if (mine !== null) return [];
+  const best = played[oneOf(played.length)] ?? null;
+  const score = 6 + oneOf(5);
+  return [{ after: between(2000, 6000), command: () => ({ type: "review", evening: id, score, best }) }];
+};
+
+const keyOf = (stage: StageView) => {
+  if (stage.kind === "round") return stage.ask.id;
+  return stage.kind === "turn" ? `${stage.id}-${stage.phase}` : stage.id;
+};
+
+const movesOn = (stage: StageView, { me }: GameView, player: Player) => {
+  if (stage.kind === "closing") return reviewMoves(stage);
+  if (stage.kind === "turn") return turnMoves(stage, me);
+  return stage.ask.isRevealed ? [] : movesFor(stage.ask, player);
+};
+
+// why: a real phone tells the owner as well, so the owner's page has something to show in the arena.
+const tellOwner = async (phone: Phone, played: ClosingView["played"], command: Command) => {
+  if (command.type !== "review") return;
+  const { evening, score, best } = command;
+  const id = Math.random().toString(36).slice(2);
+  const review: Review = { id, evening, score, best, played, isHost: false, trouble: null, remark: "" };
+  await phone.call("POST", "reviews", review);
+};
+
+const act = async (phone: Phone, stage: StageView, command: Command) => {
+  await phone.send(command);
+  if (stage.kind === "closing") await tellOwner(phone, stage.played, command);
+};
+
 // what: looks at its phone now and then, and does once what a person would do there.
 const play = (phone: Phone, player: Player) => {
   const handled = new Set<string>();
   const look = () => {
-    const { stage = null, me = null } = phone.view ?? {};
-    if (stage === null) return;
-    const isAsk = stage.kind === "round";
-    const key = isAsk ? stage.ask.id : `${stage.id}-${stage.phase}`;
-    if (handled.has(key) || (isAsk && (stage.ask.isRevealed || Date.now() < stage.ask.opensAt))) return;
-    handled.add(key);
-    for (const { after, command } of isAsk ? movesFor(stage.ask, player) : turnMoves(stage, me)) {
-      setTimeout(() => void phone.send(command(Date.now())).catch(() => null), after);
+    const { view } = phone;
+    const stage = view?.stage ?? null;
+    if (view === null || stage === null || handled.has(keyOf(stage))) return;
+    if (stage.kind === "round" && Date.now() < stage.ask.opensAt) return;
+    handled.add(keyOf(stage));
+    for (const { after, command } of movesOn(stage, view, player)) {
+      setTimeout(() => void act(phone, stage, command(Date.now())).catch(() => null), after);
     }
   };
   setInterval(look, LOOK_EVERY_MS);

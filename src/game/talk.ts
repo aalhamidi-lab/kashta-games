@@ -1,4 +1,5 @@
 import { drawFresh } from "#game/chance.ts";
+import { notePlayed } from "#game/closing.ts";
 import { atTable, average, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { isScored, isTalkDeck, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
@@ -97,11 +98,11 @@ export const changeTopic = (game: Game, id: string, context: Context): Outcome =
   return drawn === null ? "nothingLeft" : { ...game, used: drawn.used, stage: { ...turn, topic: drawn.topic } };
 };
 
-export const startTalking = (game: Game, id: string, { now }: Context): Outcome => {
+export const startTalking = (game: Game, id: string, context: Context): Outcome => {
   const turn = onStage(game, id, "ready");
   if (turn === null) return "movedOn";
-  const endsAt = now + game.settings.talkSeconds * 1000;
-  return { ...takeTurn(game, turn), stage: { ...turn, phase: "talking", endsAt } };
+  const endsAt = context.now + game.settings.talkSeconds * 1000;
+  return { ...takeTurn(notePlayed(game, turn.deck, context), turn), stage: { ...turn, phase: "talking", endsAt } };
 };
 
 export const ratersOf = (game: Game, turn: Turn, context: Context) =>

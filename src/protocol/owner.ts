@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 import { BankSchema } from "#content/schema.ts";
 import { SettingsSchema } from "#game/index.ts";
+import { ReviewSummarySchema } from "#protocol/review.ts";
 
 const DaySchema = v.object({ day: v.string(), visitors: v.number(), games: v.number(), players: v.number() });
 
@@ -12,6 +13,7 @@ export const OverviewSchema = v.object({
   bank: BankSchema,
   settings: SettingsSchema,
   stats: v.object({ online: v.number(), days: v.array(DaySchema) }),
+  reviews: ReviewSummarySchema,
   canImport: v.boolean(),
 });
 

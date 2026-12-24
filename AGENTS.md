@@ -104,6 +104,10 @@ in `src/game/round.ts` holds to the same rule as people come and go.
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.
 
+**Change what the closing asks.** The mark that the table sees is part of the game (`src/game/closing.ts`). What only the owner reads is a
+`review` (`src/protocol/review.ts`): the page posts it by itself (`src/web/review`), keeps it until it has arrived, and the room never
+sees it. That way it also works for one phone without a connection. The owner's numbers are added up in `src/server/review-summary.ts`.
+
 **Change the nasheed.** `src/web/sound/nasheed.mp3` is the one recording, made by the owner. For another one, cut the silence at
 its start and keep it near 1.5 MB. `useNasheed` plays it in every wait between the segments, and `nasheedWait` says which waits those
 are: the lobby, the break, and the results once the applause is over. Two phones that play it at once are never
@@ -164,29 +168,33 @@ pages then reload by themselves.
 
 ## Words
 
-| Word    | Means                                                                   |
-| ------- | ----------------------------------------------------------------------- |
-| room    | One running game with its code. A table seen from the server            |
-| host    | The phone, or phones, that run the game. A host may also play           |
-| person  | Someone at the table, with a name, a face and points. May have no phone |
-| device  | A phone, known by a random cookie                                       |
-| segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break     |
-| contest | A segment with a right answer to find                                   |
-| share   | A segment where everyone brings something of their own                  |
-| stage   | What is on now: a turn, a round, or nothing                             |
-| turn    | One person talks about a topic, and the rest rate it                    |
-| lap     | Everyone at the table has had one turn in a deck                        |
-| part    | What falls to one person: a talk in one deck, or being its friend       |
-| round   | A row of questions, with results at the end                             |
-| ask     | One question of a round: `choice`, `word`, `line` or `balloons`         |
-| sky     | One topic of `balloons`, with everything that flies in it               |
-| queue   | Who still has to play when one phone goes around for `balloons`         |
-| crowd   | Pretend people in the arena                                             |
-| screen  | The game on a television, at `/tv`. It takes no part in the game        |
-| nasheed | The owner's song, voices only, behind the waits between the segments    |
-| speaker | The one phone or screen in a room that the nasheed comes out of         |
-| view    | What one phone is allowed to see of the game                            |
-| bank    | All the content. A deck is one kind of it                               |
-| edit    | One thing the owner added, changed or removed, kept apart from the bank |
-| removed | A segment that the owner took out of the game. Its content is kept      |
-| owner   | Whoever has the PIN of `/admin`                                         |
+| Word    | Means                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------- |
+| room    | One running game with its code. A table seen from the server                                            |
+| host    | The phone, or phones, that run the game. A host may also play                                           |
+| person  | Someone at the table, with a name, a face and points. May have no phone                                 |
+| device  | A phone, known by a random cookie                                                                       |
+| segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break                                     |
+| contest | A segment with a right answer to find                                                                   |
+| share   | A segment where everyone brings something of their own                                                  |
+| stage   | What is on now: a turn, a round, or nothing                                                             |
+| turn    | One person talks about a topic, and the rest rate it                                                    |
+| lap     | Everyone at the table has had one turn in a deck                                                        |
+| part    | What falls to one person: a talk in one deck, or being its friend                                       |
+| round   | A row of questions, with results at the end                                                             |
+| ask     | One question of a round: `choice`, `word`, `line` or `balloons`                                         |
+| sky     | One topic of `balloons`, with everything that flies in it                                               |
+| queue   | Who still has to play when one phone goes around for `balloons`                                         |
+| crowd   | Pretend people in the arena                                                                             |
+| screen  | The game on a television, at `/tv`. It takes no part in the game                                        |
+| nasheed | The owner's song, voices only, behind the waits between the segments                                    |
+| speaker | The one phone or screen in a room that the nasheed comes out of                                         |
+| closing | The end of an evening: the winner, and a mark for the game from each phone                              |
+| evening | What was played since the table last closed one, up to ten hours back                                   |
+| mark    | What one phone gives the game out of ten. The table sees the average                                    |
+| review  | The same mark on its way to the owner, with the best segment, what tired the host and a remark. No name |
+| view    | What one phone is allowed to see of the game                                                            |
+| bank    | All the content. A deck is one kind of it                                                               |
+| edit    | One thing the owner added, changed or removed, kept apart from the bank                                 |
+| removed | A segment that the owner took out of the game. Its content is kept                                      |
+| owner   | Whoever has the PIN of `/admin`                                                                         |

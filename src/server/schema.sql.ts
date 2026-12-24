@@ -5,5 +5,6 @@ export const TABLES = `
   CREATE TABLE IF NOT EXISTS visitors (day TEXT NOT NULL, device TEXT NOT NULL, PRIMARY KEY (day, device));
   CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, phones INTEGER NOT NULL, reported_at INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS attempts (what TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, evening TEXT NOT NULL, day TEXT NOT NULL, score INTEGER NOT NULL, best TEXT, played TEXT NOT NULL, is_host INTEGER NOT NULL, trouble TEXT, remark TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS attempts_by_who ON attempts (what, who, at);
 `;

@@ -1,0 +1,21 @@
+.grid {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.value {
+  min-width: 0;
+  padding: 8px 0 5px;
+  font-size: 25px;
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .grid {
+    gap: 9px;
+  }
+
+  .value {
+    min-height: 46px;
+  }
+}

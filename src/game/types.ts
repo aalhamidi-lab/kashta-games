@@ -5,7 +5,7 @@ export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type PuzzleKind = "word" | "line" | "balloons";
 export type RoundKind = ChoiceKind | PuzzleKind;
-export type Segment = "idle" | TalkDeck | RoundKind;
+export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
 // what: what falls to one person at a time: a talk in each deck, and being the friend in the kind one.
 export type Part = TalkDeck | "friend";
@@ -124,6 +124,24 @@ export interface Round {
   ask: Ask;
 }
 
+export interface Mark {
+  score: number;
+  best: Segment | null;
+}
+
+export interface Evening {
+  id: string;
+  closedAt: number;
+  // why: by phone and not by seat, because a host who only runs the game has a say as well.
+  marks: Record<string, Mark>;
+}
+
+export interface Closing {
+  kind: "closing";
+  id: string;
+  isRevealed: boolean;
+}
+
 export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines" | "balloons";
 
 export interface Game {
@@ -131,10 +149,13 @@ export interface Game {
   hosts: string[];
   people: Person[];
   segment: Segment;
-  stage: Turn | Round | null;
+  stage: Turn | Round | Closing | null;
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   ledger: Award[];
+  // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
+  played: Partial<Record<Segment, number>>;
+  evening: Evening | null;
 }
 
 export interface Context {

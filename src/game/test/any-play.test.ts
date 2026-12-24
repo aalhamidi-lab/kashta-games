@@ -38,6 +38,7 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "unseat", person },
     { type: "seat", name: `ضيف ${random(6)}` },
     { type: "changeTopic", turn },
+    { type: "showMarks", evening: turn },
   ];
 };
 
@@ -54,6 +55,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "arrange", ask, order, at },
     { type: "pop", ask, balloon: random(20), at },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
+    { type: "review", evening: stage?.id ?? "none", score: 1 + random(10), best: "quiz" },
     { type: "leave" },
   ];
 };
@@ -93,6 +95,12 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   if (stage.kind === "round") {
     return stage.ask.isRevealed ? ["host-phone", { type: "next", ask: stage.ask.id }] : [name, answerTo(table, random)];
   }
+  if (stage.kind === "closing") {
+    const isEnough = random(4) === 0;
+    return isEnough
+      ? ["host-phone", { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" }]
+      : [name, { type: "review", evening: stage.id, score: 1 + random(10), best: "quiz" }];
+  }
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
   const steps = {
     ready: { type: "begin", turn: stage.id },
@@ -102,8 +110,10 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   return ["host-phone", steps[stage.phase]];
 };
 
-const hasGivenPoints = ({ game: { stage } }: Table) =>
-  stage?.kind === "round" ? stage.ask.awards.length > 0 : (stage?.average ?? null) !== null;
+const hasGivenPoints = ({ game: { stage } }: Table) => {
+  if (stage?.kind === "round") return stage.ask.awards.length > 0;
+  return stage?.kind === "turn" && stage.average !== null;
+};
 
 const checkTurns = ({ queue, gains, no, total }: Round, { player, isRevealed }: BalloonsAsk, here: string[]) => {
   if (player === null) return;

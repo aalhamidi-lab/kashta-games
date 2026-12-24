@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import type { Bank } from "#content/schema.ts";
-import type { Settings } from "#game/index.ts";
+import type { Overview } from "#protocol/owner.ts";
+import type { Review } from "#protocol/review.ts";
 
 import { newPhone, setLiveTable } from "./phone.ts";
 import type { Phone } from "./pretend-phone.ts";
 import { OWNER_PIN } from "./server.ts";
 
-interface Overview {
-  bank: Bank;
-  settings: Settings;
-  stats: { online: number; days: { visitors: number; games: number; players: number }[] };
-}
+const REVIEW: Review = {
+  id: "mine1",
+  evening: "evening1",
+  score: 7,
+  best: "quiz",
+  played: ["quiz", "balloons"],
+  isHost: true,
+  trouble: "points",
+  remark: "",
+};
 
 const signIn = async () => {
   const visitor = await newPhone();
@@ -126,6 +132,26 @@ describe("the owner's page", () => {
     expect(after.visitors).toBeGreaterThanOrEqual(before.visitors + 1);
     expect(after.games).toBeGreaterThanOrEqual(before.games + 1);
     expect(after.players).toBeGreaterThanOrEqual(before.players + 1);
+  });
+
+  it("hears what people say about the game, once for each phone, with its last answer", async () => {
+    const owner = await signIn();
+    const reviews = async () => (await overview(owner)).reviews;
+    await owner.call("DELETE", "owner/reviews", { id: null });
+    const [first, second] = [await newPhone(), await newPhone()];
+    const give = async (phone: Phone, change: Partial<Review>) =>
+      phone.call("POST", "reviews", { ...REVIEW, ...change });
+    await give(first, {});
+    await give(first, { score: 9, remark: "  زيدوا الأسئلة  " });
+    await give(second, { id: "mine2", evening: "evening2", score: 10, isHost: false, trouble: null });
+    const { average, remarks, troubles } = await reviews();
+    expect(remarks).toMatchObject([{ id: "mine1", score: 9, isHost: true, text: "زيدوا الأسئلة" }]);
+    expect(troubles).toContainEqual({ trouble: "points", count: 1 });
+    expect(average).not.toBeNull();
+
+    expect((await first.call("DELETE", "owner/reviews", { id: null })).status).toBe(401);
+    await owner.call("DELETE", "owner/reviews", { id: "mine1" });
+    expect((await reviews()).remarks).toEqual([]);
   });
 
   it("does not listen to another website", async () => {

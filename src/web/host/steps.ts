@@ -4,6 +4,7 @@ import {
   isTalkDeck,
   PUZZLES_PER_ROUND,
   SKIES_PER_ROUND,
+  type ClosingView,
   type Command,
   type GameView,
   type RoundKind,
@@ -99,10 +100,17 @@ const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, others, stop };
 };
 
+// why: once the average is out nothing comes next by itself, and the host may still pick another segment.
+const closingSteps = ({ id, count, isRevealed }: ClosingView): Steps =>
+  isRevealed
+    ? { main: null }
+    : { main: { label: "اعرض التقييم", command: { type: "showMarks", evening: id }, isOff: count === 0 } };
+
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
 export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
+  if (stage?.kind === "closing") return closingSteps(stage);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };

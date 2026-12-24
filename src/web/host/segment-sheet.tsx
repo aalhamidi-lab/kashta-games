@@ -41,7 +41,7 @@ export const SegmentSheet = ({ onClose }: { onClose: () => void }) => {
           {choices(segments)}
         </section>
       ))}
-      {choices(["idle"])}
+      {choices(["idle", "closing"])}
     </Sheet>
   );
 };

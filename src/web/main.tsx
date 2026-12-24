@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "#web/app.tsx";
 import { mountArt } from "#web/art/mount-art.ts";
+import { sendReviews } from "#web/review/kept-reviews.ts";
 import { openSoundOnFirstTouch } from "#web/sound/cues.ts";
 import { keepWritingInSight } from "#web/ui/writing.ts";
 
@@ -12,7 +13,10 @@ mountArt();
 openSoundOnFirstTouch();
 keepWritingInSight();
 
+// why: a review that was given without a connection leaves as soon as the page is open with one.
+window.addEventListener("online", () => void sendReviews());
 window.addEventListener("load", () => {
+  void sendReviews();
   // why: some browsers forbid it in private windows, and the game works without it while there is a connection.
   if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => null);
 });

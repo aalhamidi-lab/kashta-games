@@ -4,6 +4,7 @@ import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { shuffle } from "#game/chance.ts";
+import { notePlayed } from "#game/closing.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
   COUNTDOWN_MS,
@@ -109,8 +110,8 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
   const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
   // why: whoever played and took nothing has had their turn as well.
-  const played = isHandedAround(ask) ? { [ask.player]: 0, ...gains } : gains;
-  return award(withAsk(game, { ...round, gains: played }, revealed), awards);
+  const taken = isHandedAround(ask) ? { [ask.player]: 0, ...gains } : gains;
+  return award(withAsk(notePlayed(game, segment, context), { ...round, gains: taken }, revealed), awards);
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.

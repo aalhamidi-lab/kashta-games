@@ -1,0 +1,56 @@
+import { useState } from "react";
+
+import type { ClosingView, Segment } from "#game/index.ts";
+import type { Review, Trouble } from "#protocol/review.ts";
+import { newKey } from "#web/new-key.ts";
+import { keepReview, useKeptReview, type Step } from "#web/review/kept-reviews.ts";
+import { playCue } from "#web/sound/cues.ts";
+import { stepAfter, stepsOf } from "#web/stage/closing/review-steps.ts";
+import { useAct, useView } from "#web/table/use-table.ts";
+import { useSettled } from "#web/ui/use-settled.ts";
+
+const reviewOf = ({ id: evening, mine, played }: ClosingView, isHost: boolean): Review | null =>
+  mine === null
+    ? null
+    : { id: newKey(), evening, score: mine.score, best: mine.best, played, isHost, trouble: null, remark: "" };
+
+// what: one question at a time. Each answer goes at once, because most people put the phone away after the first.
+export const useReview = (closing: ClosingView) => {
+  const { isHost } = useView();
+  const act = useAct();
+  const kept = useKeptReview(closing.id);
+  const [isAgain, setIsAgain] = useState(false);
+  const review = kept?.review ?? reviewOf(closing, isHost);
+  const saved: Step = kept?.step ?? (review === null ? "score" : "done");
+  const step = isAgain ? "score" : saved;
+  // why: the next question stands where the last one stood, and the same finger may land twice.
+  const isSettled = useSettled(step);
+
+  const answer = (next: Review) => {
+    if (!isSettled) return;
+    playCue("tap");
+    setIsAgain(false);
+    keepReview({ ...next, isHost, played: closing.played }, stepAfter(stepsOf(closing, isHost), step));
+    if (step === "score" || step === "best") {
+      void act({ type: "review", evening: closing.id, score: next.score, best: next.best });
+    }
+  };
+  const give = (score: number) => {
+    const blank = { id: newKey(), evening: closing.id, best: null, trouble: null, remark: "" };
+    answer({ ...blank, isHost, played: closing.played, ...review, score });
+  };
+  const add = (part: Partial<Review>) => {
+    if (review !== null) answer({ ...review, ...part });
+  };
+  return {
+    step,
+    review,
+    isSettled,
+    isSent: kept?.isSent ?? true,
+    give,
+    pickBest: (best: Segment | null) => add({ best }),
+    pickTrouble: (trouble: Trouble | null) => add({ trouble }),
+    say: (remark: string) => add({ remark }),
+    startAgain: () => setIsAgain(true),
+  };
+};

@@ -3,9 +3,9 @@ import { useState } from "react";
 import type { Segment, StageView } from "#game/index.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
-const isBusy = (stage: StageView | null) => {
-  if (stage === null) return false;
-  return stage.kind === "round" ? !stage.isOver : stage.phase === "talking" || stage.phase === "rating";
+export const isBusy = (stage: StageView | null) => {
+  if (stage?.kind === "round") return !stage.isOver;
+  return stage?.kind === "turn" && (stage.phase === "talking" || stage.phase === "rating");
 };
 
 export const useChooseSegment = (onDone: () => void) => {

@@ -1,0 +1,135 @@
+.closing {
+  display: grid;
+  align-items: center;
+  gap: calc(var(--u) * 56);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.winner,
+.table {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  text-align: center;
+}
+
+.faces {
+  --face-size: calc(var(--u) * 280);
+  --face-edge: calc(var(--u) * 12);
+
+  display: flex;
+  justify-content: center;
+  padding-top: calc(var(--u) * 100);
+}
+
+.face {
+  position: relative;
+  animation: crowned 620ms var(--bounce);
+}
+
+.face + .face {
+  margin-right: calc(var(--u) * -70);
+}
+
+.crown {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * -102);
+  left: 50%;
+  width: calc(var(--u) * 200);
+  height: calc(var(--u) * 146);
+  transform: translateX(-50%) rotate(-7deg);
+  animation: crown 700ms 300ms var(--bounce) both;
+}
+
+.mascot {
+  width: calc(var(--u) * 360);
+  height: calc(var(--u) * 375);
+}
+
+.caption {
+  font-size: calc(var(--u) * 48);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.name {
+  max-width: 100%;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 104);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.table {
+  min-height: calc(var(--u) * 560);
+  align-content: center;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 44) calc(var(--u) * 40);
+  border-radius: calc(var(--u) * 48);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.question {
+  font-size: calc(var(--u) * 84);
+  font-weight: 800;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.note {
+  font-size: calc(var(--u) * 46);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.score {
+  position: relative;
+  display: grid;
+  width: calc(var(--u) * 360);
+  height: calc(var(--u) * 360);
+  place-items: center;
+  animation: stamp 560ms var(--bounce);
+}
+
+.score svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--chili);
+}
+
+.score span {
+  position: relative;
+  color: #fff;
+  font-size: calc(var(--u) * 124);
+  font-weight: 800;
+  line-height: 1;
+}
+
+@keyframes crowned {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes crown {
+  from {
+    transform: translate(-50%, -160%) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(2) rotate(-35deg);
+    opacity: 0;
+  }
+}

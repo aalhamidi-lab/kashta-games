@@ -89,3 +89,9 @@
   --ground-shade: #122a52;
   --on-ground: #fff;
 }
+
+[data-segment="closing"] {
+  --ground: #9c1f5c;
+  --ground-shade: #7c1448;
+  --on-ground: #fff;
+}

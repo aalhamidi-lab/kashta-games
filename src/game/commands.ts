@@ -15,6 +15,7 @@ const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValu
 
 const segmentSchema = v.picklist([
   "idle",
+  "closing",
   "talk",
   "story",
   "wisdom",
@@ -45,6 +46,12 @@ const PlayerCommandSchema = v.variant("type", [
   }),
   v.object({ type: v.literal("pop"), ask: idSchema, balloon: placeSchema(MAX_BALLOONS), at: momentSchema }),
   v.object({ type: v.literal("takeOver") }),
+  v.object({
+    type: v.literal("review"),
+    evening: idSchema,
+    score: ratingSchema,
+    best: v.nullable(segmentSchema),
+  }),
 ]);
 
 const HostCommandSchema = v.variant("type", [
@@ -56,6 +63,7 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("reveal"), ask: idSchema }),
   v.object({ type: v.literal("next"), ask: idSchema }),
   v.object({ type: v.literal("stopRound"), round: idSchema }),
+  v.object({ type: v.literal("showMarks"), evening: idSchema }),
   v.object({ type: v.literal("settings"), patch: SettingsPatchSchema }),
   v.object({ type: v.literal("passTurn"), ask: idSchema }),
   v.object({ type: v.literal("award"), person: idSchema, ask: v.optional(idSchema) }),

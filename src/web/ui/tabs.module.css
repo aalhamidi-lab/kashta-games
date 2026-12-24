@@ -8,6 +8,17 @@
   grid-auto-flow: column;
 }
 
+@media (max-width: 480px) {
+  .many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .many .tab {
+    font-size: 16px;
+  }
+}
+
 .tab {
   min-height: 46px;
   padding: 6px 4px 3px;

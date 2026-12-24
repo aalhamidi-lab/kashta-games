@@ -1,5 +1,6 @@
 import { advance } from "#game/advance.ts";
 import { arrangeLine, guessWord, pickOption, popBalloon } from "#game/answers.ts";
+import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { newGame } from "#game/new-game.ts";
 import {
@@ -19,8 +20,11 @@ import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from 
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
 
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
-const goTo = (game: Game, segment: Segment, { bank }: Context): Outcome =>
-  bank.removed.includes(segment) ? "segmentRemoved" : { ...withoutEmptySeats(game), segment, stage: null };
+const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
+  if (context.bank.removed.includes(segment)) return "segmentRemoved";
+  const table = withoutEmptySeats(game);
+  return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
+};
 
 const revealNow = (game: Game, ask: string, context: Context): Outcome => {
   const round = runningRound(game);
@@ -59,6 +63,8 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return passTurn(game, command.ask, context);
     case "stopRound":
       return stopRound(game, command.round);
+    case "showMarks":
+      return showMarks(game, command.evening);
     default:
       return null;
   }
@@ -124,6 +130,7 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
   if (command.type === "pop") return popBalloon(game, actor, command, context);
+  if (command.type === "review") return giveMark(game, actor, command, context);
 
   const talk = playTalk(game, actor, command, context);
   if (talk !== null) return talk;
@@ -145,6 +152,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "arrange",
   "pop",
   "takeOver",
+  "review",
 ]);
 
 const isPlayerCommand = (command: Command): command is PlayerCommand => PLAYER_COMMANDS.has(command.type);

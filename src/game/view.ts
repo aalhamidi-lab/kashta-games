@@ -2,6 +2,7 @@ import { quizCategories } from "#content/categories.ts";
 import { isDone, playersOf, popperOn } from "#game/answers.ts";
 import { popPoints, popsOf, rightBalloons } from "#game/asks/balloons.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
+import { closingView, type ClosingView } from "#game/closing.ts";
 import { personOn } from "#game/people.ts";
 import { MAX_NAME, WORD_TRIES } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
@@ -114,7 +115,7 @@ export interface RoundView {
   ask: AskView;
 }
 
-export type StageView = TurnView | RoundView;
+export type StageView = TurnView | RoundView | ClosingView;
 
 export interface GameView {
   settings: Settings;
@@ -248,6 +249,7 @@ const stageView = (game: Game, actor: Actor, context: Context): StageView | null
   const { stage } = game;
   if (stage === null) return null;
   if (stage.kind === "round") return { ...stage, ask: askView(game, stage, actor, context) };
+  if (stage.kind === "closing") return closingView(game, stage, actor, context);
   return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
 };
 

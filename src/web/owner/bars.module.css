@@ -1,0 +1,42 @@
+.bars {
+  display: grid;
+  gap: 14px;
+}
+
+.bar {
+  display: grid;
+  align-items: baseline;
+  gap: 2px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.label {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.label small {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.value {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.track {
+  overflow: hidden;
+  height: 14px;
+  border-radius: 4px;
+  background: #dfe9fb;
+  grid-column: 1 / -1;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+  background: #1f6beb;
+}

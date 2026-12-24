@@ -1,6 +1,7 @@
 import * as v from "valibot";
 
 import { CLOSE, isCode, newCode, PROTOCOL } from "#protocol/messages.ts";
+import { ReviewSchema } from "#protocol/review.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, deviceOf, isFromHere, knownDevice } from "#server/identity.ts";
@@ -42,6 +43,17 @@ const openRoom = async (request: Request, env: Env) => {
     }
   }
   return fail("unknown");
+};
+
+const review = async (request: Request, env: Env) => {
+  const parsed = v.safeParse(ReviewSchema, await readJson(request));
+  if (!parsed.success) return fail("badRequest");
+  const site = siteOf(env);
+  const { id, cookie } = await deviceOf(request);
+  const isAllowed = (await site.allow("review", id)) && (await site.allow("reviewAddress", await callerOf(request)));
+  if (!isAllowed) return fail("tooMany");
+  await site.saveReview(parsed.output);
+  return reply({ ok: true }, cookie);
 };
 
 const closedSocket = (reason: number) => {
@@ -92,6 +104,8 @@ const route = async (request: Request, env: Env): Promise<Response> => {
       return visit(request, env);
     case "POST rooms/0":
       return openRoom(request, env);
+    case "POST reviews/0":
+      return review(request, env);
     case "GET rooms/2":
       return second === "live" ? joinRoom(request, first, env) : fail("notFound");
     case "GET bank/0":

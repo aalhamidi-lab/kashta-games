@@ -1,0 +1,81 @@
+.strip {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  grid-template-columns: auto minmax(0, auto);
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  place-items: center;
+  animation: stamp 560ms var(--bounce);
+}
+
+.badge svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--chili);
+}
+
+.badge span {
+  position: relative;
+  color: #fff;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* why: the note is empty now and then, and the line it had stays. */
+.words {
+  min-height: 54px;
+  align-content: center;
+}
+
+.title {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.note {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(2) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+@media (max-height: 740px) {
+  .badge {
+    width: 62px;
+    height: 62px;
+  }
+
+  .badge span {
+    font-size: 22px;
+  }
+
+  .words {
+    min-height: 48px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .note {
+    font-size: 15px;
+  }
+}

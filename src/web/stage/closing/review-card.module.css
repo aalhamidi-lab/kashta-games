@@ -1,0 +1,62 @@
+/* why: it keeps its height from one question to the next, so what stands under it stays in place. */
+.card {
+  display: grid;
+  min-height: 214px;
+  align-content: center;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.question {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card fieldset > div {
+  justify-content: center;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+  text-align: start;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+  white-space: nowrap;
+}
+
+@media (max-height: 740px) {
+  .card {
+    min-height: 196px;
+    gap: 9px;
+    padding: 12px 14px 9px;
+  }
+
+  .question {
+    font-size: 20px;
+  }
+
+  .card fieldset > div {
+    gap: 7px;
+  }
+
+  .card fieldset button {
+    min-height: 42px;
+    padding: 4px 14px 2px;
+  }
+}

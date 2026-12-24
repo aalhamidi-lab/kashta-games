@@ -10,4 +10,6 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
   used: { questions: [], talk: [], stories: [], wisdom: [], polls: [], words: [], lines: [], balloons: [] },
   lastSpeaker: null,
   ledger: [],
+  played: {},
+  evening: null,
 });

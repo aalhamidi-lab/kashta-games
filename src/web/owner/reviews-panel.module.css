@@ -1,0 +1,54 @@
+.reviews {
+  display: grid;
+  gap: 18px;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 20px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.panel h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.average {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.average strong {
+  font-size: 64px;
+}
+
+.from {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.remark {
+  display: grid;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 14px 0 10px;
+  border-top: 2px solid var(--mist);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.remark button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.text {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}

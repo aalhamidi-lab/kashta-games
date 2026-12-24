@@ -1,12 +1,10 @@
 import type { TurnView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { useRating } from "#web/stage/talk/use-rating.ts";
-import { Button } from "#web/ui/button.tsx";
 import { Face } from "#web/ui/face.tsx";
+import { RatingGrid } from "#web/ui/rating-grid.tsx";
 
 import styles from "#web/stage/talk/rating-part.module.css";
-
-const VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 export const RatingPart = ({ turn }: { turn: TurnView }) => {
   const { mode, value, choose, raters } = useRating(turn);
@@ -21,21 +19,7 @@ export const RatingPart = ({ turn }: { turn: TurnView }) => {
           }[mode]
         }
       </p>
-      {mode !== "watch" && (
-        <div className={styles.grid} role="group" aria-label="التقييم">
-          {VALUES.map(rating => (
-            <Button
-              key={rating}
-              className={styles.value}
-              tone={value === rating ? "ink" : "salt"}
-              aria-pressed={value === rating}
-              onClick={() => choose(rating)}
-            >
-              {arabicNumber(rating)}
-            </Button>
-          ))}
-        </div>
-      )}
+      {mode !== "watch" && <RatingGrid value={value} onChoose={choose} />}
       {raters.length > 0 && (
         <ul className={styles.faces} aria-label="المقيّمين">
           {raters.map(({ id, face, name, hasRated }) => (

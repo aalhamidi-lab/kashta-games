@@ -18,7 +18,7 @@ const NOTHING: Moments = { id: "", opensAt: null, endsAt: null };
 
 const momentsOf = (stage: StageView | null): Moments => {
   if (stage?.kind === "turn") return { id: `${stage.id}${stage.phase}`, opensAt: null, endsAt: stage.endsAt };
-  if (stage === null || stage.isOver || stage.ask.isRevealed || stage.ask.isClosing) return NOTHING;
+  if (stage?.kind !== "round" || stage.isOver || stage.ask.isRevealed || stage.ask.isClosing) return NOTHING;
   return { id: stage.ask.id, opensAt: stage.ask.opensAt, endsAt: stage.ask.endsAt };
 };
 

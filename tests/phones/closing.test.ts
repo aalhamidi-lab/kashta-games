@@ -1,0 +1,110 @@
+import { expect, type Page } from "@playwright/test";
+
+import { addPeople, choose, newPhone, openGame, optionsOf, press, stopRound } from "./game.ts";
+import { roomAboveBar } from "./measure.ts";
+import { test } from "./phone-test.ts";
+import { OWNER_PIN } from "./start.ts";
+
+const marksOn = (page: Page) => page.getByRole("group", { name: "التقييم" }).getByRole("button");
+const cardOn = (page: Page) => page.getByRole("group", { name: "رأيك في اللعبة" });
+const rate = async (page: Page, mark: string) => marksOn(page).filter({ hasText: mark }).last().click();
+
+const openOwnersTab = async (page: Page) => {
+  await page.goto("/admin");
+  await page.getByLabel("الرمز السري").fill(OWNER_PIN);
+  await page.getByRole("button", { name: "ادخل" }).click();
+  await page.getByRole("button", { name: "التقييم", exact: true }).click();
+};
+
+const playOne = async (host: Page) => {
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host)).toHaveCount(4);
+  await press(host, "اكشف الجواب");
+  await stopRound(host);
+};
+
+test("an evening closes: everyone rates, the average comes out, and the owner reads it without a name", async ({
+  browser,
+  page,
+}) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura] = players;
+  if (noura === undefined) throw new Error("the player did not arrive");
+  const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await playOne(host);
+  await host.getByRole("button", { name: "النقاط" }).click();
+  await host.getByRole("button", { name: "اختم السهرة وتوّج الفايز" }).click();
+
+  await expect(noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" })).toBeVisible();
+  await expect(screen.getByText("قيّموا من جوالاتكم")).toBeVisible();
+  await rate(noura, "٩");
+  await expect(host.getByText("قيّم ١ من ٢")).toBeVisible();
+  const remark = `أبي أسئلة أكثر ${Date.now()}`;
+  await noura.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
+  await noura.getByRole("button", { name: "أرسل" }).click();
+  await expect(noura.getByText("وصل لصاحب اللعبة بدون أسماء")).toBeVisible();
+
+  await rate(host, "٦");
+  await cardOn(host).getByRole("button", { name: "توزيع النقاط" }).click();
+  await cardOn(host).getByRole("button", { name: "ما عندي" }).click();
+  await Promise.all([host, noura, screen].map(async one => expect(one.getByText("عطيتوها ٧٫٥ من ١٠")).toBeVisible()));
+
+  await openOwnersTab(page);
+  const row = page.getByRole("listitem").filter({ hasText: remark });
+  await expect(row).toContainText("لاعب عطاها ٩ من ١٠");
+  await expect(page.getByRole("main")).not.toContainText("نورة");
+  await expect(page.getByRole("listitem").filter({ hasText: "توزيع النقاط" })).toBeVisible();
+});
+
+test("the ten marks show above the host's bar on the smallest phones, upright and sideways", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
+  await playOne(page);
+  await choose(page, "الختام");
+  const expectInSight = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    const ten = marksOn(page).filter({ hasText: "١٠" });
+    await expect.poll(async () => roomAboveBar(page, ten)).toBeGreaterThanOrEqual(0);
+    await expect(marksOn(page).first()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  };
+  await expectInSight(360, 550);
+  await expectInSight(320, 568);
+  await expectInSight(568, 320);
+});
+
+test("a mark that was given without a connection reaches the owner once it is back", async ({ page, browser }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await choose(page, "الختام");
+  await page.context().setOffline(true);
+  await rate(page, "٤");
+  await cardOn(page).getByRole("button", { name: "تخطّى" }).click();
+  const remark = `بدون نت ${Date.now()}`;
+  await page.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
+  await page.getByRole("button", { name: "أرسل" }).click();
+  await expect(page.getByText("يوصل أول ما يرجع")).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(page.getByText("وصل لصاحب اللعبة بدون أسماء")).toBeVisible();
+  const owner = await newPhone(browser);
+  await openOwnersTab(owner);
+  await expect(owner.getByRole("listitem").filter({ hasText: remark })).toContainText("مدير لعبة عطاها ٤ من ١٠");
+});
+
+test("two taps in one place answer one question, and an answer can be changed", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await choose(page, "الختام");
+  const seven = marksOn(page).filter({ hasText: "٧" });
+  await seven.click({ trial: true });
+  await seven.dblclick();
+  await expect(cardOn(page).getByRole("heading", { name: "وش أكثر شي أتعبك في الإدارة؟" })).toBeVisible();
+  await page.reload();
+  await expect(cardOn(page).getByRole("heading", { name: "وش أكثر شي أتعبك في الإدارة؟" })).toBeVisible();
+  await cardOn(page).getByRole("button", { name: "ولا شي" }).click();
+  await cardOn(page).getByRole("button", { name: "ما عندي" }).click();
+  await cardOn(page).getByRole("button", { name: "غيّر رأيك" }).click();
+  await rate(page, "٨");
+  await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
+});

@@ -13,9 +13,11 @@ import {
 } from "#game/index.ts";
 import type { Home } from "#protocol/messages.ts";
 import type { DayStats } from "#protocol/owner.ts";
+import type { Review } from "#protocol/review.ts";
 import type { Env } from "#server/env.ts";
 import type { OwnerContent } from "#server/owner-content.ts";
 import { importOldSite } from "#server/owner-import.ts";
+import { Reviews } from "#server/reviews.ts";
 import { TABLES } from "#server/schema.sql.ts";
 
 const MINUTE_MS = 60_000;
@@ -31,6 +33,9 @@ const LIMITS = {
   roomAddress: { most: 60, within: 15 * MINUTE_MS },
   pin: { most: 8, within: 15 * MINUTE_MS },
   pinAnywhere: { most: 100, within: 60 * MINUTE_MS },
+  review: { most: 40, within: 15 * MINUTE_MS },
+  // why: everyone at a gathering is behind the same address, and each of them answers up to four questions.
+  reviewAddress: { most: 240, within: 60 * MINUTE_MS },
 } as const;
 
 type Counted = "visitors" | "games" | "players";
@@ -41,10 +46,12 @@ const saudiDay = (at: number) => new Date(at + SAUDI_MS).toISOString().slice(0, 
 
 export class Site extends DurableObject<Env> {
   private browsing = new Map<string, number>();
+  private readonly reviews: Reviews;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(TABLES);
+    this.reviews = new Reviews(ctx.storage.sql);
   }
 
   visit(device: string, isPlaying: boolean): Home {
@@ -165,6 +172,18 @@ export class Site extends DurableObject<Env> {
   // why: reading a whole site takes more work than a free Worker may do for one request, and this object may do more.
   importOldSite() {
     return importOldSite(this, this.env.OLD_DATABASE);
+  }
+
+  saveReview(review: Review) {
+    this.reviews.save(review, saudiDay(Date.now()));
+  }
+
+  reviewSummary() {
+    return this.reviews.summary();
+  }
+
+  removeReviews(id: string | null) {
+    this.reviews.remove(id);
   }
 
   stats() {

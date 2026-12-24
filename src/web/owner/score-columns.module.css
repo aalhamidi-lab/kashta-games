@@ -1,0 +1,33 @@
+.columns {
+  display: grid;
+  align-items: end;
+  gap: 2px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.columns li {
+  display: grid;
+  justify-items: center;
+}
+
+.count {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.column {
+  width: min(24px, 78%);
+  border-radius: 4px 4px 0 0;
+  background: #1f6beb;
+}
+
+.mark {
+  width: 100%;
+  padding-top: 5px;
+  border-top: 2px solid var(--salt-shade);
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}

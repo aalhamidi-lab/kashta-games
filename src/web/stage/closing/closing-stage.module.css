@@ -1,0 +1,38 @@
+.closing {
+  display: grid;
+  gap: 18px;
+}
+
+.head {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.standing {
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-height: 740px) {
+  .closing {
+    gap: 12px;
+  }
+
+  .head {
+    gap: 8px;
+  }
+}
+
+/* why: held sideways there is room for the marks beside the winner, and not under. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .closing {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .head:nth-last-child(2),
+  .standing {
+    grid-column: 1 / -1;
+  }
+}

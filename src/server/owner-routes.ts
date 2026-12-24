@@ -22,6 +22,7 @@ const RemovalSchema = v.object({
   ids: v.pipe(v.array(ItemIdSchema), v.minLength(1), v.maxLength(MOST_ITEMS)),
 });
 const SegmentSchema = v.object({ segment: v.picklist(PLAYABLE) });
+const ReviewsSchema = v.object({ id: v.nullable(v.pipe(v.string(), v.minLength(1), v.maxLength(40))) });
 
 const signIn = async (request: Request, env: Env) => {
   if ((env.ADMIN_PIN ?? "") === "") return fail("noPin");
@@ -40,9 +41,14 @@ const signIn = async (request: Request, env: Env) => {
 
 const overview = async (env: Env) => {
   const site = siteOf(env);
-  const [content, settings, stats] = await Promise.all([site.content(), site.settings(), site.stats()]);
-  const page: Overview = { bank: ownerBank(content), settings, stats, canImport: env.OLD_DATABASE !== undefined };
-  return reply(page);
+  const [content, settings, stats, reviews] = await Promise.all([
+    site.content(),
+    site.settings(),
+    site.stats(),
+    site.reviewSummary(),
+  ]);
+  const canImport = env.OLD_DATABASE !== undefined;
+  return reply({ bank: ownerBank(content), settings, stats, reviews, canImport } satisfies Overview);
 };
 
 const saveItems = async (request: Request, env: Env) => {
@@ -102,6 +108,13 @@ const removeImage = async (id: string, env: Env) => {
   return overview(env);
 };
 
+const removeReviews = async (request: Request, env: Env) => {
+  const parsed = v.safeParse(ReviewsSchema, await readJson(request));
+  if (!parsed.success) return fail("badRequest");
+  await siteOf(env).removeReviews(parsed.output.id);
+  return overview(env);
+};
+
 const importFromOldSite = async (env: Env) => {
   const outcome = await siteOf(env).importOldSite();
   return typeof outcome === "string" ? fail(outcome) : reply(outcome);
@@ -117,6 +130,7 @@ const ROUTES: Record<string, Route> = {
   "POST /removed": removeSegment,
   "DELETE /removed": bringBack,
   "POST /images": addImage,
+  "DELETE /reviews": removeReviews,
   "POST /import": (_, env) => importFromOldSite(env),
 };
 

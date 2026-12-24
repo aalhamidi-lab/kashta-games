@@ -45,6 +45,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
   kind: "كلمة طيبة",
   wisdom: "حكمة ومعنى",
   idle: "استراحة",
+  closing: "الختام",
 };
 
 export const SEGMENT_TEASER: Record<Segment, string> = {
@@ -60,6 +61,7 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
   kind: "يطلع لك واحد من الربع، قل فيه كلمة طيبة",
   wisdom: "حكمة أو مثل، اشرحها بأسلوبك",
   idle: "سوالف وقهوة لين يجي الدور",
+  closing: "نتوّج الفايز، وتقيّمون اللعبة من ١٠",
 };
 
 const QUESTION: CountedNoun = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
@@ -74,8 +76,11 @@ export const ROUND_ITEM: Record<RoundKind, CountedNoun> = {
   balloons: { one: "موضوع واحد", two: "موضوعين", few: "مواضيع", many: "موضوع" },
 };
 
+const CLOSING_GUIDE = "يتوّج صاحب المركز الأول في السهرة، وبعدها تقيّمون اللعبة من ١٠.";
+
 export const HOST_GUIDE: Record<Segment, string> = {
   idle: "اختر فقرة عشان تبدأون. وجوالات الربع تنتظر لين تختار.",
+  closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» يطلع اسم لاعب مع صورة أو موضوع، ثم «ابدأ» يبدأ وقت الكلام. بعد الوقت، الباقين يقيّمونه من ١٠، ومتوسط تقييمهم ينضاف لنقاطه.",
   story: "مثل «اسحب وسولف»: يطلع للاعب قصة، يرويها ويقول وش العبرة منها، والباقين يقيّمونه من ١٠.",
   wisdom: "يطلع للاعب حكمة أو مثل أو حديث، يشرح معناه ووش نستفيد منه، والباقين يقيّمونه من ١٠.",
@@ -93,6 +98,7 @@ export const HOST_GUIDE: Record<Segment, string> = {
 
 export const SOLO_GUIDE: Record<Segment, string> = {
   idle: "ضف أسماء اللاعبين، واختر فقرة عشان تبدأون.",
+  closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» يطلع اسم لاعب مع موضوع، ثم «ابدأ» يبدأ وقت الكلام. بعد الوقت، اتفقوا على تقييم من ١٠ واضغطه، وينضاف لنقاطه.",
   story: "يطلع للاعب قصة، يرويها ويقول وش العبرة منها، وبعدها اتفقوا على تقييم من ١٠ واضغطه.",
   wisdom: "يطلع للاعب حكمة أو مثل أو حديث، يشرح معناه ووش نستفيد منه، وبعدها اتفقوا على تقييم من ١٠ واضغطه.",
@@ -109,6 +115,7 @@ export const SOLO_GUIDE: Record<Segment, string> = {
 
 export const PLAYER_GUIDE: Record<Segment, string> = {
   idle: "خلّ هذي الصفحة مفتوحة. أول ما يبدأ المدير فقرة، تطلع لك هنا على طول.",
+  closing: CLOSING_GUIDE,
   talk: "إذا طلع اسمك، تكلّم عن الصورة أو الموضوع لين يخلص الوقت، أو اضغط «انتهيت». وإذا تكلّم غيرك، قيّمه من ١ إلى ١٠ بعد ما يخلص.",
   story: "إذا طلع اسمك، ارو القصة وقل وش العبرة منها. وإذا تكلّم غيرك، قيّمه من ١ إلى ١٠.",
   wisdom: "إذا طلع اسمك، اشرح معنى الحكمة ووش نستفيد منها. وإذا تكلّم غيرك، قيّمه من ١ إلى ١٠.",

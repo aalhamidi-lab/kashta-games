@@ -218,4 +218,28 @@
     <use href="#character-11" x="70" y="38" width="104" height="104" transform="rotate(12 122 90)" />
     <use href="#character-3" x="6" y="58" width="82" height="82" />
   </symbol>
+
+  <symbol id="segment-closing" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round" transform="translate(-3 0)">
+      <path d="M150 82H138C132 82 130 88 132 96C135 110 144 116 156 116M214 82H226C232 82 234 88 232 96C229 110 220 116 208 116" fill="none" stroke-width="14" />
+      <path d="M150 82H138C132 82 130 88 132 96C135 110 144 116 156 116M214 82H226C232 82 234 88 232 96C229 110 220 116 208 116" fill="none" stroke="#FFC414" stroke-width="5" />
+      <path d="M176 134H188V156H176Z" fill="#FFC414" />
+      <path d="M146 68H218V96C218 122 202 138 182 138C162 138 146 122 146 96Z" fill="#FFC414" />
+      <path d="M156 154H208L214 172H150Z" fill="#E5322D" />
+    </g>
+    <path transform="translate(-3 0)" d="M158 80V96C158 106 161 114 166 119" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" />
+    <path transform="translate(-3 0)" d="M182 82L187 92L198 94L190 102L192 113L182 108L172 113L174 102L166 94L177 92Z" fill="#fff" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <use href="#character-5" x="0" y="58" width="128" height="128" />
+    <use href="#crown" x="30" y="50" width="68" height="50" transform="rotate(-6 64 75)" />
+    <g stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round">
+      <path d="M126 22L138 16L140 30Z" fill="#FF8FB8" />
+      <path d="M160 40L172 34L176 46L164 52Z" fill="#B6D936" />
+      <path d="M204 22L214 28L206 38Z" fill="#6FCBFF" />
+      <path d="M12 48L24 46L22 58Z" fill="#6FCBFF" />
+      <path d="M48 16L60 12L62 24L50 28Z" fill="#FFC414" />
+    </g>
+    <g fill="none" stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round">
+      <path d="M182 14C176 20 188 24 182 32M94 22C88 28 98 32 92 40M226 46C220 50 230 56 224 62" />
+    </g>
+  </symbol>
 </svg>

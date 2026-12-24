@@ -32,6 +32,9 @@ export const POINTS: CountedNoun = { one: "نقطة", two: "نقطتين", few: 
 export const MISTAKES: CountedNoun = { one: "غلطة", two: "غلطتين", few: "غلطات", many: "غلطة" };
 export const TURNS: CountedNoun = { one: "دور واحد", two: "دورين", few: "أدوار", many: "دور" };
 export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };
+export const REVIEWS: CountedNoun = { one: "تقييم واحد", two: "تقييمين", few: "تقييمات", many: "تقييم" };
+export const EVENINGS: CountedNoun = { one: "سهرة وحدة", two: "سهرتين", few: "سهرات", many: "سهرة" };
+export const HOSTS: CountedNoun = { one: "مدير واحد", two: "مديرين", few: "مدراء", many: "مدير" };
 export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };
 
 export const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"] as const;

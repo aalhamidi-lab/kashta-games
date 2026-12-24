@@ -4,8 +4,10 @@ import type { GameView, StageView } from "#game/index.ts";
 const APPLAUSE_MS = 2200;
 
 // what: a deck to talk about has no results of its own, so it ends when the last one of the lap has had their turn.
-const hasResults = (stage: StageView) =>
-  stage.kind === "round" ? stage.isOver : stage.phase === "done" && stage.left === 0;
+const hasResults = (stage: StageView) => {
+  if (stage.kind === "turn") return stage.phase === "done" && stage.left === 0;
+  return stage.kind === "closing" || stage.isOver;
+};
 
 // what: how long the nasheed holds back in the wait that is on now, or null while something is being played.
 export const nasheedWait = ({ segment, stage }: Pick<GameView, "segment" | "stage">) => {

@@ -4,7 +4,7 @@ import type { ChoiceKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game
 export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "verse", "word", "line"];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
 export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
-export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle"];
+export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
 
 // why: the owner took these out, and can bring each one back from their page.
 export const REMOVED_AT_FIRST: readonly Segment[] = ["poll", "wisdom", "kind", "story"];
@@ -15,7 +15,7 @@ export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
   return next.length === PLAYABLE.length ? null : next;
 };
 
-const UNSCORED: ReadonlySet<Segment> = new Set(["kind", "poll", "idle"]);
+const UNSCORED: ReadonlySet<Segment> = new Set(["kind", "poll", "idle", "closing"]);
 export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
