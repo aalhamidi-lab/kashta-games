@@ -27,7 +27,13 @@ const askFor = (ask: AnswerView, segment: RoundView["segment"]) => {
 export const TvRound = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
   const isOpen = useHasPassed(ask.opensAt);
-  if (!isOpen) return <Countdown round={round} />;
+  if (!isOpen) {
+    return (
+      <Fit key={`before ${ask.id}`}>
+        <Countdown round={round} />
+      </Fit>
+    );
+  }
 
   const note = `${arabicNumber(no)} من ${arabicNumber(total)}`;
   const clock = <RoundClock round={round} />;

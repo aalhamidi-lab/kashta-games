@@ -14,18 +14,24 @@ const codeIn = (link: string) => new URL(link).searchParams.get("g") ?? "";
 const crowdOn = (screen: Page) => screen.getByRole("list", { name: "اللاعبين", exact: true }).getByRole("listitem");
 const choicesOn = (screen: Page) => screen.getByRole("list", { name: "الخيارات" }).getByRole("listitem");
 
+// why: balloons fly in and out over the edges of their sky, so what is in it does not count as cut off.
+const SKY = "[aria-label='البالونات']";
+
 // what: everything on the screen that stands past one of its edges, or past the edge of the part that holds it.
 const cutOff = (screen: Page) =>
-  screen.locator("main, aside").evaluateAll(parts =>
-    parts
-      .flatMap(part => [part, ...part.querySelectorAll<HTMLElement>("div, section, ul, ol, li, p, h1, h2, span")])
-      .filter(one => {
-        const { left, right, top, bottom } = one.getBoundingClientRect();
-        const isPast = left < -1 || top < -1 || right > innerWidth + 1 || bottom > innerHeight + 1;
-        const hides = getComputedStyle(one).overflowY === "hidden" && getComputedStyle(one).textOverflow === "clip";
-        return isPast || (hides && one.scrollHeight > one.clientHeight + 2);
-      })
-      .map(one => `${one.tagName}: ${one.textContent.slice(0, 40)}`)
+  screen.locator("main, aside").evaluateAll(
+    (parts, sky) =>
+      parts
+        .flatMap(part => [part, ...part.querySelectorAll<HTMLElement>("div, section, ul, ol, li, p, h1, h2, span")])
+        .filter(one => one.closest(sky) === null)
+        .filter(one => {
+          const { left, right, top, bottom } = one.getBoundingClientRect();
+          const isPast = left < -1 || top < -1 || right > innerWidth + 1 || bottom > innerHeight + 1;
+          const hides = getComputedStyle(one).overflowY === "hidden" && getComputedStyle(one).textOverflow === "clip";
+          return isPast || (hides && one.scrollHeight > one.clientHeight + 2);
+        })
+        .map(one => `${one.tagName}: ${one.textContent.slice(0, 40)}`),
+    SKY
   );
 
 test("the screen shows the way in, then the question, then who got it right", async ({ browser }) => {
@@ -64,6 +70,24 @@ test("the text is as large on a phone that asks for less motion", async ({ brows
   const sizeOn = (screen: Page) =>
     screen.getByRole("heading", { name: "المسابقة" }).evaluate(title => getComputedStyle(title).fontSize);
   await expect(async () => expect(await sizeOn(calm)).toBe(await sizeOn(lively))).toPass();
+});
+
+test("nothing is cut off while one phone goes around", async ({ browser }) => {
+  const { host, link } = await openGame(browser, ["سعد"]);
+  const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
+  await press(host, "الإدارة");
+  const tools = host.getByRole("dialog");
+  await tools.getByRole("textbox", { name: "اسم لاعب بدون جوال" }).fill("نورة بنت عبدالرحمن");
+  await tools.getByRole("button", { name: "ضيفه" }).click();
+  await expect(crowdOn(screen)).toHaveCount(2);
+  await tools.getByRole("button", { name: "إغلاق" }).click();
+  await choose(host, "فقّع البالون");
+  await press(host, /ابدأ/);
+  await expect(screen.getByText(/^الدور على/)).toBeVisible();
+  // why: the countdown is over in eight seconds, and a longer wait would find nothing wrong with what comes after it.
+  await expect.poll(() => cutOff(screen), { timeout: 3000 }).toEqual([]);
+  await expect(screen.getByRole("group", { name: "البالونات" })).toBeVisible();
+  await expect.poll(() => cutOff(screen)).toEqual([]);
 });
 
 test("a television without a link asks for the code", async ({ browser }) => {
