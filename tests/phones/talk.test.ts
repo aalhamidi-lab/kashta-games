@@ -42,6 +42,28 @@ test("a talk goes from the draw to the points", async ({ browser }) => {
   await expect(host.getByText("باقي دورين")).toBeVisible();
 });
 
+// why: there are ten seconds to rate, and nobody should have to look for the numbers in that time.
+test("every number to rate with shows at once on a small phone", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
+  const phones = [host, ...players];
+  await Promise.all(phones.map(async page => page.setViewportSize({ width: 320, height: 568 })));
+  await choose(host, "اسحب وسولف");
+  await press(host, "اسحب");
+  const listeners = await listenersAmong(phones);
+  await press(host, "ابدأ");
+  await press(host, "انتهى الكلام");
+  await Promise.all(
+    listeners.map(async page => {
+      const last = page.getByRole("group", { name: "التقييم" }).getByRole("button", { name: "١٠" });
+      await expect(last).toBeInViewport({ ratio: 1 });
+      // why: a press that needs no scrolling and hits nothing else is one that the host's bar does not cover.
+      const before = await page.evaluate(() => scrollY);
+      await last.click({ trial: true });
+      expect(await page.evaluate(() => scrollY)).toBe(before);
+    })
+  );
+});
+
 test("a talk goes on when the host and the speaker press start together", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;

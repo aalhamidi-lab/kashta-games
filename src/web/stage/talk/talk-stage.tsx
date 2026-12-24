@@ -32,8 +32,9 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
           <span>{arabicNumber(average)}</span>
         </p>
       )}
+      {phase === "rating" && <RatingPart turn={turn} />}
       <TopicCard topic={topic} />
-      {phase === "rating" ? <RatingPart turn={turn} /> : <SpeakerControls turn={turn} />}
+      {phase !== "rating" && <SpeakerControls turn={turn} />}
     </section>
   );
 };

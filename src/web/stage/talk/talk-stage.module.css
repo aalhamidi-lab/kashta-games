@@ -5,6 +5,26 @@
   text-align: center;
 }
 
+.who {
+  display: grid;
+  gap: 6px;
+}
+
+/* why: there are only a few seconds to rate, so all ten numbers have to show at once, even on a small phone. */
+.beside {
+  --display-size: 32px;
+
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  grid-template-columns: auto minmax(0, auto);
+  text-align: start;
+}
+
+.beside .who {
+  gap: 0;
+}
+
 .turnOf {
   font-size: 18px;
   font-weight: 800;
