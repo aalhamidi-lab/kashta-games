@@ -10,27 +10,29 @@
   -webkit-touch-callout: none;
 }
 
-/* why: a balloon that leaves fades out behind the clock, and is not cut off by a line in the air. */
+/* why: a balloon that leaves fades out behind the clock, and is not cut off by a line in the air. The edge of the sky may fall
+   between two pixels, so the fade starts outside of it, on a layer of its own that is cut at the same pixel as the balloons. */
 .sky::before,
 .sky::after {
   position: absolute;
   z-index: 1;
   left: 0;
   width: 100%;
-  height: var(--sky-fade, 26px);
-  background: linear-gradient(var(--ground), transparent);
+  height: calc(var(--sky-fade, 26px) + 2px);
+  background: linear-gradient(var(--ground) 2px, transparent);
   content: "";
   pointer-events: none;
 }
 
 .sky::before {
-  top: 0;
+  top: -2px;
+  transform: translateZ(0);
 }
 
 .sky::after {
-  bottom: 0;
+  bottom: -2px;
   display: var(--sky-floor, none);
-  transform: scaleY(-1);
+  transform: scale3d(1, -1, 1);
 }
 
 .cloud,
