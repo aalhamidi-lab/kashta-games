@@ -1,5 +1,5 @@
 import type { AskView, RoundKind } from "#game/index.ts";
-import { counted, PLAYERS } from "#web/copy/arabic.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
 import { signed } from "#web/stage/awards.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -42,7 +42,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
           <span className={styles.name}>{name}</span>
         </div>
       ))}
-      {rest > 0 && <p className={styles.title}>{`و${counted(rest, PLAYERS)} غيرهم`}</p>}
+      {rest > 0 && <p className={styles.title}>{`و${arabicNumber(rest)} غيرهم`}</p>}
     </div>
   );
 };

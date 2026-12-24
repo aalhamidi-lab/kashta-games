@@ -7,7 +7,9 @@
   gap: calc(var(--u) * 18);
 }
 
+/* why: when there are many, their names get shorter, and never the words beside them. */
 .title {
+  flex: none;
   font-size: calc(var(--u) * 48);
   font-weight: 800;
   line-height: 1.3;
