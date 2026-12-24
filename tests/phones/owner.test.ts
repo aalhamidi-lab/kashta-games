@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { openGame, press, pressAndConfirm } from "./game.ts";
+import { openGame, OWNERS_TOPIC, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 import { OWNER_PIN } from "./start.ts";
 
@@ -32,10 +32,10 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
   await page.getByRole("button", { name: "المحتوى" }).click();
   await page.getByRole("button", { name: /المواضيع/ }).click();
   await page.getByRole("button", { name: /ضيف/ }).click();
-  await page.getByRole("dialog").getByRole("textbox").fill("موضوع من الاختبار");
+  await page.getByRole("dialog").getByRole("textbox").fill(OWNERS_TOPIC);
   await page.getByRole("dialog").getByRole("button", { name: /^ضيف/ }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await page.getByRole("searchbox", { name: "ابحث" }).fill("موضوع من الاختبار");
+  await page.getByRole("searchbox", { name: "ابحث" }).fill(OWNERS_TOPIC);
   await expect(page.getByText("العدد: ١")).toBeVisible();
 
   await page.getByRole("button", { name: "ضيف موضوع", exact: true }).click();

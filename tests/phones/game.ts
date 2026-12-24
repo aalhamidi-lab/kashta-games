@@ -12,6 +12,8 @@ const looksOf = ({ hint, word }: Bank["words"][number]) => `${hint} ${Array.from
 // why: a phone is never told the word, so a test finds it by its hint and length, and only one word may fit them.
 const words = [...new Map(bundled.words.map(word => [looksOf(word), word])).values()];
 export const bank = { ...bundled, words };
+// why: the owner's test adds it to the one site that all the tests share, so any talk may draw it.
+export const OWNERS_TOPIC = "موضوع من الاختبار";
 export const TWIN_WORDS = bundled.words.filter(word => !words.includes(word)).map(({ id }) => id);
 
 export const newPhone = async (browser: Browser, path = "/") => {

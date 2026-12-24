@@ -8,6 +8,7 @@ import {
   choose,
   openGame,
   optionsOf,
+  OWNERS_TOPIC,
   press,
   questionOn,
   stopRound,
@@ -36,9 +37,9 @@ const cardOn = (page: Page) => page.getByRole("status").filter({ hasText: "مي�
 
 const topicOn = async (page: Page) => {
   const shown = await page.getByRole("main").innerText();
-  const topic = bank.topics.find(({ text }) => shown.includes(text));
+  const topic = [...bank.topics.map(({ text }) => text), OWNERS_TOPIC].find(text => shown.includes(text));
   if (topic === undefined) throw new Error(`the bank has no topic for «${shown}»`);
-  return page.getByRole("main").getByText(topic.text);
+  return page.getByRole("main").getByText(topic);
 };
 
 test("whoever opens a game sees where to write their name", async ({ page }) => {
