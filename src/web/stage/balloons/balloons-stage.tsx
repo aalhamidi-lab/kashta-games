@@ -9,8 +9,10 @@ import { usePops } from "#web/stage/balloons/use-pops.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { VerdictCard } from "#web/stage/verdict-card.tsx";
 import { useView } from "#web/table/use-table.ts";
+import { cx } from "#web/ui/cx.ts";
 
-import styles from "#web/stage/stage.module.css";
+import styles from "#web/stage/balloons/balloons-stage.module.css";
+import stage from "#web/stage/stage.module.css";
 
 interface BalloonsStageProps {
   round: RoundView;
@@ -24,9 +26,11 @@ export const BalloonsStage = ({ round, ask }: BalloonsStageProps) => {
   const { pop, outcomeOf } = usePops(ask);
   const words = ask.isRevealed ? skyWords(ask, { people, me, next: round.queue[0] }) : null;
   return (
-    <section className={styles.round}>
-      <SkyTopic ask={ask} />
-      <RoundClock round={round} />
+    <section className={cx(stage.round, styles.sideways)}>
+      <div className={styles.head}>
+        <SkyTopic ask={ask} />
+        <RoundClock round={round} />
+      </div>
       {words !== null && <RightWords ask={ask} />}
       {words === null && hasAll(ask) && <AllPopped ask={ask} />}
       {words === null && !hasAll(ask) && (

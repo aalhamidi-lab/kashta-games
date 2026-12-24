@@ -49,6 +49,20 @@ test("a right balloon gives points and a wrong one takes them", async ({ browser
   await expect(pointsOn(player)).toContainText(arabicNumber(2));
 });
 
+test("the whole sky fits on a phone that is held sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 331 });
+  await page.clock.install();
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await choose(page, "فقّع البالون");
+  await press(page, /ابدأ/);
+  await page.clock.fastForward(8000);
+  await expect(skyOn(page)).toBeInViewport({ ratio: 1 });
+  // why: it cannot be scrolled, so there must be nothing to scroll to.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  expect((await skyOn(page).boundingBox())?.height).toBeGreaterThan(110);
+});
+
 test("one phone goes around, and each one pops in turn", async ({ page }) => {
   await page.clock.install();
   await page.goto("/solo");

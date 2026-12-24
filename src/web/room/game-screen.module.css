@@ -46,6 +46,13 @@
   }
 }
 
+/* what: the host's bar is lower on a phone held sideways. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hosting {
+    --dock: 62px;
+  }
+}
+
 @media (min-width: 1100px) {
   .screen:has(> aside) {
     display: grid;

@@ -1,0 +1,18 @@
+.head {
+  display: contents;
+}
+
+/* why: a finger pops the sky and cannot scroll it, so on a phone held sideways all of it has to fit. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .sideways {
+    --sky-least: 0px;
+    --balloon: 92px;
+  }
+
+  .head {
+    display: grid;
+    align-items: center;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+}
