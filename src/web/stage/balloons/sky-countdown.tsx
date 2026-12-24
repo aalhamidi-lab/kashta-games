@@ -17,17 +17,17 @@ export const SkyCountdown = ({ round: { no, total }, ask }: SkyCountdownProps) =
   const seconds = useSecondsLeft(ask.opensAt);
   const isTurn = ask.player !== null;
   return (
-    <div className={styles.box}>
+    <div className={cx(styles.box, styles.sky)}>
       {isTurn && <SkyPlayer ask={ask} />}
       <p key={seconds} className={cx(styles.number, isTurn && styles.small)}>
         <Art name="badge" />
         <span>{arabicNumber(Math.max(1, seconds))}</span>
       </p>
-      <div>
+      <div className={cx(isTurn && styles.wide)}>
         <p className={styles.hint}>فقّع</p>
         <h1 className={styles.label}>{ask.topic}</h1>
       </div>
-      <p className={styles.hint}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</p>
+      <p className={cx(styles.hint, styles.wide)}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</p>
     </div>
   );
 };

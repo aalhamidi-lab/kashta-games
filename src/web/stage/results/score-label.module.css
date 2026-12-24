@@ -1,5 +1,6 @@
 .label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 16px 18px 14px;
   border: 5px solid var(--ink);
   border-radius: 10px;
@@ -21,6 +22,8 @@
 }
 
 .row {
+  --face-size: 46px;
+
   display: flex;
   align-items: center;
   gap: 12px;
@@ -53,39 +56,40 @@
 }
 
 .name {
-  display: grid;
-  min-width: 0;
+  composes: wholeWords from "../../styles/type.module.css";
   flex: 1;
   font-size: 19px;
   font-weight: 800;
   line-height: 1.35;
 }
 
-.name small:empty {
-  display: none;
-}
-
 .name small {
+  display: block;
   color: var(--ink-soft);
   font-size: 14px;
   font-weight: 700;
 }
 
-.gain {
-  padding: 3px 10px 1px;
-  border-radius: 999px;
-  background: var(--mint-light);
-  color: var(--mint-shade);
-  font-size: 16px;
-  font-weight: 800;
+/* why: one above the other, so that a long name keeps its place beside a big number. */
+.score {
+  display: grid;
+  justify-items: end;
 }
 
 .points {
-  min-width: 2.2ch;
   font-size: 28px;
   font-weight: 800;
   line-height: 1.2;
-  text-align: end;
+}
+
+.gain {
+  padding: 2px 9px 0;
+  border-radius: 999px;
+  background: var(--mint-light);
+  color: var(--mint-shade);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .winner {
@@ -94,4 +98,24 @@
 
 .gone {
   opacity: 0.6;
+}
+
+@media (max-width: 379px) {
+  .label {
+    padding-inline: 12px;
+  }
+
+  .row {
+    --face-size: 40px;
+
+    gap: 8px;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .points {
+    font-size: 25px;
+  }
 }

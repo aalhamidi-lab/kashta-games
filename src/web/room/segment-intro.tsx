@@ -1,5 +1,6 @@
 import type { Segment } from "#game/index.ts";
 import { HOST_GUIDE, PLAYER_GUIDE, SEGMENT_NAME, segmentSort, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { turnsToCome } from "#web/stage/balloons/one-phone.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -7,8 +8,10 @@ import styles from "#web/room/segment-intro.module.css";
 
 export const SegmentIntro = ({ segment }: { segment: Segment }) => {
   const { isSolo } = useTable();
-  const { isHost } = useView();
-  const hostGuide = isSolo ? SOLO_GUIDE : HOST_GUIDE;
+  const view = useView();
+  const { isHost } = view;
+  const isOnOnePhone = isSolo || (segment === "balloons" && turnsToCome(view) > 0);
+  const hostGuide = isOnOnePhone ? SOLO_GUIDE : HOST_GUIDE;
   return (
     <section className={styles.intro}>
       <div className={styles.hero}>

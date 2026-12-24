@@ -7,10 +7,32 @@
 }
 
 .name {
+  --display-size: var(--player-name, clamp(38px, 11vmin, 60px));
+
   composes: display from "../../styles/type.module.css";
 }
 
 .hint {
   font-size: var(--hint-size, 22px);
   font-weight: 800;
+}
+
+/* why: the topic below it matters most, so whose turn it is takes less height on a phone. */
+@media (max-height: 740px) and (max-width: 719px), (max-height: 480px) {
+  .player {
+    --face-size: var(--player-size, 64px);
+
+    align-items: center;
+    gap: 12px;
+    grid-template-columns: auto minmax(0, auto);
+    text-align: start;
+  }
+
+  .name {
+    --display-size: var(--player-name, 27px);
+  }
+
+  .hint {
+    font-size: var(--hint-size, 19px);
+  }
 }

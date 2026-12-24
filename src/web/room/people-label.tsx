@@ -20,7 +20,7 @@ export const PeopleLabel = () => {
       <ul>
         {seated.map(({ id, name, face, hasPhone, isHere, isHost }) => (
           <li key={id} className={styles.row}>
-            <Face face={face} size={46} isAway={hasPhone && !isHere} />
+            <Face face={face} isAway={hasPhone && !isHere} />
             <span className={styles.name}>
               {name}
               <small>{noteFor(id === me, isHost)}</small>

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { arabicNumber } from "#web/copy/arabic.ts";
 
 import { addPeople, bank, choose, newPhone, openGame, press } from "./game.ts";
+import { roomAboveBar } from "./measure.ts";
 
 const skyOn = (page: Page) => page.getByRole("group", { name: "البالونات" });
 const pointsOn = (page: Page) => page.getByRole("paragraph").filter({ hasText: "نقاطك" });
@@ -62,6 +63,24 @@ test("the whole sky fits on a phone that is held sideways", async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
   expect((await skyOn(page).boundingBox())?.height).toBeGreaterThan(110);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [667, 331],
+] as const) {
+  test(`the topic shows while the phone is passed on, on a screen of ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/solo");
+    await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
+    await choose(page, "فقّع البالون");
+    // why: the clock stands still, so the balloons do not rise while a slow machine is still looking.
+    await page.clock.setFixedTime(new Date());
+    await press(page, /ابدأ/);
+    await expect(page.getByText("مرّروا الجوال")).toBeVisible();
+    // why: the topic lands from a larger size.
+    await expect.poll(async () => roomAboveBar(page, page.getByRole("heading", { level: 1 }))).toBeGreaterThan(0);
+  });
+}
 
 test("one phone goes around, and each one pops in turn", async ({ page }) => {
   await page.clock.install();

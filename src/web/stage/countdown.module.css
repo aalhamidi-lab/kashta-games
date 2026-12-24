@@ -8,7 +8,7 @@
 }
 
 .number {
-  --size: var(--count-size, min(70vw, 300px));
+  --size: var(--count-size, min(70vw, 37vh, 300px));
 
   position: relative;
   display: grid;
@@ -48,6 +48,30 @@
 .hint {
   font-size: var(--hint-size, 22px);
   font-weight: 800;
+}
+
+/* why: a topic may take two lines, and all of it has to show above the host's bar. */
+@media (max-height: 740px) {
+  .box {
+    gap: 10px;
+  }
+
+  .small {
+    --size: calc(var(--count-size, 126px) * 0.62);
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .sky {
+    align-items: center;
+    justify-content: center;
+    column-gap: 26px;
+    grid-template-columns: auto auto;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
 }
 
 @keyframes land {

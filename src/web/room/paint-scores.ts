@@ -2,7 +2,7 @@ import { DEFAULT_SETTINGS, type PersonView } from "#game/index.ts";
 import { artImage } from "#web/art/art-image.ts";
 import { discFor } from "#web/art/discs.ts";
 import { arabicNumber, counted, PLAYERS, scoreText } from "#web/copy/arabic.ts";
-import { standings, type Standing } from "#web/stage/results/standings.ts";
+import { isWinner, standings, type Standing } from "#web/stage/results/standings.ts";
 
 const WIDTH = 1080;
 const EDGE = 56;
@@ -44,34 +44,45 @@ const write = (brush: Brush, text: string, [x, y]: readonly [number, number], wi
   brush.fillText(text, x, y, widest);
 };
 
-const paintFace = async (brush: Brush, face: number, [x, y]: readonly [number, number]) => {
-  brush.fillStyle = discFor(face);
+const paintFace = (brush: Brush, picture: HTMLImageElement, [x, y]: readonly [number, number]) => {
   brush.beginPath();
   brush.arc(x, y, FACE / 2, 0, 2 * Math.PI);
   brush.fill();
-  brush.drawImage(await artImage(`character-${face}`, FACE, FACE), x - FACE / 2, y - FACE / 2);
+  brush.drawImage(picture, x - FACE / 2, y - FACE / 2);
 };
 
-const paintRow = async (brush: Brush, { place, person }: Standing, middle: number) => {
+const paintName = (brush: Brush, { name, isGone }: PersonView, [x, middle]: readonly [number, number]) => {
+  brush.textAlign = "right";
+  brush.font = `800 48px ${BODY}`;
+  write(brush, name, [x, middle + (isGone ? 1 : 17)], 460);
+  if (!isGone) return;
+  brush.font = `700 31px ${BODY}`;
+  write(brush, "خارج اللعبة", [x, middle + 42], 460);
+};
+
+const paintRow = async (brush: Brush, standing: Standing, middle: number) => {
+  const { place, person } = standing;
+  const isFirst = isWinner(standing);
   const right = WIDTH - EDGE;
-  if (place === 1) {
-    brush.fillStyle = BEST;
-    box(brush, [EDGE + 14, middle - ROW / 2 + 5, WIDTH - 2 * EDGE - 28, ROW - 10], 34);
-  }
-  await paintFace(brush, person.face, [right - 160, middle]);
-  if (place === 1) {
-    const crown = await artImage("crown", CROWN.width, CROWN.height);
-    brush.drawImage(crown, right - 160 - CROWN.width / 2, middle - ROW / 2 - 18);
-  }
+  const portrait = await artImage(`character-${person.face}`, FACE, FACE);
+  const crown = await artImage("crown", CROWN.width, CROWN.height);
+  // why: the rows wait for their drawings together, so from here on a row paints without stopping, with a brush of its own.
+  brush.save();
+  // why: whoever left keeps their points below people with fewer, which would look like a mistake if nothing said why.
+  brush.globalAlpha = person.isGone ? 0.55 : 1;
+  brush.fillStyle = BEST;
+  if (isFirst) box(brush, [EDGE + 14, middle - ROW / 2 + 5, WIDTH - 2 * EDGE - 28, ROW - 10], 34);
+  brush.fillStyle = person.isGone ? LINE : discFor(person.face);
+  paintFace(brush, portrait, [right - 160, middle]);
+  if (isFirst) brush.drawImage(crown, right - 160 - CROWN.width / 2, middle - ROW / 2 - 18);
   brush.textAlign = "center";
   brush.font = `800 50px ${BODY}`;
   if (place !== null) write(brush, arabicNumber(place), [right - 66, middle + 18], 80);
-  brush.textAlign = "right";
-  brush.font = `800 48px ${BODY}`;
-  write(brush, person.name, [right - 232, middle + 17], 460);
+  paintName(brush, person, [right - 232, middle]);
   brush.textAlign = "left";
   brush.font = `800 62px ${BODY}`;
   write(brush, scoreText(person.points), [EDGE + 48, middle + 22], 190);
+  brush.restore();
 };
 
 const paintCard = async (brush: Brush, all: Standing[], top: number) => {

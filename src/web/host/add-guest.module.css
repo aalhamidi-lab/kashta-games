@@ -16,3 +16,8 @@
   font-size: 19px;
   font-weight: 700;
 }
+
+/* why: on the narrowest phone the end of it would be cut. */
+.input::placeholder {
+  font-size: min(19px, 4.7vw);
+}

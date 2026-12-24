@@ -1,6 +1,6 @@
-import type { AskView, RoundKind } from "#game/index.ts";
+import type { AskView, PersonView, RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { signed } from "#web/stage/awards.ts";
+import { nobodyText, signed } from "#web/stage/awards.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Face } from "#web/ui/face.tsx";
@@ -9,10 +9,10 @@ import styles from "#web/tv/tv-people.module.css";
 
 const MOST_SHOWN = 7;
 
-const titleFor = (segment: RoundKind, isWon: boolean) => {
+const titleFor = (segment: RoundKind, isWon: boolean, people: PersonView[]) => {
   if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
   if (segment === "balloons") return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
-  return isWon ? "اللي جابها صح" : "ما أحد جابها صح";
+  return isWon ? "اللي جابها صح" : nobodyText(people);
 };
 
 const moodFor = (segment: RoundKind, isWon: boolean): Mood => {
@@ -32,7 +32,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   useVerdictSound(moodFor(segment, winners.length > 0));
   return (
     <div role="status" className={styles.strip}>
-      <p className={styles.title}>{titleFor(segment, winners.length > 0)}</p>
+      <p className={styles.title}>{titleFor(segment, winners.length > 0, people)}</p>
       {shown.map(({ id, name, face, points }) => (
         <div key={id} className={styles.one}>
           <span className={styles.face}>

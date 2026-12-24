@@ -1,6 +1,6 @@
 import { WORD_TRIES, type AskView, type BalloonsView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
+import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
 
 export interface VerdictWords {
   mood: "hello" | "cheer" | "oops";
@@ -32,7 +32,6 @@ const TITLE: Record<Outcome, string> = {
 
 // why: the verdict lies over the question, so a long list of names becomes a number.
 const winnersText = (names: string[]) => {
-  if (names.length === 0) return "ما أحد جابها صح";
   const list = inWords(names);
   return names.length > 1 && list.length > LONGEST_LIST
     ? `${arabicNumber(names.length)} جابوها صح`
@@ -58,7 +57,14 @@ export const verdictWords = (ask: AnswerView, { people, me, segment, isSolo }: A
   if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" };
   if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
 
-  const winners = ask.awards.map(({ person }) => person);
+  const names = namesOf(
+    people,
+    ask.awards.map(({ person }) => person)
+  );
   const outcome = outcomeFor(ask, me);
-  return { mood: MOOD[outcome], title: TITLE[outcome], detail: winnersText(namesOf(people, winners)) };
+  return {
+    mood: MOOD[outcome],
+    title: TITLE[outcome],
+    detail: names.length === 0 ? nobodyText(people) : winnersText(names),
+  };
 };

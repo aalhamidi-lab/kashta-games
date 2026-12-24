@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+
+import { balloonsOn, skyOver } from "#game/test/sky.ts";
+import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
+import { stepsFor } from "#web/host/steps.ts";
+import { turnCall, turnsToCome } from "#web/stage/balloons/one-phone.ts";
+
+const HOST = "host-phone";
+
+interface Seats {
+  host?: string;
+  phones?: string[];
+  guests?: string[];
+}
+
+const tableOf = ({ host, phones = [], guests = [] }: Seats) => {
+  const table = setTable();
+  if (host !== undefined) table.act(HOST, { type: "join", name: host, isReturning: false });
+  table.join(...phones);
+  for (const name of guests) table.host({ type: "seat", name });
+  return table;
+};
+
+const PASS_IT = "، مرّروا الجوال";
+
+// what: how a phone calls all the turns of a round, in whatever order they come.
+const callsOn = (table: Table, device: string) => {
+  const calls = new Set<string>();
+  openRound(table, "balloons");
+  while (table.game.stage?.kind === "round" && !table.game.stage.isOver) {
+    const view = table.view(device);
+    if (view.stage?.kind !== "round" || view.stage.ask.kind !== "balloons") throw new Error("no balloons in view");
+    const call = turnCall(view.stage.ask, view);
+    calls.add(`${call?.title ?? ""}${call?.isPassedOn === true ? PASS_IT : ""}`);
+    skyOver(table);
+    table.host({ type: "next", ask: askOn(table).id });
+  }
+  return calls;
+};
+
+describe("balloons with one phone", () => {
+  it.each<Seats>([
+    { host: "سعد", guests: ["جدي", "ريان"] },
+    { host: "سعد", phones: ["نورة"], guests: ["جدي"] },
+    { phones: ["نورة"], guests: ["جدي"] },
+    { guests: ["جدي", "ريان"] },
+    { host: "سعد" },
+  ])("tell the host how many turns there will be, the way the game counts them: %j", seats => {
+    const table = tableOf(seats);
+    const told = turnsToCome(table.view(HOST));
+    openRound(table, "balloons");
+    const { stage } = table.game;
+    const total = stage?.kind === "round" ? stage.total : 0;
+    expect(told).toBe(balloonsOn(table).player === null ? 0 : total);
+  });
+
+  it("call the host by name too, because the phone is still with whoever played before", () => {
+    const table = tableOf({ host: "سعد", guests: ["جدي"] });
+    expect(callsOn(table, HOST)).toEqual(new Set([`الدور على سعد${PASS_IT}`, `الدور على جدي${PASS_IT}`]));
+  });
+
+  it("say «your turn» to a player who has a phone of their own", () => {
+    const seats = { phones: ["نورة"], guests: ["جدي"] };
+    expect(callsOn(tableOf(seats), "نورة")).toEqual(new Set(["دورك!", "الدور على جدي"]));
+    expect(callsOn(tableOf(seats), HOST)).toEqual(new Set(["الدور على نورة", `الدور على جدي${PASS_IT}`]));
+  });
+
+  it("are not called flying before the first one rises", () => {
+    const table = tableOf({ host: "سعد", guests: ["جدي"] });
+    openRound(table, "balloons");
+    expect(stepsFor(table.view(HOST), false).main?.label).toBe("استعدوا…");
+    expect(stepsFor(table.view(HOST), true).main?.label).toBe("البالونات طايرة…");
+  });
+});

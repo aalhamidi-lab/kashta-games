@@ -21,7 +21,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   alreadyAnswered: "جاوبت من قبل",
   notYourTurn: "ما هو دورك",
   movedOn: "اللعبة مشت لخطوة ثانية",
-  hostIsHere: "مدير اللعبة رجع",
+  hostIsHere: "اللعبة لها مدير الحين",
   unreadable: "ما ضبطت. حدّث الصفحة وجرّب مرة ثانية",
 };
 

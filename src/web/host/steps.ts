@@ -4,7 +4,6 @@ import {
   isTalkDeck,
   PUZZLES_PER_ROUND,
   SKIES_PER_ROUND,
-  takesTurns,
   type Command,
   type GameView,
   type RoundKind,
@@ -13,6 +12,7 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
+import { turnsToCome } from "#web/stage/balloons/one-phone.ts";
 
 export interface Step {
   label: string;
@@ -59,11 +59,9 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   }
 };
 
-const skiesFor = ({ people }: GameView) => {
-  const here = people.filter(({ isGone }) => !isGone);
-  return takesTurns(here.length, here.filter(({ isHere }) => isHere).length)
-    ? counted(here.length, TURNS)
-    : counted(SKIES_PER_ROUND, ROUND_ITEM.balloons);
+const skiesFor = (view: GameView) => {
+  const turns = turnsToCome(view);
+  return turns > 0 ? counted(turns, TURNS) : counted(SKIES_PER_ROUND, ROUND_ITEM.balloons);
 };
 
 const itemsIn = (segment: RoundKind, view: GameView) => {
@@ -78,14 +76,19 @@ const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step =
   command: { type: "startRound" },
 });
 
-const REVEAL_LABEL: Partial<Record<RoundKind, string>> = { poll: "اعرض النتيجة", balloons: "البالونات طايرة…" };
+const revealLabel = (segment: RoundKind, isOpen: boolean) => {
+  if (segment === "poll") return "اعرض النتيجة";
+  if (segment !== "balloons") return "اكشف الجواب";
+  // why: nothing is in the air yet while everyone reads the topic, or while the phone is passed on.
+  return isOpen ? "البالونات طايرة…" : "استعدوا…";
+};
 
 const roundSteps = ({ id, segment, ask }: RoundView, isOpen: boolean): Steps => {
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
   if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
   // why: the balloons come up from behind this button, and a finger that misses one must not end them for everybody.
   const isOff = !isOpen || segment === "balloons";
-  const label = REVEAL_LABEL[segment] ?? "اكشف الجواب";
+  const label = revealLabel(segment, isOpen);
   return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, stop };
 };
 

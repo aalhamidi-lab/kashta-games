@@ -1,6 +1,6 @@
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { signed } from "#web/stage/awards.ts";
-import type { Standing } from "#web/stage/results/standings.ts";
+import { isWinner, type Standing } from "#web/stage/results/standings.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -13,25 +13,28 @@ interface ScoreRowProps {
   gain: number;
 }
 
-export const ScoreRow = ({ standing: { person, place }, gain }: ScoreRowProps) => {
+export const ScoreRow = ({ standing, gain }: ScoreRowProps) => {
   const { isSolo } = useTable();
   const { me } = useView();
+  const { person, place } = standing;
   const { id, name, face, points, isGone, hasPhone, isHere } = person;
-  const isWinner = place === 1 && points > 0;
+  const isFirst = isWinner(standing);
   return (
-    <li className={cx(styles.row, isWinner && styles.winner, isGone && styles.gone)}>
+    <li className={cx(styles.row, isFirst && styles.winner, isGone && styles.gone)}>
       <span className={styles.place}>{place !== null && arabicNumber(place)}</span>
       <span className={styles.face}>
-        {isWinner && <Art name="crown" className={styles.crown} />}
-        <Face face={face} size={46} isAway={isGone || (hasPhone && !isHere)} />
+        {isFirst && <Art name="crown" className={styles.crown} />}
+        <Face face={face} isAway={isGone || (hasPhone && !isHere)} />
       </span>
       <span className={styles.name}>
         {name}
         {id === me && !isSolo && <small>أنت</small>}
         {isGone && <small>خارج اللعبة</small>}
       </span>
-      {gain > 0 && <span className={styles.gain}>{signed(gain)}</span>}
-      <span className={styles.points}>{scoreText(points)}</span>
+      <span className={styles.score}>
+        <span className={styles.points}>{scoreText(points)}</span>
+        {gain > 0 && <span className={styles.gain}>{signed(gain)}</span>}
+      </span>
     </li>
   );
 };

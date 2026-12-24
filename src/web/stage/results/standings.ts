@@ -6,6 +6,8 @@ export interface Standing {
   person: PersonView;
 }
 
+export const isWinner = ({ place, person }: Standing) => place === 1 && person.points > 0;
+
 // what: highest first, and whoever left at the end. Equal points share a place, and the next place skips past them.
 export const standings = (people: PersonView[]): Standing[] => {
   const sorted = [...people].sort((a, b) => b.points - a.points);

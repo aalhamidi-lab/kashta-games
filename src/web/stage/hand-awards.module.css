@@ -47,6 +47,10 @@
   }
 }
 
+.name {
+  composes: wholeWords from "../styles/type.module.css";
+}
+
 .given:disabled {
   opacity: 1;
 }

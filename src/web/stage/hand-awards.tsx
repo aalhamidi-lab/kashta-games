@@ -43,7 +43,7 @@ export const HandAwards = ({ awarding: { guests, give, takeBack }, isInCard = fa
             onClick={() => give(id)}
           >
             {isGiven ? <span className={styles.points}>{signed(FULL)}</span> : <Face face={face} size={32} />}
-            {name}
+            <span className={styles.name}>{name}</span>
           </Button>
         ))}
       </div>
