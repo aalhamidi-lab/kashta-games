@@ -17,3 +17,5 @@ const quotedRuns = (text: string): TextRun[] =>
 
 export const splitMushaf = (text: string, isVerse = false): TextRun[] =>
   text.includes("﴿") ? quotedRuns(text) : [{ start: 0, text, isMushaf: isVerse || MUSHAF_MARKS.test(text) }];
+
+export const quotesVerse = (text: string) => splitMushaf(text).some(({ isMushaf }) => isMushaf);
