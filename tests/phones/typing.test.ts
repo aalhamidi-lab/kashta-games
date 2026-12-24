@@ -54,6 +54,18 @@ test("a host writes a word above the bar, which makes way when the page gets too
   await expect(reveal).toBeVisible();
 });
 
+test("whoever pulls the page away from the box and writes on sees the letters again", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await choose(host, "تخمين الكلمة");
+  await press(host, /ابدأ/);
+  const box = wordBoxOn(host);
+  await writeOn(host, box, LARGE);
+  await host.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(async () => roomAboveBar(host, box)).toBeLessThan(0);
+  await host.keyboard.type("ة");
+  await expect.poll(async () => roomAboveBar(host, box)).toBeGreaterThanOrEqual(0);
+});
+
 test("whoever pulls the page past the box to a button is left there", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();

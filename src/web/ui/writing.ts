@@ -1,5 +1,7 @@
 const isWritten = (part: Element | null) => part instanceof HTMLInputElement || part instanceof HTMLTextAreaElement;
 
+const show = (part: Element) => part.scrollIntoView({ block: "nearest" });
+
 // why: Android makes the page shorter when its keyboard comes, and the box that is written in may end up below its edge.
 export const keepWritingInSight = () => {
   let height = window.innerHeight;
@@ -8,6 +10,10 @@ export const keepWritingInSight = () => {
     const isShorter = window.innerHeight < height;
     height = window.innerHeight;
     const { activeElement } = document;
-    if (isShorter && isWritten(activeElement)) activeElement.scrollIntoView({ block: "nearest" });
+    if (isShorter && isWritten(activeElement)) show(activeElement);
+  });
+  // why: a browser brings back a box that is off the page, and does not know of the bar that lies over the page.
+  document.addEventListener("input", ({ target }) => {
+    if (target instanceof HTMLInputElement) show(target);
   });
 };
