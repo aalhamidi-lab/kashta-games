@@ -9,7 +9,7 @@ const WEAK = "الاتصال ضعيف";
 
 // what: a phone line that can go dead without telling anybody, the way it does between two hills.
 const lineOf = async (page: Page) => {
-  const line = { isDead: false, opensAfter: 0 };
+  const line = { isDead: false, opensAfter: 0, speaksAfter: 0 };
   const sockets = new Set<WebSocketRoute>();
   await page.routeWebSocket(/\/live/, async socket => {
     if (line.isDead) {
@@ -21,13 +21,14 @@ const lineOf = async (page: Page) => {
     socket.onMessage(message => {
       if (!line.isDead) server.send(message);
     });
-    server.onMessage(message => {
+    server.onMessage(async message => {
+      await sleep(line.speaksAfter);
       if (!line.isDead) socket.send(message);
     });
     sockets.add(socket);
   });
-  const comeBack = async (opensAfter = 0) => {
-    Object.assign(line, { isDead: false, opensAfter });
+  const comeBack = async ({ opensAfter = 0, speaksAfter = 0 } = {}) => {
+    Object.assign(line, { isDead: false, opensAfter, speaksAfter });
     await Promise.all([...sockets].map(socket => socket.close()));
   };
   return { goDead: () => Object.assign(line, { isDead: true }), comeBack };
@@ -97,7 +98,7 @@ test("a connection that needs many seconds to open is given them", async ({ brow
 
   line.goDead();
   await (await answersOn(noura)).right.click();
-  await line.comeBack(6500);
+  await line.comeBack({ opensAfter: 6500 });
   await expect(noura.getByText(WEAK)).toBeVisible();
   await expect(noura.getByText(WEAK)).toBeHidden({ timeout: 20_000 });
   await press(host, "اكشف الجواب");
@@ -156,6 +157,24 @@ test("a host writes the next name while the last one is still on its way", async
   await box.press("Enter");
   await expect(host.getByText("الاسم موجود، اكتب اسم ثاني")).toBeVisible();
   await expect(box).toHaveValue("سعد");
+});
+
+test("moves arrive in the order they were made", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  const line = await lineOf(host);
+  await host.reload();
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  const box = sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" });
+  line.goDead();
+  await box.fill("جدتي");
+  await box.press("Enter");
+  await line.comeBack({ speaksAfter: 1500 });
+  // why: by now the new line is open, and the page has not heard anything over it yet.
+  await sleep(500);
+  await box.fill("جدي");
+  await box.press("Enter");
+  await expect(sheet.getByRole("listitem")).toHaveText([/سعد/, /جدتي/, /جدي/]);
 });
 
 test("a player writes the next word while the last one is still on its way", async ({ browser, page: noura }) => {

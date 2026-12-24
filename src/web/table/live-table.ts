@@ -56,7 +56,8 @@ export class LiveTable implements Table {
 
   readonly act = (command: Command) => {
     const { id, answer } = this.outbox.add(command);
-    if (this.store.get().link === "live") this.transmit({ type: "do", id, command });
+    // why: on a new line this waits its turn behind what is sent again, or an old rating would replace a newer one.
+    if (!this.isFresh) this.transmit({ type: "do", id, command });
     return answer;
   };
 
