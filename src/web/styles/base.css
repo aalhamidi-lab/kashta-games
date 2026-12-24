@@ -82,9 +82,10 @@ textarea {
   color: inherit;
 }
 
-/* what: how close the place to write in may come to the edges, or to the host's bar. */
+/* what: how close the place to write in, and the button that sends it, may come to the edges or to the host's bar. */
 input,
-textarea {
+textarea,
+[type="submit"] {
   scroll-margin: 12px 0 calc(var(--dock, 0px) + 14px);
 }
 

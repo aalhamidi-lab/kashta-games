@@ -66,6 +66,14 @@ test("whoever pulls the page away from the box and writes on sees the letters ag
   await expect.poll(async () => roomAboveBar(host, box)).toBeGreaterThanOrEqual(0);
 });
 
+test("the button that lets a guest in stays in sight above the keyboard", async ({ browser, page }) => {
+  const { link } = await openGame(browser, ["سعد"]);
+  await page.setViewportSize({ width: SMALL.width, height: 640 });
+  await page.goto(link);
+  await writeOn(page, page.getByRole("textbox", { name: "اسمك" }), SMALL);
+  await expect(page.getByRole("button", { name: "ادخل اللعبة" })).toBeInViewport({ ratio: 1 });
+});
+
 test("whoever pulls the page past the box to a button is left there", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();

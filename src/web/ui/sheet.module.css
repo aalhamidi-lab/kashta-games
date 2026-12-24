@@ -1,4 +1,7 @@
 .sheet {
+  /* why: the sheet lies over the host's bar, so nothing in it has to stay clear of the bar. */
+  --dock: 0px;
+
   width: min(100%, 640px);
   max-width: none;
   max-height: 88dvh;
