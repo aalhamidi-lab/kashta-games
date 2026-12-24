@@ -25,17 +25,19 @@ export const Sky = ({ ask: { balloons, opensAt, flight }, outcomeOf, onPop }: Sk
   }));
   return (
     <div className={styles.sky} role="group" aria-label="البالونات">
-      <Art name="cloud" className={styles.cloud} />
-      <Art name="cloud" className={styles.far} />
-      {sky.slice(flown, launched).map(balloon => (
-        <FlyingBalloon
-          key={balloon.word}
-          balloon={balloon}
-          flight={flight}
-          outcome={outcomeOf?.(balloon.place) ?? null}
-          onPop={onPop && (() => onPop(balloon.place))}
-        />
-      ))}
+      <div className={styles.air}>
+        <Art name="cloud" className={styles.cloud} />
+        <Art name="cloud" className={styles.far} />
+        {sky.slice(flown, launched).map(balloon => (
+          <FlyingBalloon
+            key={balloon.word}
+            balloon={balloon}
+            flight={flight}
+            outcome={outcomeOf?.(balloon.place) ?? null}
+            onPop={onPop && (() => onPop(balloon.place))}
+          />
+        ))}
+      </div>
     </div>
   );
 };

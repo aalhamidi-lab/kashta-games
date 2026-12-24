@@ -4,14 +4,30 @@
   min-height: var(--sky-least, 300px);
   flex: 1;
   margin: 0 var(--sky-bleed, -16px) calc(var(--rest, 0px) * -1);
-  overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* why: a balloon that leaves fades out behind the clock, and is not cut off by a line in the air. The edge of the sky may fall
-   between two pixels, so the fade starts outside of it, on a layer of its own that is cut at the same pixel as the balloons. */
+.air {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* why: a hidden part can still be pulled into sight. Whoever plays with a keyboard or a screen reader moves to a balloon below
+   the edge, and the browser would then pull up the whole sky. */
+@supports (overflow: clip) {
+  .air {
+    overflow: clip;
+  }
+}
+
+/* why: a balloon that leaves fades out behind the clock, and is not cut off by a line in the air. The edge of the air may fall
+   between two pixels, so the fade starts a little outside of it. */
 .sky::before,
 .sky::after {
   position: absolute;
@@ -26,13 +42,12 @@
 
 .sky::before {
   top: -2px;
-  transform: translateZ(0);
 }
 
 .sky::after {
   bottom: -2px;
   display: var(--sky-floor, none);
-  transform: scale3d(1, -1, 1);
+  transform: scaleY(-1);
 }
 
 .cloud,

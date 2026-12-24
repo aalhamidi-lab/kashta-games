@@ -80,7 +80,7 @@ test("a finger that lands twice on a name gives its points once, and they can be
 test("a name that is taken asks for another one", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["نورة", "نورة"]);
-  await expect(page.getByText("الاسم موجود، اكتب اسم ثاني")).toBeVisible();
+  await expect(page.getByText("الاسم «نورة» موجود، اكتب اسم ثاني")).toBeVisible();
 });
 
 test("a game saved by an older page does not keep the new one from opening", async ({ page }) => {

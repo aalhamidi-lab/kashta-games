@@ -59,7 +59,7 @@
   .round {
     --mushaf-leading: 1.8;
 
-    gap: 11px;
+    gap: 10px;
   }
 
   .art {
@@ -78,10 +78,16 @@
     gap: 6px;
     padding: 15px 18px 13px;
   }
+
+  .status {
+    min-height: 26px;
+    font-size: 17px;
+    line-height: 26px;
+  }
 }
 
 /* why: Safari leaves about 550px of a small iPhone, and all the options have to show above the host's bar. */
-@media (max-height: 600px) {
+@media (max-height: 640px) {
   .round {
     --clock: 26px;
 

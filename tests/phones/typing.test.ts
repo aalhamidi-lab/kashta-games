@@ -7,6 +7,7 @@ import { test } from "./phone-test.ts";
 const SMALL = { width: 360, height: 330 };
 const LARGE = { width: 412, height: 460 };
 const SIDEWAYS = { width: 640, height: 120 };
+const SMALLEST = { width: 320, height: 300 };
 
 // why: Android makes the page shorter when its keyboard comes, and an upright phone is then wider than it is high.
 const writeOn = async (page: Page, box: Locator, size: typeof SMALL) => {
@@ -97,4 +98,16 @@ test("a host adds a name in a sheet that keeps its room over the keyboard", asyn
   await host.setViewportSize(tall);
   await sheet.getByRole("button", { name: "إغلاق" }).click();
   await addGuests(host, ["جدي"]);
+});
+
+test("the button that saves the name of the game shows above the keyboard of the smallest phone", async ({
+  browser,
+}) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await host.setViewportSize({ width: SMALLEST.width, height: 568 });
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  await sheet.getByRole("button", { name: "اللعبة", exact: true }).click();
+  await writeOn(host, sheet.getByRole("textbox", { name: "عنوان اللعبة" }), SMALLEST);
+  await expect(sheet.getByRole("button", { name: "احفظ" })).toBeInViewport({ ratio: 1 });
 });

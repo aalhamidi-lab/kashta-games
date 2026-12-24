@@ -155,7 +155,7 @@ test("a host writes the next name while the last one is still on its way", async
   await expect(box).toHaveValue("سعد");
   // why: a name that is refused comes back, so that the host mends it and does not write it again.
   await box.press("Enter");
-  await expect(host.getByText("الاسم موجود، اكتب اسم ثاني")).toBeVisible();
+  await expect(host.getByText("الاسم «سعد» موجود، اكتب اسم ثاني")).toBeVisible();
   await expect(box).toHaveValue("سعد");
 });
 

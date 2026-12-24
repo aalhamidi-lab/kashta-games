@@ -85,3 +85,12 @@
   gap: 10px;
   padding: 0 16px;
 }
+
+/* why: the screen has a rim of its own. A bar that sticks to the bottom keeps out of it, and would lie over the names. */
+.host > nav {
+  position: static;
+}
+
+.host > section {
+  margin-top: 14px;
+}

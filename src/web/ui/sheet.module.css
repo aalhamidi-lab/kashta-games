@@ -51,8 +51,8 @@
   padding: 4px 22px calc(26px + env(safe-area-inset-bottom));
 }
 
-/* why: over a keyboard, on a phone on its side, the title would leave no room to write in. */
-@media (max-height: 200px) {
+/* why: over the keyboard of a small phone, the title would leave no room for the box and the button that sends it. */
+@media (max-height: 310px) {
   .sheet:has(input:focus) {
     max-height: 100dvh;
   }
