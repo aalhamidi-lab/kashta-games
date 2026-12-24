@@ -84,9 +84,10 @@ test("nothing is cut off while one phone goes around", async ({ browser }) => {
   await choose(host, "فقّع البالون");
   await press(host, /ابدأ/);
   await expect(screen.getByText(/^الدور على/)).toBeVisible();
-  // why: the countdown is over in eight seconds, and a longer wait would find nothing wrong with what comes after it.
-  await expect.poll(() => cutOff(screen), { timeout: 3000 }).toEqual([]);
-  await expect(screen.getByRole("group", { name: "البالونات" })).toBeVisible();
+  const sky = screen.getByRole("group", { name: "البالونات" });
+  // why: the countdown is over in eight seconds, and what comes after it must not pass for it.
+  await expect.poll(async () => [...(await cutOff(screen)), await sky.isVisible()]).toEqual([false]);
+  await expect(sky).toBeVisible();
   await expect.poll(() => cutOff(screen)).toEqual([]);
 });
 
