@@ -65,7 +65,7 @@ test("a connection that needs many seconds to open is given them", async ({ brow
   await (await answersOn(noura)).right.click();
   await line.comeBack(6500);
   await expect(noura.getByText(WEAK)).toBeVisible();
-  await expect(noura.getByText(WEAK)).toBeHidden({ timeout: 12_000 });
+  await expect(noura.getByText(WEAK)).toBeHidden({ timeout: 20_000 });
   await press(host, "اكشف الجواب");
   await expect(noura.getByText("كفو عليك!")).toBeVisible();
 });
@@ -88,7 +88,8 @@ test("a player who reloads or changes phones keeps the seat", async ({ browser }
 });
 
 test("someone else can run the game when the host does not come back", async ({ browser }) => {
-  test.setTimeout(100_000);
+  // why: a host has to be away for a whole minute before anyone may take over.
+  test.setTimeout(test.info().timeout + 60_000);
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
   await choose(host, "المسابقة");

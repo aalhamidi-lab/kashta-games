@@ -38,7 +38,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install webkit
-      - run: npx playwright test --project iphone --trace off
+      # A Mac loses the end of what a program prints while it stops, so the result goes through a file.
+      - run: |
+          npx playwright test --project iphone --workers 2 --trace off > result.txt 2>&1 || touch broken
+          cat result.txt
+          test ! -e broken
       - uses: actions/upload-artifact@v7
         if: always()
         with:

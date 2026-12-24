@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { choose, optionsOf, press } from "./game.ts";
+import { openOwnLine } from "./own-line.ts";
 
 const addPeople = async (page: Page, names: string[]) => {
   const [name, ...rest] = names;
@@ -35,15 +36,16 @@ test("a game saved by an older page does not keep the new one from opening", asy
 test.describe("in the desert", () => {
   test.use({ serviceWorkers: "allow" });
 
-  test("one phone plays without a connection after a single visit", async ({ page, context }) => {
-    await page.goto("/");
+  test("one phone plays without a connection after a single visit", async ({ page }) => {
+    const { address, cut } = await openOwnLine();
+    await page.goto(address);
     await page.evaluate(async () => {
       const { active } = await navigator.serviceWorker.ready;
       if (active?.state === "activated") return;
       await new Promise(done => active?.addEventListener("statechange", done, { once: true }));
     });
-    await context.setOffline(true);
-    await page.goto("/solo");
+    await cut();
+    await page.goto(`${address}/solo`);
     await addPeople(page, ["خالد", "منيرة"]);
     await choose(page, "أكمل الآية");
     await press(page, /ابدأ/);

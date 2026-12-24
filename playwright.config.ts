@@ -13,8 +13,13 @@ export default defineConfig({
   reporter: [["list"]],
   projects: [
     { name: "android", use: devices["Pixel 7"] },
-    // why: an iPhone lays out Arabic with Apple's own text engine, so this one tells the truth only on a Mac.
-    { name: "iphone", use: devices["iPhone 15"] },
+    // why: this one is for the Mac at GitHub, which draws many times slower than a phone: less motion and more time.
+    {
+      name: "iphone",
+      timeout: 150_000,
+      expect: { timeout: 30_000 },
+      use: { ...devices["iPhone 15"], actionTimeout: 30_000, contextOptions: { reducedMotion: "reduce" } },
+    },
   ],
   use: {
     baseURL: ADDRESS,

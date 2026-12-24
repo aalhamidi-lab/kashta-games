@@ -46,7 +46,12 @@ test("stopping a round asks first, even when the finger lands twice", async ({ b
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(host).first()).toBeEnabled();
-  await host.getByRole("navigation").getByRole("button", { name: "أوقف" }).dblclick();
+  // why: the page taps itself, because a slow machine brings two taps from outside further apart than a finger does.
+  await host.getByRole("button", { name: "أوقف" }).evaluate(async (button: HTMLElement) => {
+    button.click();
+    await new Promise(done => setTimeout(done, 120));
+    button.click();
+  });
   await host.waitForTimeout(600);
   await expect(optionsOf(host).first()).toBeVisible();
   await press(host, "أكيد؟");
