@@ -28,4 +28,10 @@ describe("the owner's forms", () => {
     expect(editsFrom("polls", { text: "موقف", option1: "خيار واحد" }, null)).toBeNull();
     expect(editsFrom("topics", { text: " \n " }, null)).toBeNull();
   });
+
+  it("refuses a line of poetry with more words than a player could put back in order", () => {
+    const half = "كلمة ".repeat(31);
+    expect(editsFrom("lines", { first: half, second: half }, null)).toBeNull();
+    expect(editsFrom("lines", { first: half, second: "كلمة" }, null)).toHaveLength(1);
+  });
 });

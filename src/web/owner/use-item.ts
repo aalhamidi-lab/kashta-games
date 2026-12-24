@@ -28,7 +28,7 @@ export const useItem = ({ deck, row, change, onClose }: Opened) => {
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     const edits = editsFrom(deck, draft, id);
-    if (edits === null) say("فيه خيار مكرر أو خانة فاضية، راجعها");
+    if (edits === null) say("فيه خانة فاضية أو خيار مكرر أو نص طويل، راجعها");
     else void run(() => saveItems(edits), id === null ? "انضاف" : "انحفظ");
   };
   const remove = () => {

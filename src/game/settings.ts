@@ -1,5 +1,7 @@
 import * as v from "valibot";
 
+import { MAX_SHORT } from "#content/schema.ts";
+
 export const LIMITS = {
   seats: [3, 30],
   talkSeconds: [10, 600],
@@ -10,7 +12,7 @@ export const LIMITS = {
 } as const;
 
 export const MAX_TITLE = 60;
-const MAX_CATEGORIES = 100;
+export const MAX_CATEGORIES = 100;
 
 const whole = ([min, max]: readonly [number, number]) =>
   v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max));
@@ -26,7 +28,7 @@ export const SettingsSchema = v.object({
   quizCount: whole(LIMITS.quizCount),
   fastCount: whole(LIMITS.fastCount),
   level: v.nullable(v.picklist([1, 2, 3])),
-  categories: v.pipe(v.array(v.pipe(v.string(), v.maxLength(MAX_TITLE))), v.maxLength(MAX_CATEGORIES)),
+  categories: v.pipe(v.array(v.pipe(v.string(), v.maxLength(MAX_SHORT))), v.maxLength(MAX_CATEGORIES)),
 });
 
 export const SettingsPatchSchema = v.partial(SettingsSchema);

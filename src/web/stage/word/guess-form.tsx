@@ -1,10 +1,9 @@
+import { MAX_SHORT } from "#content/schema.ts";
 import type { WordView } from "#game/index.ts";
 import { useGuess } from "#web/stage/word/use-guess.ts";
 import { Button } from "#web/ui/button.tsx";
 
 import styles from "#web/stage/word/word-stage.module.css";
-
-const LONGEST_GUESS = 60;
 
 export const GuessForm = ({ ask }: { ask: WordView }) => {
   const { text, setText, submit, isSending } = useGuess(ask);
@@ -14,7 +13,7 @@ export const GuessForm = ({ ask }: { ask: WordView }) => {
         className={styles.input}
         value={text}
         onChange={({ target }) => setText(target.value)}
-        maxLength={LONGEST_GUESS}
+        maxLength={MAX_SHORT}
         aria-label="اكتب الكلمة"
         placeholder="اكتب الكلمة"
         autoComplete="off"

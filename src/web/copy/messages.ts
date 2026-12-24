@@ -20,6 +20,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   notYourTurn: "ما هو دورك",
   movedOn: "اللعبة مشت لخطوة ثانية",
   hostIsHere: "مدير اللعبة رجع",
+  unreadable: "ما ضبطت. حدّث الصفحة وجرّب مرة ثانية",
 };
 
 const REQUEST_TEXT: Record<string, string> = {

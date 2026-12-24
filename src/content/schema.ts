@@ -1,9 +1,10 @@
 import * as v from "valibot";
 
-const MAX_TEXT = 400;
-const MAX_SHORT = 80;
+export const MAX_TEXT = 400;
+export const MAX_SHORT = 80;
 export const WRONG_OPTIONS = 5;
 export const MAX_POLL_OPTIONS = 6;
+export const MAX_LINE_WORDS = 60;
 
 const line = (max: number) => v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(max));
 
@@ -37,11 +38,16 @@ export const PollSchema = v.pipe(
 
 export const WordSchema = v.object({ id: ItemIdSchema, hint: line(MAX_SHORT), word: line(MAX_SHORT) });
 
-export const LineSchema = v.object({
-  id: ItemIdSchema,
-  halves: v.tuple([line(MAX_TEXT), line(MAX_TEXT)]),
-  poet: v.pipe(v.string(), v.trim(), v.maxLength(MAX_SHORT)),
-});
+export const wordsOf = (halves: [string, string]) => halves.join(" ").split(/\s+/).filter(Boolean);
+
+export const LineSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    halves: v.tuple([line(MAX_TEXT), line(MAX_TEXT)]),
+    poet: v.pipe(v.string(), v.trim(), v.maxLength(MAX_SHORT)),
+  }),
+  v.check(({ halves }) => wordsOf(halves).length <= MAX_LINE_WORDS, "tooManyWords")
+);
 
 export const BankSchema = v.object({
   questions: v.array(QuestionSchema),

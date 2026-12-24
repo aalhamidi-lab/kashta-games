@@ -25,14 +25,15 @@ export const newCode = (random: () => number) =>
 export const isCode = (text: string) =>
   text.length === CODE_LENGTH && Array.from(text).every(letter => ROOM_LETTERS.includes(letter));
 
-export const MAX_MESSAGE = 4096;
+export const MAX_MESSAGE = 10_000;
 const LONGEST_ID = 40;
 
 export const ClientMessageSchema = v.variant("type", [
   v.object({
     type: v.literal("do"),
     id: v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID)),
-    command: CommandSchema,
+    // why: a move that cannot be read still needs an answer, or the phone would send it again and again.
+    command: v.fallback(v.nullable(CommandSchema), null),
   }),
   v.object({ type: v.literal("time"), sentAt: v.pipe(v.number(), v.finite()) }),
 ]);

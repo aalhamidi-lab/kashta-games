@@ -146,6 +146,7 @@ export type Refusal =
   | "alreadyAnswered"
   | "notYourTurn"
   | "movedOn"
-  | "hostIsHere";
+  | "hostIsHere"
+  | "unreadable";
 
 export type Outcome = Game | Refusal;

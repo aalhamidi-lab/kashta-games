@@ -1,3 +1,4 @@
+import { wordsOf } from "#content/schema.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle, type Random } from "#game/chance.ts";
 import { FULL_POINTS, LATER_LINE_POINTS } from "#game/rules.ts";
@@ -7,8 +8,6 @@ const MAX_SECONDS = 120;
 const BASE_SECONDS = 25;
 const SECONDS_PER_WORD = 4;
 const MAX_SHUFFLES = 6;
-
-const wordsOf = (halves: [string, string]) => halves.join(" ").split(/\s+/).filter(Boolean);
 
 const outOfOrder = (words: string[], random: Random, left = MAX_SHUFFLES): string[] => {
   const mixed = shuffle(words, random);

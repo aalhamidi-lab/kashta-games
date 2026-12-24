@@ -96,6 +96,10 @@ export class Room extends DurableObject<Env> {
   }
 
   private async move(socket: WebSocket, { id, command }: MoveMessage) {
+    if (command === null) {
+      send(socket, { type: "ack", id, refusal: "unreadable" });
+      return;
+    }
     if (DRAWING.has(command.type)) await this.keeper.refresh();
     if (this.record === null) return;
 

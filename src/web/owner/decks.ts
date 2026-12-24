@@ -1,5 +1,5 @@
 import type { Deck } from "#content/edits.ts";
-import { MAX_POLL_OPTIONS, WRONG_OPTIONS, type Bank, type Prompt } from "#content/schema.ts";
+import { MAX_POLL_OPTIONS, MAX_SHORT, MAX_TEXT, WRONG_OPTIONS, type Bank, type Prompt } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 
 export type Draft = Record<string, string>;
@@ -30,9 +30,6 @@ interface DeckForm {
   isOnePerLine?: boolean;
 }
 
-const LONG = 400;
-const SHORT = 80;
-
 const numbered = (count: number, name: string) => Array.from({ length: count }, (_, place) => `${name}${place + 1}`);
 const WRONG = numbered(WRONG_OPTIONS, "wrong");
 const OPTIONS = numbered(MAX_POLL_OPTIONS, "option");
@@ -50,7 +47,7 @@ const promptDeck = (title: string, one: string, letter: string, deck: "topics" |
   title,
   one,
   letter,
-  fields: [{ name: "text", label: "النص", max: LONG, isLong: true }],
+  fields: [{ name: "text", label: "النص", max: MAX_TEXT, isLong: true }],
   rows: bank => bank[deck].map(promptRow),
   item: ({ text }) => ({ text }),
   isOnePerLine: true,
@@ -63,11 +60,11 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     one: "سؤال",
     letter: "q",
     fields: [
-      { name: "category", label: "الفئة", max: SHORT },
-      { name: "text", label: "السؤال", max: LONG, isLong: true },
-      { name: "answer", label: "الجواب الصح", max: LONG },
-      ...WRONG.map((name, place) => ({ name, label: `خيار غلط ${arabicNumber(place + 1)}`, max: LONG })),
-      { name: "reference", label: "المرجع أو التوضيح", max: LONG, isLong: true, isOptional: true },
+      { name: "category", label: "الفئة", max: MAX_SHORT },
+      { name: "text", label: "السؤال", max: MAX_TEXT, isLong: true },
+      { name: "answer", label: "الجواب الصح", max: MAX_TEXT },
+      ...WRONG.map((name, place) => ({ name, label: `خيار غلط ${arabicNumber(place + 1)}`, max: MAX_TEXT })),
+      { name: "reference", label: "المرجع أو التوضيح", max: MAX_TEXT, isLong: true, isOptional: true },
     ],
     rows: ({ questions }) =>
       questions.map(({ id, category, text, answer, wrong, reference, level }) => ({
@@ -93,11 +90,11 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     one: "موقف",
     letter: "p",
     fields: [
-      { name: "text", label: "الموقف", max: LONG, isLong: true },
+      { name: "text", label: "الموقف", max: MAX_TEXT, isLong: true },
       ...OPTIONS.map((name, place) => ({
         name,
         label: `خيار ${arabicNumber(place + 1)}`,
-        max: LONG,
+        max: MAX_TEXT,
         isOptional: place >= FEWEST_OPTIONS,
       })),
     ],
@@ -115,8 +112,8 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     one: "كلمة",
     letter: "c",
     fields: [
-      { name: "word", label: "الكلمة", max: SHORT },
-      { name: "hint", label: "التلميح", max: SHORT },
+      { name: "word", label: "الكلمة", max: MAX_SHORT },
+      { name: "hint", label: "التلميح", max: MAX_SHORT },
     ],
     rows: ({ words }) => words.map(({ id, hint, word }) => ({ id, title: word, note: hint, draft: { hint, word } })),
     item: ({ hint, word }) => ({ hint, word }),
@@ -126,9 +123,9 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     one: "بيت",
     letter: "l",
     fields: [
-      { name: "first", label: "الشطر الأول", max: LONG },
-      { name: "second", label: "الشطر الثاني", max: LONG },
-      { name: "poet", label: "الشاعر", max: SHORT, isOptional: true },
+      { name: "first", label: "الشطر الأول", max: MAX_TEXT },
+      { name: "second", label: "الشطر الثاني", max: MAX_TEXT },
+      { name: "poet", label: "الشاعر", max: MAX_SHORT, isOptional: true },
     ],
     rows: ({ lines }) =>
       lines.map(({ id, halves, poet }) => ({

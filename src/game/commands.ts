@@ -1,15 +1,14 @@
 import * as v from "valibot";
 
+import { MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
 import { FACES, MAX_RATING } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
 
 const LONGEST_ID = 40;
-const LONGEST_TEXT = 80;
 const MOST_OPTIONS = 6;
-const MOST_TILES = 60;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
-const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LONGEST_TEXT));
+const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
 const momentSchema = v.pipe(v.number(), v.finite());
 const ratingSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING));
 const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(count - 1));
@@ -40,7 +39,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({
     type: v.literal("arrange"),
     ask: idSchema,
-    order: v.pipe(v.array(placeSchema(MOST_TILES)), v.maxLength(MOST_TILES)),
+    order: v.pipe(v.array(placeSchema(MAX_LINE_WORDS)), v.maxLength(MAX_LINE_WORDS)),
     at: momentSchema,
   }),
   v.object({ type: v.literal("takeOver") }),

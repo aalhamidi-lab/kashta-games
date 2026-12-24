@@ -54,6 +54,12 @@ describe("the door of a room", () => {
     expect(await host.send({ type: "segment", segment: "poll" })).toBeNull();
   });
 
+  it("answers a move it cannot read, so that the phone stops sending it", async () => {
+    const { host } = await setLiveTable("أ");
+    expect(await host.send({ type: "settings", patch: { title: "" } })).toBe("unreadable");
+    expect(await host.send({ type: "settings", patch: { title: "لمّتنا" } })).toBeNull();
+  });
+
   it("hangs up on a phone that floods it", async () => {
     const { host } = await setLiveTable("أ");
     for (let message = 0; message < 200; message += 1) host.raw(JSON.stringify({ type: "time", sentAt: 1 }));
