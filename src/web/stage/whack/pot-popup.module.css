@@ -1,0 +1,133 @@
+/* what: both parts of it stand in the pot, one behind its front and one on it. */
+.popup {
+  display: contents;
+}
+
+/* why: whoever goes down has to vanish behind the front of the pot, and not come out below it. */
+.hole {
+  position: absolute;
+  bottom: calc(var(--width) * 0.392);
+  left: 7%;
+  width: 86%;
+  height: calc(var(--width) * 0.808);
+  overflow: hidden;
+}
+
+.face {
+  position: absolute;
+  bottom: calc(var(--width) * -0.09);
+  left: 0;
+  width: 100%;
+  height: calc(var(--width) * 0.86);
+  animation: peek var(--lasts) var(--since) both;
+  transform-origin: 50% 100%;
+}
+
+.face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hit {
+  animation: squash 640ms both;
+}
+
+/* why: a long name gets smaller letters and then more room, because half of a name may be the name of somebody else. */
+.plate {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--width) * 0.09);
+  left: -14%;
+  display: flex;
+  width: 128%;
+  justify-content: center;
+}
+
+.name {
+  min-width: calc(var(--width) * 0.8);
+  max-width: 100%;
+  overflow: hidden;
+  padding: calc(var(--width) * 0.02) calc(var(--width) * 0.05) 0;
+  border-radius: calc(var(--width) * 0.1);
+  background: var(--salt);
+  font-size: clamp(10px, calc(var(--width) * 1.5 / var(--letters)), calc(var(--width) * 0.145));
+  font-weight: 800;
+  line-height: calc(var(--width) * 0.21);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: tell var(--lasts) var(--since) both;
+}
+
+@keyframes peek {
+  0% {
+    transform: translateY(106%);
+  }
+
+  9% {
+    transform: translateY(-4%);
+  }
+
+  14%,
+  88% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateY(106%);
+  }
+}
+
+@keyframes tell {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+
+  9%,
+  91% {
+    transform: none;
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes squash {
+  0% {
+    transform: none;
+  }
+
+  14% {
+    transform: scale(1.12, 0.5);
+  }
+
+  32% {
+    transform: scale(0.94, 1.05);
+  }
+
+  46%,
+  66% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateY(106%);
+  }
+}
+
+/* why: for whoever asks for less motion the faces stand still, and leave the page when their time is up. */
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .name {
+    animation: none;
+  }
+
+  .hit {
+    transform: scale(1.06, 0.7);
+  }
+}

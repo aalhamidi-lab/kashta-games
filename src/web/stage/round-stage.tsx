@@ -2,10 +2,11 @@ import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AskEnd } from "#web/stage/ask-end.tsx";
-import { BalloonsStage } from "#web/stage/balloons/balloons-stage.tsx";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { GlobeStage } from "#web/stage/globe/globe-stage.tsx";
+import { HuntStage } from "#web/stage/hunt/hunt-stage.tsx";
+import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
@@ -36,7 +37,7 @@ export const RoundStage = ({ round }: { round: RoundView }) => {
   const view = useView();
   const isOpen = useHasPassed(ask.opensAt);
   if (!isOpen) return <Countdown round={round} />;
-  if (ask.kind === "balloons") return <BalloonsStage key={ask.id} round={round} ask={ask} />;
+  if (isHuntView(ask)) return <HuntStage key={ask.id} round={round} ask={ask} />;
 
   const call = ask.kind === "globe" ? turnCall(ask, view) : null;
   return (

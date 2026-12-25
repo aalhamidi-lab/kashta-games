@@ -1,0 +1,75 @@
+/* what: --pot is the width of a pot, and the card is made to its measure. */
+.call {
+  --face-size: calc(var(--width) * 0.92);
+
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: 96%;
+  align-items: center;
+  gap: calc(var(--width) * 0.16);
+  padding: calc(var(--width) * 0.16) calc(var(--width) * 0.28);
+  border: calc(var(--width) * 0.045) solid var(--ink);
+  border-radius: calc(var(--width) * 0.36);
+  background: var(--sun);
+  box-shadow: 0 calc(var(--width) * 0.07) 0 rgb(14 27 44 / 30%);
+  color: var(--ink);
+  animation: call 1250ms both;
+  pointer-events: none;
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+}
+
+.order {
+  font-size: calc(var(--width) * 0.26);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.name {
+  overflow: hidden;
+  font-size: calc(var(--width) * 0.4);
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.long {
+  font-size: calc(var(--width) * 0.28);
+}
+
+@keyframes call {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(-9deg);
+    opacity: 0;
+  }
+
+  16% {
+    transform: translate(-50%, -50%) scale(1.07) rotate(2deg);
+    opacity: 1;
+  }
+
+  24%,
+  82% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -110%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call {
+    animation: none;
+    transform: translate(-50%, -50%);
+  }
+}

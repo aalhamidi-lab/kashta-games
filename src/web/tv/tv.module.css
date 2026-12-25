@@ -47,6 +47,10 @@
   --sky-bleed: 0;
   --sky-fade: calc(var(--u) * 60);
   --sky-floor: block;
+  --pot: calc(var(--u) * 222);
+  --pot-columns: 10;
+  --pot-sixth: 2;
+  --pots-least: 0;
   --chip: calc(var(--u) * 50);
   --player-size: calc(var(--u) * 240);
   --player-name: calc(var(--u) * 112);

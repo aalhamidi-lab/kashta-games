@@ -1,8 +1,8 @@
 import {
   WORD_TRIES,
   type AskView,
-  type BalloonsView,
   type GlobeView,
+  type HuntView,
   type PersonView,
   type RoundKind,
 } from "#game/index.ts";
@@ -15,8 +15,8 @@ export interface VerdictWords {
   detail: string;
 }
 
-// what: every question with one answer. The balloons end in their own words.
-export type AnswerView = Exclude<AskView, BalloonsView>;
+// what: every question with one answer. What is hit for points ends in its own words.
+export type AnswerView = Exclude<AskView, HuntView>;
 
 export type WrittenView = Exclude<AnswerView, GlobeView>;
 

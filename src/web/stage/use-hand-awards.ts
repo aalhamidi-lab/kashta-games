@@ -3,6 +3,7 @@ import { useState } from "react";
 import { isScored, type GameView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { pointsOf } from "#web/stage/awards.ts";
+import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
 import { useAct, useTable, useView } from "#web/table/use-table.ts";
 
@@ -11,11 +12,11 @@ interface Given {
   people: string[];
 }
 
-// why: the balloons, and the globe when it goes around, count the points of each player by themselves.
+// why: what is hit for points, and the globe when it goes around, counts for each player by itself.
 const askWithAnswer = ({ stage }: GameView) => {
   if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
   const { ask } = stage;
-  return ask.kind === "balloons" || playerOf(ask) !== null ? null : ask;
+  return isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.

@@ -146,6 +146,43 @@
     <path d="M32 72C8 74 0 52 17 43C12 24 36 15 48 28C57 4 97 5 102 30C121 20 143 34 137 51C156 54 154 73 134 72Z" fill="#fff" />
   </symbol>
 
+  <symbol id="pot-back" viewBox="0 0 120 78">
+    <ellipse cx="60" cy="20" rx="48" ry="15" fill="#5B82BF" stroke="#0E1B2C" stroke-width="4" />
+    <ellipse cx="60" cy="20" rx="39" ry="9.500" fill="#0B1524" />
+  </symbol>
+
+  <symbol id="pot-front" viewBox="0 0 120 78">
+    <g stroke="#0E1B2C" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M14 46H9M106 46H111" stroke-width="14" />
+      <path d="M14 46H9M106 46H111" stroke="#5B82BF" stroke-width="6" />
+      <path d="M12 20C12 28.300 33.500 35 60 35C86.500 35 108 28.300 108 20L105 56C104 70 90 76 60 76C30 76 16 70 15 56Z" fill="#24467A" stroke-width="4" />
+      <path d="M12 20C12 28.300 33.500 35 60 35C86.500 35 108 28.300 108 20H99C99 25.200 81.500 29.500 60 29.500C38.500 29.500 21 25.200 21 20Z" fill="#5B82BF" stroke-width="4" />
+    </g>
+    <path d="M24 42L25 55" fill="none" stroke="#8FB2E6" stroke-width="5.500" stroke-linecap="round" />
+    <g fill="#fff" opacity="0.850">
+      <circle cx="40" cy="66" r="1.800" />
+      <circle cx="58" cy="69" r="1.500" />
+      <circle cx="78" cy="66" r="1.900" />
+      <circle cx="94" cy="58" r="1.700" />
+      <circle cx="98" cy="42" r="1.500" />
+      <circle cx="31" cy="62" r="1.300" />
+    </g>
+  </symbol>
+
+  <symbol id="ladle" viewBox="0 0 120 120">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M50 72L106 16" stroke="#0E1B2C" stroke-width="17" />
+      <path d="M50 72L106 16" stroke="#D9822B" stroke-width="8.500" />
+      <path d="M58 60L102 16" stroke="#FFC98A" stroke-width="2.500" />
+      <circle cx="105" cy="17" r="2.500" fill="#0E1B2C" />
+    </g>
+    <g transform="rotate(45 40 82)" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round">
+      <path d="M8 78C8 102 22 112 40 112C58 112 72 102 72 78Z" fill="#A9BCCE" />
+      <ellipse cx="40" cy="78" rx="32" ry="9" fill="#E4EEF7" />
+      <path d="M17 88C19 97 25 103 33 105" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" />
+    </g>
+  </symbol>
+
   <symbol id="crown" viewBox="0 0 60 44">
     <path d="M6 38L3 12L17 22L30 4L43 22L57 12L54 38Z" fill="#FFC414" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
     <path d="M8 31H52" stroke="#E5322D" stroke-width="5" />

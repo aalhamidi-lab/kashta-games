@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { COUNTDOWN_MS, HANDOVER_MS, PUZZLES_PER_ROUND, SKIES_PER_ROUND } from "#game/index.ts";
-import { balloonsOn, idOf, placesOf, pop, skyOver } from "#game/test/sky.ts";
+import { COUNTDOWN_MS, HANDOVER_MS, PUZZLES_PER_ROUND, HUNTS_PER_ROUND } from "#game/index.ts";
+import { balloonsOn, idOf, targetsOf, hit, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const HOST = "host-phone";
@@ -16,7 +16,7 @@ const seated = (guests = GUESTS) => {
 };
 
 const endTurn = (table: Table) => {
-  skyOver(table);
+  huntOver(table);
   table.host({ type: "next", ask: askOn(table).id });
 };
 
@@ -49,8 +49,8 @@ describe("one phone that goes around", () => {
         const { player, opensAt } = balloonsOn(table);
         expect(balloonsSeenBy(table, HOST)).toMatchObject({ canPlay: true, player });
         expect(opensAt - table.now).toBeLessThanOrEqual(HANDOVER_MS);
-        pop(table, HOST, placesOf(table, true)[0] ?? -1);
-        skyOver(table);
+        hit(table, HOST, targetsOf(table, true)[0] ?? -1);
+        huntOver(table);
         expect(table.untilNext()).toBe(false);
       });
     const first = playRound();
@@ -70,7 +70,7 @@ describe("one phone that goes around", () => {
     playOut(table, () => {
       const { stage } = table.game;
       if (stage?.kind === "round") counts.push([stage.no, stage.total]);
-      flights.add(balloonsOn(table).flight);
+      flights.add(balloonsOn(table).lasts);
     });
     expect(counts).toEqual(GUESTS.map((_, place) => [place + 1, GUESTS.length]));
     expect(flights.size).toBe(1);
@@ -105,7 +105,7 @@ describe("one phone that goes around", () => {
   it("goes on when somebody sits down after the last turn, before the results", () => {
     const table = seated(["سعد", "نورة"]);
     endTurn(table);
-    skyOver(table);
+    huntOver(table);
     table.join("بدر");
     table.host({ type: "next", ask: askOn(table).id });
     expect(balloonsOn(table).player).toBe(idOf(table, "بدر"));
@@ -141,7 +141,7 @@ describe("one phone that goes around", () => {
     const { player } = balloonsOn(table);
     table.wait(wait);
     table.host({ type: "unseat", person: player ?? "" });
-    expect(balloonsOn(table)).toMatchObject({ opensAt: table.now + HANDOVER_MS, isRevealed: false, pops: {} });
+    expect(balloonsOn(table)).toMatchObject({ opensAt: table.now + HANDOVER_MS, isRevealed: false, hits: {} });
     expect(table.game.stage).toMatchObject({ no: 2, total: 3 });
     const rest = playOut(table);
     expect(rest).toHaveLength(2);
@@ -187,9 +187,9 @@ describe("one phone that goes around", () => {
     openRound(table, "balloons");
     playOut(table, () => {
       const isGuest = balloonsOn(table).player === idOf(table, "ضيف");
-      const [right = -1] = placesOf(table, true);
-      expect(pop(table, isGuest ? "أ" : HOST, right)).toBe("notYourTurn");
-      expect(pop(table, isGuest ? HOST : "أ", right)).toBeNull();
+      const [right = -1] = targetsOf(table, true);
+      expect(hit(table, isGuest ? "أ" : HOST, right)).toBe("notYourTurn");
+      expect(hit(table, isGuest ? HOST : "أ", right)).toBeNull();
     });
     expect(table.points()).toEqual([2, 2]);
   });
@@ -197,12 +197,12 @@ describe("one phone that goes around", () => {
   it("tells a phone that came late the same as the others, once the sky is empty", () => {
     const table = seated();
     table.join("بدر");
-    const [right = -1] = placesOf(table, true);
-    const [wrong = -1] = placesOf(table, false);
-    for (const place of [right, wrong].sort((a, b) => a - b)) pop(table, HOST, place);
+    const [right = -1] = targetsOf(table, true);
+    const [wrong = -1] = targetsOf(table, false);
+    for (const place of [right, wrong].sort((a, b) => a - b)) hit(table, HOST, place);
     expect(balloonsSeenBy(table, "بدر")).toMatchObject({ canPlay: false, mine: [], points: 0 });
     expect(balloonsSeenBy(table, HOST).mine).toHaveLength(2);
-    skyOver(table);
+    huntOver(table);
     expect(balloonsSeenBy(table, "بدر").mine).toEqual(balloonsSeenBy(table, HOST).mine);
     expect(balloonsSeenBy(table, "screen").mine).toHaveLength(2);
   });
@@ -213,13 +213,13 @@ describe("one phone that goes around", () => {
     const flights: number[] = [];
     const played = playOut(table, () => {
       waits.push(balloonsOn(table).opensAt - table.now);
-      flights.push(balloonsOn(table).flight);
-      expect(pop(table, HOST, placesOf(table, true)[0] ?? -1)).toBeNull();
+      flights.push(balloonsOn(table).lasts);
+      expect(hit(table, HOST, targetsOf(table, true)[0] ?? -1)).toBeNull();
     });
-    expect(played).toEqual(Array.from({ length: SKIES_PER_ROUND }, () => idOf(table, "سعد")));
+    expect(played).toEqual(Array.from({ length: HUNTS_PER_ROUND }, () => idOf(table, "سعد")));
     expect(Math.max(...waits)).toBe(COUNTDOWN_MS);
     expect(flights).toEqual([...flights].sort((a, b) => b - a));
-    expect(new Set(flights).size).toBe(SKIES_PER_ROUND);
+    expect(new Set(flights).size).toBe(HUNTS_PER_ROUND);
 
     const levels: number[] = [];
     openRound(table, "globe");
@@ -250,7 +250,7 @@ describe("one phone that goes around", () => {
     table.host({ type: "seat", name: "ضيف" });
     openRound(table, "balloons");
     expect(balloonsOn(table).player).toBeNull();
-    expect(pop(table, HOST, placesOf(table, true)[0] ?? -1)).toBe("notSeated");
+    expect(hit(table, HOST, targetsOf(table, true)[0] ?? -1)).toBe("notSeated");
 
     const empty = setTable();
     empty.host({ type: "segment", segment: "balloons" });

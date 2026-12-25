@@ -2,8 +2,8 @@ import type { BalloonTopic } from "#content/schema.ts";
 import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
-import { LANES, POP_POINTS } from "#game/rules.ts";
-import type { Award, Balloon, BalloonsAsk, Context, Game, Refusal } from "#game/types.ts";
+import { LANES } from "#game/rules.ts";
+import type { Balloon, Context, Game } from "#game/types.ts";
 
 const MOST_RIGHT = 8;
 const MOST_WRONG = 10;
@@ -21,9 +21,6 @@ const PACES: readonly Pace[] = [
 ];
 const SAME_FOR_ALL: Pace = { gap: 1200, flight: 6300 };
 const JITTER = 0.25;
-
-// why: a phone's idea of the time is a little off, and a balloon popped at the edge of the sky still counts.
-const SLACK_MS = 300;
 
 const wordsFor = ({ right, wrong }: BalloonTopic, random: Random) => {
   // why: with more right words than wrong ones, popping everything in sight would pay.
@@ -57,9 +54,8 @@ export const newBalloons = (game: Game, slot: Slot, { bank, random, newId }: Con
 
   const { no, player, isTurn } = slot;
   const pace = (isTurn ? null : PACES[Math.min(no, PACES.length - 1)]) ?? SAME_FOR_ALL;
-  const { flight } = pace;
-  const balloons = launched(drawn.item, pace, random);
-  const lastsFor = (balloons.at(-1)?.after ?? 0) + flight;
+  const targets = launched(drawn.item, pace, random);
+  const { flight: lasts } = pace;
   return {
     used: { ...game.used, balloons: drawn.used },
     ask: {
@@ -68,57 +64,10 @@ export const newBalloons = (game: Game, slot: Slot, { bank, random, newId }: Con
       id: newId(),
       topic: drawn.item.topic,
       player,
-      flight,
-      balloons,
-      pops: {},
+      lasts,
+      targets,
+      hits: {},
     },
-    seconds: lastsFor / 1000,
+    seconds: ((targets.at(-1)?.after ?? 0) + lasts) / 1000,
   };
-};
-
-const isRightOne = ({ balloons }: BalloonsAsk, place: number) => balloons[place]?.isRight === true;
-
-export const rightBalloons = ({ balloons }: BalloonsAsk) =>
-  balloons.flatMap(({ isRight }, place) => (isRight ? [place] : []));
-
-// what: every pop of one person, with what it changed. A wrong one takes nothing from whoever has nothing.
-export const popsOf = (ask: BalloonsAsk, person: string | null) => {
-  let total = 0;
-  return (person === null ? [] : (ask.pops[person] ?? [])).map(balloon => {
-    const isRight = isRightOne(ask, balloon);
-    // why: the points stop at nothing after each pop and not only at the end, so a right one always adds what it says.
-    const points = Math.max(0, total + (isRight ? POP_POINTS : -POP_POINTS)) - total;
-    total += points;
-    return { balloon, isRight, points };
-  });
-};
-
-export const hasPoppedAll = (ask: BalloonsAsk, person: string) => {
-  const popped = new Set(ask.pops[person]);
-  return rightBalloons(ask).every(place => popped.has(place));
-};
-
-export const popPoints = (ask: BalloonsAsk, person: string) =>
-  popsOf(ask, person).reduce((sum, { points }) => sum + points, 0);
-
-export const balloonAwards = (ask: BalloonsAsk): Award[] =>
-  Object.keys(ask.pops)
-    .map(person => ({ person, points: popPoints(ask, person) }))
-    .filter(({ points }) => points > 0)
-    .sort((a, b) => b.points - a.points);
-
-export interface Pop {
-  balloon: number;
-  at: number;
-}
-
-// what: why this pop does not count, or null when it does. `at` is when the finger landed.
-export const popRefusal = (ask: BalloonsAsk, person: string, { balloon: place, at }: Pop): Refusal | null => {
-  const balloon = ask.balloons[place];
-  if (balloon === undefined) return "movedOn";
-  if (hasPoppedAll(ask, person) || ask.pops[person]?.includes(place) === true) return "alreadyAnswered";
-
-  const inAirFor = at - ask.opensAt - balloon.after;
-  if (inAirFor < -SLACK_MS) return "tooEarly";
-  return inAirFor > ask.flight + SLACK_MS || at > (ask.closedAt ?? ask.endsAt) + SLACK_MS ? "late" : null;
 };

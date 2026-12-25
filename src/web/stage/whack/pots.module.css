@@ -1,0 +1,34 @@
+.field {
+  position: relative;
+  min-height: var(--pots-least, 262px);
+  flex: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* what: --width is the width of a pot. A television sets it, and on a phone the pots take what the field leaves them. */
+.ground {
+  --width: var(--pot, min(31cqw, 27cqh));
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: space-evenly;
+
+  /* why: a part of a column that stretches is measured before it has its height, and only a part on top of it is not. */
+  container-type: size;
+  grid-template-columns: repeat(var(--pot-columns, 6), 1fr);
+}
+
+/* what: two rows where there is width and no height, five pots behind and four in front between them. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .ground {
+    --width: var(--pot, min(19.5cqw, 40cqh));
+    --pot-columns: 10;
+    --pot-sixth: 2;
+  }
+}

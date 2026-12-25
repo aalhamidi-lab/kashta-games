@@ -1,6 +1,7 @@
-import type { BalloonsView, PersonView } from "#game/index.ts";
+import type { HuntView, PersonView } from "#game/index.ts";
 import { arabicNumber, counted, MISTAKES, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
+import { foundIn } from "#web/stage/hunt/hunt-view.ts";
 import { afterTurn } from "#web/stage/turn/turn-call.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 
@@ -13,7 +14,10 @@ interface Around {
 
 const MOST_NAMES = 2;
 
-const bestText = ({ awards }: BalloonsView, { people, me }: Around) => {
+const NONE = { balloons: "ولا بالون صح", whack: "ولا ضربة صح" } as const;
+const OVER = { balloons: "طارت البالونات", whack: "خلص الجلد" } as const;
+
+const bestText = ({ awards }: HuntView, { people, me }: Around) => {
   const [first] = awards;
   if (first === undefined) return "ما أحد جمع نقاط";
   const best = awards.filter(({ points }) => points === first.points).map(({ person }) => person);
@@ -25,16 +29,16 @@ const bestText = ({ awards }: BalloonsView, { people, me }: Around) => {
     : `الأعلى: ${inWords(names)}، ${points}`;
 };
 
-const foundText = ({ mine, rightCount }: BalloonsView) => {
-  const found = mine.filter(({ isRight }) => isRight).length;
-  const mistakes = mine.length - found;
-  if (found === 0) return "ولا بالون صح";
-  // why: praise for popping everything in sight would sound like a joke on whoever played clean.
+const foundText = (ask: HuntView) => {
+  const found = foundIn(ask);
+  const mistakes = ask.mine.length - found;
+  if (found === 0) return NONE[ask.kind];
+  // why: praise for hitting everything in sight would sound like a joke on whoever played clean.
   if (mistakes > 0) return `${arabicNumber(found)} صح و${counted(mistakes, MISTAKES)}`;
-  return found === rightCount ? "كلها صح!" : `${arabicNumber(found)} صح من ${arabicNumber(rightCount)}`;
+  return found === ask.rightCount ? "كلها صح!" : `${arabicNumber(found)} صح من ${arabicNumber(ask.rightCount)}`;
 };
 
-const turnWords = (ask: BalloonsView, { people, me, next }: Around): VerdictWords => {
+const turnWords = (ask: HuntView, { people, me, next }: Around): VerdictWords => {
   const [name = "اللاعب"] = namesOf(people, [ask.player ?? ""]);
   return {
     mood: pointsOf(ask, ask.player) > 0 ? "cheer" : "oops",
@@ -43,16 +47,15 @@ const turnWords = (ask: BalloonsView, { people, me, next }: Around): VerdictWord
   };
 };
 
-// what: the line that ends a sky: what I popped, and who popped the most or who is next.
-export const skyWords = (ask: BalloonsView, around: Around): VerdictWords => {
+// what: the line that ends a hunt: how I did, and who has the most or who is next.
+export const huntWords = (ask: HuntView, around: Around): VerdictWords => {
   if (ask.player !== null) return turnWords(ask, around);
-  if (!ask.canPlay) return { mood: "hello", title: "طارت البالونات", detail: bestText(ask, around) };
+  if (!ask.canPlay) return { mood: "hello", title: OVER[ask.kind], detail: bestText(ask, around) };
 
   const isPaid = pointsOf(ask, around.me) > 0;
-  const hasFound = ask.mine.some(({ isRight }) => isRight);
   return {
     mood: isPaid ? "cheer" : "oops",
     title: foundText(ask),
-    detail: hasFound && !isPaid ? "بس الغلط أكل نقاطك" : bestText(ask, around),
+    detail: foundIn(ask) > 0 && !isPaid ? "بس الغلط أكل نقاطك" : bestText(ask, around),
   };
 };

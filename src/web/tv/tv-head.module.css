@@ -13,6 +13,16 @@
   grid-area: art;
 }
 
+.face {
+  --face-size: calc(var(--u) * 108);
+
+  display: flex;
+  width: calc(var(--u) * 144);
+  justify-content: center;
+  animation: arrive 420ms var(--bounce);
+  grid-area: art;
+}
+
 .name {
   font-size: calc(var(--u) * 62);
   font-weight: 800;
@@ -32,6 +42,12 @@
 
 .clock {
   grid-area: clock;
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(1.6);
+  }
 }
 
 /* why: a phone on its side has width to spare and no height, so the clock moves up beside the name. */

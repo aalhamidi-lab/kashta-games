@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Burst } from "#web/stage/balloons/burst.tsx";
-import type { Outcome } from "#web/stage/balloons/use-pops.ts";
+import { Burst } from "#web/stage/hunt/burst.tsx";
+import type { Outcome } from "#web/stage/hunt/use-hits.ts";
 import { useTable } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";

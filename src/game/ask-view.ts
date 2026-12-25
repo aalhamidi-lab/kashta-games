@@ -1,6 +1,7 @@
 import { isDone, playerOn, playersOf } from "#game/answers.ts";
-import { popPoints, popsOf, rightBalloons } from "#game/asks/balloons.ts";
 import { placeWorth } from "#game/asks/globe.ts";
+import { hitPoints, hitsOf, rightTargets } from "#game/asks/hunt.ts";
+import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
 import { personOn } from "#game/people.ts";
 import { WORD_TRIES } from "#game/rules.ts";
@@ -14,9 +15,14 @@ import type {
   Context,
   Game,
   GlobeAsk,
+  Head,
+  HuntAsk,
   LineAsk,
+  Popup,
   Round,
   RoundKind,
+  Sign,
+  WhackAsk,
   WordAsk,
 } from "#game/types.ts";
 
@@ -61,20 +67,34 @@ export interface LineView extends AskViewBase {
   isMineRight: boolean | null;
 }
 
-export interface BalloonsView extends AskViewBase {
-  kind: "balloons";
-  topic: string;
+interface HuntViewBase extends AskViewBase {
   player: string | null;
-  flight: number;
-  balloons: Omit<Balloon, "isRight">[];
+  lasts: number;
   canPlay: boolean;
-  mine: { balloon: number; isRight: boolean; points: number }[];
+  mine: { target: number; isRight: boolean; points: number }[];
   points: number;
   rightCount: number;
-  // why: only a screen that watches gets these, or thirty phones would hear of each other's every pop.
+  // why: only a screen that watches gets these, or thirty phones would hear of each other's every hit.
   scores: Record<string, number> | null;
+}
+
+export interface BalloonsView extends HuntViewBase {
+  kind: "balloons";
+  topic: string;
+  targets: Omit<Balloon, "isRight">[];
   right: number[] | null;
 }
+
+export interface WhackView extends HuntViewBase {
+  kind: "whack";
+  heads: Head[];
+  signs: Sign[];
+  targets: Omit<Popup, "isRight">[];
+  // what: how often each of them was hit, by everyone together, once the board is over.
+  beaten: number[] | null;
+}
+
+export type HuntView = BalloonsView | WhackView;
 
 export interface GlobeView extends AskViewBase {
   kind: "globe";
@@ -88,7 +108,7 @@ export interface GlobeView extends AskViewBase {
   picks: { person: string; country: string; points: number }[];
 }
 
-export type AskView = ChoiceView | WordView | LineView | BalloonsView | GlobeView;
+export type AskView = ChoiceView | WordView | LineView | HuntView | GlobeView;
 
 const askBase = (game: Game, ask: Ask, context: Context): AskViewBase => ({
   id: ask.id,
@@ -145,23 +165,36 @@ const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): LineView 
   isMineRight: me === null ? null : (ask.tried[me]?.isRight ?? null),
 });
 
-const scoresOf = (ask: BalloonsAsk) =>
-  Object.fromEntries(Object.keys(ask.pops).map(person => [person, popPoints(ask, person)]));
+const scoresOf = (ask: HuntAsk) =>
+  Object.fromEntries(Object.keys(ask.hits).map(person => [person, hitPoints(ask, person)]));
 
-const balloonsView = (ask: BalloonsAsk, popper: string | null, base: AskViewBase): BalloonsView => ({
+const huntBase = (ask: HuntAsk, player: string | null, base: AskViewBase): HuntViewBase => ({
   ...base,
+  player: ask.player,
+  lasts: ask.lasts,
+  canPlay: player !== null,
+  // why: when one phone goes around, everyone reads how that one player did as soon as the last target is gone.
+  mine: hitsOf(ask, player ?? (ask.isRevealed ? ask.player : null)),
+  points: player === null ? 0 : hitPoints(ask, player),
+  rightCount: rightTargets(ask).length,
+  scores: player === null ? scoresOf(ask) : null,
+});
+
+const balloonsView = (ask: BalloonsAsk, player: string | null, base: AskViewBase): BalloonsView => ({
+  ...huntBase(ask, player, base),
   kind: "balloons",
   topic: ask.topic,
-  player: ask.player,
-  flight: ask.flight,
-  balloons: ask.balloons.map(({ word, lane, after }) => ({ word, lane, after })),
-  canPlay: popper !== null,
-  // why: when one phone goes around, everyone reads how that one player did as soon as the sky is empty.
-  mine: popsOf(ask, popper ?? (ask.isRevealed ? ask.player : null)),
-  points: popper === null ? 0 : popPoints(ask, popper),
-  rightCount: rightBalloons(ask).length,
-  scores: popper === null ? scoresOf(ask) : null,
-  right: ask.isRevealed ? rightBalloons(ask) : null,
+  targets: ask.targets.map(({ word, lane, after }) => ({ word, lane, after })),
+  right: ask.isRevealed ? rightTargets(ask) : null,
+});
+
+const whackView = (ask: WhackAsk, player: string | null, base: AskViewBase): WhackView => ({
+  ...huntBase(ask, player, base),
+  kind: "whack",
+  heads: ask.heads,
+  signs: ask.signs,
+  targets: ask.targets.map(({ head, pot, after }) => ({ head, pot, after })),
+  beaten: ask.isRevealed ? beatenIn(ask) : null,
 });
 
 const globeView = (ask: GlobeAsk, player: string | null, base: AskViewBase): GlobeView => {
@@ -198,6 +231,8 @@ export const askView = (game: Game, { ask, segment }: Round, actor: Actor, conte
       return choiceView(ask, segment, me, base);
     case "balloons":
       return balloonsView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
+    case "whack":
+      return whackView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
     case "globe":
       return globeView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
   }

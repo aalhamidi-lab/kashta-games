@@ -3,7 +3,8 @@ import type { Settings } from "#game/settings.ts";
 
 export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
-export type PuzzleKind = "word" | "line" | "balloons" | "globe";
+export type HuntKind = "balloons" | "whack";
+export type PuzzleKind = HuntKind | "word" | "line" | "globe";
 export type RoundKind = ChoiceKind | PuzzleKind;
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
@@ -92,22 +93,54 @@ export interface LineAsk extends Timed {
   tried: Record<string, { at: number; isRight: boolean }>;
 }
 
-export interface Balloon {
-  word: string;
+export interface Target {
   isRight: boolean;
-  lane: number;
   after: number;
 }
 
-export interface BalloonsAsk extends Timed {
+interface Hunt extends Timed {
+  // why: when one phone goes around this is for one person, and otherwise everyone plays on a phone of their own.
+  player: string | null;
+  lasts: number;
+  hits: Record<string, number[]>;
+}
+
+export interface Balloon extends Target {
+  word: string;
+  lane: number;
+}
+
+export interface BalloonsAsk extends Hunt {
   kind: "balloons";
   topic: string;
-  // why: when one phone goes around these are for one person, and otherwise everyone pops on a phone of their own.
-  player: string | null;
-  flight: number;
-  balloons: Balloon[];
-  pops: Record<string, number[]>;
+  targets: Balloon[];
 }
+
+export interface Head {
+  // why: with few people at the table some are only characters, who have no seat and no name of their own.
+  person: string | null;
+  name: string | null;
+  face: number;
+}
+
+export interface Sign {
+  head: number;
+  from: number;
+}
+
+export interface Popup extends Target {
+  head: number;
+  pot: number;
+}
+
+export interface WhackAsk extends Hunt {
+  kind: "whack";
+  heads: Head[];
+  signs: Sign[];
+  targets: Popup[];
+}
+
+export type HuntAsk = BalloonsAsk | WhackAsk;
 
 export interface GlobeAsk extends Timed {
   kind: "globe";
@@ -119,7 +152,7 @@ export interface GlobeAsk extends Timed {
   picks: Record<string, { country: string; at: number }>;
 }
 
-export type Ask = ChoiceAsk | WordAsk | LineAsk | BalloonsAsk | GlobeAsk;
+export type Ask = ChoiceAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk;
 
 export interface Round {
   kind: "round";
@@ -152,7 +185,18 @@ export interface Closing {
   isRevealed: boolean;
 }
 
-export type Pool = "questions" | "talk" | "stories" | "wisdom" | "polls" | "words" | "lines" | "balloons" | "places";
+// why: the signs name people, who come once in a lap like everything else here.
+export type Pool =
+  | "questions"
+  | "talk"
+  | "stories"
+  | "wisdom"
+  | "polls"
+  | "words"
+  | "lines"
+  | "balloons"
+  | "places"
+  | "signs";
 
 export interface Game {
   settings: Settings;

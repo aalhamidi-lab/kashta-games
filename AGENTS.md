@@ -105,9 +105,15 @@ keep to the Saudi view of that map and tell them before you change it. In `src/w
 names stand. `LiveGlobe` paints outside of React. In a test, `answerWith(page, country)` from `tests/phones/on-globe.ts` turns the
 globe and presses.
 
+**Change a game of fingers.** `balloons` and `whack` are both a hunt: targets come up at set moments, whoever hits a right one gets two
+points, and a wrong one takes two. `src/game/asks/hunt.ts` holds that rule for both, the command is `hit`, and `src/web/stage/hunt/` is
+the part of the screen that they share. What comes up, and when, is in `balloons.ts` and `whack.ts` beside it. A third one starts by
+adding its name to `HuntKind`. A face in `whack` is up for a second and a half, so in a test the page itself does the hitting
+(`hitAsTheyCome` in `tests/phones/whack.test.ts`).
+
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
-`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for `balloons` or `globe`, `withEveryTurn`
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt or the `globe`, `withEveryTurn`
 in `src/game/round.ts` holds to the same rule as people come and go. Whoever plays alone has nobody to hand the phone to and gets a
 whole round (`slotFor` in `src/game/asks/in-turn.ts`).
 
@@ -192,12 +198,16 @@ pages then reload by themselves.
 | lap     | Everyone at the table has had one turn in a deck                                                        |
 | part    | What falls to one person: a talk in one deck, or being its friend                                       |
 | round   | A row of questions, with results at the end                                                             |
-| ask     | One question of a round: `choice`, `word`, `line`, `balloons` or `globe`                                |
+| ask     | One question of a round: `choice`, `word`, `line`, `balloons`, `whack` or `globe`                       |
+| hunt    | An ask where many targets come up and fingers hit them: `balloons` or `whack`                           |
+| target  | One balloon, or one face that comes out of a pot (a popup). It is right or wrong                        |
+| head    | Whoever may come out of the pots on one board: six people, or characters when there are fewer           |
+| sign    | Whom to hit from this moment on. A board has three of them                                              |
 | sky     | One topic of `balloons`, with everything that flies in it                                               |
 | place   | One question about a country, for the `globe`                                                           |
 | near    | A country next door, by land or over a short stretch of sea. It gives a few points                      |
 | pick    | The country that somebody pressed. A pin shows it once the answer is out                                |
-| queue   | Who still has to play when one phone goes around for `balloons` or the `globe`                          |
+| queue   | Who still has to play when one phone goes around for a hunt or the `globe`                              |
 | crowd   | Pretend people in the arena                                                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game                                        |
 | nasheed | The owner's song, voices only, behind the waits between the segments                                    |

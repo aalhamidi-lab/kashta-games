@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isScored, nextWake, SEGMENTS, type Command, type Segment } from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { BalloonsAsk, Round } from "#game/types.ts";
+import type { HuntAsk, Round } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -54,7 +54,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "answer", ask, option: random(6), at },
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
-    { type: "pop", ask, balloon: random(20), at },
+    { type: "hit", ask, target: random(24), at },
     { type: "locate", ask, country: random(2) === 0 ? "EG" : "nowhere", at },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
     { type: "review", evening: stage?.id ?? "none", score: 1 + random(10), best: "quiz" },
@@ -62,10 +62,10 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
   ];
 };
 
-const inAir = ({ balloons, opensAt, flight }: BalloonsAsk, now: number, isRight: boolean) => {
-  const place = balloons.findIndex(balloon => {
-    const upFor = now - opensAt - balloon.after;
-    return balloon.isRight === isRight && upFor >= 0 && upFor <= flight;
+const upNow = ({ targets, opensAt, lasts }: HuntAsk, now: number, isRight: boolean) => {
+  const place = targets.findIndex(target => {
+    const upFor = now - opensAt - target.after;
+    return target.isRight === isRight && upFor >= 0 && upFor <= lasts;
   });
   return Math.max(0, place);
 };
@@ -80,7 +80,8 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "word":
       return { ...base, type: "guess", text: isRight ? ask.word : "كبسة" };
     case "balloons":
-      return { ...base, type: "pop", balloon: inAir(ask, now, isRight) };
+    case "whack":
+      return { ...base, type: "hit", target: upNow(ask, now, isRight) };
     case "globe":
       return { ...base, type: "locate", country: isRight ? ask.country : "JP" };
     case "choice":
@@ -222,7 +223,7 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "word", "line", "balloons", "globe"] as const)(
+  it.each(["quiz", "verse", "fast", "word", "line", "balloons", "whack", "globe"] as const)(
     "finishes %s with nobody touching it",
     segment => {
       const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });

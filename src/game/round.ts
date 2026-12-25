@@ -1,24 +1,28 @@
-import { balloonAwards, newBalloons } from "#game/asks/balloons.ts";
+import { newBalloons } from "#game/asks/balloons.ts";
 import { choiceAwards, newChoice } from "#game/asks/choice.ts";
 import { globeAwards, newGlobe } from "#game/asks/globe.ts";
-import { isHandedAround, needsFingers, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
+import { huntAwards } from "#game/asks/hunt.ts";
+import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
+import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { notePlayed } from "#game/closing.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
   COUNTDOWN_MS,
   HANDOVER_MS,
+  HUNTS_PER_ROUND,
   isChoiceKind,
+  isHuntKind,
   isPuzzleKind,
   isRoundKind,
   LEAD_MS,
+  needsFingers,
   PUZZLE_REVEAL_MS,
   PUZZLES_PER_ROUND,
   REVEAL_MS,
   SETTLE_MS,
-  SKIES_PER_ROUND,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
 
@@ -33,6 +37,8 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newLine(game, context);
     case "balloons":
       return newBalloons(game, slotFor(game, progress, context), context);
+    case "whack":
+      return newWhack(game, slotFor(game, progress, context), context);
     case "globe":
       return newGlobe(game, slotFor(game, progress, context), context);
     default:
@@ -59,7 +65,7 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
 };
 
 const roundLength = ({ settings }: Game, segment: RoundKind) => {
-  if (segment === "balloons") return SKIES_PER_ROUND;
+  if (isHuntKind(segment)) return HUNTS_PER_ROUND;
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
   return segment === "fast" ? settings.fastCount : settings.quizCount;
 };
@@ -87,7 +93,8 @@ const awardsOf = ({ ask, segment }: Round): Award[] => {
     case "line":
       return lineAwards(ask);
     case "balloons":
-      return balloonAwards(ask);
+    case "whack":
+      return huntAwards(ask);
     case "globe":
       return globeAwards(ask);
     case "choice":

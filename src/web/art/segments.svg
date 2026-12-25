@@ -87,6 +87,19 @@
     </g>
   </symbol>
 
+  <symbol id="segment-whack" viewBox="0 0 240 180">
+    <use href="#pot-back" x="140" y="108" width="96" height="62" />
+    <use href="#character-13" x="152" y="56" width="74" height="74" transform="rotate(6 189 93)" />
+    <use href="#pot-front" x="140" y="108" width="96" height="62" />
+    <use href="#pot-back" x="4" y="92" width="130" height="84" />
+    <use href="#character-8" x="20" y="42" width="98" height="88" />
+    <use href="#pot-front" x="4" y="92" width="130" height="84" />
+    <use href="#ladle" x="74" y="0" width="92" height="92" transform="rotate(-4 120 46)" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round">
+      <path d="M50 38L42 26M68 30L66 16M34 54L20 48" />
+    </g>
+  </symbol>
+
   <symbol id="segment-globe" viewBox="0 0 240 180">
     <use href="#character-9" x="2" y="52" width="92" height="92" transform="rotate(-8 48 98)" />
     <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">

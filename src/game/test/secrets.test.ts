@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { viewFor } from "#game/index.ts";
-import { balloonsOn } from "#game/test/sky.ts";
+import { balloonsOn, hit, targetsOf } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const seenBy = (table: Table, device: string) => JSON.stringify(table.view(device));
@@ -65,15 +65,28 @@ describe("what a phone receives before the answer is out", () => {
     table.join("أ", "ب", "ج");
     openRound(table, "balloons");
     const ask = askOn(table);
-    const { balloons } = balloonsOn(table);
-    const right = balloons.findIndex(({ isRight }) => isRight);
-    table.wait((balloons[right]?.after ?? 0) + 500);
-    table.act("أ", { type: "pop", ask: ask.id, balloon: right, at: table.now });
-    const mine = [{ balloon: right, isRight: true }];
+    const { targets } = balloonsOn(table);
+    const right = targets.findIndex(({ isRight }) => isRight);
+    table.wait((targets[right]?.after ?? 0) + 500);
+    table.act("أ", { type: "hit", ask: ask.id, target: right, at: table.now });
+    const mine = [{ target: right, isRight: true }];
     expect(table.view("أ").stage).toMatchObject({ ask: { right: null, mine, points: 2, scores: null } });
     for (const device of ["host-phone", "ب", "stranger"]) {
       expect(table.view(device).stage).toMatchObject({ ask: { right: null, mine: [], points: 0 } });
-      expect(seenBy(table, device)).not.toMatch(/"isRight"|"pops"/);
+      expect(seenBy(table, device)).not.toMatch(/"isRight"|"hits"/);
+    }
+  });
+
+  it("never says who was hit, nor by whom, while the board is on", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "whack");
+    const [target = -1] = targetsOf(table, true);
+    hit(table, "أ", target);
+    expect(table.view("أ").stage).toMatchObject({ ask: { mine: [{ target, isRight: true }], beaten: null } });
+    for (const device of ["host-phone", "ب", "stranger"]) {
+      expect(table.view(device).stage).toMatchObject({ ask: { mine: [], points: 0, beaten: null } });
+      expect(seenBy(table, device)).not.toMatch(/"isRight"|"hits"/);
     }
   });
 
@@ -95,7 +108,7 @@ describe("what a phone receives before the answer is out", () => {
     openRound(table, "balloons");
     table.wait(1500);
     const before = { player: seenBy(table, "ب"), screen: seenBy(table, "screen") };
-    expect(table.act("أ", { type: "pop", ask: askOn(table).id, balloon: 0, at: table.now })).toBeNull();
+    expect(table.act("أ", { type: "hit", ask: askOn(table).id, target: 0, at: table.now })).toBeNull();
     expect(seenBy(table, "ب")).toBe(before.player);
     expect(seenBy(table, "screen")).not.toBe(before.screen);
   });

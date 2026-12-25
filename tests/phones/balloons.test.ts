@@ -46,7 +46,7 @@ test("a right balloon gives points and a wrong one takes them", async ({ browser
   await expect(screen.getByRole("heading", { name: topic })).toBeVisible();
   await popAsTheyCome(player, right, 2);
   await expect(pointsOn(player)).toContainText(arabicNumber(4));
-  await expect(screen.getByRole("list", { name: "اللي يفقّعون" })).toContainText(arabicNumber(4));
+  await expect(screen.getByRole("list", { name: "اللي يلعبون" })).toContainText(arabicNumber(4));
   await popAsTheyCome(player, wrong, 1);
   await expect(pointsOn(player)).toContainText(arabicNumber(2));
 });

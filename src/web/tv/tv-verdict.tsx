@@ -1,4 +1,4 @@
-import { NEAR_POINTS, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
+import { isHuntKind, NEAR_POINTS, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { nobodyText } from "#web/stage/awards.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
@@ -12,7 +12,7 @@ const MOST_SHOWN = 7;
 const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) => {
   const isWon = points.length > 0;
   if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
-  if (segment === "balloons") return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
+  if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
   return isWon ? "اللي جابها صح" : nobodyText(people);
 };

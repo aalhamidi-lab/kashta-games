@@ -116,7 +116,7 @@
   animation: pop 420ms 200ms var(--bounce) both;
 }
 
-/* what: the points of whoever is still popping. The number jumps when it changes. */
+/* what: the points of whoever is still hitting. The number jumps when it changes. */
 .score {
   position: absolute;
   bottom: calc(var(--u) * -8);

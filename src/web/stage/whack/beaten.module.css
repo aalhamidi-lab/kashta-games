@@ -1,0 +1,100 @@
+/* what: --chip is the size of the text, and the rest follows it. */
+.beaten {
+  --size: var(--chip, 19px);
+
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--size) * 0.6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.title {
+  font-size: calc(var(--size) * 1.35);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  max-width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+  gap: calc(var(--size) * 0.4);
+}
+
+.one {
+  --face-size: calc(var(--size) * 3.4);
+
+  display: grid;
+  width: calc(var(--size) * 6.8);
+  min-width: 0;
+  justify-items: center;
+}
+
+.most {
+  --face-size: calc(var(--size) * 4.6);
+}
+
+/* why: their feet are on one line, whatever the size of the face and the length of the name. */
+.stand {
+  display: grid;
+  height: calc(var(--size) * 4.6);
+  align-content: end;
+}
+
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--size);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.times {
+  margin-top: calc(var(--size) * 0.12);
+  padding: calc(var(--size) * 0.12) calc(var(--size) * 0.65) 0;
+  border-radius: 999px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: calc(var(--size) * 0.85);
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.most .times {
+  background: var(--chili);
+  color: #fff;
+}
+
+/* why: the card with the points rises over the lower part, and whoever was hit has to show above it. */
+@media (max-height: 640px) {
+  .beaten {
+    --size: var(--chip, 17px);
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .beaten {
+    --size: var(--chip, 14px);
+
+    gap: 2px;
+  }
+
+  .stand {
+    height: calc(var(--size) * 4);
+  }
+
+  .most {
+    --face-size: calc(var(--size) * 4);
+  }
+
+  .name {
+    -webkit-line-clamp: 1;
+  }
+}

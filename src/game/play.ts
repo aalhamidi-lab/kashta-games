@@ -1,5 +1,5 @@
 import { advance } from "#game/advance.ts";
-import { arrangeLine, guessWord, pickCountry, pickOption, popBalloon } from "#game/answers.ts";
+import { arrangeLine, guessWord, hitTarget, pickCountry, pickOption } from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { newGame } from "#game/new-game.ts";
@@ -129,7 +129,7 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
 
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
-  if (command.type === "pop") return popBalloon(game, actor, command, context);
+  if (command.type === "hit") return hitTarget(game, actor, command, context);
   if (command.type === "locate") return pickCountry(game, actor, command, context);
   if (command.type === "review") return giveMark(game, actor, command, context);
 
@@ -151,7 +151,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "answer",
   "guess",
   "arrange",
-  "pop",
+  "hit",
   "locate",
   "takeOver",
   "review",

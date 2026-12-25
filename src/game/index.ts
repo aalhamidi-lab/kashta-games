@@ -1,5 +1,14 @@
 export { advance, nextWake } from "#game/advance.ts";
-export type { AskView, BalloonsView, ChoiceView, GlobeView, LineView, WordView } from "#game/ask-view.ts";
+export type {
+  AskView,
+  BalloonsView,
+  ChoiceView,
+  GlobeView,
+  HuntView,
+  LineView,
+  WhackView,
+  WordView,
+} from "#game/ask-view.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
 export { newGame } from "#game/new-game.ts";
@@ -22,6 +31,7 @@ export type {
   Award,
   Context,
   Game,
+  Head,
   Mark,
   Outcome,
   Refusal,

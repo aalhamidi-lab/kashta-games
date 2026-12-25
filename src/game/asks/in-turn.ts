@@ -1,12 +1,9 @@
 import { shuffle } from "#game/chance.ts";
 import { atTable, phonesHere } from "#game/people.ts";
 import { takesTurns } from "#game/rules.ts";
-import type { Ask, BalloonsAsk, Context, Game, GlobeAsk, Round, RoundKind } from "#game/types.ts";
+import type { Ask, Context, Game, GlobeAsk, HuntAsk, Round } from "#game/types.ts";
 
-type TurnAsk = BalloonsAsk | GlobeAsk;
-
-// why: these need a finger each, so when only one phone is here it goes around.
-export const needsFingers = (segment: RoundKind) => segment === "balloons" || segment === "globe";
+type TurnAsk = HuntAsk | GlobeAsk;
 
 export const isHandedAround = (ask: Ask): ask is TurnAsk & { player: string } => "player" in ask && ask.player !== null;
 

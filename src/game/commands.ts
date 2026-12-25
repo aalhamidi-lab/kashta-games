@@ -1,11 +1,12 @@
 import * as v from "valibot";
 
-import { MAX_BALLOONS, MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
+import { MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
 import { FACES, MAX_RATING } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
 
 const LONGEST_ID = 40;
 const MOST_OPTIONS = 6;
+const MOST_TARGETS = 60;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
@@ -27,6 +28,7 @@ const segmentSchema = v.picklist([
   "word",
   "line",
   "balloons",
+  "whack",
   "globe",
 ]);
 
@@ -45,7 +47,7 @@ const PlayerCommandSchema = v.variant("type", [
     order: v.pipe(v.array(placeSchema(MAX_LINE_WORDS)), v.maxLength(MAX_LINE_WORDS)),
     at: momentSchema,
   }),
-  v.object({ type: v.literal("pop"), ask: idSchema, balloon: placeSchema(MAX_BALLOONS), at: momentSchema }),
+  v.object({ type: v.literal("hit"), ask: idSchema, target: placeSchema(MOST_TARGETS), at: momentSchema }),
   v.object({ type: v.literal("locate"), ask: idSchema, country: idSchema, at: momentSchema }),
   v.object({ type: v.literal("takeOver") }),
   v.object({

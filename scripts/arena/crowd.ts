@@ -3,13 +3,16 @@ import type { Bank } from "#content/schema.ts";
 import type {
   AskView,
   BalloonsView,
+  ChoiceView,
   ClosingView,
   Command,
   GameView,
   GlobeView,
+  HuntView,
   LineView,
   StageView,
   TurnView,
+  WhackView,
   WordView,
 } from "#game/index.ts";
 import type { Review } from "#protocol/review.ts";
@@ -32,13 +35,23 @@ interface Move {
   command: (now: number) => Command;
 }
 
-const popMoves = ({ id, topic, balloons, opensAt }: BalloonsView, { bank, skill }: Player): Move[] => {
+const rightWords = ({ topic, targets }: BalloonsView, bank: Bank) => {
   const right = new Set(bank.balloons.find(one => one.topic === topic)?.right);
-  return balloons.flatMap(({ word, after }, balloon) => {
-    const chance = right.has(word) ? skill : (1 - skill) / 3;
-    const reaction = opensAt - Date.now() + after + between(1000, 3500);
+  return targets.map(({ word }) => right.has(word));
+};
+
+const wantedOnes = ({ signs, targets }: WhackView) =>
+  targets.map(({ head, after }) => signs.findLast(({ from }) => from <= after)?.head === head);
+
+const hitMoves = (ask: HuntView, { bank, skill }: Player): Move[] => {
+  const isBalloons = ask.kind === "balloons";
+  const isRight = isBalloons ? rightWords(ask, bank) : wantedOnes(ask);
+  const [quickest, slowest] = isBalloons ? [1000, 3500] : [350, ask.lasts * 0.9];
+  return ask.targets.flatMap(({ after }, target) => {
+    const chance = isRight[target] === true ? skill : (1 - skill) / 3;
+    const reaction = ask.opensAt - Date.now() + after + between(quickest, slowest);
     if (Math.random() > chance) return [];
-    return [{ after: reaction, command: (at): Command => ({ type: "pop", ask: id, balloon, at }) }];
+    return [{ after: reaction, command: (at): Command => ({ type: "hit", ask: ask.id, target, at }) }];
   });
 };
 
@@ -72,15 +85,28 @@ const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] =>
   return [{ after: between(4000, 14_000), command: at => ({ type: "locate", ask: id, country, at }) }];
 };
 
+const choiceMoves = ({ id, text, options }: ChoiceView, { bank, skill }: Player): Move[] => {
+  const answer = bank.questions.find(question => question.text === text)?.answer;
+  const right = options.findIndex(option => option === answer);
+  const option = right !== -1 && Math.random() < skill ? right : oneOf(options.length);
+  return [{ after: between(1500, 8000), command: at => ({ type: "answer", ask: id, option, at }) }];
+};
+
 const movesFor = (ask: AskView, player: Player): Move[] => {
-  if (ask.kind === "globe") return ask.canPlay ? placeMoves(ask, player) : [];
-  if (ask.kind === "balloons") return popMoves(ask, player);
-  if (ask.kind === "word") return guessMoves(ask, player);
-  if (ask.kind === "line") return lineMoves(ask, player);
-  const answer = player.bank.questions.find(({ text }) => text === ask.text)?.answer;
-  const right = ask.options.findIndex(option => option === answer);
-  const option = right !== -1 && Math.random() < player.skill ? right : oneOf(ask.options.length);
-  return [{ after: between(1500, 8000), command: at => ({ type: "answer", ask: ask.id, option, at }) }];
+  if ("canPlay" in ask && !ask.canPlay) return [];
+  switch (ask.kind) {
+    case "choice":
+      return choiceMoves(ask, player);
+    case "word":
+      return guessMoves(ask, player);
+    case "line":
+      return lineMoves(ask, player);
+    case "globe":
+      return placeMoves(ask, player);
+    case "balloons":
+    case "whack":
+      return hitMoves(ask, player);
+  }
 };
 
 const turnMoves = ({ id, phase, speaker, raters, myRating }: TurnView, me: string | null): Move[] => {

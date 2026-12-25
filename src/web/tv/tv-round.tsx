@@ -1,15 +1,16 @@
 import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { Countdown } from "#web/stage/countdown.tsx";
+import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import type { WrittenView } from "#web/stage/verdict-words.ts";
 import { useHasPassed } from "#web/table/use-clock.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
-import { TvBalloons } from "#web/tv/tv-balloons.tsx";
 import { TvChoice } from "#web/tv/tv-choice.tsx";
 import { TvGlobe } from "#web/tv/tv-globe.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
+import { TvHunt } from "#web/tv/tv-hunt.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 import { TvWord } from "#web/tv/tv-word.tsx";
@@ -38,7 +39,7 @@ export const TvRound = ({ round }: { round: RoundView }) => {
 
   const note = `${arabicNumber(no)} من ${arabicNumber(total)}`;
   const clock = <RoundClock round={round} />;
-  if (ask.kind === "balloons") return <TvBalloons key={ask.id} ask={ask} note={note} clock={clock} />;
+  if (isHuntView(ask)) return <TvHunt key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "globe") return <TvGlobe key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
 
   return (

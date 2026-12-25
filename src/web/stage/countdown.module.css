@@ -45,6 +45,14 @@
   animation: land 420ms var(--bounce);
 }
 
+.label > span {
+  --face-size: 1.15em;
+
+  display: inline-grid;
+  margin-inline-end: 0.22em;
+  vertical-align: middle;
+}
+
 .hint {
   font-size: var(--hint-size, 22px);
   font-weight: 800;

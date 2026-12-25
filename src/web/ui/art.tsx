@@ -11,7 +11,10 @@ export type ArtName =
   | "badge"
   | "balloon"
   | "cloud"
-  | "crown";
+  | "crown"
+  | "ladle"
+  | "pot-back"
+  | "pot-front";
 
 interface ArtProps {
   name: ArtName;

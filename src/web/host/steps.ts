@@ -1,9 +1,11 @@
 import {
+  isHuntKind,
   isPuzzleKind,
   isRoundKind,
   isTalkDeck,
+  needsFingers,
   PUZZLES_PER_ROUND,
-  SKIES_PER_ROUND,
+  HUNTS_PER_ROUND,
   type ClosingView,
   type Command,
   type GameView,
@@ -60,14 +62,10 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   }
 };
 
-const skiesFor = (view: GameView) => {
-  const turns = turnsToCome(view);
-  return turns > 0 ? counted(turns, TURNS) : counted(SKIES_PER_ROUND, ROUND_ITEM.balloons);
-};
-
 const itemsIn = (segment: RoundKind, view: GameView) => {
-  if (segment === "balloons") return skiesFor(view);
-  if (segment === "globe" && turnsToCome(view) > 0) return counted(turnsToCome(view), TURNS);
+  const turns = turnsToCome(view);
+  if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
+  if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
   return counted(isPuzzleKind(segment) ? PUZZLES_PER_ROUND : count, ROUND_ITEM[segment]);
@@ -78,11 +76,13 @@ const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step =
   command: { type: "startRound" },
 });
 
+const HUNTING = { balloons: "البالونات طايرة…", whack: "الجلد شغّال…" } as const;
+
 const revealLabel = (segment: RoundKind, isOpen: boolean) => {
   if (segment === "poll") return "اعرض النتيجة";
-  if (segment !== "balloons") return "اكشف الجواب";
-  // why: nothing is in the air yet while everyone reads the topic, or while the phone is passed on.
-  return isOpen ? "البالونات طايرة…" : "استعدوا…";
+  if (!isHuntKind(segment)) return "اكشف الجواب";
+  // why: nothing comes up yet while everyone reads what to hit, or while the phone is passed on.
+  return isOpen ? HUNTING[segment] : "استعدوا…";
 };
 
 const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
@@ -92,8 +92,8 @@ const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   const { id, segment, ask } = round;
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
   if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
-  // why: the balloons come up from behind this button, and a finger that misses one must not end them for everybody.
-  const isOff = !isOpen || segment === "balloons";
+  // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
+  const isOff = !isOpen || isHuntKind(segment);
   const label = revealLabel(segment, isOpen);
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]

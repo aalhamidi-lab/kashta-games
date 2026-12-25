@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { balloonsOn, skyOver } from "#game/test/sky.ts";
+import { balloonsOn, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
@@ -35,7 +35,7 @@ const callsOn = (table: Table, device: string) => {
     if (view.stage?.kind !== "round" || view.stage.ask.kind !== "balloons") throw new Error("no balloons in view");
     const call = turnCall(view.stage.ask, view);
     calls.add(`${call?.title ?? ""}${call?.isPassedOn === true ? PASS_IT : ""}`);
-    skyOver(table);
+    huntOver(table);
     table.host({ type: "next", ask: askOn(table).id });
   }
   return calls;
@@ -93,7 +93,7 @@ describe("balloons with one phone", () => {
     const labels = (isOpen: boolean) => stepsFor(table.view(HOST), isOpen).others?.map(({ label }) => label);
     expect(labels(false)).toEqual(["غيّر اللاعب"]);
     expect(labels(true)).toEqual([]);
-    skyOver(table);
+    huntOver(table);
     table.host({ type: "next", ask: askOn(table).id });
     // why: whoever plays last has nobody to change places with.
     expect(labels(false)).toEqual([]);

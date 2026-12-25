@@ -1,6 +1,6 @@
-import { hasPoppedAll, popRefusal, type Pop } from "#game/asks/balloons.ts";
 import { rightPicks } from "#game/asks/choice.ts";
 import { withPick } from "#game/asks/globe.ts";
+import { hasHitAll, hitRefusal, isHunt, type Hit } from "#game/asks/hunt.ts";
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { firstSolver, isOutOfTries, nextLetterAt } from "#game/asks/word.ts";
@@ -21,7 +21,8 @@ export const isDone = (ask: Ask, person: string) => {
     case "line":
       return person in ask.tried;
     case "balloons":
-      return hasPoppedAll(ask, person);
+    case "whack":
+      return hasHitAll(ask, person);
   }
 };
 
@@ -79,23 +80,24 @@ export const playerOn = (game: Game, ask: Ask, actor: Actor, context: Context): 
   return actor.isHost && !hasOwnPhone ? personAt(game, ask.player) : undefined;
 };
 
-interface PopTap extends Pop {
+interface HitTap extends Hit {
   ask: string;
 }
 
-// why: nobody races for a balloon, so a pop counts by its own time however late it arrives, as long as the end is not out.
-export const popBalloon = (game: Game, actor: Actor, tap: PopTap, context: Context): Outcome => {
+// why: nobody races for a target, so a hit counts by its own time however late it arrives, as long as the end is not out.
+export const hitTarget = (game: Game, actor: Actor, tap: HitTap, context: Context): Outcome => {
   const round = runningRound(game);
-  if (round?.ask.id !== tap.ask || round.ask.kind !== "balloons" || round.ask.isRevealed) return "late";
+  if (round?.ask.id !== tap.ask || round.ask.isRevealed) return "late";
 
   const { ask } = round;
+  if (!isHunt(ask)) return "late";
   const person = playerOn(game, ask, actor, context);
   if (person === undefined) return ask.player === null ? "notSeated" : "notYourTurn";
 
-  const refusal = popRefusal(ask, person.id, { balloon: tap.balloon, at: Math.min(tap.at, context.now) });
+  const refusal = hitRefusal(ask, person.id, { target: tap.target, at: Math.min(tap.at, context.now) });
   if (refusal !== null) return refusal;
-  const pops = { ...ask.pops, [person.id]: [...(ask.pops[person.id] ?? []), tap.balloon] };
-  return withAsk(game, round, { ...ask, pops });
+  const hits = { ...ask.hits, [person.id]: [...(ask.hits[person.id] ?? []), tap.target] };
+  return withAsk(game, round, { ...ask, hits });
 };
 
 interface PlaceTap {
@@ -171,7 +173,7 @@ export const stepRound = (game: Game, round: Round, context: Context): Game => {
   const turns = withEveryTurn(game, round);
   if (turns !== round) return { ...game, stage: turns };
   if (ask.isRevealed) return ask.nextAt !== null && context.now >= ask.nextAt ? nextAsk(game, round, context) : game;
-  // why: the balloons of whoever just left would fly for nobody, with everyone waiting for the last one.
+  // why: whatever comes up for whoever just left would come for nobody, with everyone waiting for the last one.
   if (isPlayerGone(game, ask)) return dropTurn(game, round, context);
   return ask.closedAt === null ? stepOpen(game, round, context) : stepClosing(game, round, context);
 };

@@ -1,20 +1,22 @@
 import type { BalloonsView } from "#game/index.ts";
-import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
 import { namesOf } from "#web/stage/awards.ts";
+import { foundIn } from "#web/stage/hunt/hunt-view.ts";
+import { MyScore } from "#web/stage/hunt/my-score.tsx";
 import { useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
 
-import styles from "#web/stage/balloons/sky-topic.module.css";
+import styles from "#web/stage/hunt/goal.module.css";
 
 // what: what to pop, with how far they have come for whoever is popping, and whose turn it is for whoever is not.
 export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
-  const { topic, canPlay, points, mine, rightCount, player } = ask;
+  const { topic, canPlay, rightCount, player } = ask;
   const { people } = useView();
   const [turnOf] = namesOf(people, [player ?? ""]);
-  const found = mine.filter(({ isRight }) => isRight).length;
+  const found = foundIn(ask);
   const pips = Array.from({ length: rightCount }, (_, pip) => ({ pip, isFound: pip < found }));
   return (
-    <header className={styles.topic}>
+    <header className={styles.goal}>
       <div className={styles.words}>
         <p className={styles.label}>{canPlay || turnOf === undefined ? "فقّع" : `الدور على ${turnOf}`}</p>
         <h1 className={styles.name}>{topic}</h1>
@@ -26,14 +28,7 @@ export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
           </p>
         )}
       </div>
-      {canPlay && (
-        <p className={styles.score}>
-          <span className={styles.label}>نقاطك</span>
-          <span key={points} className={styles.points}>
-            {scoreText(points)}
-          </span>
-        </p>
-      )}
+      {canPlay && <MyScore ask={ask} />}
     </header>
   );
 };

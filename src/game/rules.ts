@@ -1,7 +1,7 @@
-import type { ChoiceKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
+import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
-export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "globe", "verse", "word", "line"];
+export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "whack", "globe", "verse", "word", "line"];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
 export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
@@ -20,11 +20,12 @@ export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
 const CHOICE_KINDS: readonly Segment[] = ["quiz", "verse", "poll", "fast"] satisfies ChoiceKind[];
-const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "globe"] satisfies PuzzleKind[];
+const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "whack", "globe"] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
 export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_KINDS.includes(segment);
 export const isPuzzleKind = (segment: Segment): segment is PuzzleKind => PUZZLE_KINDS.includes(segment);
+export const isHuntKind = (segment: Segment): segment is HuntKind => segment === "balloons" || segment === "whack";
 export const isRoundKind = (segment: Segment): segment is RoundKind => isChoiceKind(segment) || isPuzzleKind(segment);
 
 export const FACES = 16;
@@ -41,16 +42,20 @@ export const FAST_OPTIONS = 6;
 export const WORD_TRIES = 3;
 export const PUZZLES_PER_ROUND = 5;
 
-export const SKIES_PER_ROUND = 3;
+export const HUNTS_PER_ROUND = 3;
+export const HIT_POINTS = 2;
 export const LANES = 3;
-export const POP_POINTS = 2;
+export const POTS = 9;
+// why: the eyes are on the pots, so nobody comes up until a new sign has been read.
+export const CALL_MS = 1500;
 
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
+export const needsFingers = (segment: Segment) => isHuntKind(segment) || segment === "globe";
 export const takesTurns = (people: number, phones: number) => phones < 2 && people > phones;
 
 export const COUNTDOWN_MS = 3000;
 export const LEAD_MS = 1200;
-// why: the phone has to reach the next person before their balloons rise.
+// why: the phone has to reach the next person before their turn begins.
 export const HANDOVER_MS = 8000;
 export const LETTER_MS = 6000;
 export const REVEAL_MS = 6000;

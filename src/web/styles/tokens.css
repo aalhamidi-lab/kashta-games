@@ -52,6 +52,11 @@
   --ground-shade: #45b0ee;
 }
 
+[data-segment="whack"] {
+  --ground: #93e3b8;
+  --ground-shade: #6fcf9b;
+}
+
 [data-segment="globe"] {
   --ground: #f2d6a0;
   --ground-shade: #dfba74;

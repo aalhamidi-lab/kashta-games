@@ -53,6 +53,15 @@ const EFFECTS = {
     { wave: "noise", at: 0.004, lasts: 0.09, volume: 0.8, from: 900, to: 380 },
     { wave: "tone", at: 0, lasts: 0.07, volume: 0.5, from: 520, to: 110 },
   ],
+  whack: () => [
+    { wave: "noise", at: 0, lasts: 0.022, volume: 0.9, from: 1900, to: 800, rise: 0.001 },
+    { wave: "tone", at: 0, lasts: 0.12, volume: 0.9, from: 340, to: 90 },
+    { wave: "noise", at: 0.018, lasts: 0.06, volume: 0.35, from: 3300, to: 2300 },
+  ],
+  sign: () => [
+    { wave: "noise", at: 0, lasts: 0.2, volume: 0.8, from: 700, to: 4300, rise: 0.15 },
+    { wave: "tone", at: 0.16, lasts: 0.07, volume: 0.6, from: 260, to: 760 },
+  ],
   go: () => [
     { wave: "noise", at: 0, lasts: 0.36, volume: 0.8, from: 420, to: 3800, rise: 0.26 },
     { wave: "tone", at: 0.31, lasts: 0.09, volume: 0.7, from: 240, to: 900 },

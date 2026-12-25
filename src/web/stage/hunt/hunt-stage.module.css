@@ -1,0 +1,37 @@
+.head {
+  display: contents;
+}
+
+/* why: a finger hits what is there and cannot scroll it, so on a phone held sideways all of it has to fit. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .sideways {
+    --sky-least: 0px;
+    --balloon: 92px;
+    --pots-least: 0px;
+  }
+
+  .head {
+    display: grid;
+    align-items: center;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* why: the pots need the height more than the width, so whom to hit stands beside them. */
+  .beside {
+    display: grid;
+    column-gap: 16px;
+    grid-template-columns: minmax(176px, 2fr) minmax(0, 5fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .beside .head {
+    align-content: center;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
