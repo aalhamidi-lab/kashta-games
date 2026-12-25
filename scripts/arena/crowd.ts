@@ -18,12 +18,15 @@ import {
   type WhackView,
   type WordView,
 } from "#game/index.ts";
+import { PING } from "#protocol/messages.ts";
 import type { Review } from "#protocol/review.ts";
 import { startOf } from "#web/stage/start-of.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
 
 const LOOK_EVERY_MS = 300;
+// why: the room takes a phone that stopped its pings for one that left, and shows its player in gray.
+const PING_EVERY_MS = 12_000;
 const SKILLS = [0.9, 0.55, 0.75, 0.35, 0.65];
 
 const between = (least: number, most: number) => least + Math.random() * (most - least);
@@ -182,6 +185,7 @@ const play = (phone: Phone, player: Player) => {
     }
   };
   setInterval(look, LOOK_EVERY_MS);
+  setInterval(() => phone.raw(PING), PING_EVERY_MS);
 };
 
 // what: people who join by the code and play like people do: after a while, and not always right.
