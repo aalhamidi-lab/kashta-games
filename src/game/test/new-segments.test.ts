@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { carveMaze, isFair } from "#game/asks/maze-grid.ts";
 import { CLUE_MS, COUNTDOWN_MS, SETTLE_MS } from "#game/index.ts";
-import { askOn, openRound, rightLetters, seededRandom, setTable, type Table } from "#game/test/table.ts";
+import { askOn, openRound, rightLetters, setTable, type Table } from "#game/test/table.ts";
 
 const landOn = (table: Table) => {
   const ask = askOn(table);
@@ -192,55 +191,5 @@ describe("the prize boxes", () => {
     const closing = closeWith(table);
     expect(table.act("أ", { type: "openBox", evening: closing.id, box: 0 })).toBe("notYourTurn");
     expect(table.host({ type: "openBox", evening: closing.id, box: 0 })).toBeNull();
-  });
-});
-
-describe("ضب الأمثال", () => {
-  const mazeOn = (table: Table) => {
-    const ask = askOn(table);
-    if (ask.kind !== "maze") throw new Error("no maze on stage");
-    return ask;
-  };
-
-  it("draws one maze for everyone, with every word and the start on open sand", () => {
-    const table = setTable();
-    table.join("أ", "ب");
-    openRound(table, "maze");
-    const ask = mazeOn(table);
-    const isOpenAt = (cell: number) => ask.grid[Math.floor(cell / ask.grid.length)]?.[cell % ask.grid.length] === ".";
-    expect([ask.start, ...ask.words, ...ask.scorpions, ask.date].every(isOpenAt)).toBe(true);
-    expect(ask.words).toHaveLength(ask.options.length);
-    expect(viewedAsk(table, "أ")).toMatchObject({ kind: "maze", grid: ask.grid, right: null });
-  });
-
-  it("leaves a way to every word that crosses no other", () => {
-    const random = seededRandom(5);
-    for (let maze = 0; maze < 200; maze += 1) expect(isFair(carveMaze(random))).toBe(true);
-    const straight = [
-      "###########",
-      "#.........#",
-      ...Array<string>(7).fill("#.########"),
-      "#.........#",
-      "###########",
-    ];
-    expect(isFair(straight), "one word stands before the others").toBe(false);
-  });
-
-  it("gives ten to the first who reaches the right ending, and a date in the next maze", () => {
-    const table = setTable();
-    table.join("أ", "ب");
-    openRound(table, "maze");
-    const ask = mazeOn(table);
-    const right = ask.right ?? 0;
-    table.act("ب", { type: "answer", ask: ask.id, option: right, at: table.now });
-    table.act("أ", { type: "answer", ask: ask.id, option: (right + 1) % ask.options.length, at: table.now });
-    table.wait(SETTLE_MS);
-    expect(table.points()).toEqual([0, 10]);
-    table.wait((mazeOn(table).nextAt ?? 0) - table.now);
-    const next = mazeOn(table);
-    expect(next.id).not.toBe(ask.id);
-    table.wait(next.opensAt - table.now);
-    expect(viewedAsk(table, "ب")).toMatchObject({ date: next.date });
-    expect(viewedAsk(table, "أ")).toMatchObject({ date: null });
   });
 });

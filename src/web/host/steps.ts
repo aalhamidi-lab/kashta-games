@@ -8,6 +8,7 @@ import {
   DISHES_PER_ROUND,
   HUNTS_PER_ROUND,
   SAMES_PER_ROUND,
+  SEARCHES_PER_ROUND,
   type ClosingView,
   type Command,
   type GameView,
@@ -109,6 +110,7 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
   if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
   if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
+  if (segment === "search") return counted(SEARCHES_PER_ROUND, ROUND_ITEM[segment]);
   if (segment === "dish") return counted(DISHES_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
@@ -133,6 +135,7 @@ const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolea
   if (segment === "same") return "يكفي";
   if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
   if (segment === "dish") return "اكشف الكلمة";
+  if (segment === "search") return "اكشف الكلمات";
   if (!isHuntKind(segment)) return "اكشف الجواب";
   // why: nothing comes up yet while everyone reads what to hit, or while the phone is passed on.
   return isOpen ? HUNTING[segment] : "استعدوا…";
@@ -144,6 +147,9 @@ const isStillShowing = (ask: RoundView["ask"]) =>
 
 const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
   !isOpen && "player" in ask && ask.player !== null && queue.length > 0;
+
+// why: these are played right above the bar, and a finger that slips must not end them for everybody.
+const TOUCHED_ABOVE: ReadonlySet<RoundKind> = new Set(["dish", "search"]);
 
 const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps => {
   const { id, segment, ask } = round;
@@ -167,7 +173,7 @@ const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps =>
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
     : [];
-  const main: Step = { label, command: { type: "reveal", ask: ask.id }, isOff, isAsked: segment === "dish" };
+  const main: Step = { label, command: { type: "reveal", ask: ask.id }, isOff, isAsked: TOUCHED_ABOVE.has(segment) };
   return { main, others, stop };
 };
 

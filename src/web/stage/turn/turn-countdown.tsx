@@ -1,4 +1,4 @@
-import type { GlobeView, HuntView, RoundView, SureView } from "#game/index.ts";
+import type { GlobeView, HuntView, RoundView, SearchView, SureView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { startOf } from "#web/stage/start-of.ts";
@@ -14,7 +14,7 @@ import styles from "#web/stage/countdown.module.css";
 
 interface TurnCountdownProps {
   round: RoundView;
-  ask: HuntView | GlobeView | SureView;
+  ask: HuntView | GlobeView | SearchView | SureView;
 }
 
 // why: what to hit shows before it comes up, but a question has to wait until the phone is in the right hands.

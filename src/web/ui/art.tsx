@@ -15,9 +15,6 @@ export type ArtName =
   | "cloud"
   | "crown"
   | "ladle"
-  | "maze-date"
-  | "maze-lizard"
-  | "maze-scorpion"
   | "pot-back"
   | "pot-front";
 

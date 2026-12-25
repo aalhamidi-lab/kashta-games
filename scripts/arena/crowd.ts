@@ -16,8 +16,8 @@ import {
   type GlobeView,
   type HuntView,
   type LandView,
-  type MazeView,
   type RecallView,
+  type SearchView,
   type LineView,
   type StageView,
   type SureView,
@@ -30,6 +30,7 @@ import type { Review } from "#protocol/review.ts";
 import { startOf } from "#web/stage/start-of.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
+import { linesIn } from "./letters.ts";
 
 const LOOK_EVERY_MS = 300;
 // why: the room takes a phone that stopped its pings for one that left, and shows its player in gray.
@@ -131,13 +132,11 @@ const recallMoves = ({ id, step, options, count }: RecallView): Move[] => {
   return [{ after: between(4000, 15_000), command: at => ({ type: "recall", ask: id, options: picked, at }) }];
 };
 
-// why: a pretend player walks to the word it believes in, which takes it a while in the maze.
-const mazeMoves = ({ id, text, options }: MazeView, { bank, skill }: Player): Move[] => {
-  const end = bank.sayings.find(saying => saying.start === text)?.end;
-  const right = options.findIndex(option => option === end);
-  const option = right !== -1 && Math.random() < skill ? right : oneOf(options.length);
-  return [{ after: between(8000, 30_000), command: at => ({ type: "answer", ask: id, option, at }) }];
-};
+const traceMoves = (ask: SearchView, { skill }: Player): Move[] =>
+  linesIn(ask, skill).map((line, turn) => ({
+    after: between(4000, 9000) * (turn + 1),
+    command: (at): Command => ({ type: "trace", ask: ask.id, ...line, at }),
+  }));
 
 const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] => {
   const right = bank.places.find(place => place.text === text)?.country ?? "SA";
@@ -195,8 +194,8 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       return clueMoves(ask, player);
     case "recall":
       return recallMoves(ask);
-    case "maze":
-      return mazeMoves(ask, player);
+    case "search":
+      return traceMoves(ask, player);
     case "globe":
       return placeMoves(ask, player);
     case "balloons":

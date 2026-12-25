@@ -15,5 +15,5 @@ export type Pool =
   | "towns"
   | "prophets"
   | "sights"
-  | "sayings"
+  | "searches"
   | "signs";

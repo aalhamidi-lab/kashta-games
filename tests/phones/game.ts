@@ -55,7 +55,7 @@ export const addPeople = async (page: Page, names: string[]) => {
   await addPeople(page, rest);
 };
 
-const dock = (page: Page) => page.getByRole("navigation");
+export const dock = (page: Page) => page.getByRole("navigation");
 export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
 
 const fillGuests = async (sheet: Locator, names: string[]) => {

@@ -30,6 +30,7 @@ export const faultIn = (deck: Deck, draft: Draft) => {
   const [issue] = readForm(deck, draft, null).flatMap(({ issues = [] }) => issues);
   const repeated = repeatedIn(item(draft));
   if (issue?.message === "repeatedOption" && repeated !== undefined) return `${quote(repeated)} مكررة، خلّها مرة وحدة`;
+  if (issue?.message === "notOneWord") return "كل كلمة من ٣ إلى ٧ حروف، بدون مسافات ولا تشكيل";
   if (issue?.message === "tooManyWords") return "البيت طويل على اللي يرتّبه، اختر أقصر منه";
   if (issue === undefined || !("requirement" in issue) || typeof issue.requirement !== "number") return UNKNOWN;
 

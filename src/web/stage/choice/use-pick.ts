@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import type { ChoiceView, ClueView, MatesView, MazeView, SureView } from "#game/index.ts";
+import type { ChoiceView, ClueView, MatesView, SureView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useAct, useTable } from "#web/table/use-table.ts";
 
 // why: the tap shows at once and its own time goes with it, so a slow connection neither feels slow nor costs the race.
-export const usePick = ({ id, mine }: ChoiceView | ClueView | MatesView | MazeView | SureView) => {
+export const usePick = ({ id, mine }: ChoiceView | ClueView | MatesView | SureView) => {
   const { now } = useTable();
   const act = useAct();
   const [tapped, setTapped] = useState<number | null>(null);

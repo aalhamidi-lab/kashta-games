@@ -115,9 +115,21 @@ export const SightsSchema = v.pipe(
   v.check(({ items }) => distinct(items), "repeatedOption")
 );
 
-export const MAX_SAYING_END = 22;
+export const FEWEST_SEARCHED = 7;
+export const MOST_SEARCHED = 20;
+export const LONGEST_SEARCHED = 7;
 
-export const SayingSchema = v.object({ id: ItemIdSchema, start: line(MAX_TOPIC), end: line(MAX_SAYING_END) });
+// why: every letter takes a cell of its own, so a word is one word, and no longer than the smallest grid.
+const searchedWord = v.pipe(v.string(), v.trim(), v.regex(/^[ء-غف-ي]{3,7}$/u, "notOneWord"));
+
+export const SearchSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    topic: line(MAX_TOPIC),
+    words: v.pipe(v.array(searchedWord), v.minLength(FEWEST_SEARCHED), v.maxLength(MOST_SEARCHED)),
+  }),
+  v.check(({ words }) => distinct(words), "repeatedOption")
+);
 
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
@@ -141,7 +153,7 @@ export const BankSchema = v.object({
   towns: v.optional(v.array(TownSchema), []),
   prophets: v.optional(v.array(ProphetSchema), []),
   sights: v.optional(v.array(SightsSchema), []),
-  sayings: v.optional(v.array(SayingSchema), []),
+  searches: v.optional(v.array(SearchSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),
@@ -154,5 +166,4 @@ export type Place = v.InferOutput<typeof PlaceSchema>;
 export type Town = v.InferOutput<typeof TownSchema>;
 export type Prophet = v.InferOutput<typeof ProphetSchema>;
 export type Sights = v.InferOutput<typeof SightsSchema>;
-export type Saying = v.InferOutput<typeof SayingSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;

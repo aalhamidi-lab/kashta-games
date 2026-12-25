@@ -1,7 +1,9 @@
 import {
+  FEWEST_SEARCHED,
+  LONGEST_SEARCHED,
+  MOST_SEARCHED,
   MAX_CLUES,
   MAX_ON_BALLOON,
-  MAX_SAYING_END,
   MAX_SIGHTS,
   MAX_SHORT,
   MAX_TEXT,
@@ -20,7 +22,7 @@ const splitBy = (separator: RegExp, text = "") =>
 // why: a clue may hold a comma of its own, so the clues are one to a line.
 const lines = (text = "") => splitBy(/\n/, text);
 
-export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "sayings", DeckForm> = {
+export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "searches", DeckForm> = {
   towns: {
     title: "أماكن «ربوع بلادي»",
     one: "مكان",
@@ -56,17 +58,28 @@ export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "sayings",
       })),
     item: ({ name, clues, reference }) => ({ name, clues: lines(clues), reference }),
   },
-  sayings: {
-    title: "أمثال «ضب الأمثال»",
-    one: "مثل",
-    letter: "y",
+  searches: {
+    title: "كلمات «وين الكلمة؟»",
+    one: "موضوع",
+    letter: "z",
     fields: [
-      { name: "start", label: "أول المثل", max: MAX_TOPIC },
-      { name: "end", label: "تكملته", max: MAX_SAYING_END },
+      { name: "topic", label: "الموضوع", max: MAX_TOPIC },
+      {
+        name: "words",
+        label: "الكلمات",
+        max: MOST_SEARCHED * (LONGEST_SEARCHED + 2),
+        hint: `من ${arabicNumber(FEWEST_SEARCHED)} إلى ${arabicNumber(MOST_SEARCHED)} كلمة، وبين كل وحدة فاصلة. كل كلمة من ٣ إلى ${arabicNumber(LONGEST_SEARCHED)} حروف بدون مسافة`,
+        isLong: true,
+      },
     ],
-    rows: ({ sayings }) =>
-      sayings.map(({ id, start, end }) => ({ id, title: `${start} ${end}`, note: "", draft: { start, end } })),
-    item: ({ start, end }) => ({ start, end }),
+    rows: ({ searches }) =>
+      searches.map(({ id, topic, words }) => ({
+        id,
+        title: topic,
+        note: words.join("، "),
+        draft: { topic, words: words.join("، ") },
+      })),
+    item: ({ topic, words }) => ({ topic, words: splitBy(/[\n،,]/, words) }),
   },
   sights: {
     title: "صور «تذكّر»",

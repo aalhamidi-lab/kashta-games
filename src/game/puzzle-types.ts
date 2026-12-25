@@ -1,3 +1,4 @@
+import type { LetterGrid } from "#game/asks/search-grid.ts";
 import type { Timed, WithOptions } from "#game/types.ts";
 
 export interface LandAsk extends Timed {
@@ -27,13 +28,12 @@ export interface RecallAsk extends Timed {
   picks: Record<string, { options: number[]; at: number }>;
 }
 
-export interface MazeAsk extends WithOptions {
-  kind: "maze";
-  // why: everyone runs the same maze, so it is drawn once here and every phone plays it on its own.
-  grid: string[];
-  start: number;
-  words: number[];
-  scorpions: number[];
-  date: number;
-  fed: string[];
+export interface SearchAsk extends Timed, LetterGrid {
+  kind: "search";
+  topic: string;
+  // why: as with the balloons, this is for one person when one phone goes around.
+  player: string | null;
+  found: Record<string, number[]>;
+  // what: whoever found all of the words before anyone else.
+  first: string | null;
 }

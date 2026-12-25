@@ -21,9 +21,9 @@ import type {
   DishAsk,
   HuntAsk,
   LandAsk,
-  MazeAsk,
   RecallAsk,
   Round,
+  SearchAsk,
   SureAsk,
 } from "#game/types.ts";
 
@@ -110,16 +110,17 @@ const letterFor = ({ word, tries }: DishAsk, isRight: boolean) => {
   return LETTERS.find(key => keys.has(key) === isRight && !tries.some(({ letter }) => letter === key)) ?? "ا";
 };
 
-const newerAnswer = (
-  ask: LandAsk | ClueAsk | RecallAsk | MazeAsk,
-  isRight: boolean,
-  random: (count: number) => number
-) => {
+const newerAnswer = (ask: LandAsk | ClueAsk | RecallAsk, isRight: boolean, random: (count: number) => number) => {
   if (ask.kind === "land") {
     return { type: "arrange", order: isRight ? rightLetters(ask) : rightLetters(ask).reverse() } as const;
   }
   if (ask.kind === "recall") return { type: "recall", options: isRight ? ask.seen : [0, 1, 2] } as const;
   return { type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) } as const;
+};
+
+const lineOn = ({ words }: SearchAsk, isRight: boolean, random: (count: number) => number) => {
+  const cells = words[random(words.length)]?.cells ?? [];
+  return { from: cells.at(0) ?? 0, to: isRight ? (cells.at(-1) ?? 0) : 0 };
 };
 
 // what: an answer to what is on stage, right about half of the time.
@@ -136,6 +137,8 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "balloons":
     case "whack":
       return { ...base, type: "hit", target: upNow(ask, now, isRight) };
+    case "search":
+      return { ...base, type: "trace", ...lineOn(ask, isRight, random) };
     case "globe":
       return { ...base, type: "locate", country: isRight ? ask.country : "JP" };
     case "sure":
@@ -150,7 +153,6 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "land":
     case "clue":
     case "recall":
-    case "maze":
       return { ...base, ...newerAnswer(ask, isRight, random) };
   }
 };
@@ -301,7 +303,7 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "sure", "word", "dish", "line", "balloons", "whack", "globe"] as const)(
+  it.each(["quiz", "verse", "fast", "sure", "word", "dish", "line", "balloons", "whack", "globe", "search"] as const)(
     "finishes %s with nobody touching it",
     segment => {
       const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });

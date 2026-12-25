@@ -1,5 +1,6 @@
 import { hasHitAll } from "#game/asks/hunt.ts";
 import { isHandedAround } from "#game/asks/in-turn.ts";
+import { hasFoundAll } from "#game/asks/search.ts";
 import { isOutOfTries } from "#game/asks/word.ts";
 import { atTable, personAt, personOn, phonesHere } from "#game/people.ts";
 import type { Actor, Ask, Context, Game, Person } from "#game/types.ts";
@@ -10,7 +11,6 @@ export const isDone = (ask: Ask, person: string) => {
     case "choice":
     case "clue":
     case "recall":
-    case "maze":
     case "globe":
     case "mates":
       return person in ask.picks;
@@ -28,6 +28,8 @@ export const isDone = (ask: Ask, person: string) => {
     case "balloons":
     case "whack":
       return hasHitAll(ask, person);
+    case "search":
+      return hasFoundAll(ask, person);
   }
 };
 

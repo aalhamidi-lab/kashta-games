@@ -15,7 +15,11 @@ const MOST_SHOWN = 7;
 const WON_TITLE = new Map<RoundKind, string>([
   ["mates", "اللي توقعها صح"],
   ["recall", "أخذوا نقاط"],
+  ["search", "الحصيلة"],
 ]);
+
+// why: nearly everyone finds something in these, so the title speaks of points and not of being right.
+const FOR_POINTS: ReadonlySet<RoundKind> = new Set(["recall", "search"]);
 
 const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) => {
   const isWon = points.length > 0;
@@ -23,8 +27,8 @@ const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) =>
   if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   if (points.some(gain => gain < 0)) return "النتيجة";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
-  if (segment === "recall" && !isWon) return "ما أحد أخذ نقاط";
-  return isWon ? (WON_TITLE.get(segment) ?? "اللي جابها صح") : nobodyText(people);
+  if (isWon) return WON_TITLE.get(segment) ?? "اللي جابها صح";
+  return FOR_POINTS.has(segment) ? "ما أحد أخذ نقاط" : nobodyText(people);
 };
 
 const moodFor = (segment: RoundKind, isWon: boolean): Mood => {

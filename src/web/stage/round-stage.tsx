@@ -13,10 +13,10 @@ import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LandStage } from "#web/stage/land/land-stage.tsx";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { MatesStage } from "#web/stage/mates/mates-stage.tsx";
-import { MazeStage } from "#web/stage/maze/maze-stage.tsx";
 import { RecallStage } from "#web/stage/recall/recall-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { SameStage } from "#web/stage/same/same-stage.tsx";
+import { SearchStage } from "#web/stage/search/search-stage.tsx";
 import { startOf } from "#web/stage/start-of.ts";
 import { SureStage } from "#web/stage/sure/sure-stage.tsx";
 import { callFor } from "#web/stage/turn/turn-call.ts";
@@ -49,8 +49,8 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
       return <ClueStage key={ask.id} ask={ask} />;
     case "recall":
       return <RecallStage key={ask.id} ask={ask} />;
-    case "maze":
-      return <MazeStage key={ask.id} ask={ask} />;
+    case "search":
+      return <SearchStage key={ask.id} ask={ask} />;
     case "globe":
       return <GlobeStage key={ask.id} ask={ask} />;
   }

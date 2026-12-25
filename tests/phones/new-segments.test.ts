@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { addPeople, bank, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
+import { drawLine, linesOn, revealLetters, tapEnds } from "./letters.ts";
 import { test } from "./phone-test.ts";
 
 const sorted = (letters: string[]) => letters.toSorted().join("");
@@ -58,28 +59,19 @@ test("pictures show for a moment, and then everyone picks what they saw", async 
   await expect(noura.getByText("وصلت اختياراتك")).toBeVisible();
 });
 
-// what: the lizard is drawn last, over everything else in the maze.
-const lizardOn = (page: Page) => page.getByRole("img", { name: "المتاهة" }).locator("> :last-child");
-
-test("a maze shows the start of a saying, four endings and arrows to steer with", async ({ browser }) => {
+test("a finger drawn along a word finds it, and so do two taps at its ends", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
-  // why: a lower screen keeps its height for the maze, where a finger is enough to steer.
-  await noura.setViewportSize({ width: 390, height: 844 });
-  await choose(host, "ضب الأمثال");
+  await choose(host, "وين الكلمة؟");
   await press(host, /ابدأ/);
-  await expect(noura.getByRole("img", { name: "المتاهة" })).toBeVisible();
-  await expect(noura.getByRole("group", { name: "حرّك الضب" }).getByRole("button")).toHaveCount(4);
-  const lizard = lizardOn(noura);
-  const start = await lizard.getAttribute("style");
-  // why: every maze is another, and the lizard may have a wall on any side of it.
-  const ways = ["يمين", "يسار", "فوق"];
-  await expect(async () => {
-    const way = ways.shift() ?? "يمين";
-    ways.push(way);
-    await noura.getByRole("button", { name: way }).click();
-    await expect(lizard).not.toHaveAttribute("style", start ?? "", { timeout: 700 });
-  }).toPass();
+  const [first, second] = await linesOn(noura);
+  await drawLine(noura, first);
+  await expect(noura.getByText("لقيت ١ من ٥")).toBeVisible();
+  await tapEnds(noura, second);
+  await expect(noura.getByText("لقيت ٢ من ٥")).toBeVisible();
+  await revealLetters(host);
+  await expect(noura.getByRole("status").getByText("لقيت ٢ من ٥")).toBeVisible();
+  await expect(host.getByRole("status").getByText(/الأعلى: نورة، ٤ نقاط/)).toBeVisible();
 });
 
 test("pictures that were marked count even without «تأكيد»", async ({ browser }) => {

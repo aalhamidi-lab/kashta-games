@@ -1,0 +1,71 @@
+.board {
+  position: relative;
+  display: grid;
+  /* why: the whole square has to show between the words and the host's bar, because a finger on it cannot scroll. */
+  width: var(--board, clamp(190px, calc(100dvh - var(--dock, 0px) - var(--around, 420px)), min(100%, 430px)));
+  border-radius: 20px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  background: var(--salt);
+  color: var(--ink);
+  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  touch-action: none;
+  /* why: a finger that has marked the letters would carry them off instead of drawing. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.strokes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 0.8;
+}
+
+.missed {
+  opacity: 0.4;
+  stroke-width: 0.5;
+}
+
+.drawn {
+  opacity: 0.28;
+  stroke: var(--ink);
+}
+
+.letter {
+  position: relative;
+  display: grid;
+  font-size: var(--board-letter, clamp(17px, 6vw, 25px));
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  place-items: center;
+}
+
+@media (max-height: 780px) {
+  .board {
+    --around: 322px;
+  }
+}
+
+@media (max-height: 600px) {
+  .board {
+    --around: 268px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .board {
+    --around: 72px;
+    --board-letter: 18px;
+  }
+}

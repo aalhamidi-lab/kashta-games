@@ -9,6 +9,7 @@ import {
   type PersonView,
   type RecallView,
   type SameView,
+  type SearchView,
   type RoundKind,
   type SureView,
 } from "#game/index.ts";
@@ -25,7 +26,7 @@ export interface VerdictWords {
 // what: every question with one answer. What is hit for points, or has no answer at all, ends in its own words.
 export type AnswerView = Exclude<AskView, HuntView | SameView>;
 
-export type WrittenView = Exclude<AnswerView, DishView | GlobeView | MatesView | SureView>;
+export type WrittenView = Exclude<AnswerView, DishView | GlobeView | MatesView | SearchView | SureView>;
 
 type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
 
@@ -60,8 +61,8 @@ const detailFor = (ask: WrittenView, people: PersonView[], names: string[]) => {
   return ask.kind === "recall" ? `أخذوا نقاط: ${inWords(names)}` : winnersText(names);
 };
 
-const PICKED: ReadonlySet<WrittenView["kind"]> = new Set(["choice", "clue", "recall", "maze"]);
-const isPicked = (ask: WrittenView): ask is Extract<WrittenView, { kind: "choice" | "clue" | "recall" | "maze" }> =>
+const PICKED: ReadonlySet<WrittenView["kind"]> = new Set(["choice", "clue", "recall"]);
+const isPicked = (ask: WrittenView): ask is Extract<WrittenView, { kind: "choice" | "clue" | "recall" }> =>
   PICKED.has(ask.kind);
 
 const didTry = (ask: WrittenView) => {

@@ -17,9 +17,9 @@ import { TvHunt } from "#web/tv/tv-hunt.tsx";
 import { TvLand } from "#web/tv/tv-land.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
 import { TvMates } from "#web/tv/tv-mates.tsx";
-import { TvMaze } from "#web/tv/tv-maze.tsx";
 import { TvRecall } from "#web/tv/tv-recall.tsx";
 import { TvSame } from "#web/tv/tv-same.tsx";
+import { TvSearch } from "#web/tv/tv-search.tsx";
 import { TvSure } from "#web/tv/tv-sure.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 import { TvWord } from "#web/tv/tv-word.tsx";
@@ -38,8 +38,6 @@ const askFor = (ask: WrittenView, segment: RoundView["segment"]) => {
       return <TvClue ask={ask} />;
     case "recall":
       return <TvRecall ask={ask} />;
-    case "maze":
-      return <TvMaze ask={ask} />;
   }
 };
 
@@ -61,6 +59,7 @@ export const TvRound = ({ round }: { round: RoundView }) => {
   if (ask.kind === "dish") return <TvDish key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "mates") return <TvMates key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "globe") return <TvGlobe key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
+  if (ask.kind === "search") return <TvSearch key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "sure") return <TvSure key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
 
   return (

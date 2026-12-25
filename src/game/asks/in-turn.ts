@@ -1,9 +1,9 @@
 import { shuffle } from "#game/chance.ts";
 import { atTable, phonesHere, withoutPhone } from "#game/people.ts";
 import { takesTurns } from "#game/rules.ts";
-import type { Ask, Context, Game, GlobeAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
+import type { Ask, Context, Game, GlobeAsk, HuntAsk, Round, SearchAsk, SureAsk } from "#game/types.ts";
 
-type TurnAsk = HuntAsk | GlobeAsk | SureAsk;
+type TurnAsk = HuntAsk | GlobeAsk | SureAsk | SearchAsk;
 
 export const isHandedAround = (ask: Ask): ask is TurnAsk & { player: string } => "player" in ask && ask.player !== null;
 

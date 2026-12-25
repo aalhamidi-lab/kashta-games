@@ -103,10 +103,10 @@ and one more clue every `CLUE_MS`, so a pick is worth less the more clues were o
 Its clues come from the Quran, in our own words, and each is in `docs/religious-review.csv`. `recall` («تذكّر») shows
 `looked` until `opensAt`, then only the options, and takes one `recall` command with every picture somebody remembers; what was marked and not sent goes out by itself when
 the question closes.
-`maze` («ضب الأمثال») is a question with options, drawn as a maze: the server carves one maze for the table
-(`src/game/asks/maze-grid.ts`) in which every word can be reached without crossing another, and each phone runs its own lizard and
-scorpion (`src/web/stage/maze/maze-play.ts`). Nothing moves before the lizard does, and a bite costs only the way back. Reaching a word is the `answer`, and the scorpion never reaches the server. Whoever was right
-on the last saying gets a date in the view (`fed`). The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
+`search` («وين الكلمة؟») hides words of `bank.searches` in a square of letters. `src/game/asks/search-grid.ts` lays them so that each can be read
+once only, and never backwards; its first column is the one on the right. A phone sends the two ends of a line with `trace`, and
+the server reads the word. Where a word lies enters the view (`spots`) only after that phone found it, or at the end. The finger is in
+`src/web/stage/search/use-search.ts`. The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
 winner's phone or a host.
 
 **Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three

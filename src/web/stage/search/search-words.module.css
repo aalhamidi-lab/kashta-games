@@ -1,0 +1,37 @@
+/* what: --chip is the size of the text, and the rest follows it. */
+.words {
+  --text: var(--chip, 17px);
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--text) * 0.36);
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--text) * 0.25);
+  padding: calc(var(--text) * 0.2) calc(var(--text) * 0.7) calc(var(--text) * 0.08);
+  border-radius: 999px;
+  background: rgb(14 27 44 / 9%);
+  color: var(--ink);
+  font-size: var(--text);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.word svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.found {
+  background: var(--word);
+}
+
+@media (max-height: 600px) {
+  .words {
+    --text: var(--chip, 14.5px);
+  }
+}

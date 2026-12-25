@@ -286,16 +286,30 @@
     <use href="#character-11" x="92" y="140" width="56" height="56" />
   </symbol>
 
-  <symbol id="segment-maze" viewBox="0 0 240 180">
-    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
-      <rect x="20" y="40" width="200" height="132" rx="12" fill="#F3D9A4" />
-      <path d="M20 84H90M130 84H220M60 128H180M90 40V84M150 128V172M60 84V128" fill="none" stroke="#A8732F" stroke-width="12" />
-      <path d="M44 14H196C204 14 210 20 210 28C210 36 204 42 196 42H44C36 42 30 36 30 28C30 20 36 14 44 14Z" fill="#fff" />
+  <symbol id="segment-search" viewBox="0 0 240 180">
+    <rect x="28" y="14" width="184" height="144" rx="18" fill="#fff" stroke="#0E1B2C" stroke-width="5" />
+    <g fill="none" stroke-linecap="round" stroke-width="34">
+      <path d="M142 86H54" stroke="#FFC414" />
+      <path d="M186 42H98" stroke="#7CC8FF" />
     </g>
-    <path d="M52 28H120M134 28H170" stroke="#0E1B2C" stroke-width="5" stroke-linecap="round" />
-    <use href="#maze-lizard" x="94" y="132" width="40" height="40" />
-    <use href="#maze-scorpion" x="168" y="90" width="40" height="40" />
-    <use href="#maze-date" x="182" y="136" width="30" height="30" />
+    <g fill="#0E1B2C">
+      <circle cx="186" cy="42" r="6" />
+      <circle cx="142" cy="42" r="6" />
+      <circle cx="98" cy="42" r="6" />
+      <circle cx="54" cy="42" r="6" />
+      <circle cx="186" cy="86" r="6" />
+      <circle cx="142" cy="86" r="6" />
+      <circle cx="98" cy="86" r="6" />
+      <circle cx="54" cy="86" r="6" />
+      <circle cx="186" cy="130" r="6" />
+      <circle cx="142" cy="130" r="6" />
+      <circle cx="98" cy="130" r="6" />
+      <circle cx="54" cy="130" r="6" />
+    </g>
+    <path d="M176 134L206 164" stroke="#0E1B2C" stroke-width="20" stroke-linecap="round" />
+    <path d="M178 136L204 162" stroke="#E5322D" stroke-width="10" stroke-linecap="round" />
+    <circle cx="156" cy="112" r="30" fill="#E8F6FF" fill-opacity="0.55" stroke="#0E1B2C" stroke-width="7" />
+    <path d="M138 108C140 98 148 92 158 92" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
   </symbol>
 
   <symbol id="segment-verse" viewBox="0 0 240 180">

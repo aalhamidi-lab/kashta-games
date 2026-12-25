@@ -9,7 +9,11 @@ import styles from "#web/tv/tv-people.module.css";
 const ONE_ROW = 9;
 
 // what: everyone who is hitting, with the points they have so far.
-export const TvHunters = ({ ask: { done, waiting, scores } }: { ask: HuntView }) => {
+export const TvHunters = ({
+  ask: { done, waiting, scores },
+}: {
+  ask: Pick<HuntView, "done" | "waiting" | "scores">;
+}) => {
   const { people } = useView();
   const playing = people
     .filter(({ id }) => done.includes(id) || waiting.includes(id))

@@ -17,7 +17,7 @@ export const CONTESTS: readonly Segment[] = [
   "word",
   "line",
   "recall",
-  "maze",
+  "search",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
@@ -46,7 +46,7 @@ const PUZZLE_KINDS: readonly Segment[] = [
   "land",
   "prophet",
   "recall",
-  "maze",
+  "search",
 ] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
@@ -97,6 +97,10 @@ export const PROPHET_OPTIONS = 6;
 // why: whoever picks everything must not win, so a wrong picture takes away what a right one gives.
 export const RECALL_POINTS = 2;
 
+export const SEARCHES_PER_ROUND = 3;
+export const FIND_POINTS = 2;
+export const FOUND_ALL_POINTS = 5;
+
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;
 export const LANES = 3;
@@ -118,7 +122,8 @@ export const CHOSEN_ALONE_MS = 900;
 export const canPlayFor = (purse: number, points: number) => points === LEAST_SURE || points <= purse;
 
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
-export const needsFingers = (segment: Segment) => isHuntKind(segment) || segment === "globe" || segment === "sure";
+const FINGERS_EACH: ReadonlySet<Segment> = new Set(["globe", "sure", "search"]);
+export const needsFingers = (segment: Segment) => isHuntKind(segment) || FINGERS_EACH.has(segment);
 // why: a phone that only sleeps is still its owner's, and the table does not send another one around for it.
 export const takesTurns = (without: number, phones: number) => phones < 2 && without > 0;
 

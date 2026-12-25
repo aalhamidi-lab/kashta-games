@@ -1,8 +1,8 @@
 import type { Bank } from "#content/schema.ts";
-import type { ClueAsk, LandAsk, MazeAsk, RecallAsk } from "#game/puzzle-types.ts";
+import type { ClueAsk, LandAsk, RecallAsk, SearchAsk } from "#game/puzzle-types.ts";
 import type { Settings } from "#game/settings.ts";
 
-export type { ClueAsk, LandAsk, MazeAsk, RecallAsk };
+export type { ClueAsk, LandAsk, RecallAsk, SearchAsk };
 export type { Refusal } from "#game/refusal.ts";
 export type { Pool } from "#game/pool.ts";
 import type { Pool } from "#game/pool.ts";
@@ -21,7 +21,7 @@ export type PuzzleKind =
   | "land"
   | "prophet"
   | "recall"
-  | "maze";
+  | "search";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
@@ -231,7 +231,7 @@ export type Ask =
   | LandAsk
   | ClueAsk
   | RecallAsk
-  | MazeAsk
+  | SearchAsk
   | HuntAsk
   | GlobeAsk
   | SameAsk

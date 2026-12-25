@@ -9,6 +9,7 @@ import { SettingsPatchSchema } from "#game/settings.ts";
 const LONGEST_ID = 40;
 const MOST_OPTIONS = 6;
 const MOST_TARGETS = 60;
+const MOST_CELLS = 100;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
@@ -40,7 +41,7 @@ const segmentSchema = v.picklist([
   "land",
   "prophet",
   "recall",
-  "maze",
+  "search",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -71,6 +72,13 @@ const PlayerCommandSchema = v.variant("type", [
   }),
   v.object({ type: v.literal("hit"), ask: idSchema, target: placeSchema(MOST_TARGETS), at: momentSchema }),
   v.object({ type: v.literal("locate"), ask: idSchema, country: idSchema, at: momentSchema }),
+  v.object({
+    type: v.literal("trace"),
+    ask: idSchema,
+    from: placeSchema(MOST_CELLS),
+    to: placeSchema(MOST_CELLS),
+    at: momentSchema,
+  }),
   v.object({ type: v.literal("takeOver") }),
   v.object({ type: v.literal("openBox"), evening: idSchema, box: placeSchema(BOXES) }),
   v.object({

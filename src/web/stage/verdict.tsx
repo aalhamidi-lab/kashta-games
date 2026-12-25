@@ -6,6 +6,7 @@ import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 import { HandAwards } from "#web/stage/hand-awards.tsx";
 import { matesWords } from "#web/stage/mates/mates-words.ts";
+import { searchVerdict } from "#web/stage/search/search-verdict.ts";
 import { sureWords } from "#web/stage/sure/sure-words.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
@@ -40,6 +41,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     const reader = player !== null && isPassedAround(view) ? null : me;
     if (ask.kind === "dish") return dishWords(ask, people);
     if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next: queue[0] });
+    if (ask.kind === "search") return searchVerdict(ask, { people, me: reader, next: queue[0] });
     if (ask.kind === "mates") return matesWords(ask, people, me);
     if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0] });
     return verdictWords(ask, { people, me, segment, isSolo });
@@ -51,8 +53,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
       words={words}
       points={pointsOf(ask, player ?? me)}
       calm={calmFor(segment, [text, reference])}
-      // why: the whole saying already stands over the maze.
-      reference={ask.kind === "maze" ? "" : reference}
+      reference={reference}
       isBeside={isBeside}
       names={
         hasNames ? <HandAwards awarding={awarding} place={words === null && !isBeside ? "card" : "beside"} /> : null

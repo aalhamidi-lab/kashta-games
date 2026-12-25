@@ -1,4 +1,4 @@
-import type { ChoiceView, ClueView, MatesView, MazeView, SureView } from "#game/index.ts";
+import type { ChoiceView, ClueView, MatesView, SureView } from "#game/index.ts";
 import type { IconName } from "#web/ui/icon.tsx";
 
 const WHOLE = 100;
@@ -24,7 +24,7 @@ const voteLook = (counts: number[], place: number, isMine: boolean): OptionLook 
 
 // what: how one option looks now, from what was picked and what is already out.
 export const optionLook = (
-  { counts, right, isRevealed, isMineRight }: ChoiceView | ClueView | MatesView | MazeView | SureView,
+  { counts, right, isRevealed, isMineRight }: ChoiceView | ClueView | MatesView | SureView,
   place: number,
   picked: number | null
 ): OptionLook => {

@@ -4,6 +4,7 @@ import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isPlaceInOrder } from "#game/asks/land.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { isUntold } from "#game/asks/mates.ts";
+import { withFound } from "#game/asks/search.ts";
 import { chosenAt, purseOf, sureOf } from "#game/asks/sure.ts";
 import { personAt, personOn, phonesHere } from "#game/people.ts";
 import { isDone, playerOn } from "#game/players.ts";
@@ -19,7 +20,6 @@ import type {
   Context,
   Game,
   MatesAsk,
-  MazeAsk,
   Outcome,
   Refusal,
   SureAsk,
@@ -107,7 +107,7 @@ interface OptionTap {
 }
 
 // why: the pictures to remember have options too, but somebody picks several of them at once.
-const hasOption = (ask: Ask, option: number): ask is ChoiceAsk | SureAsk | MatesAsk | ClueAsk | MazeAsk =>
+const hasOption = (ask: Ask, option: number): ask is ChoiceAsk | SureAsk | MatesAsk | ClueAsk =>
   "picks" in ask && ask.kind !== "recall" && "options" in ask && option < ask.options.length;
 
 export const pickOption = (game: Game, actor: Actor, tap: OptionTap, context: Context): Outcome => {
@@ -199,5 +199,23 @@ export const pickCountry = (game: Game, actor: Actor, tap: PlaceTap, context: Co
   if (person === undefined) return notPlaying(ask);
   return answered(game, { ...tap, person: person.id }, context, (open, at) =>
     open.kind === "globe" ? withPick(open, person.id, { country: tap.country, at }) : null
+  );
+};
+
+interface Trace {
+  ask: string;
+  from: number;
+  to: number;
+  at: number;
+}
+
+export const traceWord = (game: Game, actor: Actor, tap: Trace, context: Context): Outcome => {
+  const ask = runningRound(game)?.ask;
+  if (ask?.kind !== "search") return "late";
+
+  const person = playerOn(game, ask, actor, context);
+  if (person === undefined) return notPlaying(ask);
+  return answered(game, { ...tap, person: person.id }, context, open =>
+    open.kind === "search" ? withFound(open, person.id, tap) : null
   );
 };

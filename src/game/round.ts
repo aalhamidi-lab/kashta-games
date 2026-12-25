@@ -8,10 +8,10 @@ import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts"
 import { landAwards, newLand } from "#game/asks/land.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import { isUntold, matesAwards, newMates, turnsToBeGuessed, withTruth } from "#game/asks/mates.ts";
-import { mazeAwards, newMaze } from "#game/asks/maze.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newRecall, recallAwards } from "#game/asks/recall.ts";
 import { newSame } from "#game/asks/same.ts";
+import { newSearch, searchAwards } from "#game/asks/search.ts";
 import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
 import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
@@ -33,6 +33,7 @@ import {
   PUZZLES_PER_ROUND,
   REVEAL_MS,
   SAMES_PER_ROUND,
+  SEARCHES_PER_ROUND,
   SETTLE_MS,
   SURE_MS,
 } from "#game/rules.ts";
@@ -56,8 +57,8 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newClue(game, context);
     case "recall":
       return newRecall(game, progress.no, context);
-    case "maze":
-      return newMaze(game, context);
+    case "search":
+      return newSearch(game, slotFor(game, progress, context), context);
     case "balloons":
       return newBalloons(game, slotFor(game, progress, context), context);
     case "whack":
@@ -111,6 +112,7 @@ const roundLength = (game: Game, segment: RoundKind) => {
   if (segment === "poll") return pollsToCome(game);
   if (isHuntKind(segment)) return HUNTS_PER_ROUND;
   if (segment === "dish") return DISHES_PER_ROUND;
+  if (segment === "search") return SEARCHES_PER_ROUND;
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
   if (segment === "same") return SAMES_PER_ROUND;
   return segment === "fast" ? settings.fastCount : settings.quizCount;
@@ -153,8 +155,8 @@ const awardsOf = (game: Game, round: Round): Award[] => {
       return clueAwards(ask);
     case "recall":
       return recallAwards(ask);
-    case "maze":
-      return mazeAwards(ask);
+    case "search":
+      return searchAwards(ask);
     case "balloons":
     case "whack":
       return huntAwards(ask);

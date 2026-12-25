@@ -4,6 +4,7 @@ import {
   guessWord,
   hitTarget,
   pickCountry,
+  traceWord,
   pickOption,
   recallSights,
   raiseHand,
@@ -178,6 +179,8 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
       return hitTarget(game, actor, command, context);
     case "locate":
       return pickCountry(game, actor, command, context);
+    case "trace":
+      return traceWord(game, actor, command, context);
     case "letter":
       return pickLetter(game, actor, command, context);
     case "review":
@@ -211,6 +214,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "recall",
   "hit",
   "locate",
+  "trace",
   "takeOver",
   "review",
   "openBox",
