@@ -85,7 +85,7 @@ test("an open menu follows the owner's page: a segment that is taken out leaves 
   const rowIn = (group: string) =>
     page.getByRole("region", { name: group }).getByRole("listitem").filter({ hasText: name });
   const removed = rowIn("فقرات محذوفة");
-  const inGame = rowIn("مشاركات");
+  const inGame = rowIn("سوالف");
   await expectOnMenu(1);
   await pressAndConfirm(inGame.getByRole("button", { name: "احذفها" }));
   await expect(removed).toBeVisible();

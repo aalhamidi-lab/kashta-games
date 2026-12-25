@@ -135,7 +135,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     hasLevels: true,
   },
   topics: promptDeck("المواضيع", "موضوع", "t", "topics"),
-  stories: promptDeck("السوالف", "سالفة", "s", "stories"),
+  stories: promptDeck("القصص", "قصة", "s", "stories"),
   wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
   polls: {
     title: "وش تسوي لو؟",

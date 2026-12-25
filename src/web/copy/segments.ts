@@ -26,14 +26,14 @@ export const groupsWithout = (removed: readonly Segment[]) =>
 export const GROUP_NAME: Record<Shelf | "removed", string> = {
   new: "فقرات جديدة",
   contests: "مسابقات",
-  shares: "مشاركات",
+  shares: "سوالف",
   removed: "فقرات محذوفة",
 };
 
 export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
-  shares: "كل واحد يشارك بكلامه، والربع يقيّمونه من ١٠",
+  shares: "كل واحد يسولف، والربع يقيّمونه من ١٠",
 };
 
 export const UNSCORED = "بدون نقاط";
@@ -41,7 +41,7 @@ export const UNSCORED = "بدون نقاط";
 // what: tells everyone, before a segment starts, what sort it is and where its points come from.
 export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
-  return isScored(segment) ? "مشاركة بتقييم الربع" : `مشاركة ${UNSCORED}`;
+  return isScored(segment) ? "سوالف بتقييم الربع" : `سوالف ${UNSCORED}`;
 };
 
 export const SEGMENT_NAME: Record<Segment, string> = {
