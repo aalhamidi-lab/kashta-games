@@ -64,6 +64,8 @@ const lizardOn = (page: Page) => page.getByRole("img", { name: "المتاهة" 
 test("a maze shows the start of a saying, four endings and arrows to steer with", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
+  // why: a lower screen keeps its height for the maze, where a finger is enough to steer.
+  await noura.setViewportSize({ width: 390, height: 844 });
   await choose(host, "ضب الأمثال");
   await press(host, /ابدأ/);
   await expect(noura.getByRole("img", { name: "المتاهة" })).toBeVisible();
