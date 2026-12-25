@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { QrCode } from "#web/room/qr-code.tsx";
 import { copyLink, inviteTo, linkTo, shareLink } from "#web/room/share.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
@@ -9,7 +11,8 @@ import styles from "#web/room/invite.module.css";
 
 const lettersOf = (code: string) => Array.from(code, (letter, place) => ({ letter, key: `${place}${letter}` }));
 
-export const Invite = () => {
+// what: the ways into the game. The host may have more of them to offer, and they come before the code to scan.
+export const Invite = ({ children }: { children?: ReactNode }) => {
   const { code } = useTable();
   const { settings } = useView();
   const invitation = inviteTo(code, settings.title);
@@ -30,6 +33,7 @@ export const Invite = () => {
             </Button>
             <IconButton icon="copy" label="انسخ الرابط" tone="mist" onClick={() => void copyLink(invitation)} />
           </div>
+          {children}
         </div>
         <figure className={styles.scan}>
           <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />

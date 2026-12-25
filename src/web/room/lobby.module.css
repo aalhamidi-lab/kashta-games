@@ -54,6 +54,33 @@
   }
 }
 
+/* why: beside the title the mascot leaves room above the host's bar for the ways into the game. */
+@media (max-height: 740px) and (max-width: 519px) {
+  .hero {
+    align-items: center;
+    column-gap: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    text-align: start;
+  }
+
+  .mascot {
+    grid-row: span 2;
+  }
+
+  .title {
+    --display-size: 34px;
+
+    align-self: end;
+  }
+
+  .note {
+    align-self: start;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+}
+
 @media (max-height: 480px) and (min-width: 520px) {
   .lobby {
     align-items: center;

@@ -1,0 +1,12 @@
+.ways {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.way {
+  padding-inline: 6px;
+  gap: 6px;
+  line-height: 1.3;
+}

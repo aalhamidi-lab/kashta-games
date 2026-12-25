@@ -1,5 +1,6 @@
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
+import { HostWays } from "#web/host/host-ways.tsx";
 import { Invite } from "#web/room/invite.tsx";
 import { MyCharacter } from "#web/room/my-character.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
@@ -23,7 +24,7 @@ export const Lobby = () => {
       ) : (
         <div className={styles.cards}>
           <MyCharacter />
-          <Invite />
+          <Invite>{isHost && <HostWays />}</Invite>
         </div>
       )}
     </section>

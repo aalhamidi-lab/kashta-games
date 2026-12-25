@@ -84,3 +84,18 @@
     font-size: 40px;
   }
 }
+
+/* why: with Safari's bars open a small iPhone is this short, and the buttons still have to end above the host's bar. */
+@media (max-height: 600px) and (max-width: 519px) {
+  .inside {
+    padding-top: 12px;
+  }
+
+  .words {
+    gap: 9px;
+  }
+
+  .code span {
+    height: min(60px, 15cqi);
+  }
+}

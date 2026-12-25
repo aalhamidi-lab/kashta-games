@@ -17,9 +17,14 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]["value"];
 
-export const ManageSheet = ({ onClose }: { onClose: () => void }) => {
+interface ManageSheetProps {
+  first?: Tab;
+  onClose: () => void;
+}
+
+export const ManageSheet = ({ first = "people", onClose }: ManageSheetProps) => {
   const { isSolo } = useTable();
-  const [tab, setTab] = useState<Tab>("people");
+  const [tab, setTab] = useState<Tab>(first);
   // why: a game on one phone alone has no link, so no other screen can open it.
   const tabs = TABS.filter(({ value }) => !isSolo || value !== "screen");
   return (
