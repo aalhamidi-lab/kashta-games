@@ -1,5 +1,6 @@
-import type { AskView, GameView } from "#game/index.ts";
-import { isPassedAround } from "#web/table/one-phone.ts";
+import type { AskView, GameView, PersonView } from "#game/index.ts";
+import { namesOf } from "#web/stage/awards.ts";
+import { isAlone, isPassedAround } from "#web/table/one-phone.ts";
 
 export interface TurnAsk {
   player: string | null;
@@ -12,11 +13,18 @@ export const playerOf = (ask: AskView) => ("player" in ask ? ask.player : null);
 // what: how this screen calls whoever plays next, and whether the phone in hand has to go to them.
 export const turnCall = ({ player, canPlay }: TurnAsk, view: Pick<GameView, "people" | "isHost" | "me">) => {
   const person = view.people.find(({ id }) => id === player);
-  if (person === undefined) return null;
+  // why: whoever plays alone knows whose turn it is.
+  if (person === undefined || isAlone(view)) return null;
   const isMine = person.id === view.me && !isPassedAround(view);
   return {
     face: person.face,
     title: isMine ? "دورك!" : `الدور على ${person.name}`,
     isPassedOn: canPlay && !isMine,
   };
+};
+
+export const afterTurn = (people: PersonView[], next: string | undefined) => {
+  const [name] = namesOf(people, [next ?? ""]);
+  if (name !== undefined) return `الدور الجاي: ${name}`;
+  return isAlone({ people }) ? "" : "خلصت الأدوار، باقي النتائج";
 };

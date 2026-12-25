@@ -19,7 +19,7 @@ export const TvTurnVerdict = ({ ask, next }: { ask: GlobeView; next: string | un
       {player !== undefined && points > 0 && <TvWinner person={player} points={points} />}
       <div className={styles.turn}>
         <p className={styles.title}>{title}</p>
-        <p className={styles.next}>{detail}</p>
+        {detail !== "" && <p className={styles.next}>{detail}</p>}
       </div>
     </div>
   );

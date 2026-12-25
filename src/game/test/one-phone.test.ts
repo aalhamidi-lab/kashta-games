@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { HANDOVER_MS } from "#game/index.ts";
+import { COUNTDOWN_MS, HANDOVER_MS, PUZZLES_PER_ROUND, SKIES_PER_ROUND } from "#game/index.ts";
 import { balloonsOn, idOf, placesOf, pop, skyOver } from "#game/test/sky.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -205,6 +205,43 @@ describe("one phone that goes around", () => {
     skyOver(table);
     expect(balloonsSeenBy(table, "بدر").mine).toEqual(balloonsSeenBy(table, HOST).mine);
     expect(balloonsSeenBy(table, "screen").mine).toHaveLength(2);
+  });
+
+  it("stays with somebody who plays alone, for a whole round that gets harder like any other", () => {
+    const table = seated(["سعد"]);
+    const waits: number[] = [];
+    const flights: number[] = [];
+    const played = playOut(table, () => {
+      waits.push(balloonsOn(table).opensAt - table.now);
+      flights.push(balloonsOn(table).flight);
+      expect(pop(table, HOST, placesOf(table, true)[0] ?? -1)).toBeNull();
+    });
+    expect(played).toEqual(Array.from({ length: SKIES_PER_ROUND }, () => idOf(table, "سعد")));
+    expect(Math.max(...waits)).toBe(COUNTDOWN_MS);
+    expect(flights).toEqual([...flights].sort((a, b) => b - a));
+    expect(new Set(flights).size).toBe(SKIES_PER_ROUND);
+
+    const levels: number[] = [];
+    openRound(table, "globe");
+    while (isPlaying(table)) {
+      const ask = askOn(table);
+      if (ask.kind === "globe") levels.push(ask.level);
+      table.wait(ask.endsAt - table.now + 1000);
+      table.host({ type: "next", ask: ask.id });
+    }
+    expect(levels).toEqual([1, 1, 2, 2, 3]);
+    expect(levels).toHaveLength(PUZZLES_PER_ROUND);
+  });
+
+  it("goes around as soon as somebody sits down beside whoever played alone", () => {
+    const table = seated(["سعد"]);
+    endTurn(table);
+    table.host({ type: "seat", name: "نورة" });
+    expect(table.game.stage).toMatchObject({ no: 2, total: 3 });
+    endTurn(table);
+    expect(balloonsOn(table)).toMatchObject({ player: idOf(table, "نورة"), opensAt: table.now + HANDOVER_MS });
+    endTurn(table);
+    expect(isPlaying(table)).toBe(false);
   });
 
   it("is not needed when two phones can play together, and asks for players when there are none", () => {

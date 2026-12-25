@@ -75,6 +75,18 @@ describe("the words after a question on the globe", () => {
     table.wait(HANDOVER_MS);
     expect(playerNow()).toBe(second);
     reveal(table);
-    expect(wordsOn(table, HOST, true).title).toBe(`${second}: بدون جواب`);
+    expect(wordsOn(table, HOST, true)).toMatchObject({
+      title: `${second}: بدون جواب`,
+      detail: "خلصت الأدوار، باقي النتائج",
+    });
+  });
+
+  it("say nothing of turns to somebody who plays alone", () => {
+    const table = setTable();
+    table.host({ type: "seat", name: "جدي" });
+    openRound(table, "globe");
+    press(table, HOST, globeOn(table).country);
+    reveal(table);
+    expect(wordsOn(table, HOST, true)).toMatchObject({ title: "جدي: جابها صح!", detail: "" });
   });
 });

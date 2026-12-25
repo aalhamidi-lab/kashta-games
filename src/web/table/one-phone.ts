@@ -10,8 +10,10 @@ export const isOnOnePhone = (view: Table) => {
   return takesTurns(people.length, people.filter(({ isHere }) => isHere).length);
 };
 
-// what: how many turns the next balloons will take, or none when everyone pops at once.
-export const turnsToCome = (view: Table) => (isOnOnePhone(view) ? atTable(view).length : 0);
+export const isAlone = (view: Table) => atTable(view).length === 1;
+
+// what: how many turns the next round will take, or none when everyone plays at once or somebody plays alone.
+export const turnsToCome = (view: Table) => (isOnOnePhone(view) && !isAlone(view) ? atTable(view).length : 0);
 
 // why: the host's phone plays for whoever has none, so on the host's own turn too it may still be in another hand.
 export const isPassedAround = (view: Pick<GameView, "people" | "isHost">) =>

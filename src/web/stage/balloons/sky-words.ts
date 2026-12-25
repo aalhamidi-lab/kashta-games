@@ -1,6 +1,7 @@
 import type { BalloonsView, PersonView } from "#game/index.ts";
 import { arabicNumber, counted, MISTAKES, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
+import { afterTurn } from "#web/stage/turn/turn-call.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 
 interface Around {
@@ -35,11 +36,10 @@ const foundText = ({ mine, rightCount }: BalloonsView) => {
 
 const turnWords = (ask: BalloonsView, { people, me, next }: Around): VerdictWords => {
   const [name = "اللاعب"] = namesOf(people, [ask.player ?? ""]);
-  const [nextName] = namesOf(people, [next ?? ""]);
   return {
     mood: pointsOf(ask, ask.player) > 0 ? "cheer" : "oops",
     title: ask.player === me ? foundText(ask) : `${name}: ${foundText(ask)}`,
-    detail: nextName === undefined ? "خلصت الأدوار، باقي النتائج" : `الدور الجاي: ${nextName}`,
+    detail: afterTurn(people, next),
   };
 };
 

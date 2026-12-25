@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { COUNTRIES } from "#content/countries.ts";
 import { START } from "#web/globe/live-globe.ts";
 import { pickAt } from "#web/globe/pick.ts";
-import { pulledBy, spotOf, type Camera, type Frame, type Spot } from "#web/globe/sphere.ts";
+import { angleBetween, placeAt, pulledBy, spotOf, type Camera, type Frame, type Spot } from "#web/globe/sphere.ts";
 import { WorldFileSchema } from "#web/globe/world-file.ts";
 import raw from "#web/globe/world.json" with { type: "json" };
 import { worldFrom } from "#web/globe/world.ts";
@@ -38,10 +38,9 @@ export const askedOn = async (page: Page) => {
 const seenFrom = (camera: Camera, country: string, frame: Frame) => {
   const land = world.lands.find(({ id }) => id === country);
   if (land === undefined) throw new Error(`there is no ${country} on the globe`);
-  const { x, y, isFront } = spotOf(land.middle, camera, frame);
-  // why: what is behind the globe looks close to its middle, and is the farthest from it.
-  const behind = isFront ? 0 : frame.width + frame.height;
-  return { spot: { x, y }, away: behind + Math.hypot(x - frame.width / 2, y - frame.height / 2) };
+  const { x, y } = spotOf(land.middle, camera, frame);
+  // why: measured over the ground, because on the screen a country behind the globe looks close when it is far.
+  return { spot: { x, y }, away: angleBetween(camera, placeAt(land.middle)) };
 };
 
 interface Way {

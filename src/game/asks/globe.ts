@@ -1,5 +1,6 @@
 import { areClose, isCountry } from "#content/countries.ts";
 import type { Bank, Place } from "#content/schema.ts";
+import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh } from "#game/chance.ts";
 import { FULL_POINTS, NEAR_POINTS } from "#game/rules.ts";
@@ -18,13 +19,8 @@ const levelInTurns = ({ stage }: Game) => {
   return stage.isOver ? Math.min(HARDEST, stage.ask.level + 1) : stage.ask.level;
 };
 
-interface Slot {
-  no: number;
-  player: string | null;
-}
-
-const levelFor = (game: Game, { no, player }: Slot) =>
-  game.settings.level ?? (player === null ? (LADDER[no] ?? HARDEST) : levelInTurns(game));
+const levelFor = (game: Game, { no, isTurn }: Slot) =>
+  game.settings.level ?? (isTurn ? levelInTurns(game) : (LADDER[no] ?? HARDEST));
 
 // why: whoever just found Egypt knows where the pyramids are, so a country comes back only when its level has no other.
 const drawPlace = (used: string[], level: number, places: Bank["places"], random: Context["random"]) => {

@@ -1,7 +1,9 @@
 import type { BalloonsView, GlobeView, RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
+import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnPlayer } from "#web/stage/turn/turn-player.tsx";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 
@@ -15,7 +17,7 @@ interface TurnCountdownProps {
 // why: a topic shows before its first balloon, but a country has to wait until the phone is in the right hands.
 export const TurnCountdown = ({ round: { no, total }, ask }: TurnCountdownProps) => {
   const seconds = useSecondsLeft(ask.opensAt);
-  const isTurn = ask.player !== null;
+  const isTurn = turnCall(ask, useView()) !== null;
   return (
     <div className={cx(styles.box, styles.turn)}>
       {isTurn && <TurnPlayer ask={ask} />}

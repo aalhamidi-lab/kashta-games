@@ -44,8 +44,9 @@ test("a finger that turns the globe presses nothing, and one that is late still 
   await addPeople(page, ["خالد"]);
   await page.clock.install();
   await choose(page, SEGMENT);
-  await press(page, /ابدأ/);
-  await page.clock.fastForward(8000);
+  // why: whoever plays alone waits for nobody to pass the phone on, and gets a whole round.
+  await press(page, "ابدأ ٥ أسئلة");
+  await page.clock.fastForward(4000);
   const box = await globeOn(page).boundingBox();
   if (box === null) throw new Error("there is no globe to turn");
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];

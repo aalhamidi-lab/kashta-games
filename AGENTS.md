@@ -108,7 +108,8 @@ globe and presses.
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
 `src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for `balloons` or `globe`, `withEveryTurn`
-in `src/game/round.ts` holds to the same rule as people come and go.
+in `src/game/round.ts` holds to the same rule as people come and go. Whoever plays alone has nobody to hand the phone to and gets a
+whole round (`slotFor` in `src/game/asks/in-turn.ts`).
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.

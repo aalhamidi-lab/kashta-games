@@ -1,7 +1,7 @@
 import { balloonAwards, newBalloons } from "#game/asks/balloons.ts";
 import { choiceAwards, newChoice } from "#game/asks/choice.ts";
 import { globeAwards, newGlobe } from "#game/asks/globe.ts";
-import { isHandedAround, needsFingers, turnsOnOnePhone } from "#game/asks/in-turn.ts";
+import { isHandedAround, needsFingers, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
@@ -24,16 +24,17 @@ import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game
 
 type Progress = Omit<Round, "ask">;
 
-const newAsk = (game: Game, { segment, no, queue }: Progress, context: Context): NewAsk | null => {
+const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null => {
+  const { segment } = progress;
   switch (segment) {
     case "word":
       return newWord(game, context);
     case "line":
       return newLine(game, context);
     case "balloons":
-      return newBalloons(game, { no, player: queue[0] ?? null }, context);
+      return newBalloons(game, slotFor(game, progress, context), context);
     case "globe":
-      return newGlobe(game, { no, player: queue[0] ?? null }, context);
+      return newGlobe(game, slotFor(game, progress, context), context);
     default:
       return newChoice(game, segment, context);
   }

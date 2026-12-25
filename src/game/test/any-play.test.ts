@@ -134,7 +134,9 @@ const checkTurns = ({ queue, gains, no, total, ask }: Round, here: string[]) => 
   expect(here.filter(id => !known.has(id))).toEqual([]);
   expect(queue.filter(id => id === player || !here.includes(id))).toEqual([]);
   expect(new Set(queue).size).toBe(queue.length);
-  expect(total).toBe(no + queue.length);
+  // why: whoever plays alone goes on for a whole round, and nobody waits in between.
+  if (here.length > 1 || queue.length > 0) expect(total).toBe(no + queue.length);
+  else expect(total).toBeGreaterThanOrEqual(no);
 };
 
 const checkTable = (table: Table) => {

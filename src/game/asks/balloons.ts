@@ -1,4 +1,5 @@
 import type { BalloonTopic } from "#content/schema.ts";
+import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
 import { LANES, POP_POINTS } from "#game/rules.ts";
@@ -50,16 +51,12 @@ const launched = (topic: BalloonTopic, { gap }: Pace, random: Random) => {
   return sky;
 };
 
-interface Sky {
-  no: number;
-  player: string | null;
-}
-
-export const newBalloons = (game: Game, { no, player }: Sky, { bank, random, newId }: Context): NewAsk | null => {
+export const newBalloons = (game: Game, slot: Slot, { bank, random, newId }: Context): NewAsk | null => {
   const drawn = drawFresh({ items: bank.balloons, used: game.used.balloons, random });
   if (drawn === null) return null;
 
-  const pace = (player === null ? PACES[Math.min(no, PACES.length - 1)] : null) ?? SAME_FOR_ALL;
+  const { no, player, isTurn } = slot;
+  const pace = (isTurn ? null : PACES[Math.min(no, PACES.length - 1)]) ?? SAME_FOR_ALL;
   const { flight } = pace;
   const balloons = launched(drawn.item, pace, random);
   const lastsFor = (balloons.at(-1)?.after ?? 0) + flight;

@@ -43,7 +43,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
           <Art name={picture} className={styles.mascot} />
           <div className={styles.words}>
             <p className={styles.title}>{words.title}</p>
-            <p className={styles.detail}>{words.detail}</p>
+            {words.detail !== "" && <p className={styles.detail}>{words.detail}</p>}
           </div>
         </>
       )}

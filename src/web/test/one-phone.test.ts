@@ -78,6 +78,15 @@ describe("balloons with one phone", () => {
     expect(roomGuideFor("balloons", alone.view("television"))).toBe(PLAYER_GUIDE.balloons);
   });
 
+  it("say nothing of turns to somebody who plays alone, and promise as many topics as there will be", () => {
+    const table = tableOf({ guests: ["جدي"] });
+    table.host({ type: "segment", segment: "balloons" });
+    expect(stepsFor(table.view(HOST), false).main?.label).toBe("ابدأ ٣ مواضيع");
+    expect(guideFor("balloons", table.view(HOST), true)).toBe(PLAYER_GUIDE.balloons);
+    expect(guideFor("quiz", table.view(HOST), true)).toBe(SOLO_GUIDE.quiz);
+    expect(callsOn(table, HOST)).toEqual(new Set([""]));
+  });
+
   it("let the host put a turn off while the phone is on its way, and not once the balloons fly", () => {
     const table = tableOf({ host: "سعد", guests: ["جدي"] });
     openRound(table, "balloons");

@@ -1,5 +1,6 @@
 import { FULL_POINTS, type GlobeView, type PersonView } from "#game/index.ts";
 import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
+import { afterTurn } from "#web/stage/turn/turn-call.ts";
 import { winnersText, type VerdictWords } from "#web/stage/verdict-words.ts";
 
 type Outcome = "right" | "near" | "wrong" | "missed" | "watched";
@@ -47,8 +48,7 @@ export const globeWords = (ask: GlobeView, { people, me, next }: Around): Verdic
   const mood = MOOD[outcome];
   if (ask.player === null) return { mood, title: TITLE[outcome], detail: whoWon(ask, people) };
 
-  const [nextName] = namesOf(people, [next ?? ""]);
-  const detail = nextName === undefined ? "خلصت الأدوار، باقي النتائج" : `الدور الجاي: ${nextName}`;
+  const detail = afterTurn(people, next);
   if (ask.player === me) return { mood, title: TITLE[outcome], detail };
   return { mood, title: `${inWords(namesOf(people, [ask.player]))}: ${TURN_TITLE[outcome]}`, detail };
 };
