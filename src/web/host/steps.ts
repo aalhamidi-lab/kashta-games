@@ -42,7 +42,7 @@ const TOPIC = {
   wisdom: "غيّر الموضوع",
 };
 
-// why: everyone speaks once in these, so when the last one is not here nobody else may be called a second time.
+// why: everyone speaks once in these, so nobody is called a second time, neither after the last one nor in their place.
 const ONCE_EACH: ReadonlySet<TurnView["deck"]> = new Set(["hello", "kind"]);
 
 const skipStep = ({ id, deck, left }: TurnView): Step =>
@@ -77,8 +77,7 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
         },
       };
     case "done":
-      // why: once everyone has said who they are there is nobody left to introduce.
-      return { main: deck === "hello" && left === 0 ? null : drawStep("اللي بعده", id) };
+      return { main: ONCE_EACH.has(deck) && left === 0 ? null : drawStep("اللي بعده", id) };
   }
 };
 

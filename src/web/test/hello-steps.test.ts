@@ -8,7 +8,7 @@ const stepsOn = (table: Table) => {
   return { main: main?.label ?? null, others: others.map(({ label }) => label) };
 };
 
-describe("the host's bar in «حيّ من جانا»", () => {
+describe("the host's bar where everyone speaks once", () => {
   it("offers one other card, and nobody after the last one", () => {
     const table = setTable();
     table.join("أ", "ب");
@@ -48,6 +48,10 @@ describe("the host's bar in «حيّ من جانا»", () => {
     table.host({ type: "draw", after: null });
     expect(turnOn(table).speaker).toBe(last);
     expect(last).not.toBe(speaker);
+    const { id } = turnOn(table);
+    table.host({ type: "begin", turn: id });
+    table.host({ type: "finish", turn: id });
+    expect(stepsOn(table), "everyone has had their turn").toEqual({ main: null, others: [] });
   });
 
   it("still changes the last speaker where a new lap follows by itself", () => {
