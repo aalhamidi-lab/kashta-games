@@ -30,6 +30,7 @@ import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRou
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
+import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
 
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
 const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
@@ -39,15 +40,22 @@ const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
 };
 
 const moveOn = (game: Game, ask: string, context: Context): Outcome => {
+  if (game.stage?.kind === "turn") return afterWhy(game, game.stage, ask, context);
   const round = runningRound(game);
   if (round?.ask.id !== ask) return "movedOn";
-  if (round.ask.isRevealed) return nextAsk(game, round, context);
+  if (round.ask.isRevealed) return afterAsk(game, round, context);
   // why: where only hands go up there is nothing to close, and the next sentence is one press away.
   const isByHands = round.ask.kind === "same" && playersOf(game, round.ask, context).length === 0;
   if (!isByHands || context.now < round.ask.opensAt) return "movedOn";
   const counted = reveal(game, round, context);
   const over = runningRound(counted);
   return over === null ? "movedOn" : nextAsk(counted, over, context);
+};
+
+const callNext = (game: Game, after: string | null, context: Context): Outcome => {
+  const { stage } = game;
+  if (stage?.kind !== "turn" || stage.round === null) return drawTurn(game, after, context);
+  return stage.id === after ? passWhy(game, stage, stage.round, context) : "movedOn";
 };
 
 const promote = (game: Game, person: string): Outcome => {
@@ -60,7 +68,7 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
     case "segment":
       return goTo(game, command.segment, context);
     case "draw":
-      return drawTurn(game, command.after, context);
+      return callNext(game, command.after, context);
     case "judge":
       return judge(game, command.turn, command.value);
     case "startRound":

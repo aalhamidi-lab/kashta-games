@@ -1,7 +1,7 @@
 import { pickOne, type Random } from "#game/chance.ts";
 import { partsAs, withFewest } from "#game/parts.ts";
 import { atTable, withPerson } from "#game/people.ts";
-import type { Game, Part, Person, TalkDeck, Turn } from "#game/types.ts";
+import type { CalledFor, Game, Part, Person, Turn } from "#game/types.ts";
 
 const allTalks = ({ parts: { friend, letter, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
@@ -12,7 +12,7 @@ const orAllOf = (people: Person[], suits: (person: Person) => boolean) => {
 };
 
 // what: everyone talks once in a deck before anyone talks twice in it, and chance makes a new order for every lap.
-export const nextSpeaker = (game: Game, deck: TalkDeck, passed: string | null, random: Random) => {
+export const nextSpeaker = (game: Game, deck: CalledFor, passed: string | null, random: Random) => {
   const due = orAllOf(withFewest(atTable(game), partsAs(deck)), ({ isPassed }) => !isPassed);
   // why: nobody ends one lap and starts the next, and whoever talked least in the other decks goes first.
   const others = orAllOf(due, ({ id }) => id !== passed);
@@ -55,7 +55,7 @@ export const passOver = (game: Game, turn: Turn): Game => {
   return isAtEnd ? spend(game, turn) : withPerson(game, turn.speaker, { isPassed: true });
 };
 
-export const leftInLap = (game: Game, deck: TalkDeck) => {
+export const leftInLap = (game: Game, deck: CalledFor) => {
   const people = atTable(game);
   const due = withFewest(people, partsAs(deck));
   return due.length === people.length ? 0 : due.length;

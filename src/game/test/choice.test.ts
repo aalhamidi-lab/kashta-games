@@ -131,24 +131,6 @@ describe("the quiz", () => {
   });
 });
 
-describe("what would you do", () => {
-  it("waits for every vote, shows the counts and lets the host move on", () => {
-    const table = setTable();
-    table.join("أ", "ب");
-    openRound(table, "poll");
-    answer(table, "أ", 1);
-    expect(askOn(table).isRevealed).toBe(false);
-    answer(table, "ب", 1);
-    expect(askOn(table).isRevealed).toBe(true);
-    const { stage } = table.view("أ");
-    expect(stage).toMatchObject({ ask: { right: null, nextAt: null } });
-    expect(stage?.kind === "round" && stage.ask.kind === "choice" ? stage.ask.counts?.[1] : null).toBe(2);
-    expect(table.points()).toEqual([0, 0]);
-    expect(table.untilNext()).toBe(false);
-    expect(table.host({ type: "next", ask: askOn(table).id })).toBeNull();
-  });
-});
-
 describe("the fastest answer", () => {
   it("goes to whoever tapped first, even when their answer arrives second", () => {
     const table = setTable();

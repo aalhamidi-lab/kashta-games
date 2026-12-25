@@ -84,6 +84,7 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
     endsAt: null,
     ratings: {},
     average: null,
+    round: null,
   };
   return { ...table, used: drawn.used, stage: turn };
 };
@@ -94,7 +95,7 @@ const onStage = ({ stage }: Game, id: string, phase: Turn["phase"]) =>
 export const changeTopic = (game: Game, id: string, context: Context): Outcome => {
   const turn = onStage(game, id, "ready");
   const speaker = turn && personAt(game, turn.speaker);
-  if (!turn || !speaker) return "movedOn";
+  if (!turn || !speaker || turn.deck === "poll") return "movedOn";
   if (turn.deck === "hello" && turn.isChanged) return "movedOn";
 
   const drawn = drawTopic(game, { deck: turn.deck, speaker, instead: turn.topic }, context);
@@ -138,8 +139,8 @@ const closeRating = (game: Game, turn: Turn, agreed: number | null): Game => {
   const values = Object.values(turn.ratings);
   const score = values.length > 0 ? average(values) : agreed;
   const done: Turn = { ...turn, phase: "done", endsAt: null, average: score };
-  const scored = score === null ? game : award(game, [{ person: turn.speaker, points: score }]);
-  return { ...scored, stage: done };
+  const closed = { ...game, stage: done };
+  return score === null ? closed : award(closed, [{ person: turn.speaker, points: score }]);
 };
 
 export const judge = (game: Game, id: string, agreed: number | null): Outcome => {

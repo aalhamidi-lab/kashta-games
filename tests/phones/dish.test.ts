@@ -94,6 +94,10 @@ for (const [width, height] of [
     const last = lettersOn(host).getByRole("button").last();
     await expect(last).toBeVisible();
     expect(await roomAboveBar(host, last)).toBeGreaterThan(0);
+    // why: with the names on top gone, a phone held sideways still has to say whose turn it is.
+    const call = host.getByText(/^(دورك!|(الدور على|اضغط حرف) أ[بم])/).filter({ visible: true });
+    await expect(call).toHaveCount(1);
+    expect(await roomAboveBar(host, call)).toBeGreaterThan(0);
     const before = await last.boundingBox();
     const { bad } = await dishOn(host);
     await key(host, bad[0] ?? "").click();

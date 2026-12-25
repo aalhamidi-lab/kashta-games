@@ -14,7 +14,8 @@ export const DishStage = ({ ask }: { ask: DishView }) => {
   const view = useView();
   const { picked, canPick, pick } = useCook(ask);
   const { hint, cells, tries, pinches, isRevealed } = ask;
-  const isSpokenFor = cookCall(ask, view)?.isPassedOn ?? false;
+  const call = cookCall(ask, view);
+  const isSpokenFor = call?.isPassedOn ?? false;
   const order = isSpokenFor ? "اسمع الحرف واضغطه" : "اختر حرف";
   return (
     <div className={styles.dish}>
@@ -27,7 +28,7 @@ export const DishStage = ({ ask }: { ask: DishView }) => {
       </div>
       {!isRevealed && (
         <>
-          <DishStatus ask={ask} order={ask.canCook ? order : ""} className={styles.status} />
+          <DishStatus ask={ask} order={ask.canCook ? order : ""} className={styles.status} call={call?.title ?? ""} />
           <Keys tries={tries} picked={picked} onPick={canPick ? letter => void pick(letter) : null} />
         </>
       )}

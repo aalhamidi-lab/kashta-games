@@ -46,6 +46,10 @@
   font-weight: 700;
 }
 
+.status > .call {
+  display: none;
+}
+
 @media (max-height: 740px) {
   .dish {
     --cell-most: 38px;
@@ -96,6 +100,23 @@
   .table {
     padding: 8px 12px;
     grid-template-columns: 1fr;
+  }
+
+  /* why: whose turn it is matters more than who comes next, and there is only room for one of them. */
+  .status {
+    height: 58px;
+    grid-template-rows: 32px 24px;
+    line-height: 24px;
+  }
+
+  .status > .call {
+    display: block;
+    font-size: 23px;
+    line-height: 32px;
+  }
+
+  .status > .call ~ :last-child {
+    display: none;
   }
 
   .dish > [role="group"] {

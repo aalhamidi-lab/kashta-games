@@ -1,6 +1,6 @@
 import type { AskView, DishView, GameView, PersonView } from "#game/index.ts";
 import { namesOf } from "#web/stage/awards.ts";
-import { isAlone, isPassedAround } from "#web/table/one-phone.ts";
+import { isAlone, isOnOnePhone, isPassedAround } from "#web/table/one-phone.ts";
 
 export interface TurnAsk {
   player: string | null;
@@ -26,7 +26,14 @@ export const turnCall = ({ player, canPlay }: TurnAsk, view: Pick<GameView, "peo
 export const cookCall = (
   { cook, canCook }: Pick<DishView, "cook" | "canCook">,
   view: Pick<GameView, "people" | "isHost" | "me">
-) => turnCall({ player: cook, canPlay: canCook }, view);
+) => {
+  const call = turnCall({ player: cook, canPlay: canCook }, view);
+  // why: here the host only presses for whoever has no phone, so a phone in a room never leaves the hand it is in.
+  if (call === null || isOnOnePhone(view)) return call;
+  if (cook === view.me) return { ...call, title: "دورك!", isPassedOn: false };
+  const [name = ""] = namesOf(view.people, [cook ?? ""]);
+  return view.isHost && canCook ? { ...call, title: `اضغط حرف ${name}` } : call;
+};
 
 export const callFor = (ask: AskView, view: Pick<GameView, "people" | "isHost" | "me">) => {
   if (ask.kind === "dish") return ask.isRevealed ? null : cookCall(ask, view);

@@ -22,7 +22,7 @@ export const SettingGroups = ({ settings, categories, removed, onChange }: Setti
         <Chips key={label} label={label} chips={chips} />
       ))}
       {group === "shares" && !removed.includes("poll") && (
-        <p className={styles.note}>«وش تسوي لو؟» وقتها وعدد مواقفها مثل المسابقة.</p>
+        <p className={styles.note}>«وش تسوي لو؟» وقت اختيارها مثل المسابقة، وعدد مواقفها على عددكم.</p>
       )}
     </section>
   ));

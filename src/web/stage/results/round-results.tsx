@@ -15,6 +15,8 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
   const { people, isHost } = useView();
   const { title, detail, isWon } = roundWords(round, people, isHost);
   const twins = round.ask.kind === "same" ? twinsToShow(round.ask, people) : NOBODY;
+  // why: with nobody rated, a poll was only a talk, and a list of zeros would say that everyone lost.
+  const hasScores = isScored(round.segment) && (isWon || round.segment !== "poll");
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <section className={styles.results}>
@@ -28,7 +30,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
         <p className={styles.detail}>{detail}</p>
         {twins.shared.length > 0 && <Shared texts={twins.shared} />}
       </div>
-      {isScored(round.segment) && (
+      {hasScores && (
         <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[round.segment]}»`} gains={round.gains} />
       )}
     </section>

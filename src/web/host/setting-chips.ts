@@ -90,7 +90,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: answerSeconds,
       choose: v => change({ answerSeconds: v }),
     }),
-    group("أسئلة المسابقة", ["quiz", "verse", "poll"], amounts(5, 10, 15, 20), {
+    group("أسئلة المسابقة", ["quiz", "verse"], amounts(5, 10, 15, 20), {
       current: quizCount,
       choose: v => change({ quizCount: v }),
     }),
@@ -106,7 +106,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: talkSeconds,
       choose: v => change({ talkSeconds: v }),
     }),
-    group("وقت التقييم", ["talk", "story", "wisdom"], seconds(10, 15, 20), {
+    group("وقت التقييم", ["poll", "talk", "story", "wisdom"], seconds(10, 15, 20), {
       current: rateSeconds,
       choose: v => change({ rateSeconds: v }),
     }),

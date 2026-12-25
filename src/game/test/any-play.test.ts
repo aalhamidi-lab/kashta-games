@@ -31,7 +31,8 @@ const randomFrom = (seed: number) => {
 const hostMoves = (table: Table, random: (count: number) => number): Command[] => {
   const { stage, people } = table.game;
   const person = people[random(people.length || 1)]?.id ?? "nobody";
-  const ask = stage?.kind === "round" ? stage.ask.id : "none";
+  const round = stage?.kind === "turn" ? stage.round : stage;
+  const ask = round?.kind === "round" ? round.ask.id : "none";
   const turn = stage?.id ?? "none";
   return [
     { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" },
@@ -43,7 +44,7 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "judge", turn, value: random(2) === 0 ? null : 6 },
     { type: "reveal", ask },
     { type: "next", ask },
-    { type: "stopRound", round: turn },
+    { type: "stopRound", round: round?.id ?? turn },
     { type: "award", person, ask },
     { type: "passTurn", ask },
     { type: "raise", ask, person, isUp: random(2) === 0 },
@@ -159,7 +160,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   const steps = {
     ready: { type: "begin", turn: stage.id },
     talking: { type: "finish", turn: stage.id },
-    done: { type: "draw", after: stage.id },
+    done: stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id },
   } as const;
   return ["host-phone", steps[stage.phase]];
 };
@@ -193,7 +194,7 @@ const checkTable = (table: Table) => {
   expect(new Set(people.map(({ id }) => id)).size).toBe(people.length);
 
   const here = people.filter(({ isGone }) => !isGone);
-  for (const deck of ["hello", "talk", "story", "wisdom", "kind"] as const) {
+  for (const deck of ["hello", "talk", "story", "wisdom", "poll", "kind"] as const) {
     const had = here.map(({ parts }) => parts[deck]);
     if (had.length > 0) expect(Math.max(...had) - Math.min(...had)).toBeLessThanOrEqual(1);
   }

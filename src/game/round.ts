@@ -23,6 +23,7 @@ import {
   isPuzzleKind,
   isRoundKind,
   LEAD_MS,
+  POLLS_ALONE,
   needsFingers,
   PUZZLE_REVEAL_MS,
   PUZZLES_PER_ROUND,
@@ -32,6 +33,7 @@ import {
   SURE_MS,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
+import { leftInLap } from "#game/whose-turn.ts";
 
 type Progress = Omit<Round, "ask">;
 
@@ -80,7 +82,15 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
   return { ...game, used: drawn.used, stage: { ...progress, no: no + 1, queue: queue.slice(1), ask } };
 };
 
-const roundLength = ({ settings }: Game, segment: RoundKind) => {
+// why: everyone says why once, and a lap that was stopped before its end goes on where it was.
+const pollsToCome = (game: Game) => {
+  const people = atTable(game).length;
+  return people > 1 ? leftInLap(game, "poll") || people : POLLS_ALONE;
+};
+
+const roundLength = (game: Game, segment: RoundKind) => {
+  const { settings } = game;
+  if (segment === "poll") return pollsToCome(game);
   if (isHuntKind(segment)) return HUNTS_PER_ROUND;
   if (segment === "dish") return DISHES_PER_ROUND;
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
@@ -137,11 +147,14 @@ const awardsOf = (game: Game, round: Round): Award[] => {
 
 const revealPause = (segment: RoundKind) => (isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS);
 
-// why: people talk about a poll or what they share, and with one phone the host has names to press or it goes around.
-const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["poll", "same", "mates"]);
+// why: people talk about what they share, and with one phone the host has names to press or it goes around.
+const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["same", "mates"]);
+
+// why: after a poll someone is called to say why, but whoever plays alone goes on when they like.
+const isAlone = (game: Game, segment: RoundKind) => segment === "poll" && atTable(game).length < 2;
 
 const isHostPaced = (game: Game, { segment, ask }: Round, context: Context) =>
-  TALKED_OVER.has(segment) || isHandedAround(ask) || phonesHere(game, context).length === 0;
+  TALKED_OVER.has(segment) || isHandedAround(ask) || phonesHere(game, context).length === 0 || isAlone(game, segment);
 
 export const reveal = (game: Game, round: Round, context: Context): Game => {
   const { now } = context;
@@ -225,6 +238,8 @@ export const passTurn = (game: Game, id: string, context: Context): Outcome => {
 };
 
 export const stopRound = (game: Game, id: string): Outcome => {
+  const { stage } = game;
+  if (stage?.kind === "turn" && stage.round?.id === id) return { ...game, stage: { ...stage.round, isOver: true } };
   const round = runningRound(game);
   if (round?.id !== id) return "movedOn";
   const hasResults = round.no > 1 || round.ask.isRevealed;

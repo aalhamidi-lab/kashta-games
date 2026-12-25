@@ -47,11 +47,22 @@
   text-decoration-thickness: 3px;
 }
 
+/* why: the hamzas stand above their letter, and an alef is as tall as a letter gets. */
+.shaped {
+  align-items: flex-end;
+  padding-bottom: calc(var(--key, 50px) * 0.14);
+  font-size: calc(var(--key, 50px) * 0.44);
+}
+
 .shapes {
   position: absolute;
-  top: 9%;
-  left: 9%;
-  font-size: 0.42em;
+  top: 7%;
+  right: 0;
+  left: 0;
+  font-size: 0.64em;
   font-weight: 700;
-  opacity: 0.75;
+  line-height: 1;
+  opacity: 0.8;
+  text-align: center;
+  white-space: nowrap;
 }

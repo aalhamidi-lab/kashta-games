@@ -25,6 +25,15 @@ export const TvTopic = ({ topic, lead }: { topic: Topic; lead: string | null }) 
       </div>
     );
   }
+  if (topic.kind === "why") {
+    return (
+      <div className={styles.topic}>
+        <p className={styles.lead}>{topic.text}</p>
+        <p>{topic.choice ?? "وش بتسوي، وليش؟"}</p>
+        {topic.choice !== null && <p className={styles.ask}>ليش؟</p>}
+      </div>
+    );
+  }
   const friend = people.find(({ id }) => id === topic.person);
   return friend === undefined ? null : (
     <div className={styles.friend}>

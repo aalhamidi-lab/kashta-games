@@ -2,7 +2,7 @@ import { pickOne } from "#game/chance.ts";
 import { partsOnArrival } from "#game/parts.ts";
 import { FACES, FULL_POINTS, MAX_NAME } from "#game/rules.ts";
 import { isSameText, tidyName } from "#game/same-text.ts";
-import type { Award, Context, Game, Outcome, Person, Round } from "#game/types.ts";
+import type { Award, Context, Game, Outcome, Person, Round, Turn } from "#game/types.ts";
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 
@@ -76,14 +76,16 @@ export const sit = (game: Game, newcomer: Newcomer, context: Context): Outcome =
   return people.length < game.settings.seats ? newSeat(game, { ...newcomer, name }, context) : "tableFull";
 };
 
-const isSpeaking = ({ stage }: Game, id: string) =>
-  stage?.kind === "turn" && stage.phase !== "done" && stage.speaker === id;
+const turnOf = ({ stage }: Game, id: string): Turn | null =>
+  stage?.kind === "turn" && stage.phase !== "done" && stage.speaker === id ? stage : null;
 
 export const leave = (game: Game, id: string): Outcome => {
   if (personAt(game, id) === undefined) return "unknownPerson";
 
   const left = withPerson(game, id, { isGone: true, device: null });
-  return isSpeaking(game, id) ? { ...left, stage: null } : left;
+  const turn = turnOf(game, id);
+  // why: a round goes on without whoever has left, and someone else is called about the same answer.
+  return turn === null ? left : { ...left, stage: turn.round };
 };
 
 // why: a person who left keeps their row while they have points, and disappears with the next stage when they do not.
@@ -109,8 +111,11 @@ const addGain = (gains: Round["gains"], { person, points }: Award) => ({
 });
 
 // what: a round remembers what each person took in it, whether the game gave the points or the host did by hand.
-const withGains = ({ stage }: Game, awards: Award[]) =>
-  stage?.kind === "round" ? { ...stage, gains: awards.reduce(addGain, stage.gains) } : stage;
+const withGains = ({ stage }: Game, awards: Award[]) => {
+  const add = (round: Round): Round => ({ ...round, gains: awards.reduce(addGain, round.gains) });
+  if (stage?.kind === "turn" && stage.round !== null) return { ...stage, round: add(stage.round) };
+  return stage?.kind === "round" ? add(stage) : stage;
+};
 
 export const award = (game: Game, awards: Award[]): Game => ({
   ...game,

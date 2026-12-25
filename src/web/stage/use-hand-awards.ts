@@ -25,6 +25,8 @@ const askWithAnswer = ({ stage }: GameView) => {
   const { ask } = stage;
   // why: whoever has no phone picks a letter through the host, and is paid for it like everyone else.
   if (ask.kind === "dish") return null;
+  // why: a poll has no right answer to pay for. Its points come from the rating.
+  if (stage.segment === "poll") return null;
   return isHeld(ask) || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 

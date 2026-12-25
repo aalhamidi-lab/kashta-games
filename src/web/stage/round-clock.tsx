@@ -22,8 +22,14 @@ const noteFor = (ask: AskView, segment: RoundKind) => {
   return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? "تناقشوا على راحتكم" : null;
 };
 
+const labelFor = ({ segment, no, total }: RoundView) => {
+  if (segment === "poll") return "نختار واحد";
+  return no < total ? "اللي بعده" : "النتائج";
+};
+
 // why: the row keeps its place from the question to its answer, so the options never jump under a finger.
-export const RoundClock = ({ round: { ask, segment, no, total } }: { round: RoundView }) => {
+export const RoundClock = ({ round }: { round: RoundView }) => {
+  const { ask, segment } = round;
   const { opensAt, endsAt, isRevealed, nextAt } = ask;
   if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
   const note = noteFor(ask, segment);
@@ -35,5 +41,5 @@ export const RoundClock = ({ round: { ask, segment, no, total } }: { round: Roun
   if (nextAt === null) return <RoundNote text="خذوا راحتكم" />;
 
   const pause = isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS;
-  return <SaltTimer startsAt={nextAt - pause} endsAt={nextAt} label={no < total ? "اللي بعده" : "النتائج"} />;
+  return <SaltTimer startsAt={nextAt - pause} endsAt={nextAt} label={labelFor(round)} />;
 };

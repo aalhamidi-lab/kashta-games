@@ -1,12 +1,12 @@
 import { useState } from "react";
 
+import { MainStep } from "#web/host/main-step.tsx";
 import { ManageSheet } from "#web/host/manage-sheet.tsx";
 import { SegmentSheet } from "#web/host/segment-sheet.tsx";
 import { StopButton } from "#web/host/stop-button.tsx";
 import { useSteps } from "#web/host/use-steps.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
-import { StepButton } from "#web/ui/step-button.tsx";
 
 import styles from "#web/host/dock.module.css";
 
@@ -36,15 +36,15 @@ export const Dock = () => {
             الفقرات
           </button>
         )}
-        <StepButton
-          tone="sun"
+        <MainStep
           className={styles.main}
-          disabled={main?.isOff}
+          isOff={main?.isOff ?? false}
+          isAsked={main?.isAsked ?? false}
           meaning={main?.meaning ?? "pick"}
           onPress={main?.run ?? pick}
         >
           {main?.label ?? "اختر فقرة"}
-        </StepButton>
+        </MainStep>
         <button type="button" className={styles.side} onClick={() => setOpen("manage")}>
           <Icon name="settings" />
           الإدارة

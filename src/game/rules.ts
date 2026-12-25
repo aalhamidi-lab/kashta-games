@@ -1,4 +1,4 @@
-import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
+import type { CalledFor, ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
 export const WARMUPS: readonly Segment[] = ["hello", "same", "mates"];
 
@@ -26,7 +26,7 @@ export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
   return next.length === PLAYABLE.length ? null : next;
 };
 
-const UNSCORED: ReadonlySet<Segment> = new Set(["same", "hello", "kind", "poll", "idle", "closing"]);
+const UNSCORED: ReadonlySet<Segment> = new Set(["same", "hello", "kind", "idle", "closing"]);
 export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["hello", "talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
@@ -61,6 +61,7 @@ export const QUIZ_OPTIONS = 4;
 export const FAST_OPTIONS = 6;
 export const WORD_TRIES = 3;
 export const PUZZLES_PER_ROUND = 5;
+export const POLLS_ALONE = 5;
 
 export const DISHES_PER_ROUND = 3;
 export const MOST_PINCHES = 7;
@@ -73,9 +74,12 @@ export const TASTE_MS = 1300;
 export const SAMES_PER_ROUND = 8;
 export const SAME_SECONDS = 20;
 const HELLO_SECONDS = 20;
+const WHY_SECONDS = 30;
 
-export const secondsToTalk = (deck: TalkDeck, { talkSeconds }: { talkSeconds: number }) =>
-  deck === "hello" ? HELLO_SECONDS : talkSeconds;
+export const secondsToTalk = (deck: CalledFor, { talkSeconds }: { talkSeconds: number }) => {
+  if (deck === "hello") return HELLO_SECONDS;
+  return deck === "poll" ? WHY_SECONDS : talkSeconds;
+};
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

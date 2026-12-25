@@ -5,7 +5,7 @@ const APPLAUSE_MS = 2200;
 
 // what: a deck to talk about has no results of its own, so it ends when the last one of the lap has had their turn.
 const hasResults = (stage: StageView) => {
-  if (stage.kind === "turn") return stage.phase === "done" && stage.left === 0;
+  if (stage.kind === "turn") return stage.round === null && stage.phase === "done" && stage.left === 0;
   return stage.kind === "closing" || stage.isOver;
 };
 

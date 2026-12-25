@@ -10,7 +10,7 @@ import {
   type Settings,
 } from "#game/index.ts";
 
-const RECORD_VERSION = 12;
+const RECORD_VERSION = 13;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;

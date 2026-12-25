@@ -65,7 +65,8 @@ describe("the settings of a removed segment", () => {
     expect(labelsWith("talk", "fast").contests).toContain("أسئلة «أسرع إجابة»");
   });
 
-  it("stay for a poll, which borrows them from the quiz", () => {
-    expect(labelsWith("poll").contests).toEqual(["وقت كل سؤال", "أسئلة المسابقة"]);
+  it("stay for a poll, which borrows its time from the quiz", () => {
+    expect(labelsWith("poll").contests).toEqual(["وقت كل سؤال"]);
+    expect(labelsWith("poll").shares).toEqual(["وقت التقييم"]);
   });
 });

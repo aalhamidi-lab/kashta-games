@@ -63,6 +63,10 @@
   font-weight: 700;
 }
 
+.ask {
+  color: var(--chili);
+}
+
 .score {
   position: relative;
   display: grid;

@@ -8,8 +8,11 @@ export type PuzzleKind = HuntKind | "word" | "dish" | "line" | "globe" | "sure";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
-// what: what falls to one person at a time: a talk in each deck, being the friend in the kind one, and picking a letter.
-export type Part = TalkDeck | "friend" | "letter";
+// why: in a poll someone is called to say why they chose what they did, and that is a talk like any other.
+export type CalledFor = TalkDeck | "poll";
+
+// what: what falls to one person at a time: a talk, being the friend in the kind deck, and picking a letter.
+export type Part = CalledFor | "friend" | "letter";
 
 export interface Person {
   id: string;
@@ -34,12 +37,13 @@ export interface Award {
 export type Topic =
   | { kind: "text"; text: string }
   | { kind: "image"; image: string }
+  | { kind: "why"; text: string; choice: string | null }
   | { kind: "friend"; person: string };
 
 export interface Turn {
   kind: "turn";
   id: string;
-  deck: TalkDeck;
+  deck: CalledFor;
   speaker: string;
   topic: Topic;
   isChanged: boolean;
@@ -47,6 +51,8 @@ export interface Turn {
   endsAt: number | null;
   ratings: Record<string, number>;
   average: number | null;
+  // why: a turn about an answer comes in the middle of a round, which goes on after it.
+  round: Round | null;
 }
 
 interface Timed {

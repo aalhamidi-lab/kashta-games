@@ -12,6 +12,7 @@ import {
 } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
+import { isAlone } from "#web/table/one-phone.ts";
 
 export interface VerdictWords {
   mood: "hello" | "cheer" | "oops";
@@ -65,9 +66,12 @@ const outcomeFor = (ask: WrittenView, me: string | null): Outcome => {
 
 const MOOD = { won: "cheer", late: "hello", wrong: "oops", missed: "oops", watched: "hello" } as const;
 
+export const pollText = (people: PersonView[]) =>
+  isAlone({ people }) ? "وش اللي خلاك تختاره؟" : "ونختار واحد منكم يقول ليش";
+
 // what: the line that ends a question: what happened to me, and who took the points.
 export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: Around): VerdictWords => {
-  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: "يلا، كل واحد يقول ليش" };
+  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: pollText(people) };
   if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
 
   const names = namesOf(

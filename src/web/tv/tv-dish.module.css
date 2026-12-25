@@ -19,8 +19,15 @@
   color: var(--ink);
 }
 
+/* why: nobody presses a letter on the television, so nobody has to look for a hamza there. */
 .dish small {
   display: none;
+}
+
+.dish [role="group"] > button {
+  align-items: center;
+  padding-bottom: 0;
+  font-size: calc(var(--key) * 0.52);
 }
 
 .status {

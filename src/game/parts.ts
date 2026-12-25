@@ -1,6 +1,15 @@
 import type { Part, Person } from "#game/types.ts";
 
-export const NO_PARTS: Record<Part, number> = { hello: 0, talk: 0, story: 0, wisdom: 0, kind: 0, friend: 0, letter: 0 };
+export const NO_PARTS: Record<Part, number> = {
+  hello: 0,
+  talk: 0,
+  story: 0,
+  wisdom: 0,
+  poll: 0,
+  kind: 0,
+  friend: 0,
+  letter: 0,
+};
 
 type Count = (person: Person) => number;
 
@@ -31,6 +40,7 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     talk: level("talk"),
     story: level("story"),
     wisdom: level("wisdom"),
+    poll: level("poll"),
     kind: level("kind"),
     friend: level("friend"),
     letter: level("letter"),

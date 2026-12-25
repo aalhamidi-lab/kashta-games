@@ -19,7 +19,9 @@ export interface PersonView {
   isGone: boolean;
 }
 
-export interface TurnView extends Omit<Turn, "ratings"> {
+export interface TurnView extends Omit<Turn, "ratings" | "round"> {
+  // why: whoever goes on from here names the question that this turn is about.
+  round: { id: string; ask: string } | null;
   raters: string[];
   rated: string[];
   myRating: number | null;
@@ -70,9 +72,10 @@ const personView = (game: Game, person: Person, { present }: Context): PersonVie
 };
 
 const turnView = (game: Game, turn: Turn, me: string | null, context: Context): TurnView => {
-  const { ratings, ...shown } = turn;
+  const { ratings, round, ...shown } = turn;
   return {
     ...shown,
+    round: round && { id: round.id, ask: round.ask.id },
     raters: ratersOf(game, turn, context).map(({ id }) => id),
     rated: Object.keys(ratings),
     myRating: me === null ? null : (ratings[me] ?? null),

@@ -4,6 +4,7 @@ import { nobodyText } from "#web/stage/awards.ts";
 import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { nobodyGuessedOnTv } from "#web/stage/mates/mates-words.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
+import { pollText } from "#web/stage/verdict-words.ts";
 import { useView } from "#web/table/use-table.ts";
 import { TvWinner } from "#web/tv/tv-winner.tsx";
 
@@ -13,7 +14,7 @@ const MOST_SHOWN = 7;
 
 const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) => {
   const isWon = points.length > 0;
-  if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
+  if (segment === "poll") return `هذي آراءكم! ${pollText(people)}`;
   if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   if (points.some(gain => gain < 0)) return "النتيجة";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";

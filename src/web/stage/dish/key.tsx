@@ -27,7 +27,12 @@ export const Key = ({ letter, tries, isPicked, onPick }: KeyProps) => {
   return (
     <button
       type="button"
-      className={cx(styles.key, look !== null && styles[look], isPicked && styles.picked)}
+      className={cx(
+        styles.key,
+        shapes !== "" && styles.shaped,
+        look !== null && styles[look],
+        isPicked && styles.picked
+      )}
       aria-label={look === null ? letter : `${letter}، ${SPOKEN[look]}`}
       disabled={onPick === null || look !== null}
       onClick={() => onPick?.()}

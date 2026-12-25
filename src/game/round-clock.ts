@@ -5,9 +5,10 @@ import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
 import { stepDish } from "#game/cooking.ts";
 import { atTable } from "#game/people.ts";
 import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
-import { close, dropTurn, isPlayerGone, nextAsk, reveal, withAsk, withEveryTurn } from "#game/round.ts";
+import { close, dropTurn, isPlayerGone, reveal, withAsk, withEveryTurn } from "#game/round.ts";
 import { SETTLE_MS } from "#game/rules.ts";
 import type { Ask, Context, Game, Round, SureAsk } from "#game/types.ts";
+import { afterAsk } from "#game/why.ts";
 
 // why: the quiz closes on the slowest phone, so nobody can wait to hear the answer from the others.
 const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) => {
@@ -68,7 +69,7 @@ export const stepRound = (game: Game, round: Round, context: Context): Game => {
   if (isOver) return game;
   const turns = withEveryTurn(game, round);
   if (turns !== round) return { ...game, stage: turns };
-  if (ask.isRevealed) return ask.nextAt !== null && context.now >= ask.nextAt ? nextAsk(game, round, context) : game;
+  if (ask.isRevealed) return ask.nextAt !== null && context.now >= ask.nextAt ? afterAsk(game, round, context) : game;
   // why: whatever comes up for whoever just left would come for nobody, with everyone waiting for the last one.
   if (isPlayerGone(game, ask)) return dropTurn(game, round, context);
   if (isStillHidden(ask)) return stepHidden(game, round, ask, context);

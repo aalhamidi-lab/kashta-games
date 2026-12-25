@@ -6,14 +6,14 @@ import { twinWords } from "#web/stage/same/same-words.ts";
 const LONGEST_TITLE = 18;
 
 export const roundWords = ({ gains, segment, ask }: RoundView, people: PersonView[], isHost: boolean) => {
-  if (segment === "poll") {
+  const best = Math.max(0, ...Object.values(gains));
+  if (segment === "poll" && best === 0) {
     const detail = isHost ? "تبون جولة ثانية؟ وإلا اختر فقرة غيرها" : "المدير يختار وش بعدها";
     return { isWon: false, title: "خلصت المواقف", detail };
   }
 
   if (ask.kind === "same") return { isWon: false, ...twinWords(ask, people) };
 
-  const best = Math.max(0, ...Object.values(gains));
   const winners = namesOf(
     people,
     Object.keys(gains).filter(id => gains[id] === best)

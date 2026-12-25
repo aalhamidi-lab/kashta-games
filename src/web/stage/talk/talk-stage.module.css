@@ -65,6 +65,13 @@
   opacity: 0.7;
 }
 
+.ask {
+  color: var(--chili);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
 .friend {
   display: grid;
   justify-items: center;

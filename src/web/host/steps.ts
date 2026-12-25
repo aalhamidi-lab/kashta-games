@@ -23,6 +23,8 @@ export interface Step {
   label: string;
   command: Command;
   isOff?: boolean;
+  // why: the letters stand right above the bar, and a finger that misses one must not end the word for everybody.
+  isAsked?: boolean;
 }
 
 interface Steps {
@@ -46,12 +48,16 @@ const TOPIC = {
 // why: everyone speaks once in these, so nobody is called a second time, neither after the last one nor in their place.
 const ONCE_EACH: ReadonlySet<TurnView["deck"]> = new Set(["hello", "kind"]);
 
-const skipStep = ({ id, deck, left }: TurnView): Step =>
-  ONCE_EACH.has(deck) && left === 1
+const skipStep = ({ id, deck, left, round }: TurnView): Step => {
+  if (round !== null) return drawStep(left === 1 ? "خلّصنا" : "غيّر المتكلم", id);
+  return ONCE_EACH.has(deck) && left === 1
     ? { label: "خلّصنا", command: { type: "segment", segment: deck } }
     : drawStep("غيّر المتكلم", id);
+};
 
-const nextTurnStep = ({ id, deck, left }: TurnView) => {
+const nextTurnStep = ({ id, deck, left, round }: TurnView): Step | null => {
+  if (round !== null)
+    return { label: left > 0 ? "الموقف الجاي" : "النتائج", command: { type: "next", ask: round.ask } };
   if (left > 0) return drawStep("اللي بعده", id);
   return ONCE_EACH.has(deck) ? null : drawStep("لفّة ثانية", id);
 };
@@ -60,7 +66,8 @@ const readySteps = (turn: TurnView, view: GameView): Steps => {
   const { id, deck, isChanged } = turn;
   // why: whoever could change their card again and again would be looking for one instead of talking.
   const isStuck = deck === "hello" && isChanged;
-  const topics: Step[] = isStuck ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
+  const topics: Step[] =
+    isStuck || deck === "poll" ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
   const hasOthers = peopleAt(view) > 1;
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
@@ -68,7 +75,7 @@ const readySteps = (turn: TurnView, view: GameView): Steps => {
   };
 };
 
-const turnSteps = (turn: TurnView, view: GameView): Steps => {
+const phaseSteps = (turn: TurnView, view: GameView): Steps => {
   const { id, phase, raters } = turn;
   switch (phase) {
     case "ready":
@@ -87,9 +94,18 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   }
 };
 
+const stopStep = (round: string): Step => ({ label: "أوقف", command: { type: "stopRound", round } });
+
+const turnSteps = (turn: TurnView, view: GameView): Steps => {
+  const steps = phaseSteps(turn, view);
+  return turn.round === null ? steps : { ...steps, stop: stopStep(turn.round.id) };
+};
+
 const itemsIn = (segment: RoundKind, view: GameView) => {
   const turns = turnsToCome(view);
   if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
+  // why: a lap that was stopped goes on where it was, and how much of it is left is not known here.
+  if (segment === "poll") return "المواقف";
   if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
   if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
@@ -119,12 +135,13 @@ const revealLabel = ({ segment, ask }: RoundView, isOpen: boolean) => {
 const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
   !isOpen && "player" in ask && ask.player !== null && queue.length > 0;
 
-const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
+const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps => {
   const { id, segment, ask } = round;
-  const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
+  const stop = stopStep(id);
   // why: where only hands go up there is nothing to close first.
   const isByHands = ask.kind === "same" && isOpen && ask.waiting.length === 0 && !ask.isClosing;
-  if (ask.isRevealed || isByHands) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
+  const next = segment === "poll" && peopleAt(view) > 1 ? "مين يقول ليش؟" : "التالي";
+  if (ask.isRevealed || isByHands) return { main: { label: next, command: { type: "next", ask: ask.id } }, stop };
   if (ask.kind === "mates" && ask.isUntold) {
     // why: whoever stepped out, or would rather not say, must not hold up the others.
     const pass: Step = { label: "تخطّ السؤال", command: { type: "passTurn", ask: ask.id } };
@@ -140,7 +157,8 @@ const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
     : [];
-  return { main: { label, command: { type: "reveal", ask: ask.id }, isOff }, others, stop };
+  const main: Step = { label, command: { type: "reveal", ask: ask.id }, isOff, isAsked: segment === "dish" };
+  return { main, others, stop };
 };
 
 // why: once the average is out nothing comes next by itself, and the host may still pick another segment.
@@ -154,7 +172,7 @@ export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "closing") return closingSteps(stage);
-  if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, isOpen);
+  if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
 };
