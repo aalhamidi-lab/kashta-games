@@ -1,6 +1,7 @@
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
 import { PersonRow } from "#web/host/person-row.tsx";
+import { undoText } from "#web/stage/awards.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
@@ -14,8 +15,7 @@ export const PeoplePanel = () => {
   const seated = people.filter(({ isGone }) => !isGone);
   const lastName = people.find(({ id }) => id === lastAward?.person)?.name;
   // why: the button is always there, so the list does not move when the first points are given.
-  const undoable =
-    lastAward === null || lastName === undefined ? null : `تراجع عن +${arabicNumber(lastAward.points)} لـ${lastName}`;
+  const undoable = lastAward === null || lastName === undefined ? null : undoText(lastAward.points, lastName);
   if (seated.length === 0) {
     return (
       <>

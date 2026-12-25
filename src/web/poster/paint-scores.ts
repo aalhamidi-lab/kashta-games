@@ -2,7 +2,7 @@ import type { PersonView } from "#game/index.ts";
 import { BODY, DISPLAY, EDGE, MIDDLE, SUN, WIDTH, write } from "#web/poster/brush.ts";
 import { CLOTH, paintGround } from "#web/poster/paint-ground.ts";
 import { headHeight, headLines, paintHead, type Named } from "#web/poster/paint-head.ts";
-import { NAMED_ON_STEP, paintPodium, podiumHeight } from "#web/poster/paint-podium.ts";
+import { paintPodium, podiumHeight } from "#web/poster/paint-podium.ts";
 import { paintRest, restHeight } from "#web/poster/paint-rest.ts";
 import { loadPictures, MASCOT } from "#web/poster/pictures.ts";
 import { podiumOf, type Step } from "#web/poster/podium.ts";
@@ -25,7 +25,7 @@ export interface Poster {
 }
 
 const restBeside = (people: PersonView[], steps: Step[]) => {
-  const shown = new Set(steps.flatMap(step => step.people.slice(0, NAMED_ON_STEP).map(({ id }) => id)));
+  const shown = new Set(steps.flatMap(step => step.people.map(({ id }) => id)));
   return standings(people).filter(({ person }) => !shown.has(person.id));
 };
 
@@ -40,7 +40,7 @@ export const paintScores = async ({ people, named, address, now }: Poster) => {
 
   const lines = headLines(brush, named, steps, now);
   const head = headHeight(lines);
-  const floor = head + (steps.length > 0 ? podiumHeight(steps) : MASCOT.height);
+  const floor = head + (steps.length > 0 ? podiumHeight(brush, steps) : MASCOT.height);
   const under = floor + CLOTH + (rest.length > 0 ? 40 : 0);
   canvas.width = WIDTH;
   canvas.height = under + restHeight(rest.length) + FOOTER;

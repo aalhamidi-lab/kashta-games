@@ -35,6 +35,17 @@ export const write = (brush: Brush, text: string, [x, y]: Point, lettering: Lett
   brush.fillText(text, x, y, widest);
 };
 
+// what: the parts in as few lines as they fit in. A part is never broken, so one that is too wide has its own line.
+export const inRows = (brush: Brush, parts: string[], between: string, widest: number) => {
+  const rows: string[] = [];
+  for (const part of parts) {
+    const longer = `${rows.at(-1) ?? ""}${between}${part}`;
+    if (rows.length > 0 && brush.measureText(longer).width <= widest) rows[rows.length - 1] = longer;
+    else rows.push(part);
+  }
+  return rows;
+};
+
 interface Box {
   x: number;
   y: number;
