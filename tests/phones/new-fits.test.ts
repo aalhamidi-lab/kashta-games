@@ -22,8 +22,9 @@ const revealPictures = async (page: Page) => {
   await page.clock.fastForward(1000);
 };
 
-const expectLettersFit = async (page: Page, count: number) => {
-  await expect(lettersOn(page).locator("span")).toHaveCount(count);
+// why: the last two squares have as many letters, and only the count of words tells the new one from the one that leaves.
+const expectLettersFit = async (page: Page, words: number) => {
+  await expect(page.getByRole("list", { name: "الكلمات المخفية" }).getByRole("listitem")).toHaveCount(words);
   await expect(lettersOn(page)).toBeInViewport({ ratio: 1 });
   await expect.poll(async () => roomAboveBar(page, lettersOn(page))).toBeGreaterThanOrEqual(0);
 };
@@ -37,13 +38,13 @@ for (const { name, width, height } of SIZES) {
       await host.setViewportSize({ width, height });
       await choose(host, "وين الكلمة؟");
       await press(host, /ابدأ/);
-      await expectLettersFit(host, 49);
+      await expectLettersFit(host, 5);
       await revealLetters(host);
       await press(host, "التالي");
-      await expectLettersFit(host, 64);
+      await expectLettersFit(host, 6);
       await revealLetters(host);
       await press(host, "التالي");
-      await expectLettersFit(host, 64);
+      await expectLettersFit(host, 7);
       await revealLetters(host);
     });
 
