@@ -9,8 +9,8 @@ const MOST_QUOTED = 24;
 export const quote = (text: string) => `«${text.length > MOST_QUOTED ? `${text.slice(0, MOST_QUOTED)}…` : text}»`;
 
 // what: the first of the texts that have to differ, and stands there twice.
-const repeatedIn = ({ answer, right, options, wrong }: Record<string, unknown>) =>
-  [answer, right, options, wrong]
+const repeatedIn = ({ answer, right, options, wrong, words }: Record<string, unknown>) =>
+  [answer, right, options, wrong, words]
     .flat()
     .filter(text => typeof text === "string")
     .map(text => text.trim())
@@ -30,7 +30,8 @@ export const faultIn = (deck: Deck, draft: Draft) => {
   const [issue] = readForm(deck, draft, null).flatMap(({ issues = [] }) => issues);
   const repeated = repeatedIn(item(draft));
   if (issue?.message === "repeatedOption" && repeated !== undefined) return `${quote(repeated)} مكررة، خلّها مرة وحدة`;
-  if (issue?.message === "notOneWord") return "كل كلمة من ٣ إلى ٧ حروف، بدون مسافات ولا تشكيل";
+  if (issue?.message === "notOneWord")
+    return `${quote(String(issue.input))}: كل كلمة من ٣ إلى ٧ حروف، بدون مسافات ولا تشكيل`;
   if (issue?.message === "tooManyWords") return "البيت طويل على اللي يرتّبه، اختر أقصر منه";
   if (issue === undefined || !("requirement" in issue) || typeof issue.requirement !== "number") return UNKNOWN;
 

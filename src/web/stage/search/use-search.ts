@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 import { lineBetween, wordBetween, type SearchView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
@@ -16,6 +16,9 @@ const cellUnder = ({ clientX, clientY, currentTarget }: PointerEvent, size: numb
   // why: the first column is on the right, as people read.
   return within((clientY - top) / height) * size + within((right - clientX) / width);
 };
+
+// why: a browser hands a wide touch to the nearest thing that can be clicked, and that was a button over the first row.
+const keepTap = (event: MouseEvent) => event.preventDefault();
 
 // what: a finger drawn along a word finds it, and so do two taps, one at each end.
 export const useSearch = (ask: SearchView) => {
@@ -83,6 +86,6 @@ export const useSearch = (ask: SearchView) => {
     kept,
     miss,
     line: line === null ? [] : lineBetween(line.from, line.to, size),
-    hands: { onPointerDown: press, onPointerMove: drag, onPointerUp: lift, onPointerCancel: letGo },
+    hands: { onPointerDown: press, onPointerMove: drag, onPointerUp: lift, onPointerCancel: letGo, onClick: keepTap },
   };
 };

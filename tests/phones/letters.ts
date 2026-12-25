@@ -67,3 +67,29 @@ export const revealLetters = async (host: Page) => {
   // why: two presses in the bar that follow at once count as one.
   await host.waitForTimeout(600);
 };
+
+const FINGER = 16;
+
+// what: whether a finger that lands on each letter of a row, a little high, reaches the letters at all.
+export const touchesOnRow = async (page: Page, row: number) => {
+  const size = Math.sqrt(await lettersOn(page).locator("span").count());
+  const cells = Array.from({ length: size }, (_, column) => row * size + column);
+  const middles = await Promise.all(cells.map(async cell => middleOf(page, cell, size)));
+  const client = await page.context().newCDPSession(page);
+  const isReached = async () =>
+    lettersOn(page).evaluate(board => {
+      const { reached } = (board as HTMLElement).dataset;
+      delete (board as HTMLElement).dataset.reached;
+      return reached === "yes";
+    });
+  await lettersOn(page).evaluate(board =>
+    board.addEventListener("pointerdown", () => ((board as HTMLElement).dataset.reached = "yes"))
+  );
+  return middles.reduce<Promise<boolean[]>>(async (before, { x, y }) => {
+    const all = await before;
+    const touchPoints = [{ x, y: y - 6, radiusX: FINGER, radiusY: FINGER }];
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+    await client.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    return [...all, await isReached()];
+  }, Promise.resolve([]));
+};

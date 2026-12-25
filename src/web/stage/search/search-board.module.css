@@ -61,7 +61,7 @@
 .letter {
   position: relative;
   display: grid;
-  font-size: var(--board-letter, clamp(17px, 6vw, 25px));
+  font-size: var(--board-letter, clamp(16px, 5.3vw, 24px));
   font-weight: 800;
   line-height: 1;
   pointer-events: none;
@@ -83,6 +83,6 @@
 @media (max-height: 480px) and (min-width: 520px) {
   .board {
     --around: 72px;
-    --board-letter: 18px;
+    --board-letter: 17px;
   }
 }

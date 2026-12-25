@@ -1,4 +1,4 @@
-import type { PointerEventHandler } from "react";
+import type { MouseEventHandler, PointerEventHandler } from "react";
 
 import type { SearchView } from "#game/index.ts";
 import { wordColor } from "#web/stage/search/word-color.ts";
@@ -6,13 +6,20 @@ import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/stage/search/search-board.module.css";
 
+interface Hands extends Record<
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel",
+  PointerEventHandler
+> {
+  onClick: MouseEventHandler;
+}
+
 interface SearchBoardProps {
   ask: SearchView;
   kept?: ReadonlyMap<number, number[]>;
   line?: number[];
   // what: the last line that was drawn along no word, with a number of its own.
   miss?: { no: number; cells: number[] } | null;
-  hands?: Record<"onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel", PointerEventHandler>;
+  hands?: Hands;
 }
 
 const NONE: ReadonlyMap<number, number[]> = new Map();

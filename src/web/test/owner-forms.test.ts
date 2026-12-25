@@ -44,6 +44,15 @@ describe("the owner's forms", () => {
     expect(editsFrom("balloons", { ...draft, wrong: "جزر، خس، ثوم، تفاح" }, null)).toBeNull();
   });
 
+  it("says which word cannot be hidden among the letters, and which stands there twice", () => {
+    const draft = { topic: "ألعاب", words: "بلوت، كيرم، شطرنج، دومينو، ضومنة، سبيت، هند" };
+    expect(editsFrom("searches", draft, null)).not.toBeNull();
+    expect(faultIn("searches", { ...draft, words: `${draft.words}، طق طاقية` })).toBe(
+      "«طق طاقية»: كل كلمة من ٣ إلى ٧ حروف، بدون مسافات ولا تشكيل"
+    );
+    expect(faultIn("searches", { ...draft, words: `${draft.words}، بلوت` })).toBe("«بلوت» مكررة، خلّها مرة وحدة");
+  });
+
   it.each([
     ["an empty box", { topic: " " }, "خانة «الموضوع» فاضية"],
     ["too few words", { right: "تفاح، موز، تين" }, "«الكلمات اللي تناسبه» أقل من ٤ كلمات"],

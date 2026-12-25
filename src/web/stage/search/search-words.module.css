@@ -54,6 +54,10 @@
 
 /* why: here the result comes under this card, and the letters show every word in its colour. */
 @media (max-height: 480px) and (min-width: 520px) {
+  .words {
+    --text: var(--chip, 13.5px);
+  }
+
   .words.over {
     display: none;
   }

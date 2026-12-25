@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { addPeople, bank, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
-import { drawLine, lettersOn, linesOn, revealLetters, tapEnds } from "./letters.ts";
+import { drawLine, lettersOn, linesOn, revealLetters, tapEnds, touchesOnRow } from "./letters.ts";
 import { test } from "./phone-test.ts";
 
 const sorted = (letters: string[]) => letters.toSorted().join("");
@@ -74,6 +74,16 @@ test("a finger drawn along a word finds it, and so do two taps at its ends", asy
   await revealLetters(host);
   await expect(noura.getByRole("status").getByText("لقيت ٢ من ٥")).toBeVisible();
   await expect(host.getByRole("status").getByText(/الأعلى: نورة، ٤ نقاط/)).toBeVisible();
+});
+
+test("a wide finger on the first row of letters does not press the buttons above it", async ({ browser }) => {
+  test.skip(browser.browserType().name() !== "chromium", "only this browser lets a test say how wide a finger is");
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await host.setViewportSize({ width: 568, height: 320 });
+  await choose(host, "وين الكلمة؟");
+  await press(host, /ابدأ/);
+  await lettersOn(host).waitFor();
+  expect(await touchesOnRow(host, 0)).toEqual(Array.from({ length: 7 }, () => true));
 });
 
 test("pictures that were marked count even without «تأكيد»", async ({ browser }) => {

@@ -101,7 +101,7 @@ export const SEARCHES_PER_ROUND = 3;
 export const FIND_POINTS = 2;
 export const FOUND_ALL_POINTS = 5;
 // why: when everyone else has found all of the words, they wait this long for the last one and no longer.
-export const LAST_ONE_MS = 15_000;
+export const LAST_ONE_MS = 20_000;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;
