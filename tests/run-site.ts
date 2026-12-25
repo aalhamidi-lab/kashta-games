@@ -34,6 +34,9 @@ const fillOldDatabase = async (data: string, statements: string) => {
 
 // what: builds and runs the real site with its real storage, sockets and alarms, on data that is thrown away.
 export const runSite = async (port: number, pin: string, oldDatabase = "") => {
+  const address = `http://127.0.0.1:${port}`;
+  // why: a run that was cut short leaves its site behind, and the tests would quietly try that one instead.
+  if (await isUp(address)) throw new Error(`another copy of the site already answers at ${address}, stop it first`);
   const data = mkdtempSync(join(tmpdir(), "milh-"));
   if (oldDatabase !== "") await fillOldDatabase(data, oldDatabase);
   const flags = ["--port", String(port), "--persist-to", data, "--show-interactive-dev-session=false"];
@@ -53,7 +56,6 @@ export const runSite = async (port: number, pin: string, oldDatabase = "") => {
     await isClosed;
     rmSync(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   };
-  const address = `http://127.0.0.1:${port}`;
   try {
     await waitFor(address);
   } catch (error) {
