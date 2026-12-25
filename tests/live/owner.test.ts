@@ -13,6 +13,7 @@ const REVIEW: Review = {
   evening: "evening1",
   score: 7,
   best: "quiz",
+  least: "balloons",
   played: ["quiz", "balloons"],
   isHost: true,
   trouble: "points",
@@ -134,6 +135,44 @@ describe("the owner's page", () => {
     expect(after.players).toBeGreaterThanOrEqual(before.players + 1);
   });
 
+  it("ends every page with the owner's own line, and with none until they write one", async () => {
+    const owner = await signIn();
+    const visitor = await newPhone();
+    const line = async () => {
+      const home: unknown = await (await visitor.call("POST", "visit", { isPlaying: false })).json();
+      return home;
+    };
+    const write = async (credit: string) => (await owner.call("PUT", "owner/credit", { credit })).status;
+    expect(await line()).toMatchObject({ credit: "" });
+    expect((await visitor.call("PUT", "owner/credit", { credit: "أنا" })).status).toBe(401);
+    expect(await write("  تطوير فلان ")).toBe(200);
+    expect(await line()).toMatchObject({ credit: "تطوير فلان" });
+    expect((await overview(owner)).credit).toBe("تطوير فلان");
+    expect(await write("ا".repeat(61))).toBe(400);
+    expect(await write("")).toBe(200);
+    expect(await line()).toMatchObject({ credit: "" });
+  });
+
+  it("counts how often each segment is played, with the most played first", async () => {
+    const owner = await signIn();
+    const plays = async () => (await overview(owner)).stats.plays;
+    const wordsIn = (all: Overview["stats"]["plays"]) => all.find(({ segment }) => segment === "word")?.count ?? 0;
+    const before = wordsIn(await plays());
+    const { host } = await setLiveTable("أ", "ب");
+    const askOn = () => (host.view?.stage?.kind === "round" ? host.view.stage.ask : null);
+    await host.send({ type: "segment", segment: "word" });
+    await host.send({ type: "startRound" });
+    await host.until(() => askOn() !== null);
+    expect(wordsIn(await plays())).toBe(before);
+    // why: a question opens after the count to three, and nobody can end it before that.
+    const show = async () => host.send({ type: "reveal", ask: askOn()?.id ?? "" });
+    await expect.poll(show, { timeout: 6000, interval: 300 }).toBeNull();
+    await host.until(() => askOn()?.isRevealed === true);
+    await expect.poll(async () => wordsIn(await plays())).toBe(before + 1);
+    const counts = (await plays()).map(({ count }) => count);
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  });
+
   it("hears what people say about the game, once for each phone, with its last answer", async () => {
     const owner = await signIn();
     const reviews = async () => (await overview(owner)).reviews;
@@ -144,7 +183,8 @@ describe("the owner's page", () => {
     await give(first, {});
     await give(first, { score: 9, remark: "  زيدوا الأسئلة  " });
     await give(second, { id: "mine2", evening: "evening2", score: 10, isHost: false, trouble: null });
-    const { average, remarks, troubles } = await reviews();
+    const { average, remarks, troubles, mostLiked, leastLiked } = await reviews();
+    expect({ mostLiked, leastLiked }).toEqual({ mostLiked: ["quiz"], leastLiked: ["balloons"] });
     expect(remarks).toMatchObject([{ id: "mine1", score: 9, isHost: true, text: "زيدوا الأسئلة" }]);
     expect(troubles).toContainEqual({ trouble: "points", count: 1 });
     expect(average).not.toBeNull();

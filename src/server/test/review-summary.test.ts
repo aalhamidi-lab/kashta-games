@@ -8,6 +8,7 @@ const review = (id: string, change: Partial<KeptReview> = {}): KeptReview => ({
   day: "2026-12-24",
   score: 8,
   best: null,
+  least: null,
   played: ["quiz"],
   isHost: false,
   trouble: null,
@@ -17,7 +18,15 @@ const review = (id: string, change: Partial<KeptReview> = {}): KeptReview => ({
 
 describe("what the owner reads about the game", () => {
   it("has no average before anyone has rated", () => {
-    expect(summarize([])).toMatchObject({ count: 0, evenings: 0, average: null, segments: [], troubles: [] });
+    expect(summarize([])).toMatchObject({
+      count: 0,
+      evenings: 0,
+      average: null,
+      segments: [],
+      mostLiked: [],
+      leastLiked: [],
+      troubles: [],
+    });
   });
 
   it("adds up the marks of every evening", () => {
@@ -39,8 +48,33 @@ describe("what the owner reads about the game", () => {
       review("e"),
     ]);
     expect(segments).toEqual([
-      { segment: "balloons", played: 1, chosen: 1 },
-      { segment: "quiz", played: 5, chosen: 2 },
+      { segment: "balloons", played: 1, best: 1, least: 0 },
+      { segment: "quiz", played: 5, best: 2, least: 0 },
+    ]);
+  });
+
+  it("names three at most as the best liked and as the least, and only those that somebody chose", () => {
+    const played = ["quiz", "fast", "verse", "word", "line"] as const;
+    const said = (id: string, best: (typeof played)[number], least: (typeof played)[number] | null) =>
+      review(id, { played: [...played], best, least });
+    const { mostLiked, leastLiked } = summarize([
+      said("a", "quiz", "line"),
+      said("b", "quiz", "line"),
+      said("c", "quiz", null),
+      said("d", "fast", "word"),
+      said("e", "fast", null),
+      said("f", "verse", null),
+      said("g", "word", null),
+    ]);
+    expect(mostLiked).toEqual(["quiz", "fast", "verse"]);
+    expect(leastLiked).toEqual(["line", "word"]);
+  });
+
+  it("trusts many who agree more than the only one who played something", () => {
+    const crowd = Array.from({ length: 10 }, (_, no) => review(`c${no}`, { best: no < 7 ? "quiz" : null }));
+    expect(summarize([review("one", { played: ["globe"], best: "globe" }), ...crowd]).mostLiked).toEqual([
+      "quiz",
+      "globe",
     ]);
   });
 

@@ -116,19 +116,40 @@ test("a page part that never arrives does not leave a blank page", async ({ page
   await expect(page.getByText("تعلّقت الصفحة")).toBeVisible();
 });
 
-test("every page ends with who made it, and a question keeps its whole screen", async ({ browser }) => {
-  const line = (page: Page) => page.getByText("تطوير عبدالعزيز ٢٠٢٦");
+test("every page ends with the line that the owner wrote, and a question keeps its whole screen", async ({
+  browser,
+}) => {
+  const written = "تطوير فلان ٢٠٢٧";
+  const writeIt = async (page: Page) =>
+    page.context().route("**/api/visit", async route => {
+      const answer = await route.fetch();
+      await route.fulfill({ response: answer, json: { ...(await answer.json()), credit: written } });
+    });
   const visitor = await newPhone(browser);
+  await writeIt(visitor);
   await visitor.goto("/");
-  await expect(line(visitor)).toBeVisible();
+  await expect(visitor.getByText(written)).toBeVisible();
   await expect(visitor.getByText(VERSION)).toBeVisible();
   await visitor.goto("/admin");
-  await expect(line(visitor)).toBeVisible();
+  await expect(visitor.getByText(written)).toBeVisible();
+  await visitor.goto("/?g=12");
+  await expect(visitor.getByText(written)).toBeVisible();
 
   const { host } = await openGame(browser, ["سعد", "نورة"]);
-  await expect(line(host)).toBeVisible();
+  await writeIt(host);
+  await host.reload();
+  await expect(host.getByText(written)).toBeVisible();
   await choose(host, "المسابقة");
-  await expect(line(host)).toBeVisible();
+  await expect(host.getByText(written)).toBeVisible();
   await press(host, /ابدأ/);
-  await expect(line(host)).toBeHidden();
+  await expect(host.getByText(written)).toBeHidden();
+});
+
+test("without a line from the owner, no page has one", async ({ browser }) => {
+  const visitor = await newPhone(browser);
+  await visitor.goto("/");
+  await expect(visitor.locator("footer")).toHaveText(VERSION);
+  await visitor.goto("/admin");
+  await expect(visitor.getByLabel("الرمز السري")).toBeVisible();
+  await expect(visitor.locator("footer")).toHaveCount(0);
 });

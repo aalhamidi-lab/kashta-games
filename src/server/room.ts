@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 
-import { atTable, viewFor, type Command, type Settings } from "#game/index.ts";
+import { atTable, tally, viewFor, type Command, type Settings } from "#game/index.ts";
 import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
 import { BankKeeper } from "#server/bank-keeper.ts";
 import { siteOf, type Env } from "#server/env.ts";
@@ -32,6 +32,7 @@ export class Room extends DurableObject<Env> {
   private record: RoomRecord | null;
   private alarmAt = 0;
   private reported = 0;
+  private counted: string | null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -39,6 +40,7 @@ export class Room extends DurableObject<Env> {
     this.keeper = new BankKeeper(ctx.storage, env);
     const saved = ctx.storage.kv.get<RoomRecord>("record");
     this.record = isReadable(saved) ? saved : null;
+    this.counted = ctx.storage.kv.get<string | null>("counted") ?? null;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
 
@@ -139,6 +141,7 @@ export class Room extends DurableObject<Env> {
   // why: every change passes here, so the clock, the saved copy and every phone always agree.
   private async change(record: RoomRecord, moment: Moment) {
     const current = catchUp(record, moment, this.tools());
+    this.countPlay(this.record ?? record, current);
     await this.save(current, moment);
     const context = contextFor(current, moment, this.tools());
     const speaker = this.phones.speaker(current.game.hosts);
@@ -148,6 +151,14 @@ export class Room extends DurableObject<Env> {
       this.phones.show(socket, viewFor(current.game, actor, context), socket === speaker);
     }
     this.report(current.code, moment.connected.size);
+  }
+
+  private countPlay(before: RoomRecord, after: RoomRecord) {
+    const { counted, segment } = tally(this.counted, before.game, after.game);
+    if (segment !== null) this.inBackground(siteOf(this.env).count(`play:${segment}`));
+    if (counted === this.counted) return;
+    this.counted = counted;
+    this.ctx.storage.kv.put("counted", counted);
   }
 
   private async save(record: RoomRecord, moment: Moment) {

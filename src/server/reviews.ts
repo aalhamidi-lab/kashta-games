@@ -11,6 +11,7 @@ type Row = Record<string, SqlStorageValue> & {
   day: string;
   score: number;
   best: string | null;
+  least: string | null;
   played: string;
   is_host: number;
   trouble: string | null;
@@ -21,6 +22,7 @@ type Row = Record<string, SqlStorageValue> & {
 const TolerantSchema = v.object({
   ...ReviewSchema.entries,
   best: v.fallback(ReviewSchema.entries.best, null),
+  least: v.fallback(ReviewSchema.entries.least, null),
   trouble: v.fallback(ReviewSchema.entries.trouble, null),
 });
 
@@ -36,20 +38,24 @@ export class Reviews {
 
   constructor(sql: SqlStorage) {
     this.sql = sql;
+    // why: the table on the live site is older than this question, and SQLite cannot add a column only if it is missing.
+    const columns = sql.exec<{ name: string }>("PRAGMA table_info(reviews)").toArray();
+    if (!columns.some(({ name }) => name === "least")) sql.exec("ALTER TABLE reviews ADD COLUMN least TEXT");
   }
 
   // why: each phone sends its review again with every answer, and only the last one counts.
-  save({ id, evening, score, best, played, isHost, trouble, remark }: Review, day: string) {
+  save({ id, evening, score, best, least, played, isHost, trouble, remark }: Review, day: string) {
     this.sql.exec(
-      `INSERT INTO reviews (id, evening, day, score, best, played, is_host, trouble, remark)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (id) DO UPDATE SET score = excluded.score, best = excluded.best, played = excluded.played,
+      `INSERT INTO reviews (id, evening, day, score, best, least, played, is_host, trouble, remark)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET score = excluded.score, best = excluded.best, least = excluded.least, played = excluded.played,
          is_host = excluded.is_host, trouble = excluded.trouble, remark = excluded.remark`,
       id,
       evening,
       day,
       score,
       best,
+      least,
       JSON.stringify(played),
       isHost ? 1 : 0,
       trouble,

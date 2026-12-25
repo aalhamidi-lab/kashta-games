@@ -241,7 +241,8 @@ const tellOwner = async (phone: Phone, played: ClosingView["played"], command: C
   if (command.type !== "review") return;
   const { evening, score, best } = command;
   const id = Math.random().toString(36).slice(2);
-  const review: Review = { id, evening, score, best, played, isHost: false, trouble: null, remark: "" };
+  const least = played.length > 2 ? (played.find(segment => segment !== best) ?? null) : null;
+  const review: Review = { id, evening, score, best, least, played, isHost: false, trouble: null, remark: "" };
   await phone.call("POST", "reviews", review);
 };
 

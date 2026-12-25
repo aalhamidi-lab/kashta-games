@@ -4,11 +4,11 @@ import * as v from "valibot";
 import type { Edit } from "#content/edits.ts";
 import { SegmentsSchema } from "#content/schema.ts";
 import { DEFAULT_SETTINGS, SettingsSchema, withRemoved, type Segment, type Settings } from "#game/index.ts";
-import type { Home } from "#protocol/messages.ts";
-import type { DayStats } from "#protocol/owner.ts";
+import { CreditSchema, type Home } from "#protocol/messages.ts";
 import type { Review } from "#protocol/review.ts";
 import type { Env } from "#server/env.ts";
 import { startFresh } from "#server/fresh-start.ts";
+import { Numbers, saudiDay, type Counted } from "#server/numbers.ts";
 import type { OwnerContent } from "#server/owner-content.ts";
 import { importOldSite } from "#server/owner-import.ts";
 import { Reviews } from "#server/reviews.ts";
@@ -16,10 +16,8 @@ import { TABLES } from "#server/schema.sql.ts";
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
-const SAUDI_MS = 3 * 60 * MINUTE_MS;
 const BROWSING_MS = 2 * MINUTE_MS;
 const ROOM_REPORT_MS = 6 * 60 * MINUTE_MS;
-const STATS_DAYS = 14;
 const MOST_ROOMS_TOLD = 40;
 
 const LIMITS = {
@@ -32,21 +30,19 @@ const LIMITS = {
   reviewAddress: { most: 240, within: 60 * MINUTE_MS },
 } as const;
 
-type Counted = "visitors" | "games" | "players";
 type Limited = keyof typeof LIMITS;
-
-// why: a day in the owner's table starts at midnight in Saudi Arabia, not in London.
-const saudiDay = (at: number) => new Date(at + SAUDI_MS).toISOString().slice(0, 10);
 
 export class Site extends DurableObject<Env> {
   private browsing = new Map<string, number>();
   private readonly reviews: Reviews;
+  private readonly numbers: Numbers;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(TABLES);
     startFresh(ctx.storage);
     this.reviews = new Reviews(ctx.storage.sql);
+    this.numbers = new Numbers(ctx.storage.sql);
   }
 
   visit(device: string, isPlaying: boolean): Home {
@@ -59,12 +55,11 @@ export class Site extends DurableObject<Env> {
       this.sql("DELETE FROM visitors WHERE day < ?", saudiDay(now - DAY_MS));
     }
     const { title, tagline } = this.settings();
-    return { online: this.online(now), title, tagline, removed: this.removed() };
+    return { online: this.online(now), title, tagline, removed: this.removed(), credit: this.credit() };
   }
 
   count(what: Counted) {
-    const day = saudiDay(Date.now());
-    this.sql("INSERT INTO days VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET total = total + 1", day, what);
+    this.numbers.count(what);
   }
 
   reportRoom(code: string, phones: number) {
@@ -103,6 +98,15 @@ export class Site extends DurableObject<Env> {
 
   saveSettings(settings: Settings) {
     this.ctx.storage.kv.put("settings", settings);
+  }
+
+  credit() {
+    const saved = v.safeParse(CreditSchema, this.ctx.storage.kv.get("credit"));
+    return saved.success ? saved.output : "";
+  }
+
+  saveCredit(credit: string) {
+    this.ctx.storage.kv.put("credit", credit);
   }
 
   removed(): Segment[] {
@@ -182,22 +186,8 @@ export class Site extends DurableObject<Env> {
   }
 
   stats() {
-    const now = Date.now();
-    const rows = this.sql<{ day: string; what: Counted; total: number }>(
-      "SELECT day, what, total FROM days WHERE day > ?",
-      saudiDay(now - STATS_DAYS * DAY_MS)
-    ).toArray();
-    const totalOf = (day: string, what: Counted) => rows.find(row => row.day === day && row.what === what)?.total ?? 0;
-    const days = Array.from({ length: STATS_DAYS }, (_, back): DayStats => {
-      const day = saudiDay(now - back * DAY_MS);
-      return {
-        day,
-        visitors: totalOf(day, "visitors"),
-        games: totalOf(day, "games"),
-        players: totalOf(day, "players"),
-      };
-    });
-    return { online: this.online(now), days };
+    const days = this.numbers.days();
+    return { online: this.online(Date.now()), days, plays: this.numbers.plays(this.removed()) };
   }
 
   private sql<Row extends Record<string, SqlStorageValue>>(query: string, ...values: SqlStorageValue[]) {

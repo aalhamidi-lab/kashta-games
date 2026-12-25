@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { DECKS, EditSchema } from "#content/edits.ts";
 import { ItemIdSchema } from "#content/schema.ts";
 import { PLAYABLE, SettingsSchema } from "#game/index.ts";
+import { CreditSchema } from "#protocol/messages.ts";
 import type { Overview } from "#protocol/owner.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
@@ -21,6 +22,7 @@ const RemovalSchema = v.object({
   deck: v.picklist(DECKS),
   ids: v.pipe(v.array(ItemIdSchema), v.minLength(1), v.maxLength(MOST_ITEMS)),
 });
+const LastLineSchema = v.object({ credit: CreditSchema });
 const SegmentSchema = v.object({ segment: v.picklist(PLAYABLE) });
 const ReviewsSchema = v.object({ id: v.nullable(v.pipe(v.string(), v.minLength(1), v.maxLength(40))) });
 
@@ -41,14 +43,15 @@ const signIn = async (request: Request, env: Env) => {
 
 const overview = async (env: Env) => {
   const site = siteOf(env);
-  const [content, settings, stats, reviews] = await Promise.all([
+  const [content, settings, credit, stats, reviews] = await Promise.all([
     site.content(),
     site.settings(),
+    site.credit(),
     site.stats(),
     site.reviewSummary(),
   ]);
   const canImport = env.OLD_DATABASE !== undefined;
-  return reply({ bank: ownerBank(content), settings, stats, reviews, canImport } satisfies Overview);
+  return reply({ bank: ownerBank(content), settings, credit, stats, reviews, canImport } satisfies Overview);
 };
 
 const saveItems = async (request: Request, env: Env) => {
@@ -69,6 +72,13 @@ const saveSettings = async (request: Request, env: Env) => {
   const parsed = v.safeParse(SettingsSchema, await readJson(request));
   if (!parsed.success) return fail("badRequest");
   await siteOf(env).saveSettings(parsed.output);
+  return overview(env);
+};
+
+const saveCredit = async (request: Request, env: Env) => {
+  const parsed = v.safeParse(LastLineSchema, await readJson(request));
+  if (!parsed.success) return fail("badRequest");
+  await siteOf(env).saveCredit(parsed.output.credit);
   return overview(env);
 };
 
@@ -127,6 +137,7 @@ const ROUTES: Record<string, Route> = {
   "POST /items": saveItems,
   "DELETE /items": removeItems,
   "PUT /settings": saveSettings,
+  "PUT /credit": saveCredit,
   "POST /removed": removeSegment,
   "DELETE /removed": bringBack,
   "POST /images": addImage,

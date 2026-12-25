@@ -12,7 +12,17 @@ import { useSettled } from "#web/ui/use-settled.ts";
 const reviewOf = ({ id: evening, mine, played }: ClosingView, isHost: boolean): Review | null =>
   mine === null
     ? null
-    : { id: newKey(), evening, score: mine.score, best: mine.best, played, isHost, trouble: null, remark: "" };
+    : {
+        id: newKey(),
+        evening,
+        score: mine.score,
+        best: mine.best,
+        least: null,
+        played,
+        isHost,
+        trouble: null,
+        remark: "",
+      };
 
 // what: one question at a time. Each answer goes at once, because most people put the phone away after the first.
 export const useReview = (closing: ClosingView) => {
@@ -36,19 +46,23 @@ export const useReview = (closing: ClosingView) => {
     }
   };
   const give = (score: number) => {
-    const blank = { id: newKey(), evening: closing.id, best: null, trouble: null, remark: "" };
+    const blank = { id: newKey(), evening: closing.id, best: null, least: null, trouble: null, remark: "" };
     answer({ ...blank, isHost, played: closing.played, ...review, score });
   };
   const add = (part: Partial<Review>) => {
     if (review !== null) answer({ ...review, ...part });
   };
+  // why: whoever thinks again and calls their least liked segment the best cannot mean both.
+  const pickBest = (best: Segment | null) =>
+    add(best !== null && best === review?.least ? { best, least: null } : { best });
   return {
     step,
     review,
     isSettled,
     isSent: kept?.isSent ?? true,
     give,
-    pickBest: (best: Segment | null) => add({ best }),
+    pickBest,
+    pickLeast: (least: Segment | null) => add({ least }),
     pickTrouble: (trouble: Trouble | null) => add({ trouble }),
     say: (remark: string) => add({ remark }),
     startAgain: () => setIsAgain(true),

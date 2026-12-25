@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ClosingView, PersonView } from "#game/index.ts";
 import { tableMarkWords, winnerWords } from "#web/copy/closing.ts";
-import { stepAfter, stepsOf } from "#web/stage/closing/review-steps.ts";
+import { maybeLeast, stepAfter, stepsOf } from "#web/stage/closing/review-steps.ts";
 
 const person = (name: string, points: number, change: Partial<PersonView> = {}): PersonView => ({
   id: name,
@@ -66,6 +66,10 @@ describe("the words of the closing", () => {
   it("asks only what there is to answer", () => {
     expect(stepsOf(closing(), false)).toEqual(["score", "best", "remark", "done"]);
     expect(stepsOf(closing({ played: ["quiz"] }), true)).toEqual(["score", "trouble", "remark", "done"]);
+    const three = stepsOf(closing({ played: ["quiz", "balloons", "word"] }), true);
+    expect(three).toEqual(["score", "best", "least", "trouble", "remark", "done"]);
+    expect(stepsOf(closing({ played: ["quiz", "verse", "word"] }), false)).not.toContain("least");
+    expect(maybeLeast(["quiz", "verse", "word", "line"], "word")).toEqual(["quiz", "line"]);
     expect(stepAfter(stepsOf(closing(), false), "best")).toBe("remark");
     expect(stepAfter(stepsOf(closing(), false), "done")).toBe("done");
   });

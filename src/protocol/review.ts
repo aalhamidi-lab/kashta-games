@@ -17,6 +17,8 @@ export const ReviewSchema = v.object({
   evening: keySchema,
   score: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING)),
   best: v.nullable(v.picklist(PLAYABLE)),
+  // why: a page that was open before this question came sends no answer to it, and the rest still counts.
+  least: v.optional(v.nullable(v.picklist(PLAYABLE)), null),
   played: SegmentsSchema,
   isHost: v.boolean(),
   trouble: v.nullable(v.picklist(TROUBLES)),
@@ -33,7 +35,9 @@ export const ReviewSummarySchema = v.object({
   average: v.nullable(v.number()),
   // what: how many gave each mark, from one to ten.
   scores: v.array(count),
-  segments: v.array(v.object({ segment: v.picklist(PLAYABLE), played: count, chosen: count })),
+  segments: v.array(v.object({ segment: v.picklist(PLAYABLE), played: count, best: count, least: count })),
+  mostLiked: v.array(v.picklist(PLAYABLE)),
+  leastLiked: v.array(v.picklist(PLAYABLE)),
   hosts: count,
   troubles: v.array(v.object({ trouble: v.picklist(TROUBLES), count })),
   remarks: v.array(

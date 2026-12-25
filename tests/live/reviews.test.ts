@@ -10,6 +10,7 @@ const REVIEW: Review = {
   evening: "evening1",
   score: 7,
   best: "quiz",
+  least: "balloons",
   played: ["quiz", "balloons"],
   isHost: true,
   trouble: "points",
@@ -29,6 +30,11 @@ describe("what people say about the game", () => {
       "nothing",
     ];
     expect(await Promise.all(wrong.map(async review => give(phone, review)))).toEqual([400, 400, 400, 400, 400]);
+  });
+
+  it("takes a review from a page that was open before the last question came", async () => {
+    const { least: _, ...older } = REVIEW;
+    expect(await give(await newPhone(), { ...older, id: "older1" })).toBe(200);
   });
 
   it("stops a phone that keeps sending", async () => {

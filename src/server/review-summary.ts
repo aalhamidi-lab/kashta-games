@@ -2,6 +2,7 @@ import { MAX_RATING, PLAYABLE, type Segment } from "#game/index.ts";
 import { TROUBLES, type Review, type ReviewSummary, type Trouble } from "#protocol/review.ts";
 
 const REMARKS_SHOWN = 60;
+const NAMED = 3;
 
 export interface KeptReview extends Review {
   day: string;
@@ -12,15 +13,29 @@ const withOneDecimal = (value: number) => Math.round(value * 10) / 10;
 const averageOf = (scores: number[]) =>
   scores.length === 0 ? null : withOneDecimal(scores.reduce((sum, score) => sum + score, 0) / scores.length);
 
-const bySegment = (reviews: KeptReview[]) =>
+type Answer = "best" | "least";
+type Opinion = ReviewSummary["segments"][number];
+
+// why: one player who liked the only thing they played says less than twenty out of thirty.
+const DOUBT = 2;
+const weightOf = ({ played, ...named }: Opinion, answer: Answer) => named[answer] / (played + DOUBT);
+
+const mostNamed = (segments: Opinion[], answer: Answer) =>
+  segments
+    .filter(opinion => opinion[answer] > 0)
+    .toSorted((a, b) => weightOf(b, answer) - weightOf(a, answer) || b[answer] - a[answer])
+    .slice(0, NAMED)
+    .map(({ segment }) => segment);
+
+const bySegment = (reviews: KeptReview[]): Opinion[] =>
   PLAYABLE.map((segment: Segment) => ({
     segment,
     played: reviews.filter(({ played }) => played.includes(segment)).length,
-    chosen: reviews.filter(({ best }) => best === segment).length,
+    best: reviews.filter(({ best }) => best === segment).length,
+    least: reviews.filter(({ least }) => least === segment).length,
   }))
     .filter(({ played }) => played > 0)
-    // why: a segment that few have played may still be the one they liked best, so it is the share that counts.
-    .toSorted((a, b) => b.chosen / b.played - a.chosen / a.played || b.played - a.played);
+    .toSorted((a, b) => weightOf(b, "best") - weightOf(a, "best") || a.least - b.least);
 
 const byTrouble = (hosts: KeptReview[]) =>
   TROUBLES.map((trouble: Trouble) => ({ trouble, count: hosts.filter(host => host.trouble === trouble).length }))
@@ -29,13 +44,16 @@ const byTrouble = (hosts: KeptReview[]) =>
 
 // what: the reviews come with the latest first, and the remarks stay in that order.
 export const summarize = (reviews: KeptReview[]): ReviewSummary => {
+  const segments = bySegment(reviews);
   const hosts = reviews.filter(({ trouble }) => trouble !== null);
   return {
     count: reviews.length,
     evenings: new Set(reviews.map(({ evening }) => evening)).size,
     average: averageOf(reviews.map(({ score }) => score)),
     scores: Array.from({ length: MAX_RATING }, (_, place) => reviews.filter(({ score }) => score === place + 1).length),
-    segments: bySegment(reviews),
+    segments,
+    mostLiked: mostNamed(segments, "best"),
+    leastLiked: mostNamed(segments, "least"),
     hosts: hosts.length,
     troubles: byTrouble(hosts),
     remarks: reviews

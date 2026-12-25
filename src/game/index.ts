@@ -40,6 +40,7 @@ export {
   type Settings,
   type SettingsPatch,
 } from "#game/settings.ts";
+export { tally } from "#game/tally.ts";
 export type {
   LetterTry,
   Actor,

@@ -57,11 +57,16 @@ export const ServerMessageSchema = v.variant("type", [
 
 export type ServerMessage = v.InferOutput<typeof ServerMessageSchema>;
 
+// what: the last line of every page, as the owner wrote it. An empty one is not shown.
+export const MAX_CREDIT = 60;
+export const CreditSchema = v.pipe(v.string(), v.trim(), v.maxLength(MAX_CREDIT));
+
 export const HomeSchema = v.object({
   online: v.number(),
   title: v.string(),
   tagline: v.string(),
   removed: SegmentsSchema,
+  credit: v.optional(CreditSchema, ""),
 });
 
 export type Home = v.InferOutput<typeof HomeSchema>;

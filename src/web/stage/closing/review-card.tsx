@@ -1,8 +1,9 @@
 import type { ClosingView } from "#game/index.ts";
 import { TROUBLES } from "#protocol/review.ts";
 import { TROUBLE_TEXT } from "#web/copy/closing.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { RemarkForm } from "#web/stage/closing/remark-form.tsx";
+import { maybeLeast } from "#web/stage/closing/review-steps.ts";
+import { SegmentQuestion } from "#web/stage/closing/segment-question.tsx";
 import { useReview } from "#web/stage/closing/use-review.ts";
 import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { Button } from "#web/ui/button.tsx";
@@ -12,11 +13,13 @@ import { RatingGrid } from "#web/ui/rating-grid.tsx";
 import styles from "#web/stage/closing/review-card.module.css";
 
 const BEST = "وش أحلى فقرة في السهرة؟";
+const LEAST = "وش أقل فقرة أعجبتك؟";
 const TROUBLE = "وش أكثر شي أتعبك في الإدارة؟";
 
 // what: what this phone says about the game, one question at a time in the same place.
 export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
-  const { step, review, isSettled, isSent, give, pickBest, pickTrouble, say, startAgain } = useReview(closing);
+  const { step, review, isSettled, isSent, give, pickBest, pickLeast, pickTrouble, say, startAgain } =
+    useReview(closing);
   const isOnePhone = useIsOnePhone();
   return (
     <div role="group" aria-label="رأيك في اللعبة" aria-disabled={!isSettled} className={styles.card}>
@@ -30,22 +33,15 @@ export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
         </>
       )}
       {step === "best" && (
-        <>
-          <h2 className={styles.question}>{BEST}</h2>
-          <Chips
-            label={BEST}
-            isLabelHidden
-            chips={closing.played.map(segment => ({
-              key: segment,
-              label: SEGMENT_NAME[segment],
-              isOn: review?.best === segment,
-              onPress: () => pickBest(segment),
-            }))}
-          />
-          <Button tone="plain" size="small" onClick={() => pickBest(null)}>
-            تخطّى
-          </Button>
-        </>
+        <SegmentQuestion question={BEST} segments={closing.played} chosen={review?.best} onChoose={pickBest} />
+      )}
+      {step === "least" && (
+        <SegmentQuestion
+          question={LEAST}
+          segments={maybeLeast(closing.played, review?.best ?? null)}
+          chosen={review?.least}
+          onChoose={pickLeast}
+        />
       )}
       {step === "trouble" && (
         <>

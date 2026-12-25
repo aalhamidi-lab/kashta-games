@@ -14,12 +14,6 @@ const seconds = (...values: number[]): Choice<number>[] =>
 
 const amounts = (...values: number[]): Choice<number>[] => values.map(value => ({ value, label: arabicNumber(value) }));
 
-const TOPICS: Choice<Settings["topics"]>[] = [
-  { value: "mix", label: "صور ومواضيع" },
-  { value: "images", label: "صور بس" },
-  { value: "texts", label: "مواضيع بس" },
-];
-
 const LEVELS: Choice<Settings["level"]>[] = [
   { value: null, label: "منوّع" },
   { value: 1, label: "سهل" },
@@ -83,7 +77,7 @@ interface Choices {
 
 // what: every setting the host can change with one tap, as long as a segment that it serves is in the game.
 export const settingChips = (settings: Settings, { categories, removed }: Choices, change: Change) => {
-  const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
+  const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, level } = settings;
   const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
   const contests = [
     group("وقت كل سؤال", ["quiz", "fast", "sure", "globe", "verse", "poll", "mates"], seconds(20, 30, 45), {
@@ -101,6 +95,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
     group("مستوى الأسئلة", [...QUIZZES, "globe"], LEVELS, { current: level, choose: v => change({ level: v }) }),
     categoryGroup(settings, categories, change),
   ];
+  // why: the owner took the choice between pictures and topics away until the site has pictures.
   const shares = [
     group("وقت الكلام", ["talk", "story", "wisdom", "kind"], seconds(30, 60, 90), {
       current: talkSeconds,
@@ -110,7 +105,6 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: rateSeconds,
       choose: v => change({ rateSeconds: v }),
     }),
-    group("«اسحب وسولف» تطلع", ["talk"], TOPICS, { current: topics, choose: v => change({ topics: v }) }),
   ];
   return { warmups: [], contests: contests.filter(isUseful), shares: shares.filter(isUseful) };
 };

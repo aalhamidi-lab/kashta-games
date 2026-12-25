@@ -61,7 +61,7 @@ describe("the settings of a removed segment", () => {
     expect(labelsWith("word")).toEqual({ contests: [], shares: [] });
     expect(labelsWith("verse")).toEqual({ contests: ["وقت كل سؤال", "أسئلة المسابقة"], shares: [] });
     expect(labelsWith("kind").shares).toEqual(["وقت الكلام"]);
-    expect(labelsWith("talk", "fast").shares).toHaveLength(3);
+    expect(labelsWith("talk", "fast").shares).toEqual(["وقت الكلام", "وقت التقييم"]);
     expect(labelsWith("talk", "fast").contests).toContain("أسئلة «أسرع إجابة»");
   });
 

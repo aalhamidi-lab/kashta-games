@@ -1,11 +1,12 @@
 import type { Overview } from "#protocol/owner.ts";
 import { scoreText } from "#web/copy/arabic.ts";
 import { dayName } from "#web/copy/day-name.ts";
+import { PlaysPanel } from "#web/owner/plays-panel.tsx";
 import { LinkStrip } from "#web/ui/link-strip.tsx";
 
 import styles from "#web/owner/stats-panel.module.css";
 
-export const StatsPanel = ({ stats: { online, days } }: { stats: Overview["stats"] }) => {
+export const StatsPanel = ({ stats: { online, days, plays } }: { stats: Overview["stats"] }) => {
   const [today] = days;
   const tiles = [
     { label: "في الموقع الحين", value: online },
@@ -29,6 +30,7 @@ export const StatsPanel = ({ stats: { online, days } }: { stats: Overview["stats
         title="شاشة العرض"
         text="اكتب رمز أي لعبة، وتطلع كبيرة على التلفزيون أو البروجيكتور"
       />
+      <PlaysPanel plays={plays} />
       <table className={styles.table}>
         <caption>آخر أسبوعين</caption>
         <thead>

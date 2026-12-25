@@ -18,11 +18,13 @@ const openOwnersTab = async (page: Page) => {
   await page.getByRole("button", { name: "التقييم", exact: true }).click();
 };
 
-const playOne = async (host: Page) => {
-  await choose(host, "المسابقة");
+const playOne = async (host: Page, segment = "المسابقة") => {
+  await choose(host, segment);
   await press(host, /ابدأ/);
-  await expect(optionsOf(host)).toHaveCount(4);
+  if (segment === "المسابقة") await expect(optionsOf(host)).toHaveCount(4);
   await press(host, "اكشف الجواب");
+  // why: a segment counts as played once an answer in it is out, and the button is gone by then.
+  await expect(host.getByRole("button", { name: "اكشف الجواب" })).toHaveCount(0);
   await stopRound(host);
 };
 
@@ -114,6 +116,30 @@ test("a mark that was given without a connection reaches the owner once it is ba
   const owner = await newPhone(browser);
   await openOwnersTab(owner);
   await expect(owner.getByRole("listitem").filter({ hasText: remark })).toContainText("مدير لعبة عطاها ٤ من ١٠");
+});
+
+test("whoever played three segments also names the one they liked least, and the owner sees both", async ({
+  browser,
+  page,
+}) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await playOne(host);
+  await playOne(host, "تخمين الكلمة");
+  await playOne(host, "رتّب البيت");
+  await choose(host, "التتويج");
+  await rate(host, "٩");
+  await cardOn(host).getByRole("button", { name: "رتّب البيت" }).click();
+  await expect(cardOn(host).getByRole("heading", { name: "وش أقل فقرة أعجبتك؟" })).toBeVisible();
+  await expect(cardOn(host).getByRole("button", { name: "رتّب البيت" })).toHaveCount(0);
+  await cardOn(host).getByRole("button", { name: "تخمين الكلمة" }).click();
+  await expect(cardOn(host).getByRole("heading", { name: "وش أكثر شي أتعبك في الإدارة؟" })).toBeVisible();
+
+  await openOwnersTab(page);
+  const list = (name: string) => page.getByRole("region", { name }).getByRole("listitem");
+  await expect(list("أكثر ٣ فقرات عجبت الناس").filter({ hasText: "رتّب البيت" })).toBeVisible();
+  await expect(list("أقل ٣ فقرات عجبت الناس").filter({ hasText: "تخمين الكلمة" })).toBeVisible();
+  await page.getByRole("button", { name: "الأرقام", exact: true }).click();
+  await expect(list("أكثر ٣ فقرات تنلعب")).toHaveCount(3);
 });
 
 test("two taps in one place answer one question, and an answer can be changed", async ({ page }) => {

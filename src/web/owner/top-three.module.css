@@ -1,0 +1,69 @@
+.panel {
+  display: grid;
+  gap: 8px;
+  padding: 18px 18px 12px;
+  border-radius: var(--round);
+  background: var(--salt);
+}
+
+.panel h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.empty,
+.value {
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.row {
+  display: grid;
+  min-height: 62px;
+  align-items: center;
+  gap: 0 12px;
+  grid-template-columns: 24px 52px minmax(0, 1fr) auto;
+}
+
+.row + .row {
+  border-top: 2px solid var(--mist);
+}
+
+.row strong {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.place {
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.art {
+  width: 52px;
+  height: 46px;
+}
+
+.value {
+  white-space: nowrap;
+}
+
+/* why: beside the name there is no room left for it on the smallest phones, and the name broke inside a word. */
+@media (max-width: 379px) {
+  .row {
+    padding: 6px 0;
+    grid-template-columns: 24px 52px minmax(0, 1fr);
+  }
+
+  .place,
+  .art {
+    grid-row: 1 / span 2;
+  }
+
+  .value {
+    grid-column: 3;
+  }
+}

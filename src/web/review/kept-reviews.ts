@@ -10,7 +10,7 @@ const SAVED_AS = "reviews";
 const MOST_KEPT = 12;
 const TRY_AGAIN_MS = 60_000;
 
-const STEPS = ["score", "best", "trouble", "remark", "done"] as const;
+const STEPS = ["score", "best", "least", "trouble", "remark", "done"] as const;
 export type Step = (typeof STEPS)[number];
 
 const KeptSchema = v.object({ review: ReviewSchema, step: v.picklist(STEPS), isSent: v.boolean() });

@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { BankSchema } from "#content/schema.ts";
 import { SettingsSchema } from "#game/index.ts";
 import { HomeSchema } from "#protocol/messages.ts";
+import { hearCredit } from "#web/credit.ts";
 
 export class RequestError extends Error {
   readonly reason: string;
@@ -49,7 +50,11 @@ export const sendSlowly = (method: string, path: string) => request(path, { meth
 export const upload = (path: string, file: Blob) =>
   request(path, { method: "POST", body: file, headers: { "content-type": file.type } }, LONG_PATIENCE_MS);
 
-export const visit = async (isPlaying: boolean) => v.parse(HomeSchema, await send("POST", "visit", { isPlaying }));
+export const visit = async (isPlaying: boolean) => {
+  const home = v.parse(HomeSchema, await send("POST", "visit", { isPlaying }));
+  hearCredit(home.credit);
+  return home;
+};
 
 const RoomSchema = v.object({ code: v.string() });
 
