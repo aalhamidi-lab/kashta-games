@@ -37,6 +37,15 @@
   --strip: 0px;
 }
 
+.credit {
+  padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+}
+
+.hosting .credit,
+.hostless .credit {
+  padding-bottom: 12px;
+}
+
 /* why: it can come while someone is answering, so it lies over the bar at the top and moves nothing below it. */
 .weak {
   position: fixed;
@@ -110,10 +119,11 @@
     display: grid;
     width: min(100%, 1120px);
     column-gap: 40px;
-    grid-template: auto 1fr auto / minmax(0, 1fr) 350px;
+    grid-template: auto 1fr auto auto / minmax(0, 1fr) 350px;
   }
 
-  .screen:has(> aside) > header {
+  .screen:has(> aside) > header,
+  .screen:has(> aside) > footer {
     grid-column: 1 / -1;
   }
 }

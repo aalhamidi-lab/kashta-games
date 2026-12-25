@@ -12,6 +12,7 @@ import { StatsPanel } from "#web/owner/stats-panel.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
 import { Art } from "#web/ui/art.tsx";
 import { Button } from "#web/ui/button.tsx";
+import { Credit } from "#web/ui/credit.tsx";
 import { Tabs } from "#web/ui/tabs.tsx";
 
 import styles from "#web/owner/owner.module.css";
@@ -63,6 +64,7 @@ export const OwnerPanel = ({ overview, change, onExit }: OwnerPanelProps) => {
         />
       )}
       {tab === "settings" && canImport && <ImportPanel change={change} />}
+      <Credit hasVersion />
     </main>
   );
 };

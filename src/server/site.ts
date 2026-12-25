@@ -8,6 +8,7 @@ import type { Home } from "#protocol/messages.ts";
 import type { DayStats } from "#protocol/owner.ts";
 import type { Review } from "#protocol/review.ts";
 import type { Env } from "#server/env.ts";
+import { startFresh } from "#server/fresh-start.ts";
 import type { OwnerContent } from "#server/owner-content.ts";
 import { importOldSite } from "#server/owner-import.ts";
 import { Reviews } from "#server/reviews.ts";
@@ -44,6 +45,7 @@ export class Site extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(TABLES);
+    startFresh(ctx.storage);
     this.reviews = new Reviews(ctx.storage.sql);
   }
 

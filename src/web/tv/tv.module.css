@@ -135,3 +135,13 @@
   font-weight: 700;
   transform: translateX(-50%);
 }
+
+/* what: it lies in the rim of the screen, so nothing makes room for it. */
+.credit {
+  position: absolute;
+  bottom: calc(var(--u) * 5);
+  left: 0;
+  width: 100%;
+  font-size: calc(var(--u) * 22);
+  line-height: 1.3;
+}

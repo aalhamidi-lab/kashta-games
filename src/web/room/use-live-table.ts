@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { visit } from "#web/api.ts";
-import { remember } from "#web/home/recent-games.ts";
+import { forget, remember } from "#web/home/recent-games.ts";
 import { LiveTable } from "#web/table/live-table.ts";
 
 export const useLiveTable = (code: string, isScreen: boolean) => {
@@ -18,5 +18,8 @@ export const useLiveTable = (code: string, isScreen: boolean) => {
     remember(code, title);
     document.title = title;
   }, [code, title]);
+  useEffect(() => {
+    if (link === "noRoom") forget(code);
+  }, [code, link]);
   return { table, link, hasView: view !== null };
 };

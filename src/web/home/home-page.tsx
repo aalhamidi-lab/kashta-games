@@ -5,6 +5,7 @@ import { Ingredients } from "#web/home/ingredients.tsx";
 import { StartButton } from "#web/home/start-button.tsx";
 import { useHome } from "#web/home/use-home.ts";
 import { Art } from "#web/ui/art.tsx";
+import { Credit } from "#web/ui/credit.tsx";
 import { LinkStrip } from "#web/ui/link-strip.tsx";
 
 import styles from "#web/home/home.module.css";
@@ -40,6 +41,7 @@ export const HomePage = () => {
       />
       <Directions />
       <Ingredients removed={removed} />
+      <Credit hasVersion />
     </main>
   );
 };

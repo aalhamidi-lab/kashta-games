@@ -93,8 +93,8 @@ export class Room extends DurableObject<Env> {
 
   override async alarm() {
     this.alarmAt = 0;
-    if (this.record === null) return;
-    if (Date.now() < expiresAt(this.record)) {
+    // why: a game that an older release kept cannot be opened any more, and the names in it go too.
+    if (this.record !== null && Date.now() < expiresAt(this.record)) {
       await this.change(this.record, this.moment());
       return;
     }

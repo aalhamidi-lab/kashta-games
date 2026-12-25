@@ -1,5 +1,6 @@
 import { Art } from "#web/ui/art.tsx";
 import { Button } from "#web/ui/button.tsx";
+import { Credit } from "#web/ui/credit.tsx";
 
 import styles from "#web/ui/message.module.css";
 
@@ -22,5 +23,6 @@ export const Message = ({ title, text, canRetry = false }: MessageProps) => (
     <a href="/" className={styles.link}>
       الصفحة الرئيسية
     </a>
+    <Credit />
   </main>
 );

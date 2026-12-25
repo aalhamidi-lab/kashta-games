@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 
-import { answersOn, choose, openGame, optionsOf, press } from "./game.ts";
+import { answersOn, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
 import { contrastsOf } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -113,4 +113,21 @@ test("a page part that never arrives does not leave a blank page", async ({ page
   await page.route(/solo-page/, route => route.abort());
   await page.goto("/solo");
   await expect(page.getByText("تعلّقت الصفحة")).toBeVisible();
+});
+
+test("every page ends with who made it, and a question keeps its whole screen", async ({ browser }) => {
+  const line = (page: Page) => page.getByText("تطوير عبدالعزيز ٢٠٢٦");
+  const visitor = await newPhone(browser);
+  await visitor.goto("/");
+  await expect(line(visitor)).toBeVisible();
+  await expect(visitor.getByText("الإصدار ٢٫٠")).toBeVisible();
+  await visitor.goto("/admin");
+  await expect(line(visitor)).toBeVisible();
+
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await expect(line(host)).toBeVisible();
+  await choose(host, "المسابقة");
+  await expect(line(host)).toBeVisible();
+  await press(host, /ابدأ/);
+  await expect(line(host)).toBeHidden();
 });

@@ -3,6 +3,7 @@ import { LINK_TEXT } from "#web/copy/messages.ts";
 import { useCodeForm } from "#web/home/use-code-form.ts";
 import type { Problem } from "#web/table/table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { Credit } from "#web/ui/credit.tsx";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/tv/tv-door.module.css";
@@ -48,6 +49,7 @@ export const TvDoor = ({ problem }: { problem?: Problem }) => {
           ))}
         </ul>
       )}
+      <Credit className={tv.credit} />
     </main>
   );
 };

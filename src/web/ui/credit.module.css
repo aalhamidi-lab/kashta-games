@@ -1,0 +1,9 @@
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}

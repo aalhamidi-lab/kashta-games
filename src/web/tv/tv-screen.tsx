@@ -10,6 +10,7 @@ import { TvSide } from "#web/tv/tv-side.tsx";
 import { TvStage } from "#web/tv/tv-stage.tsx";
 import { TvTurn } from "#web/tv/tv-turn.tsx";
 import { useLoudSound } from "#web/tv/use-loud-sound.ts";
+import { Credit } from "#web/ui/credit.tsx";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/tv/tv.module.css";
@@ -35,6 +36,7 @@ export const TvScreen = () => {
             الاتصال ضعيف، نحاول نرجّعه…
           </p>
         )}
+        <Credit className={styles.credit} />
         <TvTurn />
         <TvControls />
       </div>

@@ -4,6 +4,7 @@ import { useWorldAhead } from "#web/globe/use-world.ts";
 import { Dock } from "#web/host/dock.tsx";
 import { AwayHost } from "#web/room/away-host.tsx";
 import { Join } from "#web/room/join.tsx";
+import { LastLine } from "#web/room/last-line.tsx";
 import { Standing } from "#web/room/standing.tsx";
 import { TopBar } from "#web/room/top-bar.tsx";
 import { useGameSounds } from "#web/room/use-game-sounds.ts";
@@ -37,6 +38,7 @@ export const GameScreen = () => {
       <TopBar isJoining={isJoining} onJoin={() => setIsWatching(false)} />
       <main className={styles.stage}>{isJoining ? <Join onWatch={() => setIsWatching(true)} /> : <StageSwitch />}</main>
       {!isJoining && <Standing />}
+      <LastLine isJoining={isJoining} />
       {hasDock && <Dock />}
       {isHostless && <AwayHost />}
     </div>

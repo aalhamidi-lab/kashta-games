@@ -2,6 +2,7 @@ import { useState, type SyntheticEvent } from "react";
 
 import { Art } from "#web/ui/art.tsx";
 import { Button } from "#web/ui/button.tsx";
+import { Credit } from "#web/ui/credit.tsx";
 import { Field } from "#web/ui/field.tsx";
 
 import styles from "#web/owner/pin-form.module.css";
@@ -36,6 +37,7 @@ export const PinForm = ({ onEnter }: { onEnter: (pin: string) => Promise<void> }
           ادخل
         </Button>
       </form>
+      <Credit />
     </main>
   );
 };
