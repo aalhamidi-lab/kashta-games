@@ -23,9 +23,11 @@ test("how to play every segment shows whole above the host's bar on the smallest
     const name = (await card.innerText()).split("\n")[0] ?? "";
     await card.click();
     await expect(host.getByRole("dialog")).toBeHidden();
+    // why: neither the closing nor the break has a page on how to play.
+    if (["التتويج", "استراحة"].includes(name)) return;
+    // why: the segment changes once the server has answered, and until then the page still shows the one before.
+    await expect(host.getByRole("main").getByRole("heading", { name, exact: true })).toBeVisible();
     const guide = host.locator("main p").last();
-    // why: the closing has no page of its own on how to play.
-    if ((await host.getByRole("button", { name: /^(ابدأ|اسحب)/ }).count()) === 0) return;
     await sizes.reduce(async (before, size) => {
       await before;
       await host.setViewportSize(size);
