@@ -157,10 +157,12 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
       : [name, { type: "review", evening: stage.id, score: 1 + random(10), best: "quiz" }];
   }
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
+  const goOn: Command =
+    stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id };
   const steps = {
     ready: { type: "begin", turn: stage.id },
     talking: { type: "finish", turn: stage.id },
-    done: stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id },
+    done: goOn,
   } as const;
   return ["host-phone", steps[stage.phase]];
 };

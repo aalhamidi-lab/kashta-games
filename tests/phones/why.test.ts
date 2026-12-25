@@ -30,12 +30,10 @@ test("after the votes one person says why, and the others rate it", async ({ bro
   await expect(screen.getByText(choice.trim(), { exact: true })).toBeVisible();
   await press(host, "ابدأ");
   await press(host, "انتهى الكلام");
-  await expect(async () => {
-    expect(await Promise.all(phones.map(async page => ratingOn(page).isVisible()))).toContain(true);
-  }).toPass();
-  const canRate = await Promise.all(phones.map(async page => ratingOn(page).isVisible()));
-  const raters = phones.filter((_, place) => canRate[place]);
-  expect(raters).toHaveLength(2);
+  const canRate = async () => Promise.all(phones.map(async page => ratingOn(page).isVisible()));
+  await expect.poll(async () => (await canRate()).filter(Boolean).length).toBe(2);
+  const rating = await canRate();
+  const raters = phones.filter((_, place) => rating[place]);
   const ten = ratingOn(raters[0] ?? host).getByRole("button", { name: "١٠" });
   await expect(ten).toBeInViewport({ ratio: 1 });
   await Promise.all(raters.map(async page => ratingOn(page).getByRole("button", { name: "٨" }).click()));
