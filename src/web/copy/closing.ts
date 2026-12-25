@@ -57,3 +57,11 @@ export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingV
   const title = rated.length === 0 ? "ننتظر تقييمكم" : `قيّم ${arabicNumber(rated.length)} من ${arabicNumber(total)}`;
   return { mark: "؟", title, note: "والمتوسط يطلع إذا قيّم الكل" };
 };
+
+export const boxCall = ({ box, canOpen }: ClosingView, people: PersonView[], me: string | null) => {
+  if (box !== null) return "انفتحت الصناديق!";
+  if (!canOpen) return "ننتظر الفايز يختار صندوقه";
+  const { winners } = winnerWords(people);
+  if (winners.length === 0 || winners.some(({ id }) => id === me)) return "اختر صندوق من الثلاثة!";
+  return winners.some(({ isHere }) => isHere) ? "الفايز يختار من جواله، أو افتح عنه" : "اسأل الفايز وافتح له صندوق";
+};

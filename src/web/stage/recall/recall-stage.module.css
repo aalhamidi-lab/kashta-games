@@ -24,6 +24,13 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* why: the pictures may be longer than the phone, and the button has to stay at hand. */
+.confirm {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(var(--dock, 0px) + 10px);
+}
+
 .looked {
   --sight-size: 52px;
 
@@ -45,6 +52,24 @@
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
+  .recall {
+    gap: 6px;
+  }
+
+  .topic {
+    display: none;
+  }
+
+  .order {
+    font-size: 16px;
+  }
+
+  .confirm.confirm {
+    min-height: 36px;
+    padding-block: 3px 1px;
+    font-size: 17px;
+  }
+
   .grid {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }

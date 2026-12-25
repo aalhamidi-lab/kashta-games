@@ -1,0 +1,88 @@
+.prizes {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: calc(var(--u) * 14);
+}
+
+.call {
+  font-size: calc(var(--u) * 48);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: calc(var(--u) * 24);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.box {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--u) * 190);
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 14);
+}
+
+.pack {
+  display: grid;
+  width: calc(var(--u) * 150);
+  flex: none;
+  padding-top: calc(var(--u) * 34);
+}
+
+.lid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: calc(var(--u) * 50);
+  transition: transform 500ms var(--bounce);
+}
+
+.body {
+  width: 100%;
+  height: calc(var(--u) * 92);
+}
+
+.open .lid {
+  transform: translateY(calc(var(--u) * -34)) rotate(-14deg);
+}
+
+.prize {
+  min-width: 0;
+  flex: 1;
+  padding: calc(var(--u) * 14) calc(var(--u) * 16) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 24);
+  background: var(--salt);
+  color: var(--ink);
+  font-size: calc(var(--u) * 34);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  animation: pop 450ms var(--bounce) both;
+}
+
+.chosen .prize {
+  background: var(--sun);
+  box-shadow: 0 0 0 calc(var(--u) * 6) var(--ink);
+  font-size: calc(var(--u) * 42);
+}
+
+/* why: the room sees what was won before it sees what was missed. */
+.open:not(.chosen) .lid {
+  transition-delay: 1400ms;
+}
+
+.open:not(.chosen) .prize {
+  animation-delay: 1600ms;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}

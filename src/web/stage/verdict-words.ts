@@ -1,4 +1,5 @@
 import {
+  RECALL_POINTS,
   WORD_TRIES,
   type AskView,
   type DishView,
@@ -6,6 +7,7 @@ import {
   type HuntView,
   type MatesView,
   type PersonView,
+  type RecallView,
   type SameView,
   type RoundKind,
   type SureView,
@@ -52,6 +54,12 @@ export const winnersText = (names: string[]) => {
     : `اللي جابها صح: ${list}`;
 };
 
+// why: nearly everyone remembers something, so the line speaks of points and not of being right.
+const detailFor = (ask: WrittenView, people: PersonView[], names: string[]) => {
+  if (names.length === 0) return ask.kind === "recall" ? "ما أحد أخذ نقاط" : nobodyText(people);
+  return ask.kind === "recall" ? `أخذوا نقاط: ${inWords(names)}` : winnersText(names);
+};
+
 const PICKED: ReadonlySet<WrittenView["kind"]> = new Set(["choice", "clue", "recall", "maze"]);
 const isPicked = (ask: WrittenView): ask is Extract<WrittenView, { kind: "choice" | "clue" | "recall" | "maze" }> =>
   PICKED.has(ask.kind);
@@ -80,6 +88,11 @@ export const pollTitle = (people: PersonView[], isSolo: boolean) => {
   return isSolo ? "سمعنا آراءكم" : "هذي آراءكم";
 };
 
+const recallTitle = ({ mine, points, count }: RecallView, outcome: Outcome) => {
+  if (outcome !== "won" || mine === null) return TITLE[outcome];
+  return points === count * RECALL_POINTS ? "ذاكرتك حديد!" : "تذكّرت بعضها";
+};
+
 // what: the line that ends a question: what happened to me, and who took the points.
 export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: Around): VerdictWords => {
   // why: on one phone the answers are said out loud, so there are no votes to show.
@@ -93,7 +106,7 @@ export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: 
   const outcome = outcomeFor(ask, me);
   return {
     mood: MOOD[outcome],
-    title: TITLE[outcome],
-    detail: names.length === 0 ? nobodyText(people) : winnersText(names),
+    title: ask.kind === "recall" ? recallTitle(ask, outcome) : TITLE[outcome],
+    detail: detailFor(ask, people, names),
   };
 };

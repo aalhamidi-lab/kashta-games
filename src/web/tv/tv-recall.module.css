@@ -1,0 +1,56 @@
+.order {
+  font-size: calc(var(--u) * 64);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.pictures {
+  --picture: calc(var(--u) * 92);
+
+  display: grid;
+  gap: calc(var(--u) * 18);
+  grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
+}
+
+.looked {
+  --picture: calc(var(--u) * 150);
+}
+
+.one {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  padding: calc(var(--u) * 20) calc(var(--u) * 6) calc(var(--u) * 14);
+  border: calc(var(--u) * 8) solid transparent;
+  border-radius: calc(var(--u) * 36);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.picture {
+  font-size: var(--picture);
+  line-height: 1.2;
+}
+
+.name {
+  max-width: 100%;
+  font-size: calc(var(--u) * 36);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.looked .name {
+  font-size: calc(var(--u) * 48);
+}
+
+.seen {
+  border-color: #fff;
+  background: var(--mint);
+  color: #fff;
+}
+
+.dim {
+  opacity: 0.45;
+}

@@ -55,6 +55,9 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
   }
 };
 
+// what: where what is played stands beside its question on a phone held sideways.
+const BESIDE: ReadonlySet<AnswerView["kind"]> = new Set(["globe", "maze", "clue"]);
+
 export const RoundStage = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
   const view = useView();
@@ -66,7 +69,7 @@ export const RoundStage = ({ round }: { round: RoundView }) => {
 
   const call = callFor(ask, view);
   return (
-    <section className={cx(styles.round, view.isHost && styles.hosted, ask.kind === "globe" && styles.beside)}>
+    <section className={cx(styles.round, view.isHost && styles.hosted, BESIDE.has(ask.kind) && styles.beside)}>
       <header className={styles.head}>
         <Art name={`segment-${segment}`} className={styles.art} />
         <h1 className={styles.name}>{call === null ? SEGMENT_NAME[segment] : call.title}</h1>

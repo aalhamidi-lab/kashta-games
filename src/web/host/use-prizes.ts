@@ -9,7 +9,9 @@ const filled = (prizes: string[]) => prizes.map(prize => prize.trim()).filter(Bo
 // what: what the host writes for the boxes that whoever wins opens at the end.
 export const usePrizes = () => {
   const act = useAct();
-  const { settings } = useView();
+  const { settings, stage } = useView();
+  // why: the table has already seen what was in the boxes.
+  const isTooLate = stage?.kind === "closing" && stage.box !== null;
   const [prizes, setPrizes] = useState(() =>
     Array.from({ length: MAX_PRIZES }, (_, place) => settings.prizes[place] ?? "")
   );
@@ -18,7 +20,7 @@ export const usePrizes = () => {
 
   const save = async () => {
     const refusal = await act({ type: "settings", patch: { prizes: filled(prizes) } });
-    if (refusal === null) say("انحفظ");
+    if (refusal === null) say(isTooLate ? "انحفظ للتتويج الجاي" : "انحفظ");
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

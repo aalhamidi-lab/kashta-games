@@ -1,5 +1,5 @@
 import type { RecallView } from "#game/index.ts";
-import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
 import { lookOf } from "#web/stage/recall/recall-look.ts";
 import { Sight } from "#web/stage/recall/sight.tsx";
 import { useRecall } from "#web/stage/recall/use-recall.ts";
@@ -35,12 +35,18 @@ export const RecallPicking = ({ ask }: { ask: RecallView }) => {
         ))}
       </div>
       {!isLocked && (
-        <Button tone="ink" size="big" isWide disabled={isSending || chosen.length === 0} onClick={() => void confirm()}>
+        <Button
+          className={styles.confirm}
+          tone="ink"
+          size="big"
+          isWide
+          disabled={isSending || chosen.length === 0}
+          onClick={() => void confirm()}
+        >
           تأكيد
         </Button>
       )}
       {me !== null && !ask.isRevealed && <p className={stage.status}>{statusOf(ask, chosen.length)}</p>}
-      {ask.points !== null && <p className={stage.status}>{`لك ${counted(ask.points, POINTS)} من هذي`}</p>}
     </>
   );
 };

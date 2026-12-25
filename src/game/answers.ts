@@ -66,12 +66,15 @@ export const arrangeLine = (game: Game, tap: Tap, order: number[], context: Cont
   });
 
 // why: what somebody remembers is sent once, so a second thought cannot fix the first.
-export const recallSights = (game: Game, tap: Tap, options: number[], context: Context) =>
-  answered(game, tap, context, (ask, at) => {
+export const recallSights = (game: Game, tap: Tap, options: number[], context: Context) => {
+  // why: a phone sends what is marked as soon as the time is up, and that is what was marked in time.
+  const closedAt = runningRound(game)?.ask.closedAt ?? tap.at;
+  return answered(game, { ...tap, at: Math.min(tap.at, closedAt) }, context, (ask, at) => {
     if (ask.kind !== "recall" || ask.step !== "picking") return null;
     const picked = [...new Set(options)].filter(option => option < ask.options.length);
     return { ...ask, picks: { ...ask.picks, [tap.person]: { options: picked, at } } };
   });
+};
 
 export const saySame = (game: Game, tap: Tap, isMe: boolean, context: Context) =>
   answered(game, tap, context, (ask, at) =>

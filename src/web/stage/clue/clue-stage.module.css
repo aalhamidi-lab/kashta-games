@@ -35,24 +35,72 @@
   animation: rise 320ms var(--bounce);
 }
 
-.reference {
-  color: var(--ink-soft);
-  font-size: 14px;
+.prophet {
+  font-size: clamp(24px, 6.6vw, 30px);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
 }
 
+/* why: four clues and six names have to stand over the host's bar on the lowest phones. */
 @media (max-height: 600px) {
+  .card {
+    gap: 4px;
+    padding-block: 8px 6px;
+  }
+
+  .count {
+    padding: 1px 12px 0;
+    font-size: 13px;
+  }
+
+  .clues {
+    gap: 2px;
+  }
+
   .clue {
-    font-size: 15px;
+    font-size: 14.5px;
+    line-height: 1.4;
   }
 
   .newest {
-    font-size: 18px;
+    font-size: 17px;
+  }
+
+  .names.names {
+    gap: 6px;
+  }
+
+  .names button {
+    min-height: 44px;
   }
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
   .card {
-    padding: 10px 14px;
+    gap: 3px;
+    padding: 8px 14px;
+  }
+
+  .count {
+    padding: 1px 12px 0;
+    font-size: 13px;
+  }
+
+  .clue {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .prophet {
+    font-size: 21px;
+  }
+
+  /* why: beside the clues there is no width for three names in a row. */
+  .names.names {
+    --option-least: 46px;
+
+    grid-template-columns: 1fr 1fr;
   }
 
   .newest {

@@ -52,6 +52,11 @@
   }
 }
 
+/* why: a name is short, and in two rows it leaves its height to the clues. */
+.names {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .worth {
   min-height: calc(var(--u) * 60);
   font-size: calc(var(--u) * 40);
@@ -68,4 +73,30 @@
 .poet {
   color: var(--ink-soft);
   font-size: calc(var(--u) * 40);
+}
+
+.clues {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 42);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.paired {
+  column-gap: calc(var(--u) * 40);
+  grid-template-columns: 1fr 1fr;
+}
+
+.newest {
+  color: var(--ink);
+  font-size: calc(var(--u) * 62);
+  font-weight: 800;
+}
+
+.place {
+  font-size: calc(var(--u) * 130);
+  font-weight: 800;
+  line-height: 1.35;
 }

@@ -1,4 +1,4 @@
-import type { RoundView } from "#game/index.ts";
+import type { RoundKind, RoundView } from "#game/index.ts";
 import { quotesVerse } from "#web/copy/mushaf.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { dishWords } from "#web/stage/dish/dish-words.ts";
@@ -18,6 +18,12 @@ interface VerdictProps {
   ask: AnswerView;
   awarding: HandAwarding;
 }
+
+// why: no clowning beside a verse, nor beside the name of a prophet.
+const calmFor = (segment: RoundKind, texts: string[]) => {
+  if (segment === "prophet") return "segment-prophet";
+  return segment === "verse" || texts.some(quotesVerse) ? "segment-verse" : null;
+};
 
 export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictProps) => {
   const { isSolo } = useTable();
@@ -42,7 +48,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     <VerdictCard
       words={words}
       points={pointsOf(ask, player ?? me)}
-      isVerse={segment === "verse" || quotesVerse(text) || quotesVerse(reference)}
+      calm={calmFor(segment, [text, reference])}
       reference={reference}
       isBeside={ask.kind === "globe"}
       names={hasNames ? <HandAwards awarding={awarding} place={words === null ? "card" : "beside"} /> : null}

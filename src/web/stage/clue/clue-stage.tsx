@@ -2,6 +2,7 @@ import type { ClueView } from "#game/index.ts";
 import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
 import { Option } from "#web/stage/choice/option.tsx";
 import { usePick } from "#web/stage/choice/use-pick.ts";
+import { prophetName } from "#web/stage/clue/prophet-name.ts";
 import { useMe } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
 
@@ -18,22 +19,26 @@ const statusOf = ({ isRevealed, isClosing, worth }: ClueView, picked: number | n
 export const ClueStage = ({ ask }: { ask: ClueView }) => {
   const me = useMe();
   const { picked, pick } = usePick(ask);
-  const { clues, total, options, isRevealed, isClosing, reference } = ask;
+  const { clues, total, options, isRevealed, isClosing } = ask;
+  const name = prophetName(ask);
   const isOpen = me !== null && picked === null && !isRevealed && !isClosing;
   return (
     <>
       <div className={cx(stage.card, styles.card)}>
-        <p className={styles.count}>{`التلميح ${arabicNumber(clues.length)} من ${arabicNumber(total)}`}</p>
+        {name === null ? (
+          <p className={styles.count}>{`التلميح ${arabicNumber(clues.length)} من ${arabicNumber(total)}`}</p>
+        ) : (
+          <p className={styles.prophet}>{name}</p>
+        )}
         <ol className={styles.clues} aria-label="التلميحات">
           {clues.map((clue, place) => (
-            <li key={clue} className={cx(styles.clue, place === clues.length - 1 && styles.newest)}>
+            <li key={clue} className={cx(styles.clue, place === clues.length - 1 && name === null && styles.newest)}>
               {clue}
             </li>
           ))}
         </ol>
-        {reference !== "" && <p className={styles.reference}>{reference}</p>}
       </div>
-      <div className={cx(choice.options, choice.many)} role="group" aria-label="الخيارات">
+      <div className={cx(choice.options, choice.many, stage.played, styles.names)} role="group" aria-label="الخيارات">
         {options.map((option, place) => (
           <Option
             key={option}

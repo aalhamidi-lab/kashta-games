@@ -12,8 +12,11 @@
 
 .row {
   display: grid;
-  align-items: end;
+  align-items: start;
   gap: 10px;
+  /* why: an open lid stands above its box, and there it must not lie over the line. */
+  padding-top: 30px;
+  scroll-margin: 60px 0 calc(var(--dock, 0px) + 14px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 

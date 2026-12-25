@@ -1,11 +1,7 @@
 import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { ClueStage } from "#web/stage/clue/clue-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
-import { LandStage } from "#web/stage/land/land-stage.tsx";
-import { MazeStage } from "#web/stage/maze/maze-stage.tsx";
-import { RecallStage } from "#web/stage/recall/recall-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { startOf } from "#web/stage/start-of.ts";
 import type { WrittenView } from "#web/stage/verdict-words.ts";
@@ -13,12 +9,16 @@ import { useHasPassed } from "#web/table/use-clock.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
 import { TvChoice } from "#web/tv/tv-choice.tsx";
+import { TvClue } from "#web/tv/tv-clue.tsx";
 import { TvDish } from "#web/tv/tv-dish.tsx";
 import { TvGlobe } from "#web/tv/tv-globe.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHunt } from "#web/tv/tv-hunt.tsx";
+import { TvLand } from "#web/tv/tv-land.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
 import { TvMates } from "#web/tv/tv-mates.tsx";
+import { TvMaze } from "#web/tv/tv-maze.tsx";
+import { TvRecall } from "#web/tv/tv-recall.tsx";
 import { TvSame } from "#web/tv/tv-same.tsx";
 import { TvSure } from "#web/tv/tv-sure.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
@@ -32,15 +32,14 @@ const askFor = (ask: WrittenView, segment: RoundView["segment"]) => {
       return <TvWord ask={ask} />;
     case "line":
       return <TvLine ask={ask} />;
-    // why: a screen has no seat, so these draw what a phone draws to somebody who only watches.
     case "land":
-      return <LandStage ask={ask} />;
+      return <TvLand ask={ask} />;
     case "clue":
-      return <ClueStage ask={ask} />;
+      return <TvClue ask={ask} />;
     case "recall":
-      return <RecallStage ask={ask} />;
+      return <TvRecall ask={ask} />;
     case "maze":
-      return <MazeStage ask={ask} />;
+      return <TvMaze ask={ask} />;
   }
 };
 

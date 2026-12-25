@@ -1,7 +1,7 @@
 .closing {
   display: grid;
   align-items: center;
-  gap: calc(var(--u) * 56);
+  gap: calc(var(--u) * 26) calc(var(--u) * 56);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
@@ -14,8 +14,8 @@
 }
 
 .mascot {
-  width: calc(var(--u) * 360);
-  height: calc(var(--u) * 375);
+  width: calc(var(--u) * 230);
+  height: calc(var(--u) * 240);
 }
 
 .caption {
@@ -27,7 +27,7 @@
 .name {
   max-width: 100%;
   font-family: var(--display);
-  font-size: calc(var(--u) * 104);
+  font-size: calc(var(--u) * 88);
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: normal;
@@ -35,22 +35,22 @@
 }
 
 .winner {
-  --winner-face: calc(var(--u) * 280);
+  --winner-face: calc(var(--u) * 200);
   --face-edge: calc(var(--u) * 12);
 }
 
 .table {
-  min-height: calc(var(--u) * 560);
+  min-height: calc(var(--u) * 400);
   align-content: center;
   gap: calc(var(--u) * 14);
-  padding: calc(var(--u) * 44) calc(var(--u) * 40);
+  padding: calc(var(--u) * 26) calc(var(--u) * 40);
   border-radius: calc(var(--u) * 48);
   background: var(--salt);
   color: var(--ink);
 }
 
 .question {
-  font-size: calc(var(--u) * 84);
+  font-size: calc(var(--u) * 72);
   font-weight: 800;
   line-height: 1.5;
   text-wrap: balance;
@@ -66,8 +66,8 @@
 .score {
   position: relative;
   display: grid;
-  width: calc(var(--u) * 360);
-  height: calc(var(--u) * 360);
+  width: calc(var(--u) * 250);
+  height: calc(var(--u) * 250);
   place-items: center;
   animation: stamp 560ms var(--bounce);
 }
@@ -84,7 +84,7 @@
 .score span {
   position: relative;
   color: #fff;
-  font-size: calc(var(--u) * 124);
+  font-size: calc(var(--u) * 90);
   font-weight: 800;
   line-height: 1;
 }

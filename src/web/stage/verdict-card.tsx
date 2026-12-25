@@ -4,7 +4,7 @@ import { signed } from "#web/stage/awards.ts";
 import { useAnswerInView } from "#web/stage/use-answer-in-view.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
-import { Art } from "#web/ui/art.tsx";
+import { Art, type ArtName } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Scripture } from "#web/ui/scripture.tsx";
 
@@ -13,7 +13,8 @@ import styles from "#web/stage/verdict.module.css";
 interface VerdictCardProps {
   words: VerdictWords | null;
   points: number;
-  isVerse?: boolean;
+  // what: the picture of a segment, where the mascot has no place.
+  calm?: ArtName | null;
   reference?: string;
   names?: ReactNode;
   // what: whether it stands under the question, with what was played beside both, on a phone held sideways.
@@ -21,11 +22,9 @@ interface VerdictCardProps {
 }
 
 export const VerdictCard = (props: VerdictCardProps) => {
-  const { words, points, isVerse = false, reference = "", names = null, isBeside = false } = props;
+  const { words, points, calm = null, reference = "", names = null, isBeside = false } = props;
   const cardRef = useAnswerInView();
   const mood = words?.mood ?? "hello";
-  // why: no clowning beside a verse.
-  const picture = isVerse ? "segment-verse" : (`mascot-${mood}` as const);
   useVerdictSound(mood);
   return (
     <div
@@ -40,7 +39,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
     >
       {words !== null && (
         <>
-          <Art name={picture} className={styles.mascot} />
+          <Art name={calm ?? `mascot-${mood}`} className={styles.mascot} />
           <div className={styles.words}>
             <p className={styles.title}>{words.title}</p>
             {words.detail !== "" && <p className={styles.detail}>{words.detail}</p>}

@@ -22,6 +22,8 @@ const eveningFor = ({ evening }: Game, { now, newId }: Context): Evening =>
 export const openClosing = (game: Game, context: Context): Outcome => {
   if (atTable(game).length === 0) return "noPlayers";
   const evening = eveningFor(game, context);
+  // why: whoever chooses the closing again while it is on would shut a box that the table has seen open.
+  if (game.stage?.kind === "closing" && game.stage.id === evening.id) return game;
   const stage = {
     kind: "closing",
     id: evening.id,

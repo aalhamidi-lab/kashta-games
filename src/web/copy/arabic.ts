@@ -38,6 +38,7 @@ export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", f
 export const REVIEWS: CountedNoun = { one: "تقييم واحد", two: "تقييمين", few: "تقييمات", many: "تقييم" };
 export const EVENINGS: CountedNoun = { one: "سهرة وحدة", two: "سهرتين", few: "سهرات", many: "سهرة" };
 export const HOSTS: CountedNoun = { one: "مدير واحد", two: "مديرين", few: "مدراء", many: "مدير" };
+export const PICTURE_NOUN: CountedNoun = { one: "صورة وحدة", two: "صورتين", few: "صور", many: "صورة" };
 export const LETTER_NOUN: CountedNoun = { one: "حرف واحد", two: "حرفين", few: "حروف", many: "حرف" };
 export const WORD_NOUN: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few: "كلمات", many: "كلمة" };
 export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };

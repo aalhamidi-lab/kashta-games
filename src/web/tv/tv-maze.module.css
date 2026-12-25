@@ -1,0 +1,57 @@
+.maze {
+  --board: calc(var(--u) * 640);
+  --board-letter: calc(var(--u) * 34);
+
+  display: grid;
+  align-items: center;
+  gap: calc(var(--u) * 40);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.saying {
+  display: grid;
+  gap: calc(var(--u) * 28);
+}
+
+.text {
+  font-size: calc(var(--u) * 76);
+  font-weight: 800;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.words {
+  display: grid;
+  gap: calc(var(--u) * 14);
+}
+
+.word {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 20);
+  padding: calc(var(--u) * 14) calc(var(--u) * 24) calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 28);
+  background: var(--salt);
+  color: var(--ink);
+  font-size: calc(var(--u) * 46);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.letter {
+  display: flex;
+  width: calc(var(--u) * 68);
+  height: calc(var(--u) * 68);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: calc(var(--u) * 4) solid var(--ink);
+  border-radius: 50%;
+  background: var(--badge);
+  color: var(--ink);
+}
+
+.right {
+  background: var(--mint);
+  color: #fff;
+}

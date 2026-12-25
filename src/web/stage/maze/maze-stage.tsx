@@ -1,27 +1,26 @@
 import type { MazeView } from "#game/index.ts";
-import { counted, OPTION_LETTERS } from "#web/copy/arabic.ts";
+import { OPTION_LETTERS } from "#web/copy/arabic.ts";
 import { OPTION_COLORS } from "#web/stage/choice/option-look.ts";
 import { MazeBoard } from "#web/stage/maze/maze-board.tsx";
 import { MazePad } from "#web/stage/maze/maze-pad.tsx";
 import { useMaze } from "#web/stage/maze/use-maze.ts";
-import { useMe } from "#web/table/use-table.ts";
+import { useMe, useTable } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/stage/maze/maze-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
-const LIVES_NOUN = { one: "روح وحدة", two: "روحين", few: "أرواح", many: "روح" };
-
-const statusOf = (ask: MazeView, picked: number | null, lives: number) => {
+const statusOf = (ask: MazeView, picked: number | null, bites: number, isSeated: boolean) => {
   if (ask.isRevealed || ask.isClosing) return "";
-  if (picked !== null) return `وصلت «${ask.options[picked] ?? ""}»، ننتظر الباقين`;
-  if (lives === 0) return "قرصتك العقارب! خلصت أرواحك في هذا المثل";
-  return `باقي لك ${counted(lives, LIVES_NOUN)}`;
+  if (picked !== null) return `وصلت «${ask.options[picked] ?? ""}»${isSeated ? "، ننتظر الباقين" : ""}`;
+  return bites > 0 ? "قرصك العقرب! ارجع من البداية" : "اسحب بإصبعك على المتاهة";
 };
 
 export const MazeStage = ({ ask }: { ask: MazeView }) => {
   const me = useMe();
-  const { board, picked, isRunning, steer } = useMaze(ask, me !== null);
+  const { isSolo } = useTable();
+  const isPlaying = me !== null || isSolo;
+  const { board, picked, isRunning, steer } = useMaze(ask, isPlaying);
   return (
     <>
       <div className={cx(stage.card, ask.isRevealed && stage.answer)} data-answer={ask.isRevealed ? "" : undefined}>
@@ -39,16 +38,18 @@ export const MazeStage = ({ ask }: { ask: MazeView }) => {
           </li>
         ))}
       </ul>
-      <MazeBoard
-        maze={ask}
-        lizard={board.lizard}
-        scorpions={board.scorpions}
-        isAfraid={board.afraid > 0}
-        hasEaten={board.hasEaten}
-        onSteer={steer}
-      />
+      <div className={stage.played}>
+        <MazeBoard
+          maze={ask}
+          lizard={board.lizard}
+          scorpions={board.scorpions}
+          isAfraid={board.afraid > 0}
+          hasEaten={board.hasEaten}
+          onSteer={steer}
+        />
+      </div>
       {isRunning && <MazePad onSteer={steer} />}
-      {me !== null && <p className={stage.status}>{statusOf(ask, picked, board.lives)}</p>}
+      {isPlaying && <p className={stage.status}>{statusOf(ask, picked, board.bites, me !== null)}</p>}
     </>
   );
 };

@@ -1,5 +1,5 @@
 import type { LandView } from "#game/index.ts";
-import { arabicNumber, counted, LETTER_NOUN, WORD_NOUN } from "#web/copy/arabic.ts";
+import { shapeOf } from "#web/stage/land/shape-of.ts";
 import { Arrange } from "#web/stage/line/arrange.tsx";
 import { Tiles } from "#web/stage/line/tiles.tsx";
 import { numbered } from "#web/stage/line/use-arrange.ts";
@@ -12,13 +12,6 @@ import stage from "#web/stage/stage.module.css";
 const statusOf = ({ isMineRight }: LandView) => {
   if (isMineRight === null) return "";
   return isMineRight ? "صح عليك! ننتظر الباقين" : "ما ضبط الترتيب، ننتظر الباقين";
-};
-
-// why: a place of two words would read as one without being told, so its shape goes beside the hint.
-export const shapeOf = (lengths: number[]) => {
-  const [only] = lengths;
-  if (lengths.length === 1 && only !== undefined) return counted(only, LETTER_NOUN);
-  return `${counted(lengths.length, WORD_NOUN)}، حروفها ${lengths.map(arabicNumber).join(" و")}`;
 };
 
 export const LandStage = ({ ask }: { ask: LandView }) => {

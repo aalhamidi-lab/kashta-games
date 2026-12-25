@@ -6,6 +6,7 @@ import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
+import { TvBoxes } from "#web/tv/tv-boxes.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { Art } from "#web/ui/art.tsx";
@@ -53,6 +54,7 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
               </>
             )}
           </div>
+          <TvBoxes closing={closing} />
         </div>
       </Fit>
       <TvFaces

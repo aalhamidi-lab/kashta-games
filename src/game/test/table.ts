@@ -6,7 +6,7 @@ import type { Command, GameView, Refusal, RoundKind, Segment, Settings } from "#
 const HOST = "host-phone";
 const START = 1_800_000_000_000;
 
-const seededRandom = (seed: number) => {
+export const seededRandom = (seed: number) => {
   const state = { value: seed };
   return () => {
     state.value = (state.value * 48_271 + 1) % 2_147_483_647;

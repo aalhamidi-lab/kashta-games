@@ -48,6 +48,11 @@
   scroll-margin: 8px 0 calc(var(--dock, 0px) + var(--covered, 0px) + 12px);
 }
 
+/* what: what is played, which on a phone held sideways moves beside its question. */
+.played {
+  min-width: 0;
+}
+
 /* why: what is played there takes all the height that is left, so the faces under it never take a second row. */
 .beside {
   --waiting-wrap: nowrap;
@@ -160,6 +165,12 @@
     column-gap: 14px;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     grid-template-rows: auto auto auto 1fr;
+  }
+
+  .played {
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1 / span 4;
   }
 
   .card {

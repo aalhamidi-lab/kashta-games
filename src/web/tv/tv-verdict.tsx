@@ -12,14 +12,19 @@ import styles from "#web/tv/tv-people.module.css";
 
 const MOST_SHOWN = 7;
 
+const WON_TITLE = new Map<RoundKind, string>([
+  ["mates", "اللي توقعها صح"],
+  ["recall", "أخذوا نقاط"],
+]);
+
 const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) => {
   const isWon = points.length > 0;
   if (segment === "poll") return `${pollTitle(people, false)}! ${pollText(people)}`;
   if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   if (points.some(gain => gain < 0)) return "النتيجة";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
-  if (isWon && segment === "mates") return "اللي توقعها صح";
-  return isWon ? "اللي جابها صح" : nobodyText(people);
+  if (segment === "recall" && !isWon) return "ما أحد أخذ نقاط";
+  return isWon ? (WON_TITLE.get(segment) ?? "اللي جابها صح") : nobodyText(people);
 };
 
 const moodFor = (segment: RoundKind, isWon: boolean): Mood => {

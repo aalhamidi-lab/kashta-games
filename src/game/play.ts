@@ -27,7 +27,7 @@ import {
   withoutEmptySeats,
 } from "#game/people.ts";
 import { playersOf } from "#game/players.ts";
-import { openBox } from "#game/prize.ts";
+import { openBox, withPrizesIn } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
@@ -95,7 +95,7 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
 const playTable = (game: Game, command: HostCommand, context: Context): Outcome => {
   switch (command.type) {
     case "settings":
-      return { ...game, settings: withPatch(game.settings, command.patch) };
+      return withPrizesIn({ ...game, settings: withPatch(game.settings, command.patch) }, command.patch, context);
     case "award":
       return awardByHand(game, command.person, command.ask);
     case "undo":

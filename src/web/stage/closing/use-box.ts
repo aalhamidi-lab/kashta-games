@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { ClosingView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
@@ -8,6 +8,8 @@ import { useAct } from "#web/table/use-table.ts";
 export const useBox = ({ id, box }: Pick<ClosingView, "id" | "box">) => {
   const act = useAct();
   const [pressed, setPressed] = useState<number | null>(null);
+  // why: the next closing has shut boxes again, and none of them has been pressed.
+  if (box !== null && pressed !== null) setPressed(null);
   const open = async (chosen: number) => {
     if (box !== null || pressed !== null) return;
     setPressed(chosen);
@@ -15,5 +17,13 @@ export const useBox = ({ id, box }: Pick<ClosingView, "id" | "box">) => {
     const refusal = await act({ type: "openBox", evening: id, box: chosen });
     if (refusal !== null) setPressed(null);
   };
-  return { shaking: box === null ? pressed : null, open };
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isOpen = box !== null;
+  // why: the prize comes out under its box, and there the host's bar would hide it.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const gliding = window.setTimeout(() => rowRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    return () => window.clearTimeout(gliding);
+  }, [isOpen]);
+  return { shaking: box === null ? pressed : null, open, rowRef };
 };

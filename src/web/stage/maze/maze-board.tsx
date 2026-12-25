@@ -28,21 +28,30 @@ const placeOf = (cell: number, size: number) => ({
 export const MazeBoard = ({ maze, lizard, scorpions, isAfraid, hasEaten, onSteer }: MazeBoardProps) => {
   const size = sizeOf(maze);
   const from = useRef<{ x: number; y: number } | null>(null);
-  const press = ({ clientX, clientY }: PointerEvent) => {
+  const press = ({ clientX, clientY, currentTarget, pointerId }: PointerEvent) => {
+    // why: a finger may leave the board on its way and still leads the lizard.
+    currentTarget.setPointerCapture(pointerId);
     from.current = { x: clientX, y: clientY };
   };
-  const lift = ({ clientX, clientY }: PointerEvent) => {
+  // why: the lizard turns as soon as the finger does, and one finger can lead it all the way without lifting.
+  const drag = ({ clientX, clientY }: PointerEvent) => {
     const start = from.current;
-    from.current = null;
     const heading = start === null ? null : headingOf(clientX - start.x, clientY - start.y);
-    if (heading !== null) onSteer?.(heading);
+    if (heading === null) return;
+    from.current = { x: clientX, y: clientY };
+    onSteer?.(heading);
+  };
+  const lift = () => {
+    from.current = null;
   };
   return (
     <div
       className={styles.board}
       style={{ "--size": size }}
       onPointerDown={press}
+      onPointerMove={drag}
       onPointerUp={lift}
+      onPointerCancel={lift}
       role="img"
       aria-label="المتاهة"
     >

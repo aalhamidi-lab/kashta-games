@@ -1,5 +1,6 @@
 import { shuffle } from "#game/chance.ts";
 import { atTable, personOn } from "#game/people.ts";
+import type { SettingsPatch } from "#game/settings.ts";
 import type { Actor, Closing, Context, Game, Outcome } from "#game/types.ts";
 
 export const BOXES = 3;
@@ -36,6 +37,13 @@ export const winnersOf = (game: Game) => {
 export const canOpenBox = (game: Game, { device, isHost }: Actor) => {
   const me = personOn(game, device);
   return isHost || (me !== undefined && winnersOf(game).some(({ id }) => id === me.id));
+};
+
+// why: a host who writes the prizes while the boxes are still shut means these boxes.
+export const withPrizesIn = (game: Game, { prizes }: SettingsPatch, context: Context): Game => {
+  const { stage } = game;
+  if (prizes === undefined || stage?.kind !== "closing" || stage.box !== null) return game;
+  return { ...game, stage: { ...stage, boxes: boxesFor(game, context) } };
 };
 
 interface Opening {

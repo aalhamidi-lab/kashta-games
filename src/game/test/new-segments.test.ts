@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { carveMaze, isFair } from "#game/asks/maze-grid.ts";
 import { CLUE_MS, COUNTDOWN_MS, SETTLE_MS } from "#game/index.ts";
-import { askOn, openRound, rightLetters, setTable, type Table } from "#game/test/table.ts";
+import { askOn, openRound, rightLetters, seededRandom, setTable, type Table } from "#game/test/table.ts";
 
 const landOn = (table: Table) => {
   const ask = askOn(table);
@@ -120,6 +121,23 @@ describe("تذكّر", () => {
     expect(table.points()).toEqual([ask.seen.length * 2, 4, 0]);
   });
 
+  it("counts what was marked when the time ran out, and nothing after the answer is out", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "recall");
+    const ask = recallOn(table);
+    table.wait(ask.endsAt - table.now);
+    expect(viewedAsk(table, "أ")).toMatchObject({ isClosing: true, isRevealed: false });
+    table.wait(200);
+    const send = (name: string) =>
+      table.act(name, { type: "recall", ask: ask.id, options: ask.seen.slice(0, 2), at: table.now });
+    expect(send("أ")).toBeNull();
+    table.wait(SETTLE_MS);
+    expect(recallOn(table).isRevealed).toBe(true);
+    expect(send("ب")).toBe("late");
+    expect(table.points()).toEqual([4, 0]);
+  });
+
   it("gets harder as the round goes on", () => {
     const table = setTable();
     table.join("أ");
@@ -155,6 +173,19 @@ describe("the prize boxes", () => {
     expect(table.act("أ", { type: "openBox", evening: closing.id, box: 2 })).toBe("movedOn");
   });
 
+  it("stays open when the host chooses the closing again, and takes prizes written before it opened", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    const { id } = closeWith(table);
+    table.host({ type: "settings", patch: { prizes: ["عشا على الخاسر"] } });
+    expect(closeWith(table).boxes).toContain("عشا على الخاسر");
+    table.host({ type: "openBox", evening: id, box: 2 });
+    const opened = closeWith(table);
+    expect(opened.box).toBe(2);
+    table.host({ type: "settings", patch: { prizes: ["ذبيحة"] } });
+    expect(closeWith(table).boxes, "the table has seen these").toEqual(opened.boxes);
+  });
+
   it("leaves the box to the host when nobody has points", () => {
     const table = setTable();
     table.join("أ", "ب");
@@ -180,6 +211,19 @@ describe("ضب الأمثال", () => {
     expect([ask.start, ...ask.words, ...ask.scorpions, ask.date].every(isOpenAt)).toBe(true);
     expect(ask.words).toHaveLength(ask.options.length);
     expect(viewedAsk(table, "أ")).toMatchObject({ kind: "maze", grid: ask.grid, right: null });
+  });
+
+  it("leaves a way to every word that crosses no other", () => {
+    const random = seededRandom(5);
+    for (let maze = 0; maze < 200; maze += 1) expect(isFair(carveMaze(random))).toBe(true);
+    const straight = [
+      "###########",
+      "#.........#",
+      ...Array<string>(7).fill("#.########"),
+      "#.........#",
+      "###########",
+    ];
+    expect(isFair(straight), "one word stands before the others").toBe(false);
   });
 
   it("gives ten to the first who reaches the right ending, and a date in the next maze", () => {

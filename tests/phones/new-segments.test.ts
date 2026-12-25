@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, bank, choose, openGame, optionsOf, press } from "./game.ts";
+import { addPeople, bank, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const sorted = (letters: string[]) => letters.toSorted().join("");
@@ -58,6 +58,9 @@ test("pictures show for a moment, and then everyone picks what they saw", async 
   await expect(noura.getByText("وصلت اختياراتك")).toBeVisible();
 });
 
+// what: the lizard is drawn last, over everything else in the maze.
+const lizardOn = (page: Page) => page.getByRole("img", { name: "المتاهة" }).locator("> :last-child");
+
 test("a maze shows the start of a saying, four endings and arrows to steer with", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
@@ -65,8 +68,46 @@ test("a maze shows the start of a saying, four endings and arrows to steer with"
   await press(host, /ابدأ/);
   await expect(noura.getByRole("img", { name: "المتاهة" })).toBeVisible();
   await expect(noura.getByRole("group", { name: "حرّك الضب" }).getByRole("button")).toHaveCount(4);
-  await noura.getByRole("button", { name: "فوق" }).click();
-  await expect(noura.getByText(/باقي لك/)).toBeVisible();
+  const lizard = lizardOn(noura);
+  const start = await lizard.getAttribute("style");
+  // why: every maze is another, and the lizard may have a wall on any side of it.
+  const ways = ["يمين", "يسار", "فوق"];
+  await expect(async () => {
+    const way = ways.shift() ?? "يمين";
+    ways.push(way);
+    await noura.getByRole("button", { name: way }).click();
+    await expect(lizard).not.toHaveAttribute("style", start ?? "", { timeout: 700 });
+  }).toPass();
+});
+
+test("pictures that were marked count even without «تأكيد»", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "تذكّر");
+  await press(host, /ابدأ/);
+  const pictures = noura.getByRole("group", { name: "الصور" }).getByRole("button");
+  await expect(pictures).toHaveCount(12, { timeout: 20_000 });
+  await pictures.nth(0).click();
+  await pictures.nth(1).click();
+  await press(host, "اكشف الجواب");
+  // why: somebody whose pictures never arrived is told that they missed the question.
+  await expect(noura.getByRole("status").filter({ hasText: /نقاط/ })).toBeVisible();
+  await expect(noura.getByText("فاتك السؤال")).toBeHidden();
+});
+
+test("choosing the closing again keeps the boxes ready to open, on phones and on the television", async ({
+  browser,
+}) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  const tv = await newPhone(browser, `/tv${new URL(host.url()).search}`);
+  await choose(host, "التتويج");
+  await choose(host, "التتويج");
+  await host.getByRole("button", { name: "الصندوق ٢" }).click();
+  await expect(noura.getByText("انفتحت الصناديق!")).toBeVisible();
+  const boxes = tv.getByRole("region", { name: "صناديق الجائزة" });
+  await expect(boxes.getByText("جائزة الفايز!")).toBeVisible();
+  await expect(boxes.getByRole("listitem")).toHaveCount(3);
 });
 
 test("the closing has three boxes, and once one is opened the others open too", async ({ page }) => {
@@ -75,5 +116,5 @@ test("the closing has three boxes, and once one is opened the others open too", 
   await choose(page, "التتويج");
   await expect(page.getByText("اختر صندوق من الثلاثة!")).toBeVisible();
   await page.getByRole("button", { name: "الصندوق ٢" }).click();
-  await expect(page.getByText("وهذا اللي في الصناديق الثانية")).toBeVisible();
+  await expect(page.getByText("انفتحت الصناديق!")).toBeVisible();
 });

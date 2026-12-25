@@ -1,4 +1,4 @@
-import type { ChoiceView, MatesView, SureView } from "#game/index.ts";
+import type { ChoiceView, ClueView, MatesView, SureView } from "#game/index.ts";
 import { OPTION_LETTERS, shareText } from "#web/copy/arabic.ts";
 import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
 import { Guessers } from "#web/stage/mates/guessers.tsx";
@@ -9,7 +9,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/tv/tv-option.module.css";
 
 interface TvOptionProps {
-  ask: ChoiceView | MatesView | SureView;
+  ask: ChoiceView | ClueView | MatesView | SureView;
   place: number;
   isVerse: boolean;
 }
