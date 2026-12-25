@@ -91,6 +91,10 @@ picker, the home page, the settings and `play` all read the same one. Games that
 before hearing that something is ready. He plays in the arena, where each step is JavaScript with `phone`, `see`, `film` and
 `crowd` at hand. Give him a copy of the folder when you mean to go on working: `wrangler dev` rebuilds the page at every change.
 
+**Have the words and the answers checked.** Osama (`.claude/agents/osama.md`) reads every word that players see and opens the
+source of every answer. Sheikh Abu Mohammed (`.claude/agents/abu-mohammed.md`) does the same for religious content. Both report
+and change nothing. Mend what they find, and send it back to them until they are content.
+
 **Add a new kind of question.** `word` is a good example to follow, and `balloons` when one question takes many answers. The
 rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the view is `WordView`, and its screen is
 `src/web/stage/word/`. Start with tests in `src/game/test/puzzle.test.ts`. Mark the part that shows the answer with
