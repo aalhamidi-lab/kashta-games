@@ -8,6 +8,8 @@ import { answerWith, askedOn, globeOn, pointAt } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
 
 const SEGMENT = "وين الدولة";
+// why: Safari puts a name between two pixels, and then counts a hair of it as out of sight.
+const WHOLE = { ratio: 0.99 };
 
 const resultOn = (page: Page) => page.getByRole("main").getByRole("status");
 const secondsLeft = async (page: Page) => {
@@ -35,8 +37,8 @@ test("ten for the country, three for the one next door, and the television shows
   await expect(resultOn(host)).toContainText("قريب! هذي جارتها");
   await expect(resultOn(host)).toContainText("+٣");
   await expect(resultOn(screen)).toContainText("منيرة");
-  await expect(nameOn(screen, country)).toBeInViewport({ ratio: 1 });
-  await expect(nameOn(screen, near)).toBeInViewport({ ratio: 1 });
+  await expect(nameOn(screen, country)).toBeInViewport(WHOLE);
+  await expect(nameOn(screen, near)).toBeInViewport(WHOLE);
 });
 
 test("a finger that turns the globe presses nothing, and one that is late still counts", async ({ page }) => {
@@ -81,7 +83,7 @@ for (const [width, height] of [
     await send.click();
     await expect(resultOn(host)).toContainText("قريب! هذي جارتها");
     await expect.poll(async () => roomAboveBar(host, resultOn(host).getByText("+٣"))).toBeGreaterThanOrEqual(0);
-    await expect(nameOn(host, country)).toBeInViewport({ ratio: 1 });
+    await expect(nameOn(host, country)).toBeInViewport(WHOLE);
     if (width < height) await expect.poll(async () => sightOf(nameOn(host, country), resultOn(host))).toBe("in sight");
   });
 }
@@ -110,8 +112,8 @@ for (const [width, height] of [
     // why: on its way up the card covers nothing yet, so the page has to come to rest first.
     await expect.poll(async () => sightOf(card.getByRole("button", { name: "جدتي" }), bar)).toBe("in sight");
     await expect.poll(async () => sightOf(globeOn(host), over)).toBe("in sight");
-    await expect(globeOn(host)).toBeInViewport({ ratio: 1 });
-    await expect(nameOn(host, country)).toBeInViewport({ ratio: 1 });
+    await expect(globeOn(host)).toBeInViewport(WHOLE);
+    await expect(nameOn(host, country)).toBeInViewport(WHOLE);
   });
 }
 
