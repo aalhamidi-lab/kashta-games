@@ -5,7 +5,7 @@ export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
 export type PuzzleKind = HuntKind | "word" | "line" | "globe" | "sure";
-export type RoundKind = ChoiceKind | PuzzleKind;
+export type RoundKind = ChoiceKind | PuzzleKind | "same";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
 // what: what falls to one person at a time: a talk in each deck, and being the friend in the kind one.
@@ -164,7 +164,15 @@ export interface GlobeAsk extends Timed {
   picks: Record<string, { country: string; at: number }>;
 }
 
-export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk;
+export interface SameAsk extends Timed {
+  kind: "same";
+  text: string;
+  said: Record<string, { isMe: boolean; at: number }>;
+  // why: the round ends with the two most alike, so who said each sentence before this one is kept.
+  before: string[][];
+}
+
+export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk;
 
 export interface Round {
   kind: "round";
@@ -204,6 +212,7 @@ export type Pool =
   | "stories"
   | "wisdom"
   | "polls"
+  | "habits"
   | "words"
   | "lines"
   | "balloons"

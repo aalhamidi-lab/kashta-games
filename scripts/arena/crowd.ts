@@ -114,6 +114,10 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       return choiceMoves(ask, player);
     case "sure":
       return sureMoves(ask, player, me);
+    case "same":
+      return [
+        { after: between(1500, 7000), command: at => ({ type: "same", ask: ask.id, isMe: Math.random() < 0.5, at }) },
+      ];
     case "word":
       return guessMoves(ask, player);
     case "line":

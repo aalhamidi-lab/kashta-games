@@ -1,8 +1,8 @@
-import { CONTESTS, FAREWELLS, isScored, SHARES, type RoundKind, type Segment } from "#game/index.ts";
+import { CONTESTS, FAREWELLS, isScored, SHARES, WARMUPS, type RoundKind, type Segment } from "#game/index.ts";
 import type { CountedNoun } from "#web/copy/arabic.ts";
 
-export type Group = "contests" | "shares";
-export const GROUPS: readonly Group[] = ["contests", "shares"];
+export type Group = "warmups" | "contests" | "shares";
+export const GROUPS: readonly Group[] = ["warmups", "contests", "shares"];
 
 // what: where a list of segments may put one. The newest stand apart, and the others go as an evening does.
 export type Shelf = Group | "new" | "ending";
@@ -14,6 +14,7 @@ const without = (segments: readonly Segment[], left: readonly Segment[]) =>
 
 const SHELVES: { group: Shelf; all: readonly Segment[] }[] = [
   { group: "new", all: NEW_SEGMENTS },
+  { group: "warmups", all: without(WARMUPS, NEW_SEGMENTS) },
   { group: "contests", all: without(CONTESTS, NEW_SEGMENTS) },
   { group: "shares", all: without(SHARES, NEW_SEGMENTS) },
   { group: "ending", all: [...FAREWELLS, "closing"] },
@@ -26,6 +27,7 @@ export const groupsWithout = (removed: readonly Segment[]) =>
 
 export const GROUP_NAME: Record<Shelf | "removed", string> = {
   new: "فقرات جديدة",
+  warmups: "تعارف",
   contests: "مسابقات",
   shares: "سوالف",
   ending: "ختام",
@@ -34,6 +36,7 @@ export const GROUP_NAME: Record<Shelf | "removed", string> = {
 
 export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
+  warmups: "للي توّهم يعرفون بعض، وللي يحسبون إنهم يعرفون بعض",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
   shares: "كل واحد يسولف، والربع يقيّمونه من ١٠",
   ending: "آخر السهرة، قبل ما تقومون",
@@ -45,10 +48,12 @@ export const UNSCORED = "بدون نقاط";
 export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
   if (FAREWELLS.includes(segment)) return "ختام السهرة";
+  if (WARMUPS.includes(segment)) return `تعارف ${UNSCORED}`;
   return isScored(segment) ? "سوالف بتقييم الربع" : `سوالف ${UNSCORED}`;
 };
 
 export const SEGMENT_NAME: Record<Segment, string> = {
+  same: "أنا بعد!",
   talk: "اسحب وسولف",
   quiz: "المسابقة",
   fast: "أسرع إجابة",
@@ -68,6 +73,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
 };
 
 export const SEGMENT_TEASER: Record<Segment, string> = {
+  same: "جملة تطلع للكل، ونشوف مين مثل مين",
   talk: "موضوع يطلع لك، وتسولف عنه والربع يقيّمون",
   quiz: "سؤال للكل، والصح بعشر نقاط",
   fast: "أول واحد يجاوب صح ياخذ النقاط",
@@ -89,6 +95,7 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
 const QUESTION: CountedNoun = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
 
 export const ROUND_ITEM: Record<RoundKind, CountedNoun> = {
+  same: { one: "جملة وحدة", two: "جملتين", few: "جمل", many: "جملة" },
   quiz: QUESTION,
   verse: QUESTION,
   fast: QUESTION,
@@ -104,6 +111,7 @@ export const ROUND_ITEM: Record<RoundKind, CountedNoun> = {
 const CLOSING_GUIDE = "يتوّج صاحب المركز الأول في السهرة، وبعدها تقيّمون اللعبة من ١٠.";
 
 export const HOST_GUIDE: Record<Segment, string> = {
+  same: "تطلع جملة مثل «الشاهي عندي قبل القهوة»، واللي تنطبق عليه يضغط «أنا بعد!» وينوّر وجهه عند الكل. واللي بدون جوال يرفع يده وتضغط اسمه. وفي الأخير يطلع أكثر اثنين متشابهين. هذي الفقرة بدون نقاط.",
   idle: "اختر فقرة عشان تبدأون. وجوالات الربع تنتظر لين تختار.",
   closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» يطلع اسم لاعب مع صورة أو موضوع، ثم «ابدأ» يبدأ وقت الكلام. بعد الوقت، الباقين يقيّمونه من ١٠، ومتوسط تقييمهم ينضاف لنقاطه.",
@@ -127,6 +135,7 @@ export const HOST_GUIDE: Record<Segment, string> = {
 };
 
 export const SOLO_GUIDE: Record<Segment, string> = {
+  same: "اقرأ الجملة للكل، واللي تنطبق عليه يرفع يده وتضغط اسمه، وبعدها «التالي». وفي الأخير يطلع أكثر اثنين متشابهين. هذي الفقرة بدون نقاط.",
   idle: "ضف أسماء اللاعبين، واختر فقرة عشان تبدأون.",
   closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» يطلع اسم لاعب مع موضوع، ثم «ابدأ» يبدأ وقت الكلام. بعد الوقت، اتفقوا على تقييم من ١٠ واضغطه، وينضاف لنقاطه.",
@@ -149,6 +158,7 @@ export const SOLO_GUIDE: Record<Segment, string> = {
 };
 
 export const PLAYER_GUIDE: Record<Segment, string> = {
+  same: "تطلع جملة، وإذا تنطبق عليك اضغط «أنا بعد!» وينوّر وجهك عند الكل. وفي الأخير يطلع أكثر اثنين متشابهين. هذي الفقرة بدون نقاط.",
   idle: "خلّ هذي الصفحة مفتوحة. أول ما يبدأ المدير فقرة، تطلع لك هنا على طول.",
   closing: CLOSING_GUIDE,
   talk: "إذا طلع اسمك، تكلّم عن الصورة أو الموضوع لين يخلص الوقت، أو اضغط «انتهيت». وإذا تكلّم غيرك، قيّمه من ١ إلى ١٠ بعد ما يخلص.",

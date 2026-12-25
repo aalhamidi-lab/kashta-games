@@ -78,15 +78,14 @@ default: see "Change what a saved game looks like".
 
 **Add a segment of an existing kind** (a new deck to talk about, or a new sort of question with options). Add its name to
 `TalkDeck` or `ChoiceKind` in `src/game/types.ts` and follow the compiler: rules, wording, colour and drawing are all
-records with one entry for each segment. Then add it to `CONTESTS`, `SHARES` or `FAREWELLS` in `src/game/rules.ts` (the order there is the
+records with one entry for each segment. Then add it to `WARMUPS`, `CONTESTS`, `SHARES` or `FAREWELLS` in `src/game/rules.ts` (the order there is the
 order of the menu), to `UNSCORED` beside them when it gives no points, and to the list in `src/game/commands.ts`. Give it a
 drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`. A deck of its own also goes into
 `GROUP_DECKS` in `src/web/owner/deck-groups.ts`, or the owner will not find it.
 
 **Take a segment out of the game, or bring it back.** The owner does it in `/admin`. The list travels as `bank.removed`, so the
 picker, the home page, the settings and `play` all read the same one. Games that are open hear about it at once
-(`Room.hearOwner`), and other edits reach them with the next round or turn. `REMOVED_AT_FIRST` in `src/game/rules.ts` is only where a
-site starts that has never been asked. The rules and the content of a removed segment stay, with their tests.
+(`Room.hearOwner`), and other edits reach them with the next round or turn. A site that has never been asked starts with all of them. The rules and the content of a removed segment stay, with their tests.
 
 **See a change the way players do.** Send Abu Miteb, the critic (`.claude/agents/abu-miteb.md`). The owner wants him content
 before hearing that something is ready. He plays in the arena, where each step is JavaScript with `phone`, `see`, `film` and
@@ -201,13 +200,17 @@ pages then reload by themselves.
 | segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break                                     |
 | contest | A segment with a right answer to find                                                                   |
 | share   | A segment where everyone brings something of their own                                                  |
-| shelf   | A section in a list of segments: new, contests, shares, ending. `FAREWELLS` are in the last             |
+| shelf   | A section in a list of segments: new, warmups, contests, shares, ending. `FAREWELLS` are in the last    |
 | stage   | What is on now: a turn, a round, or nothing                                                             |
 | turn    | One person talks about a topic, and the rest rate it                                                    |
 | lap     | Everyone at the table has had one turn in a deck                                                        |
 | part    | What falls to one person: a talk in one deck, or being its friend                                       |
 | round   | A row of questions, with results at the end                                                             |
-| ask     | One question of a round: `choice`, `sure`, `word`, `line`, `balloons`, `whack` or `globe`               |
+| ask     | One question of a round: `choice`, `same`, `sure`, `word`, `line`, `balloons`, `whack` or `globe`       |
+| warmup  | A segment for people who hardly know each other, at the start of an evening                             |
+| habit   | A sentence that fits some at the table and not others, for `same`                                       |
+| alike   | Whoever said "me too" to the sentence of `same`, in the order they said it                              |
+| twins   | The two who said it together most often in a round of `same`. What few said counts for more             |
 | sure    | How many points somebody plays for: five, ten or twenty, said before the question is out                |
 | purse   | What somebody can play for in this round of `sure`                                                      |
 | hunt    | An ask where many targets come up and fingers hit them: `balloons` or `whack`                           |

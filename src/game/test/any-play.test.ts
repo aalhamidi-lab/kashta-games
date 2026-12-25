@@ -35,6 +35,7 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "stopRound", round: turn },
     { type: "award", person, ask },
     { type: "passTurn", ask },
+    { type: "raise", ask, person, isUp: random(2) === 0 },
     { type: "undo" },
     { type: "unseat", person },
     { type: "seat", name: `ضيف ${random(6)}` },
@@ -53,6 +54,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "answer", ask, option: random(6), at },
     { type: "answer", ask, option: random(6), at },
     { type: "sure", ask, points: SURE_POINTS[random(SURE_POINTS.length)] ?? LEAST_SURE, at },
+    { type: "same", ask, isMe: random(2) === 0, at },
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
     { type: "hit", ask, target: random(24), at },
@@ -93,6 +95,8 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "sure":
     case "choice":
       return { ...base, ...optionOrSure(ask, isRight, random) };
+    case "same":
+      return { ...base, type: "same", isMe: isRight };
     case "line":
       return { ...base, type: "arrange", order: isRight ? rightOrder(ask) : rightOrder(ask).reverse() };
   }

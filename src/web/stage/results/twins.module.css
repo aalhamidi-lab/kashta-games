@@ -1,0 +1,23 @@
+.twins {
+  --face-size: var(--twin-size, 104px);
+
+  display: flex;
+  justify-content: center;
+}
+
+.twins span {
+  animation: meet 620ms var(--bounce) both;
+}
+
+.twins span + span {
+  --from: -60%;
+
+  margin-inline-start: calc(var(--face-size) * -0.16);
+}
+
+@keyframes meet {
+  from {
+    transform: translateX(var(--from, 60%));
+    opacity: 0;
+  }
+}

@@ -1,0 +1,81 @@
+.both,
+.says,
+.crowd {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.text {
+  font-size: clamp(25px, 7.4vw, 36px);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.buttons {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 3fr 2fr;
+}
+
+.buttons .chosen:disabled {
+  outline: 4px solid var(--ink);
+  opacity: 1;
+}
+
+.status {
+  min-height: 34px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 34px;
+  text-align: center;
+}
+
+.hint {
+  margin-top: -10px;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-height: 740px) {
+  .both,
+  .says,
+  .crowd {
+    gap: 8px;
+  }
+
+  .text {
+    font-size: 23px;
+    line-height: 1.35;
+  }
+
+  .buttons button {
+    min-height: 56px;
+    padding-block: 7px 5px;
+    font-size: 20px;
+  }
+
+  .status {
+    min-height: 28px;
+    font-size: 19px;
+    line-height: 28px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .both {
+    gap: 14px;
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .buttons {
+    grid-template-columns: 5fr 4fr;
+  }
+
+  .buttons button {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}

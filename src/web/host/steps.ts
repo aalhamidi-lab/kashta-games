@@ -6,6 +6,7 @@ import {
   needsFingers,
   PUZZLES_PER_ROUND,
   HUNTS_PER_ROUND,
+  SAMES_PER_ROUND,
   type ClosingView,
   type Command,
   type GameView,
@@ -65,6 +66,7 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
 const itemsIn = (segment: RoundKind, view: GameView) => {
   const turns = turnsToCome(view);
   if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
+  if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
   if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
@@ -80,6 +82,7 @@ const HUNTING = { balloons: "البالونات طايرة…", whack: "الجل
 
 const revealLabel = ({ segment, ask }: RoundView, isOpen: boolean) => {
   if (segment === "poll") return "اعرض النتيجة";
+  if (segment === "same") return "يكفي";
   if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
   if (!isHuntKind(segment)) return "اكشف الجواب";
   // why: nothing comes up yet while everyone reads what to hit, or while the phone is passed on.
@@ -92,7 +95,9 @@ const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
 const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   const { id, segment, ask } = round;
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
-  if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
+  // why: where only hands go up there is nothing to close first.
+  const isByHands = ask.kind === "same" && isOpen && ask.waiting.length === 0 && !ask.isClosing;
+  if (ask.isRevealed || isByHands) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
   const isOff = !isOpen || isHuntKind(segment) || (ask.kind === "sure" && ask.step === "chosen");
   const label = revealLabel(round, isOpen);

@@ -1,5 +1,7 @@
 import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
+export const WARMUPS: readonly Segment[] = ["same"];
+
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
 export const CONTESTS: readonly Segment[] = [
   "quiz",
@@ -14,7 +16,7 @@ export const CONTESTS: readonly Segment[] = [
 ];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "poll"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
-export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES, ...FAREWELLS];
+export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...SHARES, ...FAREWELLS];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
 
 // what: the removed segments with one more, or null when that would leave nothing to play.
@@ -23,7 +25,7 @@ export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
   return next.length === PLAYABLE.length ? null : next;
 };
 
-const UNSCORED: ReadonlySet<Segment> = new Set(["kind", "poll", "idle", "closing"]);
+const UNSCORED: ReadonlySet<Segment> = new Set(["same", "kind", "poll", "idle", "closing"]);
 export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
@@ -34,7 +36,8 @@ export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.
 export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_KINDS.includes(segment);
 export const isPuzzleKind = (segment: Segment): segment is PuzzleKind => PUZZLE_KINDS.includes(segment);
 export const isHuntKind = (segment: Segment): segment is HuntKind => segment === "balloons" || segment === "whack";
-export const isRoundKind = (segment: Segment): segment is RoundKind => isChoiceKind(segment) || isPuzzleKind(segment);
+export const isRoundKind = (segment: Segment): segment is RoundKind =>
+  isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same";
 
 export const FACES = 16;
 export const MAX_NAME = 30;
@@ -49,6 +52,9 @@ export const QUIZ_OPTIONS = 4;
 export const FAST_OPTIONS = 6;
 export const WORD_TRIES = 3;
 export const PUZZLES_PER_ROUND = 5;
+
+export const SAMES_PER_ROUND = 8;
+export const SAME_SECONDS = 20;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

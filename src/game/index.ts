@@ -6,6 +6,7 @@ export type {
   GlobeView,
   HuntView,
   LineView,
+  SameView,
   SureView,
   WhackView,
   WordView,

@@ -5,6 +5,7 @@ import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
+import { newSame } from "#game/asks/same.ts";
 import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
 import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
@@ -23,6 +24,7 @@ import {
   PUZZLE_REVEAL_MS,
   PUZZLES_PER_ROUND,
   REVEAL_MS,
+  SAMES_PER_ROUND,
   SETTLE_MS,
   SURE_MS,
 } from "#game/rules.ts";
@@ -45,6 +47,8 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newGlobe(game, slotFor(game, progress, context), context);
     case "sure":
       return newSure(game, slotFor(game, progress, context), context);
+    case "same":
+      return newSame(game, progress.no, context);
     default:
       return newChoice(game, segment, context);
   }
@@ -72,6 +76,7 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
 const roundLength = ({ settings }: Game, segment: RoundKind) => {
   if (isHuntKind(segment)) return HUNTS_PER_ROUND;
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
+  if (segment === "same") return SAMES_PER_ROUND;
   return segment === "fast" ? settings.fastCount : settings.quizCount;
 };
 
@@ -105,6 +110,8 @@ const awardsOf = (game: Game, round: Round): Award[] => {
       return globeAwards(ask);
     case "sure":
       return sureAwards(round, ask, game.people);
+    case "same":
+      return [];
     case "choice":
       return isChoiceKind(segment) ? choiceAwards(ask, segment) : [];
   }
@@ -112,9 +119,9 @@ const awardsOf = (game: Game, round: Round): Award[] => {
 
 const revealPause = (segment: RoundKind) => (isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS);
 
-// why: people discuss a poll, and with one phone the host has names to press or a phone to pass on.
+// why: people talk about a poll or what they share, and with one phone the host has names to press or it goes around.
 const isHostPaced = (game: Game, { segment, ask }: Round, context: Context) =>
-  segment === "poll" || isHandedAround(ask) || phonesHere(game, context).length === 0;
+  segment === "poll" || segment === "same" || isHandedAround(ask) || phonesHere(game, context).length === 0;
 
 export const reveal = (game: Game, round: Round, context: Context): Game => {
   const { now } = context;

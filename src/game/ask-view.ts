@@ -1,5 +1,6 @@
 import { placeWorth } from "#game/asks/globe.ts";
 import { hitPoints, hitsOf, rightTargets } from "#game/asks/hunt.ts";
+import { alikeIn, twinsIn, type Twins } from "#game/asks/same.ts";
 import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
 import { choiceView, sureView, type ChoiceView, type SureView } from "#game/option-view.ts";
@@ -18,6 +19,7 @@ import type {
   LineAsk,
   Popup,
   Round,
+  SameAsk,
   Sign,
   WhackAsk,
   WordAsk,
@@ -82,9 +84,18 @@ export interface GlobeView extends AskViewBase {
   picks: { person: string; country: string; points: number }[];
 }
 
+export interface SameView extends AskViewBase {
+  kind: "same";
+  text: string;
+  mine: boolean | null;
+  // why: nothing here is right or wrong, so everyone sees each hand as it goes up.
+  alike: string[];
+  twins: Twins | null;
+}
+
 export type { ChoiceView, SureView };
 
-export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView;
+export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView | SameView;
 
 const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: Context): WordView => ({
   ...base,
@@ -159,6 +170,15 @@ const globeView = (ask: GlobeAsk, player: string | null, base: AskViewBase): Glo
   };
 };
 
+const sameView = ({ isOver }: Round, ask: SameAsk, me: string | null, base: AskViewBase): SameView => ({
+  ...base,
+  kind: "same",
+  text: ask.text,
+  mine: me === null ? null : (ask.said[me]?.isMe ?? null),
+  alike: alikeIn(ask),
+  twins: isOver ? twinsIn(ask) : null,
+});
+
 export const askView = (game: Game, round: Round, actor: Actor, context: Context): AskView => {
   const { ask, segment } = round;
   const me = personOn(game, actor.device)?.id ?? null;
@@ -168,6 +188,8 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
       return wordView(ask, me, base, context);
     case "line":
       return lineView(ask, me, base);
+    case "same":
+      return sameView(round, ask, me, base);
     case "choice":
       return choiceView(ask, segment, me, base);
     case "balloons":

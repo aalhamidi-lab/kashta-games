@@ -24,7 +24,7 @@ export const Pins = ({ ask }: { ask: GlobeView }) => {
           </p>
           {country !== right && (
             <p className={styles.name}>
-              {countryName(country)}
+              <span className={styles.words}>{countryName(country)}</span>
               <span className={styles.way} />
             </p>
           )}

@@ -112,5 +112,5 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
     }),
     group("«اسحب وسولف» تطلع", ["talk"], TOPICS, { current: topics, choose: v => change({ topics: v }) }),
   ];
-  return { contests: contests.filter(isUseful), shares: shares.filter(isUseful) };
+  return { warmups: [], contests: contests.filter(isUseful), shares: shares.filter(isUseful) };
 };

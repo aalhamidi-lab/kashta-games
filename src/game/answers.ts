@@ -3,6 +3,7 @@ import { hitRefusal, isHunt, type Hit } from "#game/asks/hunt.ts";
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { chosenAt, purseOf, sureOf } from "#game/asks/sure.ts";
+import { personAt, phonesHere } from "#game/people.ts";
 import { isDone, playerOn } from "#game/players.ts";
 import { runningRound, withAsk } from "#game/round.ts";
 import { canPlayFor, SETTLE_MS } from "#game/rules.ts";
@@ -48,6 +49,28 @@ export const arrangeLine = (game: Game, tap: Tap, order: number[], context: Cont
     if (ask.kind !== "line") return null;
     return { ...ask, tried: { ...ask.tried, [tap.person]: { at, isRight: isInOrder(ask, order) } } };
   });
+
+export const saySame = (game: Game, tap: Tap, isMe: boolean, context: Context) =>
+  answered(game, tap, context, (ask, at) =>
+    ask.kind === "same" ? { ...ask, said: { ...ask.said, [tap.person]: { isMe, at } } } : null
+  );
+
+interface Hand {
+  ask: string;
+  person: string;
+  isUp: boolean;
+}
+
+// what: the host puts up the hand of somebody without a phone, or takes it down again, until the next sentence.
+export const raiseHand = (game: Game, { ask: id, person, isUp }: Hand, context: Context): Outcome => {
+  const round = runningRound(game);
+  if (round?.ask.id !== id || round.ask.kind !== "same") return "movedOn";
+  if (context.now < round.ask.opensAt) return "tooEarly";
+  if (personAt(game, person) === undefined) return "unknownPerson";
+  if (phonesHere(game, context).some(one => one.id === person)) return "movedOn";
+  const said = { ...round.ask.said, [person]: { isMe: isUp, at: context.now } };
+  return withAsk(game, round, { ...round.ask, said });
+};
 
 const notPlaying = (ask: Ask): Refusal => (isHandedAround(ask) ? "notYourTurn" : "notSeated");
 

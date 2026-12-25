@@ -1,4 +1,6 @@
 .results {
+  --twin-size: calc(var(--u) * 300);
+
   display: grid;
   justify-items: center;
   gap: calc(var(--u) * 10);

@@ -1,0 +1,104 @@
+.crowd {
+  display: grid;
+  gap: 10px 8px;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+}
+
+.person {
+  --face-size: 54px;
+
+  display: grid;
+  width: 100%;
+  min-height: 92px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 7px 4px 3px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  opacity: 0.5;
+}
+
+/* why: these are for the host's finger, and look it before anyone's hand is up. */
+.byHand {
+  border: 3px dashed var(--ink);
+  background: rgb(255 255 255 / 45%);
+  opacity: 1;
+}
+
+.up {
+  border: 3px solid var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+  opacity: 1;
+  animation: hop 380ms var(--bounce);
+}
+
+.face {
+  position: relative;
+}
+
+.mark {
+  position: absolute;
+  bottom: -4px;
+  left: -8px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #fff;
+  font-size: 11px;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.many {
+  gap: 7px 6px;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+}
+
+.many .person {
+  --face-size: 40px;
+
+  min-height: 72px;
+  padding: 5px 3px 1px;
+  border-radius: 15px;
+}
+
+.many .name {
+  font-size: 13.5px;
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-9px) scale(1.06);
+  }
+}
+
+@media (max-height: 640px) {
+  .person {
+    --face-size: 42px;
+
+    min-height: 74px;
+    padding: 4px 4px 1px;
+  }
+
+  .many .person {
+    --face-size: 34px;
+
+    min-height: 62px;
+  }
+}

@@ -5,6 +5,7 @@ import styles from "#web/ui/group-head.module.css";
 
 const ICONS: Record<Shelf | "removed", IconName> = {
   new: "new",
+  warmups: "people",
   contests: "trophy",
   shares: "talk",
   ending: "crown",

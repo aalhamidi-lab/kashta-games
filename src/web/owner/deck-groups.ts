@@ -3,6 +3,7 @@ import type { Segment } from "#game/index.ts";
 import { GROUPS, SEGMENT_NAME, type Group } from "#web/copy/segments.ts";
 
 const GROUP_DECKS: Record<Group, readonly Deck[]> = {
+  warmups: ["habits"],
   contests: ["questions", "balloons", "places", "words", "lines"],
   shares: ["topics", "stories", "wisdom", "polls"],
 };
@@ -17,6 +18,7 @@ const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
   stories: ["story"],
   wisdom: ["wisdom"],
   polls: ["poll"],
+  habits: ["same"],
 };
 
 // what: the decks of each group, and apart from them those that nothing in the game shows now.

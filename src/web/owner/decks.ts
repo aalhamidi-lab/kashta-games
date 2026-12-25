@@ -76,11 +76,16 @@ const wordList = (name: string, label: string): FieldSpec => ({
 
 const promptRow = ({ id, text }: Prompt): Row => ({ id, title: text, note: "", draft: { text } });
 
-const promptDeck = (title: string, one: string, letter: string, deck: "topics" | "stories" | "wisdom"): DeckForm => ({
+const promptDeck = (
+  title: string,
+  one: string,
+  letter: string,
+  deck: "topics" | "stories" | "wisdom" | "habits"
+): DeckForm => ({
   title,
   one,
   letter,
-  fields: [{ name: "text", label: "النص", max: MAX_TEXT, isLong: true }],
+  fields: [{ name: "text", label: "النص", max: deck === "habits" ? MAX_SHORT : MAX_TEXT, isLong: true }],
   rows: bank => bank[deck].map(promptRow),
   item: ({ text }) => ({ text }),
   isOnePerLine: true,
@@ -137,6 +142,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
   topics: promptDeck("المواضيع", "موضوع", "t", "topics"),
   stories: promptDeck("القصص", "قصة", "s", "stories"),
   wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
+  habits: promptDeck("جمل «أنا بعد!»", "جملة", "h", "habits"),
   polls: {
     title: "وش تسوي لو؟",
     one: "موقف",

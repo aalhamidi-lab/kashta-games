@@ -16,6 +16,8 @@ export const isDone = (ask: Ask, person: string) => {
       return person in ask.solved || isOutOfTries(ask, person);
     case "line":
       return person in ask.tried;
+    case "same":
+      return person in ask.said;
     case "balloons":
     case "whack":
       return hasHitAll(ask, person);

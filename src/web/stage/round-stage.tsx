@@ -9,6 +9,7 @@ import { HuntStage } from "#web/stage/hunt/hunt-stage.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import { SameStage } from "#web/stage/same/same-stage.tsx";
 import { startOf } from "#web/stage/start-of.ts";
 import { SureStage } from "#web/stage/sure/sure-stage.tsx";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
@@ -42,6 +43,8 @@ export const RoundStage = ({ round }: { round: RoundView }) => {
   const isOpen = useHasPassed(startOf(ask));
   if (!isOpen) return <Countdown round={round} />;
   if (isHuntView(ask)) return <HuntStage key={ask.id} round={round} ask={ask} />;
+
+  if (ask.kind === "same") return <SameStage key={ask.id} round={round} ask={ask} />;
 
   const call = "player" in ask ? turnCall(ask, view) : null;
   return (

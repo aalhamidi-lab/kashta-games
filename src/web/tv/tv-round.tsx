@@ -13,6 +13,7 @@ import { TvGlobe } from "#web/tv/tv-globe.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHunt } from "#web/tv/tv-hunt.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
+import { TvSame } from "#web/tv/tv-same.tsx";
 import { TvSure } from "#web/tv/tv-sure.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 import { TvWord } from "#web/tv/tv-word.tsx";
@@ -42,6 +43,7 @@ export const TvRound = ({ round }: { round: RoundView }) => {
   const note = `${arabicNumber(no)} من ${arabicNumber(total)}`;
   const clock = <RoundClock round={round} />;
   if (isHuntView(ask)) return <TvHunt key={ask.id} ask={ask} note={note} clock={clock} />;
+  if (ask.kind === "same") return <TvSame key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "globe") return <TvGlobe key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "sure") return <TvSure key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
 

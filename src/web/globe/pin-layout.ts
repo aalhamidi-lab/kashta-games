@@ -168,6 +168,21 @@ const settle = (pins: readonly Pin[], frame: Frame, first: Choice | null) => {
   return seats;
 };
 
+const COVERED = 0.03;
+
+const boxAt = (pin: Pin, aside: Spot, frame: Frame): Box => ({ ...standsAt(pin, aside, frame), ...pin.size });
+
+const isCovering = (one: Box, other: Box) => overlap(one, other) > COVERED * Math.min(areaOf(one), areaOf(other));
+
+// why: half of a name tells nothing, so whoever finds no room to themselves is better off without theirs.
+export const crowdedIn = (pins: readonly Pin[], asides: readonly Spot[], frame: Frame): number[] => {
+  const boxes = pins.map((pin, place) => boxAt(pin, asides[place] ?? { x: 0, y: 0 }, frame));
+  return boxes.flatMap((box, place) => {
+    const isAlone = !boxes.some((other, theirs) => theirs !== place && isCovering(box, other));
+    return isAlone || pins[place]?.holds !== "missed" ? [] : [place];
+  });
+};
+
 // what: chooses a place for each pin, where they hide the least of each other and of the answer.
 export const layOut = (pins: readonly Pin[], frame: Frame): Spot[] => {
   const name = pins.find(({ holds }) => holds === "answer");

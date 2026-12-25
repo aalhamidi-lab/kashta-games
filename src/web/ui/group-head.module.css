@@ -17,6 +17,10 @@
   place-items: center;
 }
 
+.head[data-group="warmups"] .mark {
+  color: #ffb59e;
+}
+
 .head[data-group="shares"] .mark {
   color: #ff8fb8;
 }

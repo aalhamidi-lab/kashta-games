@@ -64,8 +64,9 @@ export class Painter {
     stroke(pen, INK, 1.4);
     circle(pen, turned, turned.radius);
     fill(pen, lightOn(pen, turned, turned.radius));
-    for (const land of this.lands) this.drawDot(pen, land, sight);
     for (const land of this.lands) this.mark(pen, land, sight, marks[land.id]);
+    // why: a country inside of another one has to stay in sight when that one lights up.
+    for (const land of this.lands) if (marks[land.id] === undefined) this.drawDot(pen, land, sight);
     pen.restore();
     circle(pen, turned, turned.radius);
     stroke(pen, INK, RIM);

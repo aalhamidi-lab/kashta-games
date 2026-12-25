@@ -1,5 +1,14 @@
 import { advance } from "#game/advance.ts";
-import { arrangeLine, guessWord, hitTarget, pickCountry, pickOption, saySure } from "#game/answers.ts";
+import {
+  arrangeLine,
+  guessWord,
+  hitTarget,
+  pickCountry,
+  pickOption,
+  raiseHand,
+  saySame,
+  saySure,
+} from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { newGame } from "#game/new-game.ts";
@@ -14,7 +23,8 @@ import {
   undoAward,
   withoutEmptySeats,
 } from "#game/people.ts";
-import { nextAsk, passTurn, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
+import { playersOf } from "#game/players.ts";
+import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
@@ -28,7 +38,14 @@ const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
 
 const moveOn = (game: Game, ask: string, context: Context): Outcome => {
   const round = runningRound(game);
-  return round?.ask.id === ask && round.ask.isRevealed ? nextAsk(game, round, context) : "movedOn";
+  if (round?.ask.id !== ask) return "movedOn";
+  if (round.ask.isRevealed) return nextAsk(game, round, context);
+  // why: where only hands go up there is nothing to close, and the next sentence is one press away.
+  const isByHands = round.ask.kind === "same" && playersOf(game, round.ask, context).length === 0;
+  if (!isByHands || context.now < round.ask.opensAt) return "movedOn";
+  const counted = reveal(game, round, context);
+  const over = runningRound(counted);
+  return over === null ? "movedOn" : nextAsk(counted, over, context);
 };
 
 const promote = (game: Game, person: string): Outcome => {
@@ -52,6 +69,8 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return revealNow(game, command.ask, context);
     case "next":
       return moveOn(game, command.ask, context);
+    case "raise":
+      return raiseHand(game, command, context);
     case "passTurn":
       return passTurn(game, command.ask, context);
     case "stopRound":
@@ -100,6 +119,8 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
       return rate(game, command.turn, { rater: person.id, value: command.value });
     case "guess":
       return guessWord(game, { ...command, person: person.id }, command.text, context);
+    case "same":
+      return saySame(game, { ...command, person: person.id }, command.isMe, context);
     case "arrange":
       return arrangeLine(game, { ...command, person: person.id }, command.order, context);
     default:
@@ -144,6 +165,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "answer",
   "sure",
   "guess",
+  "same",
   "arrange",
   "hit",
   "locate",

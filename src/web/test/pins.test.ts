@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { anchorOf } from "#web/globe/anchor.ts";
 import { cameraForAnswer } from "#web/globe/overview.ts";
-import { layOut, standsAt, type Pin } from "#web/globe/pin-layout.ts";
+import { crowdedIn, layOut, standsAt, type Pin } from "#web/globe/pin-layout.ts";
 import type { Frame } from "#web/globe/sphere.ts";
 import raw from "#web/globe/world.json";
 import { worldFrom } from "#web/globe/world.ts";
@@ -101,5 +101,25 @@ describe("the names and faces on the globe", () => {
       }
       expect(hiddenShare(stands)).toBeLessThan(0.05);
     }
+  });
+
+  it("know which of them lost their place to another, and leave the answer its name", () => {
+    const [one, other] = pinsFor("AZ", ["BR", "JP"], PHONE).slice(1);
+    const [answer] = pinsFor("AZ", [], PHONE);
+    if (one === undefined || other === undefined || answer === undefined) throw new Error("no pins");
+    const middle = { x: 0, y: 0 };
+    const spots = (pins: Pin[]) => layOut(pins, PHONE.frame);
+    expect(crowdedIn([one, one], [middle, middle], PHONE.frame)).toEqual([0, 1]);
+    expect(crowdedIn([answer, one, other], spots([answer, one, other]), PHONE.frame)).toEqual([]);
+    const tiny = { width: 130, height: 80 };
+    const crowd = [answer, one, other, one, other];
+    expect(crowdedIn(crowd, spots(crowd), tiny)).not.toContain(0);
+    expect(
+      crowdedIn(
+        crowd,
+        crowd.map(() => middle),
+        tiny
+      )
+    ).toEqual([1, 2, 3, 4]);
   });
 });

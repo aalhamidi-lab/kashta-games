@@ -4,6 +4,7 @@ import {
   type GlobeView,
   type HuntView,
   type PersonView,
+  type SameView,
   type RoundKind,
   type SureView,
 } from "#game/index.ts";
@@ -16,8 +17,8 @@ export interface VerdictWords {
   detail: string;
 }
 
-// what: every question with one answer. What is hit for points ends in its own words.
-export type AnswerView = Exclude<AskView, HuntView>;
+// what: every question with one answer. What is hit for points, or has no answer at all, ends in its own words.
+export type AnswerView = Exclude<AskView, HuntView | SameView>;
 
 export type WrittenView = Exclude<AnswerView, GlobeView | SureView>;
 

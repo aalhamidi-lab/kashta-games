@@ -1,14 +1,17 @@
 import type { PersonView, RoundView } from "#game/index.ts";
 import { counted, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
+import { twinWords } from "#web/stage/same/same-words.ts";
 
 const LONGEST_TITLE = 18;
 
-export const roundWords = ({ gains, segment }: RoundView, people: PersonView[], isHost: boolean) => {
+export const roundWords = ({ gains, segment, ask }: RoundView, people: PersonView[], isHost: boolean) => {
   if (segment === "poll") {
     const detail = isHost ? "اختر الفقرة اللي بعدها" : "المدير يختار الفقرة اللي بعدها";
     return { isWon: false, title: "خلصت المواقف", detail };
   }
+
+  if (ask.kind === "same") return { isWon: false, ...twinWords(ask, people) };
 
   const best = Math.max(0, ...Object.values(gains));
   const winners = namesOf(

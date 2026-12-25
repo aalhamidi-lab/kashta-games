@@ -24,6 +24,7 @@ const segmentSchema = v.picklist([
   "quiz",
   "verse",
   "poll",
+  "same",
   "fast",
   "word",
   "line",
@@ -42,6 +43,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
   v.object({ type: v.literal("answer"), ask: idSchema, option: placeSchema(MOST_OPTIONS), at: momentSchema }),
   v.object({ type: v.literal("sure"), ask: idSchema, points: v.picklist(SURE_POINTS), at: momentSchema }),
+  v.object({ type: v.literal("same"), ask: idSchema, isMe: v.boolean(), at: momentSchema }),
   v.object({ type: v.literal("guess"), ask: idSchema, text: textSchema, at: momentSchema }),
   v.object({
     type: v.literal("arrange"),
@@ -71,6 +73,7 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("stopRound"), round: idSchema }),
   v.object({ type: v.literal("showMarks"), evening: idSchema }),
   v.object({ type: v.literal("settings"), patch: SettingsPatchSchema }),
+  v.object({ type: v.literal("raise"), ask: idSchema, person: idSchema, isUp: v.boolean() }),
   v.object({ type: v.literal("passTurn"), ask: idSchema }),
   v.object({ type: v.literal("award"), person: idSchema, ask: v.optional(idSchema) }),
   v.object({ type: v.literal("undo") }),

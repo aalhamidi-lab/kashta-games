@@ -6,13 +6,13 @@ import { deckGroups, whereShown } from "#web/owner/deck-groups.ts";
 
 describe("what a removed segment leaves behind", () => {
   it("nothing on the menu, and no group without segments", () => {
-    const [, contests, shares, ending] = groupsWithout(["story"]);
+    const [, , contests, shares, ending] = groupsWithout(["story"]);
     expect(contests?.segments).toEqual(CONTESTS.filter(segment => !NEW_SEGMENTS.includes(segment)));
     expect(shares?.segments).toEqual(["talk", "wisdom", "poll"]);
     expect(ending?.segments).toEqual(["kind", "closing"]);
     expect(groupsWithout(["kind"]).at(-1)?.segments).toEqual(["closing"]);
-    expect(groupsWithout(SHARES).map(({ group }) => group)).toEqual(["new", "contests", "ending"]);
-    expect(groupsWithout(NEW_SEGMENTS).map(({ group }) => group)).toEqual(["contests", "shares", "ending"]);
+    expect(groupsWithout(SHARES).map(({ group }) => group)).toEqual(["new", "warmups", "contests", "ending"]);
+    expect(groupsWithout(NEW_SEGMENTS).map(({ group }) => group)).toEqual(["warmups", "contests", "shares", "ending"]);
   });
 
   it("every segment on one shelf only, with the newest apart", () => {
@@ -27,7 +27,7 @@ describe("what a removed segment leaves behind", () => {
     );
     expect(groups.shares).toEqual(["topics"]);
     expect(groups.removed).toEqual(["stories", "wisdom", "polls"]);
-    expect(deckGroups([]).map(({ group }) => group)).toEqual(["contests", "shares"]);
+    expect(deckGroups([]).map(({ group }) => group)).toEqual(["warmups", "contests", "shares"]);
   });
 
   it("a word on where the rest of its content still turns up", () => {

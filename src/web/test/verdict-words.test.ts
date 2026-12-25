@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
-import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { verdictWords } from "#web/stage/verdict-words.ts";
 
 const wordsOn = (table: Table, device: string) => {
   const { stage, people, me } = table.view(device);
   if (stage?.kind !== "round") throw new Error("no question on stage");
-  if (isHuntView(stage.ask) || stage.ask.kind === "globe" || stage.ask.kind === "sure")
-    throw new Error("this one ends in its own words");
+  const { kind } = stage.ask;
+  if (kind !== "choice" && kind !== "word" && kind !== "line") throw new Error("this one ends in its own words");
   return verdictWords(stage.ask, { people, me, segment: stage.segment, isSolo: false });
 };
 

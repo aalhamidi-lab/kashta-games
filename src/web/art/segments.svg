@@ -226,6 +226,16 @@
     </g>
   </symbol>
 
+  <symbol id="segment-same" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M22 8H92Q106 8 106 22V44Q106 58 92 58H74L60 74L56 58H22Q8 58 8 44V22Q8 8 22 8Z" fill="#fff" />
+      <path d="M148 8H218Q232 8 232 22V44Q232 58 218 58H184L180 74L166 58H148Q134 58 134 44V22Q134 8 148 8Z" fill="#FFC414" />
+      <path d="M40 33L52 45L76 21M166 33L178 45L202 21" fill="none" stroke="#0B7F53" stroke-width="9" />
+    </g>
+    <use href="#character-4" x="2" y="68" width="112" height="112" transform="rotate(8 58 124)" />
+    <use href="#character-9" x="126" y="68" width="112" height="112" transform="rotate(-8 182 124)" />
+  </symbol>
+
   <symbol id="segment-poll" viewBox="0 0 240 180">
     <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
       <path d="M170 24V172" stroke-width="16" />

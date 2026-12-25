@@ -70,6 +70,16 @@
   display: inline-block;
 }
 
+/* why: a face with an arrow says more than half of a name, and a country in the picture shows its own color. */
+.crowd[data-bare] .words,
+.crowd[data-bare]:not([data-far]) .name {
+  display: none;
+}
+
+.crowd[data-bare] .way {
+  margin-inline-start: 0;
+}
+
 .answer {
   display: grid;
   align-items: baseline;

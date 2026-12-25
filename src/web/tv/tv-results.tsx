@@ -1,6 +1,8 @@
 import type { RoundView } from "#game/index.ts";
 import { signed } from "#web/stage/awards.ts";
 import { roundWords } from "#web/stage/results/round-words.ts";
+import { Twins } from "#web/stage/results/twins.tsx";
+import { twinsToShow } from "#web/stage/same/same-words.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
@@ -20,11 +22,16 @@ export const TvResults = ({ round }: { round: RoundView }) => {
     .sort((a, b) => b.gain - a.gain);
   // why: whoever shares the first place is a winner too, and nobody of them is left out for lack of room.
   const winners = gains.filter(({ gain }) => gain === gains[0]?.gain).length;
+  const twins = round.ask.kind === "same" ? twinsToShow(round.ask, people) : [];
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <Fit>
       <section className={styles.results}>
-        <Art name={isWon ? "mascot-cheer" : "mascot-hello"} className={styles.mascot} />
+        {twins.length > 0 ? (
+          <Twins people={twins} />
+        ) : (
+          <Art name={isWon ? "mascot-cheer" : "mascot-hello"} className={styles.mascot} />
+        )}
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.detail}>{detail}</p>
         <ul className={styles.gains} aria-label="نقاط الجولة">
