@@ -25,8 +25,41 @@ describe("the host's bar in «حيّ من جانا»", () => {
     expect(stepsOn(table).main).toBe("اللي بعده");
     table.host({ type: "draw", after: first });
     const { id: last } = turnOn(table);
+    expect(stepsOn(table).others, "the first one is not called again").toEqual(["غيّر البطاقة", "خلّصنا"]);
     table.host({ type: "begin", turn: last });
     table.host({ type: "finish", turn: last });
     expect(stepsOn(table)).toEqual({ main: null, others: [] });
+  });
+
+  it.each(["hello", "kind"] as const)("ends a lap of %s whose last one is not here, and keeps their turn", deck => {
+    const table = setTable();
+    table.join("أ", "ب");
+    table.host({ type: "segment", segment: deck });
+    table.host({ type: "draw", after: null });
+    const { id: first, speaker } = turnOn(table);
+    table.host({ type: "begin", turn: first });
+    table.host({ type: "finish", turn: first });
+    table.host({ type: "draw", after: first });
+    const last = turnOn(table).speaker;
+    const done = stepsFor(table.view("screen"), true).others?.find(({ label }) => label === "خلّصنا");
+    if (done === undefined) throw new Error("no way to end it");
+    expect(table.host(done.command)).toBeNull();
+    expect(table.game).toMatchObject({ segment: deck, stage: null });
+    table.host({ type: "draw", after: null });
+    expect(turnOn(table).speaker).toBe(last);
+    expect(last).not.toBe(speaker);
+  });
+
+  it("still changes the last speaker where a new lap follows by itself", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    table.host({ type: "segment", segment: "story" });
+    table.host({ type: "draw", after: null });
+    const { id } = turnOn(table);
+    table.host({ type: "begin", turn: id });
+    table.host({ type: "finish", turn: id });
+    table.host({ type: "judge", turn: id, value: null });
+    table.host({ type: "draw", after: id });
+    expect(stepsOn(table).others).toContain("غيّر المتكلم");
   });
 });

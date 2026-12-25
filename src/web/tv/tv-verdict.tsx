@@ -1,6 +1,7 @@
 import { isHuntKind, NEAR_POINTS, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { nobodyText } from "#web/stage/awards.ts";
+import { nobodyGuessedOnTv } from "#web/stage/mates/mates-words.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { TvWinner } from "#web/tv/tv-winner.tsx";
@@ -34,6 +35,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   const shown = winners.length > MOST_SHOWN ? winners.slice(0, MOST_SHOWN - 1) : winners;
   const rest = winners.length - shown.length;
   const gains = winners.map(({ points }) => points);
+  const isMissed = ask.kind === "mates" && gains.length === 0;
   useVerdictSound(
     moodFor(
       segment,
@@ -42,7 +44,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   );
   return (
     <div role="status" className={styles.strip}>
-      <p className={styles.title}>{titleFor(segment, gains, people)}</p>
+      <p className={styles.title}>{isMissed ? nobodyGuessedOnTv(ask, people) : titleFor(segment, gains, people)}</p>
       {shown.map(person => (
         <TvWinner key={person.id} person={person} points={person.points} />
       ))}

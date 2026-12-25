@@ -41,6 +41,7 @@ test("one phone hears the guesses, then the answer, and then who guessed it", as
   await addPeople(page, ["جدتي", "خالد", "منيرة"]);
   await choose(page, SEGMENT);
   await press(page, "ابدأ ٣ أسئلة");
+  await expect(page.getByText("اللي بدون جوال يقول توقعه بصوته")).toBeHidden();
   await expect(statusOn(page)).toContainText("كل واحد يقول توقعه، وبعدها اضغط جواب");
   const [about = ""] = /(?<=اضغط جواب ).+/.exec(await statusOn(page).innerText()) ?? [];
   await optionsOf(page).nth(1).click();

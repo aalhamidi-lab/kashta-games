@@ -19,7 +19,7 @@ export const Guessers = ({ ask, place }: { ask: MatesView; place: number }) => {
       {shown.map(({ id, face }) => (
         <Face key={id} face={face} />
       ))}
-      {who.length > shown.length && <b className={styles.rest}>{`+${arabicNumber(who.length - shown.length)}`}</b>}
+      {who.length > shown.length && <b className={styles.rest}>{`و${arabicNumber(who.length - shown.length)}`}</b>}
     </span>
   );
 };

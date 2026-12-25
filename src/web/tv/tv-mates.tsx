@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { MatesView } from "#game/index.ts";
 import { MatesCard } from "#web/stage/mates/mates-card.tsx";
-import { matesStatus } from "#web/stage/mates/mates-words.ts";
+import { hasSpokenGuesses, matesStatus, SPEAK_UP } from "#web/stage/mates/mates-words.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
@@ -23,6 +23,8 @@ export const TvMates = ({ ask, note, clock }: TvMatesProps) => {
   const { people } = useView();
   // why: a television in the host's own browser speaks to the whole room, and not to the host.
   const shown = { ...ask, canTell: false };
+  const waiting = ask.isAloud ? "كل واحد يقول توقعه بصوته" : matesStatus(shown, people, { picked: null, me: null });
+  const isHinted = !ask.isRevealed && hasSpokenGuesses(ask, people);
   return (
     <>
       <TvHead segment="mates" note={note} clock={clock} />
@@ -35,9 +37,9 @@ export const TvMates = ({ ask, note, clock }: TvMatesProps) => {
             <TvOption key={option} ask={shown} place={place} isVerse={false} />
           ))}
         </ol>
-        {ask.isUntold && (
+        {(ask.isUntold || isHinted) && (
           <p role="status" className={round.worth}>
-            {ask.isAloud ? "كل واحد يقول توقعه بصوته" : matesStatus(shown, people, { picked: null, me: null })}
+            {ask.isUntold ? waiting : SPEAK_UP}
           </p>
         )}
       </Fit>

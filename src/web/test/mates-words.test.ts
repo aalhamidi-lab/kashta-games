@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { stepsFor } from "#web/host/steps.ts";
-import { matesStatus, matesTitle, matesWords } from "#web/stage/mates/mates-words.ts";
+import { matesStatus, matesTitle, matesWords, nobodyGuessedOnTv } from "#web/stage/mates/mates-words.ts";
 
 const viewOn = (table: Table, device: string) => {
   const view = table.view(device);
@@ -54,6 +54,20 @@ describe("the words of «تعرّف على ربعك»", () => {
     expect(endOn(table, about)).toMatchObject({ title: "عرفوك!", detail: `اللي عرف جوابك: ${first}` });
     expect(endOn(table, first)).toMatchObject({ mood: "cheer", detail: `اللي جابها صح: ${first}` });
     expect(endOn(table, second)).toMatchObject({ mood: "oops", title: "ما صابت" });
+  });
+
+  it("do not say that nobody knew it while spoken guesses are still to be counted", () => {
+    const { table, about, first, second } = open();
+    table.host({ type: "seat", name: "جدتي" });
+    pick(table, about, 1);
+    pick(table, first, 0);
+    pick(table, second, 0);
+    table.wait(1000);
+    const { ask, people } = viewOn(table, "host-phone");
+    expect(nobodyGuessedOnTv(ask, people)).toBe("مين توقعها صح؟");
+    expect(endOn(table, first).detail).toBe("ما أحد توقعها صح من جواله");
+    const phones = people.filter(({ name }) => name !== "جدتي");
+    expect(nobodyGuessedOnTv(ask, phones)).toBe("ما أحد توقعها صح");
   });
 
   it("send the host to ask whoever has not said it, with a way to go on without them", () => {

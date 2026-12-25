@@ -42,14 +42,23 @@ const TOPIC = {
   wisdom: "غيّر الموضوع",
 };
 
-const readySteps = ({ id, deck, isChanged }: TurnView, view: GameView): Steps => {
+// why: everyone speaks once in these, so when the last one is not here nobody else may be called a second time.
+const ONCE_EACH: ReadonlySet<TurnView["deck"]> = new Set(["hello", "kind"]);
+
+const skipStep = ({ id, deck, left }: TurnView): Step =>
+  ONCE_EACH.has(deck) && left === 1
+    ? { label: "خلّصنا", command: { type: "segment", segment: deck } }
+    : drawStep("غيّر المتكلم", id);
+
+const readySteps = (turn: TurnView, view: GameView): Steps => {
+  const { id, deck, isChanged } = turn;
   // why: whoever could change their card again and again would be looking for one instead of talking.
   const isStuck = deck === "hello" && isChanged;
   const topics: Step[] = isStuck ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
   const hasOthers = peopleAt(view) > 1;
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
-    others: hasOthers ? [...topics, drawStep("غيّر المتكلم", id)] : topics,
+    others: hasOthers ? [...topics, skipStep(turn)] : topics,
   };
 };
 

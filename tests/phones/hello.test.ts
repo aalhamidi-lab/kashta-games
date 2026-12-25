@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { bank, choose, openGame, press } from "./game.ts";
+import { addGuests, bank, choose, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -40,6 +40,22 @@ test("everyone says who they are once, with one change of card, and the segment 
   await pressNext(host, "انتهى الكلام");
   await expect(host.getByText("الكل أخذ دوره")).toBeVisible();
   await expect(host.getByRole("navigation").getByRole("button", { name: "اختر فقرة" })).toBeVisible();
+});
+
+test("a lap whose last one stepped out ends with one press, and their turn waits for them", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await addGuests(host, ["جدتي"]);
+  await choose(host, "حيّ من جانا");
+  await press(host, "اسحب");
+  await pressNext(host, "ابدأ");
+  await pressNext(host, "انتهى الكلام");
+  await pressNext(host, "اللي بعده");
+  const bar = host.getByRole("navigation");
+  await expect(bar.getByRole("button", { name: "غيّر المتكلم" })).toBeHidden();
+  await pressNext(host, "خلّصنا");
+  await expect(bar.getByRole("button", { name: "اسحب" })).toBeVisible();
+  await pressNext(host, "اسحب");
+  await expect(bar.getByRole("button", { name: "خلّصنا" })).toBeVisible();
 });
 
 for (const [width, height] of [

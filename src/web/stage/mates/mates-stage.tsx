@@ -1,15 +1,17 @@
 import type { MatesView } from "#game/index.ts";
 import { Option } from "#web/stage/choice/option.tsx";
 import { MatesCard } from "#web/stage/mates/mates-card.tsx";
-import { matesStatus } from "#web/stage/mates/mates-words.ts";
+import { hasSpokenGuesses, matesStatus, SPEAK_UP } from "#web/stage/mates/mates-words.ts";
 import { useMates } from "#web/stage/mates/use-mates.ts";
 import { useView } from "#web/table/use-table.ts";
 
 import choice from "#web/stage/choice/choice-stage.module.css";
+import same from "#web/stage/same/same-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
 export const MatesStage = ({ ask }: { ask: MatesView }) => {
-  const { people } = useView();
+  const { people, isHost } = useView();
+  const isHinted = isHost && !ask.isRevealed && !ask.isUntold && hasSpokenGuesses(ask, people);
   const { me, picked, isOpen, press } = useMates(ask);
   return (
     <>
@@ -32,6 +34,7 @@ export const MatesStage = ({ ask }: { ask: MatesView }) => {
           {matesStatus(ask, people, { picked, me })}
         </p>
       )}
+      {isHinted && <p className={same.hint}>{SPEAK_UP}</p>}
     </>
   );
 };
