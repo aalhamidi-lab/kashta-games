@@ -239,7 +239,17 @@ export const withEveryTurn = (game: Game, round: Round): Round => {
   return isSame ? round : withQueue(round, [...waiting, ...late]);
 };
 
-export const nextAsk = (game: Game, round: Round, context: Context): Game => {
+// why: each plays on their own phone once there are two, but whoever has none gets their turn before that.
+const withPhonesIn = (game: Game, round: Round, context: Context): Round => {
+  const phones = new Set(phonesHere(game, context).map(({ id }) => id));
+  const { segment, queue, no } = round;
+  const playsTogether = needsFingers(segment) && queue.length > 0 && phones.size > 1;
+  if (!playsTogether || !queue.every(id => phones.has(id))) return round;
+  return { ...round, queue: [], total: Math.max(roundLength(game, segment), no + 1) };
+};
+
+export const nextAsk = (game: Game, before: Round, context: Context): Game => {
+  const round = withPhonesIn(game, before, context);
   const next = round.no >= round.total ? null : askNext(game, round, context);
   return next ?? { ...game, stage: round.no > 0 ? { ...round, isOver: true } : null };
 };

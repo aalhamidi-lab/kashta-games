@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CHOSEN_ALONE_MS, CHOSEN_MS, SURE_MS, type RoundView } from "#game/index.ts";
+import { CHOSEN_ALONE_MS, CHOSEN_MS, PUZZLES_PER_ROUND, SURE_MS, type RoundView } from "#game/index.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const sureOn = (table: Table) => {
@@ -208,5 +208,61 @@ describe("how sure are you, when one phone goes around", () => {
     nextQuestion(table);
     expect(Object.values(sureOn(table).sure)).toEqual([]);
     expect(roundSeenBy(table, "host-phone").ask).toMatchObject({ purses: { [table.game.people[0]?.id ?? ""]: 40 } });
+  });
+});
+
+describe("each on their own phone", () => {
+  const HOST = "host-phone";
+
+  // what: the host's phone, others who have none, and whoever else came in with a phone that sleeps by now.
+  const begun = (guests: string[], sleeping: string[] = []) => {
+    const table = setTable();
+    table.join(HOST, ...sleeping);
+    for (const name of sleeping) table.drop(name);
+    for (const name of guests) table.host({ type: "seat", name });
+    openRound(table, "sure");
+    return table;
+  };
+
+  const wake = (table: Table, name: string) => {
+    table.present.add(name);
+    table.wait(0);
+  };
+
+  // what: lets the question run out, with nobody saying anything, and goes to the next one.
+  const letPass = (table: Table) => {
+    table.wait(SURE_MS + CHOSEN_MS + 31_000);
+    nextQuestion(table);
+  };
+
+  it("does not send the host's phone around because another one sleeps", () => {
+    const table = begun([], ["ب"]);
+    expect(sureOn(table).player).toBeNull();
+    wake(table, "ب");
+    expect(say(table, "ب", 20)).toBeNull();
+    letPass(table);
+    expect(say(table, HOST, 5)).toBeNull();
+    expect(say(table, "ب", 5)).toBeNull();
+    expect(sureOn(table).step).toBe("chosen");
+  });
+
+  it("asks everyone together once the others are in, after a turn for whoever has no phone", () => {
+    const table = begun(["جدتي"], ["ب"]);
+    wake(table, "ب");
+    const called: (string | null)[] = [];
+    for (let question = 0; question < PUZZLES_PER_ROUND; question += 1) {
+      called.push(sureOn(table).player);
+      letPass(table);
+    }
+    expect(table.game.stage).toMatchObject({ isOver: true });
+    const grandmother = table.game.people.find(({ name }) => name === "جدتي")?.id;
+    expect(called.filter(id => id === grandmother)).toHaveLength(1);
+    expect(called.at(-1)).toBeNull();
+  });
+
+  it("goes around as long as the other phone stays away", () => {
+    const table = begun(["جدتي"], ["ب"]);
+    letPass(table);
+    expect(sureOn(table).player).not.toBeNull();
   });
 });

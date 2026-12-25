@@ -18,6 +18,8 @@ export const personOn = (game: Game, device: string) => atTable(game).find(perso
 export const phonesHere = (game: Game, { present }: Context) =>
   atTable(game).filter(({ device }) => device !== null && present.has(device));
 
+export const withoutPhone = (game: Game) => atTable(game).filter(({ device }) => device === null);
+
 export const withPerson = (game: Game, id: string, change: Partial<Person>): Game => ({
   ...game,
   people: game.people.map(person => (person.id === id ? { ...person, ...change } : person)),

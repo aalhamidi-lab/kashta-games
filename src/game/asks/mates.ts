@@ -1,6 +1,6 @@
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
-import { atTable, phonesHere } from "#game/people.ts";
+import { atTable, phonesHere, withoutPhone } from "#game/people.ts";
 import { FULL_POINTS, takesTurns } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, MatesAsk } from "#game/types.ts";
 
@@ -27,7 +27,7 @@ export const newMates = (
   if (drawn === null || about === undefined) return null;
 
   const { text, options } = drawn.item;
-  const isAloud = takesTurns(atTable(game).length, phonesHere(game, context).length);
+  const isAloud = takesTurns(withoutPhone(game).length, phonesHere(game, context).length);
   return {
     used: { ...game.used, tastes: drawn.used },
     ask: {

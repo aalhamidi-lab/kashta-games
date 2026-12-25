@@ -1,5 +1,5 @@
 import { shuffle } from "#game/chance.ts";
-import { atTable, phonesHere } from "#game/people.ts";
+import { atTable, phonesHere, withoutPhone } from "#game/people.ts";
 import { takesTurns } from "#game/rules.ts";
 import type { Ask, Context, Game, GlobeAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
 
@@ -14,10 +14,8 @@ export interface Slot {
   isTurn: boolean;
 }
 
-const aroundOnePhone = (game: Game, context: Context) => {
-  const people = atTable(game).map(({ id }) => id);
-  return takesTurns(people.length, phonesHere(game, context).length) ? people : [];
-};
+const aroundOnePhone = (game: Game, context: Context) =>
+  takesTurns(withoutPhone(game).length, phonesHere(game, context).length) ? atTable(game).map(({ id }) => id) : [];
 
 // what: who plays in turn on the one phone there is, in a new order every round. With more phones, nobody has to.
 export const turnsOnOnePhone = (game: Game, context: Context) => {

@@ -119,7 +119,8 @@ export const canPlayFor = (purse: number, points: number) => points === LEAST_SU
 
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
 export const needsFingers = (segment: Segment) => isHuntKind(segment) || segment === "globe" || segment === "sure";
-export const takesTurns = (people: number, phones: number) => phones < 2 && people > phones;
+// why: a phone that only sleeps is still its owner's, and the table does not send another one around for it.
+export const takesTurns = (without: number, phones: number) => phones < 2 && without > 0;
 
 export const COUNTDOWN_MS = 3000;
 export const LEAD_MS = 1200;

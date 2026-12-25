@@ -56,6 +56,18 @@
   }
 }
 
+/* why: on a small iPhone the host's bar would lie over the last line of how to play. */
+@media (max-height: 600px) and (max-width: 519px) {
+  .art {
+    width: min(44vw, 160px);
+  }
+
+  .guide {
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+}
+
 /* why: held sideways the drawing would push the words that say how to play under the host's bar. */
 @media (max-height: 480px) and (min-width: 520px) {
   .intro {
@@ -84,5 +96,21 @@
   .guide {
     font-size: 17px;
     line-height: 1.5;
+  }
+}
+
+@media (max-height: 340px) and (min-width: 520px) {
+  .sort {
+    display: none;
+  }
+
+  .art {
+    width: 150px;
+    grid-row: 1 / span 2;
+  }
+
+  .guide {
+    font-size: 15.5px;
+    line-height: 1.45;
   }
 }

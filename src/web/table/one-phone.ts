@@ -7,7 +7,8 @@ const atTable = ({ people }: Table) => people.filter(({ isGone }) => !isGone);
 // what: whether the one phone that is here also has to serve people who have none.
 export const isOnOnePhone = (view: Table) => {
   const people = atTable(view);
-  return takesTurns(people.length, people.filter(({ isHere }) => isHere).length);
+  const without = people.filter(({ hasPhone }) => !hasPhone).length;
+  return takesTurns(without, people.filter(({ isHere }) => isHere).length);
 };
 
 export const isAlone = (view: Table) => atTable(view).length === 1;
