@@ -6,7 +6,7 @@ import { Face } from "#web/ui/face.tsx";
 
 import styles from "#web/stage/countdown.module.css";
 
-const ORDER = { balloons: "فقّع", whack: "اجلد" } as const;
+const ORDER = { balloons: "افقع", whack: "اجلد" } as const;
 
 // what: what to hit first, for everyone to read before it comes up.
 export const TurnGoal = ({ ask }: { ask: HuntView }) => {

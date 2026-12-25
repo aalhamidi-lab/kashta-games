@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, type Page } from "@playwright/test";
 
 import { addPeople, choose, newPhone, openGame, optionsOf, press, stopRound } from "./game.ts";
@@ -107,4 +109,20 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await cardOn(page).getByRole("button", { name: "غيّر رأيك" }).click();
   await rate(page, "٨");
   await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
+});
+
+test("the results go out as a picture that is tall, sharp and light enough to send", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await page.getByRole("button", { name: "النقاط" }).click();
+  const [picture] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "شارك النتائج صورة" }).click(),
+  ]);
+  const file = await readFile(await picture.path());
+  // why: a PNG tells its width and height in its first bytes.
+  expect(file.readUInt32BE(16)).toBe(1080);
+  expect(file.readUInt32BE(20)).toBeGreaterThan(1000);
+  expect(file.length).toBeLessThan(1_500_000);
 });

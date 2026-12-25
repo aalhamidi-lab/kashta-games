@@ -40,4 +40,9 @@
     grid-column: 2;
     grid-row: 1 / span 4;
   }
+
+  /* why: with wider margins it is taller than the space above the bar, and then the browser may stop anywhere. */
+  .window[data-answer] {
+    scroll-margin: 1px 0 calc(var(--dock, 0px) + 2px);
+  }
 }

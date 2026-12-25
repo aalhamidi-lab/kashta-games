@@ -39,7 +39,7 @@ test("a right balloon gives points and a wrong one takes them", async ({ browser
   const [player = host] = players;
   const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
   await screen.setViewportSize({ width: 1280, height: 720 });
-  await choose(host, "فقّع البالون");
+  await choose(host, "افقع البالون");
   await press(host, /ابدأ/);
   await expect(skyOn(player)).toBeVisible();
   const { topic, right, wrong } = await topicOn(player);
@@ -56,7 +56,7 @@ test("the whole sky fits on a phone that is held sideways", async ({ page }) => 
   await page.clock.install();
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
-  await choose(page, "فقّع البالون");
+  await choose(page, "افقع البالون");
   await press(page, /ابدأ/);
   await page.clock.fastForward(8000);
   await expect(skyOn(page)).toBeInViewport({ ratio: 1 });
@@ -73,7 +73,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/solo");
     await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
-    await choose(page, "فقّع البالون");
+    await choose(page, "افقع البالون");
     // why: the clock stands still, so the balloons do not rise while a slow machine is still looking.
     await page.clock.setFixedTime(new Date());
     await press(page, /ابدأ/);
@@ -87,7 +87,7 @@ test("one phone goes around, and each one pops in turn", async ({ page }) => {
   await page.clock.install();
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
-  await choose(page, "فقّع البالون");
+  await choose(page, "افقع البالون");
   await press(page, /ابدأ/);
   const turn = page.getByText(/^الدور على/);
   const isKhalid = (await turn.innerText()).includes("خالد");

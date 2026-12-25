@@ -28,7 +28,7 @@ const signIn = async () => {
 
 const overview = async (owner: Phone) => (await (await owner.call("GET", "owner/")).json()) as Overview;
 
-const STORY = { type: "segment", segment: "story" } as const;
+const KIND = { type: "segment", segment: "kind" } as const;
 
 const topic = (id: string, text: string) => ({ deck: "topics", item: { id, text } });
 
@@ -56,20 +56,20 @@ describe("the owner's page", () => {
 
   it("brings a removed segment back to every game, and takes it out again", async () => {
     const owner = await signIn();
-    const bringBack = async () => (await owner.call("DELETE", "owner/removed", { segment: "story" })).status;
-    const remove = async () => (await owner.call("POST", "owner/removed", { segment: "story" })).status;
+    const bringBack = async () => (await owner.call("DELETE", "owner/removed", { segment: "kind" })).status;
+    const remove = async () => (await owner.call("POST", "owner/removed", { segment: "kind" })).status;
     const pick = async () => {
       const { host } = await setLiveTable("أ");
-      return { isListed: host.view?.removed.includes("story"), refusal: await host.send(STORY) };
+      return { isListed: host.view?.removed.includes("kind"), refusal: await host.send(KIND) };
     };
     expect(await pick()).toEqual({ isListed: true, refusal: "segmentRemoved" });
     expect(await bringBack()).toBe(200);
     expect(await pick()).toEqual({ isListed: false, refusal: null });
     const visitor = await newPhone();
     const home = await (await visitor.call("POST", "visit", { isPlaying: false })).json();
-    expect(home).toMatchObject({ removed: ["wisdom", "kind", "poll"] });
+    expect(home).toMatchObject({ removed: [] });
     expect(await remove()).toBe(200);
-    expect((await overview(owner)).bank.removed).toContain("story");
+    expect((await overview(owner)).bank.removed).toContain("kind");
     expect((await owner.call("POST", "owner/removed", { segment: "idle" })).status).toBe(400);
   });
 
@@ -77,11 +77,11 @@ describe("the owner's page", () => {
     const owner = await signIn();
     const { host } = await setLiveTable("أ");
     const isRemoved = () => host.view?.removed.includes("wisdom");
-    expect(isRemoved()).toBe(true);
-    await owner.call("DELETE", "owner/removed", { segment: "wisdom" });
-    await host.until(() => isRemoved() === false);
+    expect(isRemoved()).toBe(false);
     await owner.call("POST", "owner/removed", { segment: "wisdom" });
     await host.until(() => isRemoved() === true);
+    await owner.call("DELETE", "owner/removed", { segment: "wisdom" });
+    await host.until(() => isRemoved() === false);
   });
 
   it("refuses a question with a repeated option", async () => {

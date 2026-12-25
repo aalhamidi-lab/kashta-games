@@ -34,21 +34,22 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 
 ## Map
 
-| Folder          | What it holds                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| `src/game`      | The rules: people, points, turns, rounds, answers. No network, no clock, no storage                 |
-| `src/content`   | `bank.json` with every question, its schema, and the owner's edits laid over it                     |
-| `src/protocol`  | The shape of what goes over the socket and the owner's API                                          |
-| `src/server`    | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
-| `src/web`       | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
-| `src/web/tv`    | The screen at `/tv`: the same game, large and sideways, for a television or a mirrored phone        |
-| `src/web/copy`  | Every sentence that is used in more than one place, and how Arabic counts                           |
-| `src/web/art`   | The drawings, as symbols in SVG files                                                               |
-| `src/offline`   | The service worker that opens the page without a connection                                         |
-| `scripts/arena` | Pretend phones that stay open between commands, and people who play like people do                  |
-| `scripts/world` | Draws the globe out of a map of the world: the file that the page turns, and who lies next to whom  |
-| `tests/live`    | Tests against the real Worker with its real storage, sockets and alarms                             |
-| `tests/phones`  | Tests on pretend phones in a real browser                                                           |
+| Folder           | What it holds                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `src/game`       | The rules: people, points, turns, rounds, answers. No network, no clock, no storage                 |
+| `src/content`    | `bank.json` with every question, its schema, and the owner's edits laid over it                     |
+| `src/protocol`   | The shape of what goes over the socket and the owner's API                                          |
+| `src/server`     | The Worker: routes, `Room`, and `Site` (owner's content, pictures, numbers, limits)                 |
+| `src/web`        | The page. `stage/` is what plays, `host/` runs the game, `room/` is around it, `owner/` is `/admin` |
+| `src/web/tv`     | The screen at `/tv`: the same game, large and sideways, for a television or a mirrored phone        |
+| `src/web/poster` | Draws the results as the picture that people share                                                  |
+| `src/web/copy`   | Every sentence that is used in more than one place, and how Arabic counts                           |
+| `src/web/art`    | The drawings, as symbols in SVG files                                                               |
+| `src/offline`    | The service worker that opens the page without a connection                                         |
+| `scripts/arena`  | Pretend phones that stay open between commands, and people who play like people do                  |
+| `scripts/world`  | Draws the globe out of a map of the world: the file that the page turns, and who lies next to whom  |
+| `tests/live`     | Tests against the real Worker with its real storage, sockets and alarms                             |
+| `tests/phones`   | Tests on pretend phones in a real browser                                                           |
 
 ## Rules
 

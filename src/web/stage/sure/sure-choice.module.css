@@ -100,9 +100,9 @@
   }
 
   .one {
-    --label-number: 30px;
-    --label-word: 16px;
+    --label-number: 27px;
+    --label-word: 15px;
 
-    min-height: 62px;
+    min-height: 56px;
   }
 }

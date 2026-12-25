@@ -21,7 +21,7 @@ export const RightWords = ({ ask: { targets, right, mine } }: { ask: BalloonsVie
         ))}
       </ul>
       {bad.length > 0 && (
-        <ul className={styles.list} aria-label="اللي فقّعتها غلط">
+        <ul className={styles.list} aria-label="اللي فقعتها غلط">
           {bad.map(word => (
             <li key={word} className={cx(styles.word, styles.wrong)}>
               <Icon name="close" />

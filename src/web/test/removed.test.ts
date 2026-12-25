@@ -1,19 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { CONTESTS, REMOVED_AT_FIRST, SHARES } from "#game/index.ts";
-import { groupsWithout } from "#web/copy/segments.ts";
+import { CONTESTS, PLAYABLE, REMOVED_AT_FIRST, SHARES } from "#game/index.ts";
+import { groupsWithout, NEW_SEGMENTS } from "#web/copy/segments.ts";
 import { deckGroups, whereShown } from "#web/owner/deck-groups.ts";
 
 describe("what a removed segment leaves behind", () => {
   it("nothing on the menu, and no group without segments", () => {
-    const [contests, shares] = groupsWithout(REMOVED_AT_FIRST);
-    expect(contests?.segments).toEqual(CONTESTS);
-    expect(shares?.segments).toEqual(["talk"]);
-    expect(groupsWithout(SHARES).map(({ group }) => group)).toEqual(["contests"]);
+    const [, contests, shares] = groupsWithout(REMOVED_AT_FIRST);
+    expect(contests?.segments).toEqual(CONTESTS.filter(segment => !NEW_SEGMENTS.includes(segment)));
+    expect(shares?.segments).toEqual(["talk", "story", "wisdom", "poll"]);
+    expect(groupsWithout(SHARES).map(({ group }) => group)).toEqual(["new", "contests"]);
+    expect(groupsWithout(NEW_SEGMENTS).map(({ group }) => group)).toEqual(["contests", "shares"]);
+  });
+
+  it("every segment on one shelf only, with the newest apart", () => {
+    const shelves = groupsWithout([]);
+    expect(shelves[0]).toEqual({ group: "new", segments: NEW_SEGMENTS });
+    expect(shelves.flatMap(({ segments }) => segments).sort()).toEqual([...PLAYABLE].sort());
   });
 
   it("its content in the owner's page, apart from what the game shows", () => {
-    const groups = Object.fromEntries(deckGroups(REMOVED_AT_FIRST).map(({ group, decks }) => [group, decks]));
+    const groups = Object.fromEntries(
+      deckGroups(["story", "wisdom", "poll"]).map(({ group, decks }) => [group, decks])
+    );
     expect(groups.shares).toEqual(["topics"]);
     expect(groups.removed).toEqual(["stories", "wisdom", "polls"]);
     expect(deckGroups([]).map(({ group }) => group)).toEqual(["contests", "shares"]);

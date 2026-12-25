@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CALL_MS, HANDOVER_MS, HUNTS_PER_ROUND, POTS, PUZZLE_REVEAL_MS } from "#game/index.ts";
+import { CALL_MS, FACE_NAMES, HANDOVER_MS, HUNTS_PER_ROUND, POTS, PUZZLE_REVEAL_MS } from "#game/index.ts";
 import { board, hit, hitAllRight, huntOver, idOf, targetsOf } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -41,6 +41,16 @@ const signedIn = (table: Table, rounds: number) => {
 };
 
 describe("hit your friends", () => {
+  it("never brings out a character that is called like somebody at the table", () => {
+    for (const seed of SEEDS) {
+      const { heads } = boardOn(tableOf(["حبحب", "الرمان", "بصله"], seed));
+      const characters = heads.filter(({ person }) => person === null).map(({ face }) => FACE_NAMES[face]);
+      expect(characters).toHaveLength(3);
+      expect(characters).not.toContain("حبحب");
+      expect(characters).not.toContain("بصلة");
+    }
+  });
+
   it("gives two for whoever is on the sign and takes two for anybody else, and never goes below nothing", () => {
     const table = tableOf(["أ", "ب"]);
     const [first = -1, second = -1] = targetsOf(table, true);

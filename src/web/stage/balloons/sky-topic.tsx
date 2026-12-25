@@ -18,7 +18,7 @@ export const SkyTopic = ({ ask }: { ask: BalloonsView }) => {
   return (
     <header className={styles.goal}>
       <div className={styles.words}>
-        <p className={styles.label}>{canPlay || turnOf === undefined ? "فقّع" : `الدور على ${turnOf}`}</p>
+        <p className={styles.label}>{canPlay || turnOf === undefined ? "افقع" : `الدور على ${turnOf}`}</p>
         <h1 className={styles.name}>{topic}</h1>
         {canPlay && (
           <p className={styles.pips} role="img" aria-label={`${arabicNumber(found)} من ${arabicNumber(rightCount)}`}>

@@ -13,6 +13,7 @@ export type IconName =
   | "settings"
   | "segments"
   | "trophy"
+  | "new"
   | "talk"
   | "undo"
   | "remove"

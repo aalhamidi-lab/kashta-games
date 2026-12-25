@@ -1,5 +1,5 @@
 import type { Head } from "#game/index.ts";
-import { FACE_NAMES } from "#web/copy/faces.ts";
+import { FACE_NAMES } from "#game/index.ts";
 
 export const nameOf = ({ name, face }: Head) => name ?? FACE_NAMES[face] ?? "";
 

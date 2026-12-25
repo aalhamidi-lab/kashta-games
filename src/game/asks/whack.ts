@@ -1,8 +1,10 @@
 import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
+import { FACE_NAMES } from "#game/face-names.ts";
 import { atTable } from "#game/people.ts";
-import { CALL_MS, FACES, POTS } from "#game/rules.ts";
+import { CALL_MS, POTS } from "#game/rules.ts";
+import { isSameText } from "#game/same-text.ts";
 import type { Context, Game, Head, Person, Popup, Sign } from "#game/types.ts";
 
 const HEADS = 6;
@@ -41,11 +43,17 @@ const drawSigned = (game: Game, random: Random) => {
   return { signed, used };
 };
 
+// why: a sign shows a name, so a character called the same as somebody here would be a second right one that takes points.
+const charactersBeside = (people: Person[]): Head[] =>
+  [...FACE_NAMES.entries()]
+    .filter(([, called]) => people.every(({ name }) => !isSameText(name, called)))
+    .map(([face]) => ({ person: null, name: null, face }));
+
 // what: those on the signs, then others from the table, then characters that nobody took. No two of them look alike.
 const headsAround = (game: Game, signed: Person[], random: Random) => {
   const others = shuffle(atTable(game), random);
   const everyone = [...signed, ...others].map(({ id, name, face }): Head => ({ person: id, name, face }));
-  const characters = shuffle(numbers(FACES), random).map((face): Head => ({ person: null, name: null, face }));
+  const characters = shuffle(charactersBeside(others), random);
   const heads: Head[] = [];
   for (const head of [...everyone, ...characters]) {
     if (heads.length < HEADS && heads.every(({ face }) => face !== head.face)) heads.push(head);

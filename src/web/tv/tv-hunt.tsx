@@ -22,7 +22,7 @@ export const TvHunt = ({ ask, note, clock }: TvHuntProps) => {
   return (
     <>
       {isBalloons ? (
-        <TvHead segment="balloons" title={`فقّع: ${ask.topic}`} note={note} clock={clock} />
+        <TvHead segment="balloons" title={`افقع: ${ask.topic}`} note={note} clock={clock} />
       ) : (
         <TvWanted ask={ask} note={note} clock={clock} />
       )}

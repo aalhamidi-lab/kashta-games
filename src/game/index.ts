@@ -12,6 +12,7 @@ export type {
 } from "#game/ask-view.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
+export { FACE_NAMES } from "#game/face-names.ts";
 export { newGame } from "#game/new-game.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";

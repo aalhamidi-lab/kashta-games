@@ -1,5 +1,5 @@
 import type { PersonView } from "#game/index.ts";
-import { FACE_NAMES } from "#web/copy/faces.ts";
+import { FACE_NAMES } from "#game/index.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 import { Face } from "#web/ui/face.tsx";

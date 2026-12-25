@@ -1,5 +1,5 @@
 import type { ClosingView } from "#game/index.ts";
-import { shareScores } from "#web/room/score-picture.ts";
+import { shareScores } from "#web/poster/share-scores.ts";
 import { ReviewCard } from "#web/stage/closing/review-card.tsx";
 import { TableMark } from "#web/stage/closing/table-mark.tsx";
 import { Winner } from "#web/stage/closing/winner.tsx";

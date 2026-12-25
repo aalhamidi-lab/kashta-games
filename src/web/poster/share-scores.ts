@@ -1,5 +1,5 @@
 import type { PersonView } from "#game/index.ts";
-import { paintScores } from "#web/room/paint-scores.ts";
+import { paintScores } from "#web/poster/paint-scores.ts";
 import { siteName, wasCancelled } from "#web/room/share.ts";
 import { say } from "#web/ui/notices.ts";
 
@@ -19,7 +19,7 @@ const download = (file: File) => {
 
 const pictureOf = async (people: PersonView[], title: string) => {
   try {
-    const canvas = await paintScores(people, title, siteName());
+    const canvas = await paintScores({ people, title, address: siteName(), now: Date.now() });
     return canvas && (await asFile(canvas));
   } catch {
     return null;

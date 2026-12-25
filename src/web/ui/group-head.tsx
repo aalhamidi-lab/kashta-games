@@ -1,12 +1,17 @@
-import { GROUP_NAME, type Group } from "#web/copy/segments.ts";
+import { GROUP_NAME, type Shelf } from "#web/copy/segments.ts";
 import { Icon, type IconName } from "#web/ui/icon.tsx";
 
 import styles from "#web/ui/group-head.module.css";
 
-const ICONS: Record<Group | "removed", IconName> = { contests: "trophy", shares: "talk", removed: "remove" };
+const ICONS: Record<Shelf | "removed", IconName> = {
+  new: "new",
+  contests: "trophy",
+  shares: "talk",
+  removed: "remove",
+};
 
 interface GroupHeadProps {
-  group: Group | "removed";
+  group: Shelf | "removed";
   note?: string | undefined;
 }
 

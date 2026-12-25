@@ -120,7 +120,7 @@ test("nothing is cut off while one phone goes around", async ({ browser }) => {
   await tools.getByRole("button", { name: "ضيفه" }).click();
   await expect(crowdOn(screen)).toHaveCount(2);
   await tools.getByRole("button", { name: "إغلاق" }).click();
-  await choose(host, "فقّع البالون");
+  await choose(host, "افقع البالون");
   await press(host, /ابدأ/);
   await expect(screen.getByText(/^الدور على/)).toBeVisible();
   const sky = screen.getByRole("group", { name: "البالونات" });

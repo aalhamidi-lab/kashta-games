@@ -1,5 +1,5 @@
 import { isBusy } from "#web/host/use-choose-segment.ts";
-import { shareScores } from "#web/room/score-picture.ts";
+import { shareScores } from "#web/poster/share-scores.ts";
 import { Scores } from "#web/room/scores.tsx";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";

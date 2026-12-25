@@ -4,22 +4,34 @@ import type { CountedNoun } from "#web/copy/arabic.ts";
 export type Group = "contests" | "shares";
 export const GROUPS: readonly Group[] = ["contests", "shares"];
 
-const GROUP_SEGMENTS: Record<Group, readonly Segment[]> = { contests: CONTESTS, shares: SHARES };
+// what: where a list of segments may put one: the newest stand apart, before the contests and the shares.
+export type Shelf = Group | "new";
 
-// what: each group with its segments that are still in the game, without a group that has none left.
+export const NEW_SEGMENTS: readonly Segment[] = ["sure"];
+
+const without = (segments: readonly Segment[], left: readonly Segment[]) =>
+  segments.filter(segment => !left.includes(segment));
+
+const SHELVES: { group: Shelf; all: readonly Segment[] }[] = [
+  { group: "new", all: NEW_SEGMENTS },
+  { group: "contests", all: without(CONTESTS, NEW_SEGMENTS) },
+  { group: "shares", all: without(SHARES, NEW_SEGMENTS) },
+];
+
 export const groupsWithout = (removed: readonly Segment[]) =>
-  GROUPS.map(group => ({
-    group,
-    segments: GROUP_SEGMENTS[group].filter(segment => !removed.includes(segment)),
-  })).filter(({ segments }) => segments.length > 0);
+  SHELVES.map(({ group, all }) => ({ group, segments: without(all, removed) })).filter(
+    ({ segments }) => segments.length > 0
+  );
 
-export const GROUP_NAME: Record<Group | "removed", string> = {
+export const GROUP_NAME: Record<Shelf | "removed", string> = {
+  new: "فقرات جديدة",
   contests: "مسابقات",
   shares: "مشاركات",
   removed: "فقرات محذوفة",
 };
 
-export const GROUP_NOTE: Record<Group, string> = {
+export const GROUP_NOTE: Record<Shelf, string> = {
+  new: "آخر ما انضاف للعبة، جرّبوها",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
   shares: "كل واحد يشارك بكلامه، والربع يقيّمونه من ١٠",
 };
@@ -37,7 +49,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
   quiz: "المسابقة",
   fast: "أسرع إجابة",
   sure: "من الرابح الأكبر؟",
-  balloons: "فقّع البالون",
+  balloons: "افقع البالون",
   whack: "اجلد ربعك",
   globe: "وين الدولة؟",
   word: "تخمين الكلمة",
@@ -56,7 +68,7 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
   quiz: "سؤال للكل، والصح بعشر نقاط",
   fast: "أول واحد يجاوب صح ياخذ النقاط",
   sure: "قل كم ثقتك من جوابك قبل ما تشوف السؤال",
-  balloons: "بالونات عليها كلمات، فقّع اللي تناسب الموضوع بس",
+  balloons: "بالونات عليها كلمات، افقع اللي تناسب الموضوع بس",
   whack: "وجوهكم تطلع من القدور، اجلد المطلوب بس",
   globe: "لفّ الكرة الأرضية واضغط الدولة المطلوبة",
   word: "تلميح وحروف تنكشف وحدة وحدة",
@@ -122,7 +134,7 @@ export const SOLO_GUIDE: Record<Segment, string> = {
   fast: "اقرأ السؤال للكل، وأول ما يجاوب واحد اضغط «اكشف الجواب». إذا جوابه صح، اضغط اسمه ياخذ ١٠ نقاط.",
   sure: "كل واحد له دور، والترتيب عشوائي. يطلع اسمه، عطه الجوال: يشوف تصنيف السؤال بس ويختار كم ثقته، وبعدها يطلع له السؤال. الصح يزيده اللي اختاره، والغلط أو السكوت ينقصه. والكل يبدأ ومعه ٢٠ نقطة.",
   balloons:
-    "كل واحد له دور، والترتيب عشوائي. يطلع اسمه، عطه الجوال ويفقّع البالونات اللي تناسب الموضوع. الصح بنقطتين، والغلط يخصم نقطتين، وما ينزل أحد عن صفر.",
+    "كل واحد له دور، والترتيب عشوائي. يطلع اسمه، عطه الجوال ويفقع البالونات اللي تناسب الموضوع. الصح بنقطتين، والغلط يخصم نقطتين، وما ينزل أحد عن صفر.",
   whack:
     "كل واحد له دور، والترتيب عشوائي. يطلع اسمه، عطه الجوال. وجوهكم تطلع من القدور، ويضرب المطلوب بس: كل ضربة صح بنقطتين، والغلط يخصم نقطتين، وما ينزل أحد عن صفر.",
   globe:
@@ -144,7 +156,7 @@ export const PLAYER_GUIDE: Record<Segment, string> = {
   fast: "أسرع واحد يجاوب صح ياخذ ١٠ نقاط. وإذا غلطت ينقفل عليك السؤال، فلا تستعجل زيادة.",
   sure: "يطلع لك تصنيف السؤال بس، فاختر كم ثقتك: ٥ أو ١٠ أو ٢٠ نقطة. بعدها يطلع السؤال: الصح يزيدك اللي اخترته، والغلط أو السكوت ينقصك. تبدأ ومعك ٢٠ نقطة، وما تنزل عن صفر.",
   balloons:
-    "يطلع موضوع وبالونات عليها كلمات. فقّع اللي تناسبه قبل ما تطير: كل صح بنقطتين، والغلط يخصم نقطتين، وما تنزل عن صفر.",
+    "يطلع موضوع وبالونات عليها كلمات. افقع اللي تناسبه قبل ما تطير: كل صح بنقطتين، والغلط يخصم نقطتين، وما تنزل عن صفر.",
   whack:
     "وجوهكم تطلع من القدور، وفوق مكتوب المطلوب. اضربه قبل ما يختفي: كل ضربة صح بنقطتين، ولو ضربت غيره تنخصم نقطتين، وما تنزل عن صفر. والمطلوب يتغيّر، فخلّ عينك عليه.",
   globe:

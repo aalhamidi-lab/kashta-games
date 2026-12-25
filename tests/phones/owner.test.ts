@@ -69,7 +69,7 @@ test("the owner asks for a country of their own, and cannot forget which one it 
   await expect(page.getByRole("listitem").filter({ hasText: "كتبها الاختبار" })).toContainText("المغرب، صعب");
 });
 
-test("an open menu follows the owner's page: a removed segment comes back to it, and leaves it again", async ({
+test("an open menu follows the owner's page: a segment that is taken out leaves it, and comes back to it", async ({
   browser,
   page,
 }) => {
@@ -86,6 +86,9 @@ test("an open menu follows the owner's page: a removed segment comes back to it,
     page.getByRole("region", { name: group }).getByRole("listitem").filter({ hasText: name });
   const removed = rowIn("فقرات محذوفة");
   const inGame = rowIn("مشاركات");
+  await expectOnMenu(1);
+  await pressAndConfirm(inGame.getByRole("button", { name: "احذفها" }));
+  await expect(removed).toBeVisible();
   await expectOnMenu(0);
 
   // why: the next row comes under the finger when this one leaves, and a second tap must not bring that back too.
@@ -96,8 +99,4 @@ test("an open menu follows the owner's page: a removed segment comes back to it,
   await expect(removed).toHaveCount(0);
   await expect(others).toHaveCount(count - 1);
   await expectOnMenu(1);
-
-  await pressAndConfirm(inGame.getByRole("button", { name: "احذفها" }));
-  await expect(removed).toBeVisible();
-  await expectOnMenu(0);
 });
