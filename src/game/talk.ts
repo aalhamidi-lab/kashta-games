@@ -1,7 +1,7 @@
 import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { atTable, average, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
-import { isScored, isTalkDeck, SETTLE_MS } from "#game/rules.ts";
+import { isScored, isTalkDeck, secondsToTalk, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
 import { nextFriend, nextSpeaker, passOver, takeTurn } from "#game/whose-turn.ts";
 
@@ -47,6 +47,7 @@ const drawTopic = (game: Game, wanted: Wanted, context: Context): Draw | null =>
   if (passed !== undefined && passed.kind !== "friend") return { used: game.used, topic: passed };
 
   const draws = {
+    hello: () => drawFrom(game, { pool: "hellos", items: bank.hellos, topicOf: textTopic }, context),
     talk: () =>
       drawFrom(game, { pool: "talk", items: talkTopics(game, context), topicOf: item => item.topic }, context),
     story: () => drawFrom(game, { pool: "stories", items: bank.stories, topicOf: textTopic }, context),
@@ -78,6 +79,7 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
     deck,
     speaker: speaker.id,
     topic: drawn.topic,
+    isChanged: false,
     phase: "ready",
     endsAt: null,
     ratings: {},
@@ -93,15 +95,18 @@ export const changeTopic = (game: Game, id: string, context: Context): Outcome =
   const turn = onStage(game, id, "ready");
   const speaker = turn && personAt(game, turn.speaker);
   if (!turn || !speaker) return "movedOn";
+  if (turn.deck === "hello" && turn.isChanged) return "movedOn";
 
   const drawn = drawTopic(game, { deck: turn.deck, speaker, instead: turn.topic }, context);
-  return drawn === null ? "nothingLeft" : { ...game, used: drawn.used, stage: { ...turn, topic: drawn.topic } };
+  return drawn === null
+    ? "nothingLeft"
+    : { ...game, used: drawn.used, stage: { ...turn, topic: drawn.topic, isChanged: true } };
 };
 
 export const startTalking = (game: Game, id: string, context: Context): Outcome => {
   const turn = onStage(game, id, "ready");
   if (turn === null) return "movedOn";
-  const endsAt = context.now + game.settings.talkSeconds * 1000;
+  const endsAt = context.now + secondsToTalk(turn.deck, game.settings) * 1000;
   return { ...takeTurn(notePlayed(game, turn.deck, context), turn), stage: { ...turn, phase: "talking", endsAt } };
 };
 

@@ -236,6 +236,20 @@
     <use href="#character-9" x="126" y="68" width="112" height="112" transform="rotate(-8 182 124)" />
   </symbol>
 
+  <symbol id="segment-hello" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="rotate(-6 150 100)">
+        <path d="M150 4V26" fill="none" stroke-width="9" />
+        <rect x="78" y="24" width="146" height="146" rx="18" fill="#fff" />
+        <path d="M78 62V42Q78 24 96 24H206Q224 24 224 42V62Z" fill="#D92A25" />
+        <rect x="134" y="14" width="32" height="20" rx="8" fill="#FFC414" />
+        <path d="M98 150H204M122 136H180" fill="none" stroke="#0E1B2C" stroke-width="7" />
+      </g>
+    </g>
+    <use href="#character-4" x="118" y="58" width="72" height="72" transform="rotate(-6 150 100)" />
+    <use href="#character-1" x="0" y="72" width="104" height="104" transform="rotate(8 52 124)" />
+  </symbol>
+
   <symbol id="segment-poll" viewBox="0 0 240 180">
     <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
       <path d="M170 24V172" stroke-width="16" />

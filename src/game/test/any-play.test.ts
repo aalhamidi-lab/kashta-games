@@ -7,7 +7,7 @@ import type { ChoiceAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
-const GAMES = Array.from({ length: 40 }, (_, place) => place + 1);
+const GAMES = Array.from({ length: 60 }, (_, place) => place + 1);
 
 const randomFrom = (seed: number) => {
   const state = { value: seed * 7919 + 13 };
@@ -161,7 +161,7 @@ const checkTable = (table: Table) => {
   expect(new Set(people.map(({ id }) => id)).size).toBe(people.length);
 
   const here = people.filter(({ isGone }) => !isGone);
-  for (const deck of ["talk", "story", "wisdom", "kind"] as const) {
+  for (const deck of ["hello", "talk", "story", "wisdom", "kind"] as const) {
     const had = here.map(({ parts }) => parts[deck]);
     if (had.length > 0) expect(Math.max(...had) - Math.min(...had)).toBeLessThanOrEqual(1);
   }

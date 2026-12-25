@@ -25,6 +25,7 @@ const segmentSchema = v.picklist([
   "verse",
   "poll",
   "same",
+  "hello",
   "fast",
   "word",
   "line",
@@ -38,6 +39,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("join"), name: v.string(), isReturning: v.optional(v.boolean(), false) }),
   v.object({ type: v.literal("leave") }),
   v.object({ type: v.literal("face"), face: placeSchema(FACES) }),
+  v.object({ type: v.literal("changeTopic"), turn: idSchema }),
   v.object({ type: v.literal("begin"), turn: idSchema }),
   v.object({ type: v.literal("finish"), turn: idSchema }),
   v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
@@ -65,7 +67,6 @@ const PlayerCommandSchema = v.variant("type", [
 const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("segment"), segment: segmentSchema }),
   v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
-  v.object({ type: v.literal("changeTopic"), turn: idSchema }),
   v.object({ type: v.literal("judge"), turn: idSchema, value: v.nullable(ratingSchema) }),
   v.object({ type: v.literal("startRound") }),
   v.object({ type: v.literal("reveal"), ask: idSchema }),

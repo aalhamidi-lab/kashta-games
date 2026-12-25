@@ -1,7 +1,7 @@
 import type { Bank } from "#content/schema.ts";
 import type { Settings } from "#game/settings.ts";
 
-export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
+export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
 export type PuzzleKind = HuntKind | "word" | "line" | "globe" | "sure";
@@ -42,6 +42,7 @@ export interface Turn {
   deck: TalkDeck;
   speaker: string;
   topic: Topic;
+  isChanged: boolean;
   phase: "ready" | "talking" | "rating" | "done";
   endsAt: number | null;
   ratings: Record<string, number>;
@@ -213,6 +214,7 @@ export type Pool =
   | "wisdom"
   | "polls"
   | "habits"
+  | "hellos"
   | "words"
   | "lines"
   | "balloons"

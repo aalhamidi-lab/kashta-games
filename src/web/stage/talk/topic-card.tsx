@@ -7,7 +7,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import stage from "#web/stage/stage.module.css";
 import styles from "#web/stage/talk/talk-stage.module.css";
 
-export const TopicCard = ({ topic }: { topic: Topic }) => {
+export const TopicCard = ({ topic, lead }: { topic: Topic; lead: string | null }) => {
   const { people } = useView();
   if (topic.kind === "image") {
     return (
@@ -19,6 +19,7 @@ export const TopicCard = ({ topic }: { topic: Topic }) => {
   if (topic.kind === "text") {
     return (
       <div className={stage.card}>
+        {lead !== null && <p className={styles.lead}>{lead}</p>}
         <p className={styles.topic}>
           <Scripture text={topic.text} />
         </p>

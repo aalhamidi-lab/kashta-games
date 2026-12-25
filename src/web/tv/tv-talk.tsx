@@ -1,6 +1,6 @@
 import type { TurnView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { lapText, ratersIn, turnCaption, turnClock } from "#web/stage/talk/turn-parts.ts";
+import { lapText, leadOf, ratersIn, turnCaption, turnClock } from "#web/stage/talk/turn-parts.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
@@ -40,7 +40,7 @@ export const TvTalk = ({ turn }: { turn: TurnView }) => {
               <span>{arabicNumber(average)}</span>
             </p>
           ) : (
-            <TvTopic topic={topic} />
+            <TvTopic topic={topic} lead={leadOf(turn)} />
           )}
         </div>
       </Fit>

@@ -6,7 +6,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 
 import styles from "#web/tv/tv-talk.module.css";
 
-export const TvTopic = ({ topic }: { topic: Topic }) => {
+export const TvTopic = ({ topic, lead }: { topic: Topic; lead: string | null }) => {
   const { people } = useView();
   if (topic.kind === "image") {
     return (
@@ -17,9 +17,12 @@ export const TvTopic = ({ topic }: { topic: Topic }) => {
   }
   if (topic.kind === "text") {
     return (
-      <p className={styles.topic}>
-        <Scripture text={topic.text} />
-      </p>
+      <div className={styles.topic}>
+        {lead !== null && <p className={styles.lead}>{lead}</p>}
+        <p>
+          <Scripture text={topic.text} />
+        </p>
+      </div>
     );
   }
   const friend = people.find(({ id }) => id === topic.person);

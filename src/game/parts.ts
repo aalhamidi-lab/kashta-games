@@ -1,6 +1,6 @@
 import type { Part, Person } from "#game/types.ts";
 
-export const NO_PARTS: Record<Part, number> = { talk: 0, story: 0, wisdom: 0, kind: 0, friend: 0 };
+export const NO_PARTS: Record<Part, number> = { hello: 0, talk: 0, story: 0, wisdom: 0, kind: 0, friend: 0 };
 
 type Count = (person: Person) => number;
 
@@ -14,6 +14,12 @@ export const withFewest = (people: Person[], count: Count) => {
   return people.filter(person => count(person) === fewest);
 };
 
+// why: whoever comes after everyone has said who they are still gets their turn to say it.
+const helloOnArrival = (people: Person[], before: number) => {
+  const counts = people.length === 0 ? [0] : people.map(partsAs("hello"));
+  return Math.min(Math.max(before, Math.max(...counts) - 1, 0), Math.min(...counts) + 1);
+};
+
 // why: whoever comes late joins the lap as it stands, and whoever comes back does not get a second turn in it.
 export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part, number> => {
   const level = (part: Part) => {
@@ -21,6 +27,7 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     return Math.min(Math.max(before[part], fewest), fewest + 1);
   };
   return {
+    hello: helloOnArrival(people, before.hello),
     talk: level("talk"),
     story: level("story"),
     wisdom: level("wisdom"),

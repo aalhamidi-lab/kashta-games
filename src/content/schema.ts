@@ -39,6 +39,8 @@ export const PromptSchema = v.object({ id: ItemIdSchema, text: line(MAX_TEXT) })
 // why: a sentence that fits some at the table and not others has to be read in one look.
 export const HabitSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
 
+export const HelloSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
+
 export const PollSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
@@ -89,6 +91,7 @@ export const BankSchema = v.object({
   wisdom: v.array(PromptSchema),
   polls: v.array(PollSchema),
   habits: v.array(HabitSchema),
+  hellos: v.array(HelloSchema),
   words: v.array(WordSchema),
   lines: v.array(LineSchema),
   balloons: v.array(BalloonsSchema),

@@ -4,7 +4,7 @@ import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 8;
+export const PROTOCOL = 9;
 
 export const PING = "ping";
 export const PONG = "pong";

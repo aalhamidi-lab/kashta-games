@@ -5,7 +5,7 @@ import { RatingPart } from "#web/stage/talk/rating-part.tsx";
 import { SpeakerControls } from "#web/stage/talk/speaker-controls.tsx";
 import { Speaker } from "#web/stage/talk/speaker.tsx";
 import { TopicCard } from "#web/stage/talk/topic-card.tsx";
-import { lapText, turnClock } from "#web/stage/talk/turn-parts.ts";
+import { lapText, leadOf, turnClock } from "#web/stage/talk/turn-parts.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -41,7 +41,7 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
         </div>
       )}
       <div className={styles.about}>
-        <TopicCard topic={topic} />
+        <TopicCard topic={topic} lead={leadOf(turn)} />
       </div>
       {phase !== "rating" && <SpeakerControls turn={turn} />}
     </section>

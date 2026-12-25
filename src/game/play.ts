@@ -59,8 +59,6 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return goTo(game, command.segment, context);
     case "draw":
       return drawTurn(game, command.after, context);
-    case "changeTopic":
-      return changeTopic(game, command.turn, context);
     case "judge":
       return judge(game, command.turn, command.value);
     case "startRound":
@@ -128,15 +126,24 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
   }
 };
 
-const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome | null => {
-  if (command.type !== "begin" && command.type !== "finish") return null;
+const TALK_COMMANDS: ReadonlySet<string> = new Set(["changeTopic", "begin", "finish"]);
 
-  const speaker = game.stage?.kind === "turn" ? game.stage.speaker : null;
-  const isSpeaker = speaker !== null && personOn(game, actor.device)?.id === speaker;
+const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
+  const turn = game.stage?.kind === "turn" ? game.stage : null;
+  const isSpeaker = turn !== null && personOn(game, actor.device)?.id === turn.speaker;
   if (!actor.isHost && !isSpeaker) return "notYourTurn";
-  return command.type === "begin"
-    ? startTalking(game, command.turn, context)
-    : finishTalking(game, command.turn, context);
+
+  switch (command.type) {
+    case "begin":
+      return startTalking(game, command.turn, context);
+    case "finish":
+      return finishTalking(game, command.turn, context);
+    case "changeTopic":
+      // why: a card about yourself is yours to change, and in the other decks the host decides.
+      return actor.isHost || turn?.deck === "hello" ? changeTopic(game, command.turn, context) : "notHost";
+    default:
+      return "movedOn";
+  }
 };
 
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
@@ -147,8 +154,7 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
   if (command.type === "locate") return pickCountry(game, actor, command, context);
   if (command.type === "review") return giveMark(game, actor, command, context);
 
-  const talk = playTalk(game, actor, command, context);
-  if (talk !== null) return talk;
+  if (TALK_COMMANDS.has(command.type)) return playTalk(game, actor, command, context);
 
   const person = personOn(game, actor.device);
   if (person === undefined) return "notSeated";
@@ -159,6 +165,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "join",
   "leave",
   "face",
+  "changeTopic",
   "begin",
   "finish",
   "rate",

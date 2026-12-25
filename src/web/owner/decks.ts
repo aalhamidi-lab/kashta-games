@@ -80,12 +80,14 @@ const promptDeck = (
   title: string,
   one: string,
   letter: string,
-  deck: "topics" | "stories" | "wisdom" | "habits"
+  deck: "topics" | "stories" | "wisdom" | "habits" | "hellos"
 ): DeckForm => ({
   title,
   one,
   letter,
-  fields: [{ name: "text", label: "النص", max: deck === "habits" ? MAX_SHORT : MAX_TEXT, isLong: true }],
+  fields: [
+    { name: "text", label: "النص", max: deck === "habits" || deck === "hellos" ? MAX_SHORT : MAX_TEXT, isLong: true },
+  ],
   rows: bank => bank[deck].map(promptRow),
   item: ({ text }) => ({ text }),
   isOnePerLine: true,
@@ -143,6 +145,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
   stories: promptDeck("القصص", "قصة", "s", "stories"),
   wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
   habits: promptDeck("جمل «أنا بعد!»", "جملة", "h", "habits"),
+  hellos: promptDeck("بطاقات «حيّ من جانا»", "بطاقة", "c", "hellos"),
   polls: {
     title: "وش تسوي لو؟",
     one: "موقف",

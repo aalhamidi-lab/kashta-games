@@ -1,5 +1,6 @@
 import type { TurnView } from "#game/index.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
+import { Button } from "#web/ui/button.tsx";
 import { StepButton } from "#web/ui/step-button.tsx";
 
 const STEP = {
@@ -15,15 +16,23 @@ export const SpeakerControls = ({ turn }: { turn: TurnView }) => {
   const act = useAct();
   const step = STEP[turn.phase];
   if (me !== turn.speaker || isHost || step === null) return null;
+  const canChange = turn.deck === "hello" && turn.phase === "ready" && !turn.isChanged;
   return (
-    <StepButton
-      tone="ink"
-      size="big"
-      isWide
-      meaning={step.type}
-      onPress={() => void act({ type: step.type, turn: turn.id })}
-    >
-      {step.label}
-    </StepButton>
+    <>
+      {canChange && (
+        <Button isWide onClick={() => void act({ type: "changeTopic", turn: turn.id })}>
+          غيّر البطاقة
+        </Button>
+      )}
+      <StepButton
+        tone="ink"
+        size="big"
+        isWide
+        meaning={step.type}
+        onPress={() => void act({ type: step.type, turn: turn.id })}
+      >
+        {step.label}
+      </StepButton>
+    </>
   );
 };

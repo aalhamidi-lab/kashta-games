@@ -7,9 +7,10 @@ import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts"
 
 const COMPLETE_VERSION = 10;
 
-// why: the old site had no balloons and no globe, and a deck it never knew must not count as emptied by the owner.
-type OldDeck = Exclude<Deck, "balloons" | "places" | "habits">;
-const isOldDeck = (deck: Deck): deck is OldDeck => deck !== "balloons" && deck !== "places" && deck !== "habits";
+// why: a deck that the old site never knew must not count as emptied by the owner.
+const NEW_DECKS = ["balloons", "places", "habits", "hellos"] as const;
+type OldDeck = Exclude<Deck, (typeof NEW_DECKS)[number]>;
+const isOldDeck = (deck: Deck): deck is OldDeck => !NEW_DECKS.some(one => one === deck);
 
 const list = v.optional(v.array(v.unknown()), []);
 const texts = v.optional(v.array(v.string()), []);

@@ -63,6 +63,11 @@
   --ground-shade: #f59a7e;
 }
 
+[data-segment="hello"] {
+  --ground: #8fd6ee;
+  --ground-shade: #66bfdd;
+}
+
 [data-segment="whack"] {
   --ground: #93e3b8;
   --ground-shade: #6fcf9b;

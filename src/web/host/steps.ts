@@ -32,20 +32,27 @@ interface Steps {
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
 
-const readySteps = ({ id, deck }: TurnView, { people }: GameView): Steps => {
-  const topic: Step = {
-    label: deck === "kind" ? "غيّر الشخص" : "غيّر الموضوع",
-    command: { type: "changeTopic", turn: id },
-  };
+const TOPIC = {
+  hello: "غيّر البطاقة",
+  kind: "غيّر الشخص",
+  talk: "غيّر الموضوع",
+  story: "غيّر الموضوع",
+  wisdom: "غيّر الموضوع",
+};
+
+const readySteps = ({ id, deck, isChanged }: TurnView, { people }: GameView): Steps => {
+  // why: whoever could change their card again and again would be looking for one instead of talking.
+  const isStuck = deck === "hello" && isChanged;
+  const topics: Step[] = isStuck ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
   const hasOthers = people.filter(({ isGone }) => !isGone).length > 1;
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
-    others: hasOthers ? [topic, drawStep("غيّر المتكلم", id)] : [topic],
+    others: hasOthers ? [...topics, drawStep("غيّر المتكلم", id)] : topics,
   };
 };
 
 const turnSteps = (turn: TurnView, view: GameView): Steps => {
-  const { id, phase, raters } = turn;
+  const { id, deck, phase, raters, left } = turn;
   switch (phase) {
     case "ready":
       return readySteps(turn, view);
@@ -59,7 +66,8 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
         },
       };
     case "done":
-      return { main: drawStep("اللي بعده", id) };
+      // why: once everyone has said who they are there is nobody left to introduce.
+      return { main: deck === "hello" && left === 0 ? null : drawStep("اللي بعده", id) };
   }
 };
 
