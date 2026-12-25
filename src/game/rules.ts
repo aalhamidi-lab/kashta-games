@@ -6,18 +6,18 @@ export const WARMUPS: readonly Segment[] = ["hello", "same", "mates"];
 export const CONTESTS: readonly Segment[] = [
   "quiz",
   "fast",
+  "verse",
+  "prophet",
   "dish",
   "sure",
   "balloons",
   "whack",
-  "verse",
-  "prophet",
   "globe",
   "land",
-  "word",
-  "line",
   "recall",
   "search",
+  "word",
+  "line",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];

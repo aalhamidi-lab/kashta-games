@@ -7,7 +7,8 @@ export const GROUPS: readonly Group[] = ["warmups", "contests", "shares"];
 // what: where a list of segments may put one. The newest stand apart, and the others go as an evening does.
 export type Shelf = Group | "new" | "ending";
 
-export const NEW_SEGMENTS: readonly Segment[] = ["prophet", "land", "recall", "search"];
+// why: nothing is new to people before the site has spread. A segment that comes after that goes here for a while.
+export const NEW_SEGMENTS: readonly Segment[] = [];
 
 const without = (segments: readonly Segment[], left: readonly Segment[]) =>
   segments.filter(segment => !left.includes(segment));
