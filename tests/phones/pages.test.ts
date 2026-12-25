@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
+import { VERSION } from "#web/copy/credit.ts";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
 import { contrastsOf } from "./measure.ts";
@@ -120,7 +121,7 @@ test("every page ends with who made it, and a question keeps its whole screen", 
   const visitor = await newPhone(browser);
   await visitor.goto("/");
   await expect(line(visitor)).toBeVisible();
-  await expect(visitor.getByText("الإصدار ٢٫٠")).toBeVisible();
+  await expect(visitor.getByText(VERSION)).toBeVisible();
   await visitor.goto("/admin");
   await expect(line(visitor)).toBeVisible();
 
