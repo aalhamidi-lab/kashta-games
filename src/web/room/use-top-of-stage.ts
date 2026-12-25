@@ -12,9 +12,10 @@ const partOf = (stage: StageView) => {
 };
 
 // why: a page that was scrolled down for one thing would show the next from its middle, with the start out of sight.
-export const useTopOfStage = () => {
+export const useTopOfStage = (isJoining: boolean) => {
   const { segment, stage } = useView();
-  const part = stage === null ? segment : partOf(stage);
+  const playing = stage === null ? segment : partOf(stage);
+  const part = isJoining ? "join" : playing;
   const shown = useRef(part);
   useLayoutEffect(() => {
     if (shown.current === part) return;

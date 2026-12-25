@@ -7,11 +7,13 @@ import { App } from "#web/app.tsx";
 import { mountArt } from "#web/art/mount-art.ts";
 import { sendReviews } from "#web/review/kept-reviews.ts";
 import { openSoundOnFirstTouch } from "#web/sound/cues.ts";
+import { ignoreDoublePresses } from "#web/ui/double-press.ts";
 import { keepWritingInSight } from "#web/ui/writing.ts";
 
 mountArt();
 openSoundOnFirstTouch();
 keepWritingInSight();
+ignoreDoublePresses();
 
 // why: a review that was given without a connection leaves as soon as the page is open with one.
 window.addEventListener("online", () => void sendReviews());

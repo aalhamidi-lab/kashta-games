@@ -48,6 +48,13 @@ describe("bringing the owner's content from the old site", () => {
     expect(old.images).toEqual(["abc123"]);
   });
 
+  it("leaves alone what was added after the old site was written", () => {
+    const old = oldCopy();
+    const before = { words: old.words.slice(0, 41), polls: old.polls.slice(0, 12) };
+    expect(old.words.length).toBeGreaterThan(before.words.length);
+    expect(Object.values(fromOldSite({ ...old, ...before }, bundledBank).removed).flat()).toEqual([]);
+  });
+
   it("carries the settings over", () => {
     expect(fromOldSite(oldCopy(), bundledBank).settings).toEqual({
       title: "ملح اللمّة",

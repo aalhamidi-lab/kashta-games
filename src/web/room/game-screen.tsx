@@ -28,7 +28,7 @@ export const GameScreen = () => {
   useGround(isJoining ? "idle" : segment);
   useGameSounds();
   useNasheed(!isJoining);
-  useTopOfStage();
+  useTopOfStage(isJoining);
   useWakeLock();
   useWorldAhead();
   return (

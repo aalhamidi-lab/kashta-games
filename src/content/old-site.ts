@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 import { chosenOrEvery, quizCategories } from "#content/categories.ts";
 import { DECKS, EditSchema, type Deck, type Edit } from "#content/edits.ts";
+import oldIds from "#content/old-site-ids.json";
 import type { Bank } from "#content/schema.ts";
 import { DEFAULT_SETTINGS, SettingsSchema, type Settings } from "#game/index.ts";
 
@@ -11,6 +12,9 @@ const COMPLETE_VERSION = 10;
 const NEW_DECKS = ["balloons", "places", "habits", "hellos", "tastes"] as const;
 type OldDeck = Exclude<Deck, (typeof NEW_DECKS)[number]>;
 const isOldDeck = (deck: Deck): deck is OldDeck => !NEW_DECKS.some(one => one === deck);
+
+// why: what was added here since then was never in the old site, so its owner cannot have removed it.
+const KNOWN = new Set(Object.values(oldIds).flat());
 
 const list = v.optional(v.array(v.unknown()), []);
 const texts = v.optional(v.array(v.string()), []);
@@ -108,7 +112,7 @@ const readDeck = (deck: OldDeck, raws: unknown[], bank: Bank) => {
     deck,
     edits: rows.flatMap(({ edit, isSame }) => (edit === null || isSame ? [] : [edit])),
     skipped: rows.filter(({ edit }) => edit === null).map(({ label }) => label || EMPTY_ROW),
-    gone: [...bundled].filter(([label]) => !labels.has(label)).map(([, { id }]) => id),
+    gone: [...bundled].filter(([label, { id }]) => KNOWN.has(id) && !labels.has(label)).map(([, { id }]) => id),
   };
 };
 
