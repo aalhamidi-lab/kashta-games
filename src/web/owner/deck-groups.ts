@@ -3,7 +3,7 @@ import type { Segment } from "#game/index.ts";
 import { GROUPS, SEGMENT_NAME, type Group } from "#web/copy/segments.ts";
 
 const GROUP_DECKS: Record<Group, readonly Deck[]> = {
-  warmups: ["habits", "hellos", "tastes"],
+  warmups: ["hellos", "habits", "tastes"],
   contests: ["questions", "balloons", "places", "words", "lines"],
   shares: ["topics", "stories", "wisdom", "polls"],
 };

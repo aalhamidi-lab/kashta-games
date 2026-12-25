@@ -1,6 +1,6 @@
 import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
-export const WARMUPS: readonly Segment[] = ["same", "hello", "mates"];
+export const WARMUPS: readonly Segment[] = ["hello", "same", "mates"];
 
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
 export const CONTESTS: readonly Segment[] = [
@@ -10,8 +10,8 @@ export const CONTESTS: readonly Segment[] = [
   "sure",
   "balloons",
   "whack",
-  "globe",
   "verse",
+  "globe",
   "word",
   "line",
 ];
