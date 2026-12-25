@@ -1,12 +1,16 @@
+/* why: all sixteen have to show at once, on the narrowest phone too, or nobody looks for the ones that do not. */
 .faces {
+  --face-size: clamp(44px, 15vw, 58px);
+
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .pick {
   display: grid;
-  padding: 7px;
+  padding: 3px;
+  justify-self: center;
   border: 4px solid transparent;
   border-radius: 20px;
   background: none;
@@ -20,4 +24,14 @@
 .pick:disabled {
   cursor: default;
   opacity: 0.28;
+}
+
+/* why: a phone held sideways has room for two rows only. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .faces {
+    --face-size: 44px;
+
+    gap: 6px 2px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 }

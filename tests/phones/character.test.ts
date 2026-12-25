@@ -23,6 +23,12 @@ test("a player who waits for the game is offered another character", async ({ br
   await host.setViewportSize({ width: 375, height: 667 });
   expect(await roomAboveBar(host, host.getByRole("button", { name: "أرسل الرابط للربع" }))).toBeGreaterThan(0);
   await noura.getByRole("button", { name: "غيّرها" }).click();
+  await noura.setViewportSize({ width: 320, height: 568 });
+  const sides = await characters(noura)
+    .getByRole("button")
+    .evaluateAll(all => all.map(one => one.getBoundingClientRect()).flatMap(({ left, right }) => [left, right]));
+  expect(Math.min(...sides)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...sides)).toBeLessThanOrEqual(320);
   const taken = await takeAnother(noura);
 
   await host.getByRole("button", { name: "غيّرها" }).click();

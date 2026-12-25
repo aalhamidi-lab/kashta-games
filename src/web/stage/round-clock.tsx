@@ -17,11 +17,13 @@ const isByHands = (ask: AskView) => ask.kind === "same" && ask.waiting.length ==
 
 const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["poll", "mates"]);
 
+const talkNote = (isByOneself: boolean) => (isByOneself ? "خذ راحتك" : "تناقشوا على راحتكم");
+
 // what: what stands in place of the clock when nobody runs against it.
-const noteFor = (ask: AskView, segment: RoundKind) => {
+const noteFor = (ask: AskView, segment: RoundKind, isByOneself: boolean) => {
   if (ask.kind === "mates" && ask.isUntold) return ask.isAloud ? "خذوا راحتكم" : "اتقفلت التوقعات";
   if (ask.isClosing) return ask.kind === "dish" ? "نذوقها…" : "اتقفل! لحظة…";
-  return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? "تناقشوا على راحتكم" : null;
+  return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? talkNote(isByOneself) : null;
 };
 
 const labelFor = ({ segment, no, total }: RoundView, isCalling: boolean) => {
@@ -35,7 +37,7 @@ export const RoundClock = ({ round }: { round: RoundView }) => {
   const { ask, segment } = round;
   const { opensAt, endsAt, isRevealed, nextAt } = ask;
   if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
-  const note = noteFor(ask, segment);
+  const note = noteFor(ask, segment, isAlone(view));
   if (note !== null) return <RoundNote text={note} />;
   if (!isRevealed && !isByHands(ask)) {
     // why: here every letter has its own ten seconds.
