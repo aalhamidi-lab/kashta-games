@@ -1,10 +1,27 @@
 import type { Bank } from "#content/schema.ts";
+import type { ClueAsk, LandAsk, MazeAsk, RecallAsk } from "#game/puzzle-types.ts";
 import type { Settings } from "#game/settings.ts";
+
+export type { ClueAsk, LandAsk, MazeAsk, RecallAsk };
+export type { Refusal } from "#game/refusal.ts";
+export type { Pool } from "#game/pool.ts";
+import type { Pool } from "#game/pool.ts";
+import type { Refusal } from "#game/refusal.ts";
 
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
-export type PuzzleKind = HuntKind | "word" | "dish" | "line" | "globe" | "sure";
+export type PuzzleKind =
+  | HuntKind
+  | "word"
+  | "dish"
+  | "line"
+  | "globe"
+  | "sure"
+  | "land"
+  | "prophet"
+  | "recall"
+  | "maze";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
@@ -55,7 +72,7 @@ export interface Turn {
   round: Round | null;
 }
 
-interface Timed {
+export interface Timed {
   id: string;
   opensAt: number;
   endsAt: number;
@@ -72,7 +89,7 @@ export interface Pick {
   at: number;
 }
 
-interface WithOptions extends Timed {
+export interface WithOptions extends Timed {
   category: string;
   text: string;
   options: string[];
@@ -205,7 +222,20 @@ export interface MatesAsk extends WithOptions {
   before: string[];
 }
 
-export type Ask = ChoiceAsk | SureAsk | WordAsk | DishAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk | MatesAsk;
+export type Ask =
+  | ChoiceAsk
+  | SureAsk
+  | WordAsk
+  | DishAsk
+  | LineAsk
+  | LandAsk
+  | ClueAsk
+  | RecallAsk
+  | MazeAsk
+  | HuntAsk
+  | GlobeAsk
+  | SameAsk
+  | MatesAsk;
 
 export interface Round {
   kind: "round";
@@ -236,23 +266,10 @@ export interface Closing {
   kind: "closing";
   id: string;
   isRevealed: boolean;
+  // why: whoever won opens one of these boxes, and the others open after it so the table sees what was missed.
+  boxes: string[];
+  box: number | null;
 }
-
-// why: the signs name people, who come once in a lap like everything else here.
-export type Pool =
-  | "questions"
-  | "talk"
-  | "stories"
-  | "wisdom"
-  | "polls"
-  | "habits"
-  | "hellos"
-  | "tastes"
-  | "words"
-  | "lines"
-  | "balloons"
-  | "places"
-  | "signs";
 
 export interface Game {
   settings: Settings;
@@ -284,28 +301,5 @@ export interface Actor {
   device: string;
   isHost: boolean;
 }
-
-export type Refusal =
-  | "notHost"
-  | "notSeated"
-  | "alreadySeated"
-  | "nameEmpty"
-  | "nameTaken"
-  | "nameAway"
-  | "tableFull"
-  | "unknownPerson"
-  | "faceTaken"
-  | "noPlayers"
-  | "needsTwoPlayers"
-  | "nothingLeft"
-  | "noSegment"
-  | "segmentRemoved"
-  | "tooEarly"
-  | "late"
-  | "alreadyAnswered"
-  | "notYourTurn"
-  | "movedOn"
-  | "hostIsHere"
-  | "unreadable";
 
 export type Outcome = Game | Refusal;

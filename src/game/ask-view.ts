@@ -5,9 +5,21 @@ import { alikeIn, twinsIn, type Twins } from "#game/asks/same.ts";
 import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
 import { canCook } from "#game/cooking.ts";
-import { choiceView, matesView, sureView, type ChoiceView, type MatesView, type SureView } from "#game/option-view.ts";
+import {
+  choiceView,
+  clueView,
+  mazeView,
+  matesView,
+  sureView,
+  type ChoiceView,
+  type ClueView,
+  type MatesView,
+  type MazeView,
+  type SureView,
+} from "#game/option-view.ts";
 import { personOn } from "#game/people.ts";
 import { playerOn } from "#game/players.ts";
+import { landView, lineView, recallView, type LandView, type LineView, type RecallView } from "#game/puzzle-view.ts";
 import { WORD_TRIES } from "#game/rules.ts";
 import type {
   Actor,
@@ -20,7 +32,6 @@ import type {
   Head,
   HuntAsk,
   LetterTry,
-  LineAsk,
   Popup,
   Round,
   SameAsk,
@@ -50,14 +61,6 @@ export interface DishView extends AskViewBase {
   next: string | null;
   turnAt: number;
   canCook: boolean;
-}
-
-export interface LineView extends AskViewBase {
-  kind: "line";
-  tiles: string[];
-  poet: string;
-  halves: [string, string] | null;
-  isMineRight: boolean | null;
 }
 
 interface HuntViewBase extends AskViewBase {
@@ -110,7 +113,7 @@ export interface SameView extends AskViewBase {
   twins: Twins | null;
 }
 
-export type { ChoiceView, MatesView, SureView };
+export type { ChoiceView, ClueView, LandView, LineView, MatesView, MazeView, RecallView, SureView };
 
 export type AskView =
   | ChoiceView
@@ -118,6 +121,10 @@ export type AskView =
   | WordView
   | DishView
   | LineView
+  | LandView
+  | ClueView
+  | RecallView
+  | MazeView
   | HuntView
   | GlobeView
   | SameView
@@ -145,15 +152,6 @@ const dishView = (ask: DishAsk, isCook: boolean, base: AskViewBase): DishView =>
   next: ask.next,
   turnAt: turnStart(ask),
   canCook: isCook,
-});
-
-const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): LineView => ({
-  ...base,
-  kind: "line",
-  tiles: ask.tiles,
-  poet: ask.poet,
-  halves: ask.isRevealed ? ask.halves : null,
-  isMineRight: me === null ? null : (ask.tried[me]?.isRight ?? null),
 });
 
 const scoresOf = (ask: HuntAsk) =>
@@ -230,6 +228,14 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
       return dishView(ask, canCook(game, ask, actor, context), base);
     case "line":
       return lineView(ask, me, base);
+    case "land":
+      return landView(ask, me, base);
+    case "clue":
+      return clueView(ask, me, base);
+    case "recall":
+      return recallView(ask, me, base);
+    case "maze":
+      return mazeView(ask, me, base);
     case "same":
       return sameView(round, ask, me, base);
     case "mates":

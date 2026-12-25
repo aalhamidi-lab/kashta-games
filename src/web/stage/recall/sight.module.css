@@ -1,0 +1,72 @@
+.sight {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border: 3px solid transparent;
+  border-radius: 16px;
+  background: var(--salt);
+  box-shadow: 0 4px 0 var(--salt-shade);
+  color: var(--ink);
+  place-items: center;
+}
+
+.sight:disabled {
+  cursor: default;
+}
+
+.picture {
+  font-size: var(--sight-size, 40px);
+  line-height: 1.1;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chosen {
+  border-color: var(--ink);
+  background: var(--sun, #ffc414);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--salt-shade);
+}
+
+.right {
+  border-color: #0e7a55;
+  background: #c9f2dc;
+}
+
+.wrong {
+  border-color: #e5322d;
+  background: #ffd3d1;
+}
+
+.missed {
+  border-color: #0e7a55;
+  border-style: dashed;
+}
+
+@media (max-height: 600px) {
+  .picture {
+    font-size: var(--sight-size, 32px);
+  }
+
+  .name {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .sight {
+    padding: 4px 2px;
+  }
+
+  .picture {
+    font-size: var(--sight-size, 26px);
+  }
+}

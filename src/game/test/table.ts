@@ -124,6 +124,14 @@ export const choiceOn = (table: Table) => {
   return { ...ask, right: ask.right, wrong: ask.right === 0 ? 1 : 0 };
 };
 
+export const rightLetters = ({ tiles, place }: { tiles: string[]; place: string }) => {
+  const left = tiles.map((tile, at) => ({ tile, at }));
+  return Array.from(place.replaceAll(" ", "")).map(letter => {
+    const found = left.findIndex(({ tile }) => tile === letter);
+    return left.splice(found, 1)[0]?.at ?? -1;
+  });
+};
+
 export const rightOrder = ({ tiles, halves }: { tiles: string[]; halves: string[] }) => {
   const left = tiles.map((tile, place) => ({ tile, place }));
   return halves

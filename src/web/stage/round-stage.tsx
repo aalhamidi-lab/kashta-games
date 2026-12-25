@@ -3,13 +3,17 @@ import { arabicNumber } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AskEnd } from "#web/stage/ask-end.tsx";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
+import { ClueStage } from "#web/stage/clue/clue-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { DishStage } from "#web/stage/dish/dish-stage.tsx";
 import { GlobeStage } from "#web/stage/globe/globe-stage.tsx";
 import { HuntStage } from "#web/stage/hunt/hunt-stage.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
+import { LandStage } from "#web/stage/land/land-stage.tsx";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { MatesStage } from "#web/stage/mates/mates-stage.tsx";
+import { MazeStage } from "#web/stage/maze/maze-stage.tsx";
+import { RecallStage } from "#web/stage/recall/recall-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { SameStage } from "#web/stage/same/same-stage.tsx";
 import { startOf } from "#web/stage/start-of.ts";
@@ -38,6 +42,14 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
       return <DishStage key={ask.id} ask={ask} />;
     case "line":
       return <LineStage key={ask.id} ask={ask} />;
+    case "land":
+      return <LandStage key={ask.id} ask={ask} />;
+    case "clue":
+      return <ClueStage key={ask.id} ask={ask} />;
+    case "recall":
+      return <RecallStage key={ask.id} ask={ask} />;
+    case "maze":
+      return <MazeStage key={ask.id} ask={ask} />;
     case "globe":
       return <GlobeStage key={ask.id} ask={ask} />;
   }

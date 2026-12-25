@@ -1,6 +1,7 @@
 import { withPick } from "#game/asks/globe.ts";
 import { hitRefusal, isHunt, type Hit } from "#game/asks/hunt.ts";
 import { isHandedAround } from "#game/asks/in-turn.ts";
+import { isPlaceInOrder } from "#game/asks/land.ts";
 import { isInOrder } from "#game/asks/line.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import { chosenAt, purseOf, sureOf } from "#game/asks/sure.ts";
@@ -10,7 +11,19 @@ import { reveal, runningRound, withAsk } from "#game/round.ts";
 import { canPlayFor } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
 import { tapTime } from "#game/tap-time.ts";
-import type { Actor, Ask, Context, Game, Outcome, Refusal } from "#game/types.ts";
+import type {
+  Actor,
+  Ask,
+  ChoiceAsk,
+  ClueAsk,
+  Context,
+  Game,
+  MatesAsk,
+  MazeAsk,
+  Outcome,
+  Refusal,
+  SureAsk,
+} from "#game/types.ts";
 
 interface Tap {
   person: string;
@@ -45,8 +58,19 @@ export const guessWord = (game: Game, tap: Tap, text: string, context: Context) 
 
 export const arrangeLine = (game: Game, tap: Tap, order: number[], context: Context) =>
   answered(game, tap, context, (ask, at) => {
+    if (ask.kind === "land") {
+      return { ...ask, tried: { ...ask.tried, [tap.person]: { at, isRight: isPlaceInOrder(ask, order) } } };
+    }
     if (ask.kind !== "line") return null;
     return { ...ask, tried: { ...ask.tried, [tap.person]: { at, isRight: isInOrder(ask, order) } } };
+  });
+
+// why: what somebody remembers is sent once, so a second thought cannot fix the first.
+export const recallSights = (game: Game, tap: Tap, options: number[], context: Context) =>
+  answered(game, tap, context, (ask, at) => {
+    if (ask.kind !== "recall" || ask.step !== "picking") return null;
+    const picked = [...new Set(options)].filter(option => option < ask.options.length);
+    return { ...ask, picks: { ...ask.picks, [tap.person]: { options: picked, at } } };
   });
 
 export const saySame = (game: Game, tap: Tap, isMe: boolean, context: Context) =>
@@ -79,6 +103,10 @@ interface OptionTap {
   at: number;
 }
 
+// why: the pictures to remember have options too, but somebody picks several of them at once.
+const hasOption = (ask: Ask, option: number): ask is ChoiceAsk | SureAsk | MatesAsk | ClueAsk | MazeAsk =>
+  "picks" in ask && ask.kind !== "recall" && "options" in ask && option < ask.options.length;
+
 export const pickOption = (game: Game, actor: Actor, tap: OptionTap, context: Context): Outcome => {
   const round = runningRound(game);
   if (round === null) return "late";
@@ -86,7 +114,7 @@ export const pickOption = (game: Game, actor: Actor, tap: OptionTap, context: Co
   if (person === undefined) return notPlaying(round.ask);
 
   return answered(game, { ...tap, person: person.id }, context, (ask, at) => {
-    if (!("options" in ask) || tap.option >= ask.options.length || isUntold(ask)) return null;
+    if (!hasOption(ask, tap.option) || isUntold(ask)) return null;
     const picks = { ...ask.picks, [person.id]: { option: tap.option, at } };
     return ask.kind === "sure"
       ? { ...ask, picks, sure: { ...ask.sure, [person.id]: sureOf(ask, person.id) } }

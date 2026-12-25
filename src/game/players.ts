@@ -8,6 +8,9 @@ import type { Actor, Ask, Context, Game, Person } from "#game/types.ts";
 export const isDone = (ask: Ask, person: string) => {
   switch (ask.kind) {
     case "choice":
+    case "clue":
+    case "recall":
+    case "maze":
     case "globe":
     case "mates":
       return person in ask.picks;
@@ -16,6 +19,7 @@ export const isDone = (ask: Ask, person: string) => {
     case "word":
       return person in ask.solved || isOutOfTries(ask, person);
     case "line":
+    case "land":
       return person in ask.tried;
     case "dish":
       return false;

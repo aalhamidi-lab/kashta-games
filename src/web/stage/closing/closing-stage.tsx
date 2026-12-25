@@ -1,5 +1,6 @@
 import type { ClosingView } from "#game/index.ts";
 import { shareScores } from "#web/poster/share-scores.ts";
+import { PrizeBoxes } from "#web/stage/closing/prize-boxes.tsx";
 import { ReviewCard } from "#web/stage/closing/review-card.tsx";
 import { TableMark } from "#web/stage/closing/table-mark.tsx";
 import { Winner } from "#web/stage/closing/winner.tsx";
@@ -19,6 +20,7 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
         <TableMark closing={closing} />
       </div>
       {closing.canRate && <ReviewCard closing={closing} />}
+      <PrizeBoxes closing={closing} />
       <div className={styles.standing}>
         <ScoreLabel title="النقاط" subtitle="ترتيب السهرة" />
         <Button isWide onClick={() => void shareScores(people, settings)}>

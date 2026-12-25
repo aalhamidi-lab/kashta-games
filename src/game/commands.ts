@@ -1,7 +1,8 @@
 import * as v from "valibot";
 
-import { MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
+import { MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS } from "#content/schema.ts";
 import { LETTERS } from "#game/letters.ts";
+import { BOXES } from "#game/prize.ts";
 import { FACES, MAX_RATING, SURE_POINTS } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
 
@@ -36,6 +37,10 @@ const segmentSchema = v.picklist([
   "whack",
   "globe",
   "sure",
+  "land",
+  "prophet",
+  "recall",
+  "maze",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -58,9 +63,16 @@ const PlayerCommandSchema = v.variant("type", [
     order: v.pipe(v.array(placeSchema(MAX_LINE_WORDS)), v.maxLength(MAX_LINE_WORDS)),
     at: momentSchema,
   }),
+  v.object({
+    type: v.literal("recall"),
+    ask: idSchema,
+    options: v.pipe(v.array(placeSchema(MAX_SIGHTS)), v.maxLength(MAX_SIGHTS)),
+    at: momentSchema,
+  }),
   v.object({ type: v.literal("hit"), ask: idSchema, target: placeSchema(MOST_TARGETS), at: momentSchema }),
   v.object({ type: v.literal("locate"), ask: idSchema, country: idSchema, at: momentSchema }),
   v.object({ type: v.literal("takeOver") }),
+  v.object({ type: v.literal("openBox"), evening: idSchema, box: placeSchema(BOXES) }),
   v.object({
     type: v.literal("review"),
     evening: idSchema,

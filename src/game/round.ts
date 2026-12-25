@@ -1,12 +1,16 @@
 import { newBalloons } from "#game/asks/balloons.ts";
 import { choiceAwards, newChoice } from "#game/asks/choice.ts";
+import { clueAwards, newClue } from "#game/asks/clue.ts";
 import { dishAwards, newDish } from "#game/asks/dish.ts";
 import { globeAwards, newGlobe } from "#game/asks/globe.ts";
 import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
+import { landAwards, newLand } from "#game/asks/land.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import { isUntold, matesAwards, newMates, turnsToBeGuessed, withTruth } from "#game/asks/mates.ts";
+import { mazeAwards, newMaze } from "#game/asks/maze.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
+import { newRecall, recallAwards } from "#game/asks/recall.ts";
 import { newSame } from "#game/asks/same.ts";
 import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
 import { newWhack } from "#game/asks/whack.ts";
@@ -46,6 +50,14 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newDish(game, context);
     case "line":
       return newLine(game, context);
+    case "land":
+      return newLand(game, context);
+    case "prophet":
+      return newClue(game, context);
+    case "recall":
+      return newRecall(game, progress.no, context);
+    case "maze":
+      return newMaze(game, context);
     case "balloons":
       return newBalloons(game, slotFor(game, progress, context), context);
     case "whack":
@@ -71,13 +83,19 @@ const leadTime = ({ segment, no, queue }: Progress) => {
   return no === 0 || isRace(segment) ? COUNTDOWN_MS : LEAD_MS;
 };
 
+// why: some questions show something first, and only after it does the part to answer open.
+const hiddenFor = (ask: Ask) => {
+  if (ask.kind === "sure") return SURE_MS;
+  return ask.kind === "recall" ? ask.lookMs : 0;
+};
+
 const askNext = (game: Game, progress: Progress, context: Context): Game | null => {
   const drawn = newAsk(game, progress, context);
   if (drawn === null) return null;
 
   const { no, queue } = progress;
   const startsAt = context.now + leadTime(progress);
-  const opensAt = drawn.ask.kind === "sure" ? startsAt + SURE_MS : startsAt;
+  const opensAt = startsAt + hiddenFor(drawn.ask);
   const ask: Ask = { ...drawn.ask, opensAt, endsAt: opensAt + drawn.seconds * 1000 };
   return { ...game, used: drawn.used, stage: { ...progress, no: no + 1, queue: queue.slice(1), ask } };
 };
@@ -129,6 +147,14 @@ const awardsOf = (game: Game, round: Round): Award[] => {
       return dishAwards(ask);
     case "line":
       return lineAwards(ask);
+    case "land":
+      return landAwards(ask);
+    case "clue":
+      return clueAwards(ask);
+    case "recall":
+      return recallAwards(ask);
+    case "maze":
+      return mazeAwards(ask);
     case "balloons":
     case "whack":
       return huntAwards(ask);

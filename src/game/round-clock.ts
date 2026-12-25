@@ -1,4 +1,5 @@
 import { rightPicks } from "#game/asks/choice.ts";
+import { nextClueAt } from "#game/asks/clue.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import { withChosen, withQuestionOut } from "#game/asks/sure.ts";
 import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
@@ -7,7 +8,7 @@ import { atTable } from "#game/people.ts";
 import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
 import { close, dropTurn, isPlayerGone, reveal, withAsk, withEveryTurn } from "#game/round.ts";
 import { SETTLE_MS } from "#game/rules.ts";
-import type { Ask, Context, Game, Round, SureAsk } from "#game/types.ts";
+import type { Ask, Context, Game, RecallAsk, Round, SureAsk } from "#game/types.ts";
 import { afterAsk } from "#game/why.ts";
 
 // why: closing on the slowest phone keeps it from hearing the answer, but of only two it would never get a chance.
@@ -33,6 +34,10 @@ const stepOpen = (game: Game, round: Round, context: Context): Game => {
   const { ask } = round;
   const closedAt = closingTime(game, round, context);
   if (closedAt !== null) return close(game, round, closedAt, context);
+  if (ask.kind === "clue") {
+    const clueAt = nextClueAt(ask);
+    return clueAt !== null && context.now >= clueAt ? withAsk(game, round, { ...ask, shown: ask.shown + 1 }) : game;
+  }
   if (ask.kind !== "word") return game;
 
   const letterAt = nextLetterAt(ask);
@@ -53,10 +58,12 @@ const stepClosing = (game: Game, round: Round, context: Context): Game => {
   return won !== null && won < (ask.closedAt ?? 0) ? withAsk(game, round, { ...ask, closedAt: won }) : game;
 };
 
-const isStillHidden = (ask: Ask): ask is SureAsk => ask.kind === "sure" && ask.step !== "out";
+const isStillHidden = (ask: Ask): ask is SureAsk | RecallAsk =>
+  (ask.kind === "sure" && ask.step !== "out") || (ask.kind === "recall" && ask.step === "looking");
 
-const stepHidden = (game: Game, round: Round, ask: SureAsk, context: Context): Game => {
+const stepHidden = (game: Game, round: Round, ask: SureAsk | RecallAsk, context: Context): Game => {
   const { now } = context;
+  if (ask.kind === "recall") return now >= ask.opensAt ? withAsk(game, round, { ...ask, step: "picking" }) : game;
   const isDue = now >= ask.opensAt;
   if (ask.step === "choosing") {
     return isDue || isEveryoneIn(game, ask, context) ? withAsk(game, round, withChosen(ask, now)) : game;
@@ -77,12 +84,18 @@ export const stepRound = (game: Game, round: Round, context: Context): Game => {
   return ask.kind === "dish" ? stepDish(game, round, ask, context) : stepOpen(game, round, context);
 };
 
+// what: when the next letter of a word, or the next clue about a prophet, comes out by itself.
+const nextShownAt = (ask: Ask) => {
+  if (ask.kind === "word") return nextLetterAt(ask);
+  return ask.kind === "clue" ? nextClueAt(ask) : null;
+};
+
 export const roundWake = ({ ask, isOver }: Round) => {
   if (isOver) return null;
   if (ask.isRevealed) return ask.nextAt;
   if (ask.closedAt !== null) return ask.revealsAt;
   if (isStillHidden(ask)) return ask.opensAt;
   if (ask.kind === "dish") return ask.endsAt + SETTLE_MS;
-  const letterAt = ask.kind === "word" ? nextLetterAt(ask) : null;
+  const letterAt = nextShownAt(ask);
   return letterAt === null ? ask.endsAt : Math.min(letterAt, ask.endsAt);
 };

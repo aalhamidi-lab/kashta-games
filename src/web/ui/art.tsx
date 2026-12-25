@@ -10,9 +10,14 @@ export type ArtName =
   | "logo-line"
   | "badge"
   | "balloon"
+  | "box-body"
+  | "box-lid"
   | "cloud"
   | "crown"
   | "ladle"
+  | "maze-date"
+  | "maze-lizard"
+  | "maze-scorpion"
   | "pot-back"
   | "pot-front";
 

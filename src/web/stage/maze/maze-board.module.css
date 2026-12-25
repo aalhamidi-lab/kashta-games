@@ -1,0 +1,79 @@
+.board {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: min(100%, 46vh, 420px);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  background: #f3d9a4;
+  grid-template-columns: repeat(var(--size), 1fr);
+  touch-action: none;
+}
+
+.cell {
+  min-width: 0;
+}
+
+.wall {
+  border-radius: 3px;
+  background: #c98f45;
+  box-shadow: inset 0 -3px 0 #a8732f;
+}
+
+.sprite {
+  position: absolute;
+  top: calc(var(--row) * 100% / var(--size));
+  left: calc(var(--column) * 100% / var(--size));
+  display: grid;
+  width: calc(100% / var(--size));
+  height: calc(100% / var(--size));
+  place-items: center;
+}
+
+.art {
+  width: 92%;
+  height: 92%;
+}
+
+.moving {
+  transition:
+    top 160ms linear,
+    left 160ms linear;
+}
+
+.lizard {
+  z-index: 2;
+}
+
+.afraid {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.word {
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--badge);
+  color: var(--ink);
+  font-size: clamp(11px, 3vw, 16px);
+  font-weight: 800;
+  transform: scale(0.85);
+}
+
+.right {
+  box-shadow: 0 0 0 4px #0e7a55;
+}
+
+@media (max-height: 600px) {
+  .board {
+    width: min(100%, 38vh);
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .board {
+    width: min(48vw, 70vh);
+  }
+}

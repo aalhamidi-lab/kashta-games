@@ -1,0 +1,68 @@
+.card {
+  gap: 8px;
+  text-align: start;
+}
+
+.count {
+  justify-self: center;
+  padding: 4px 14px 2px;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.clues {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.clue {
+  color: var(--ink-soft);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.newest {
+  color: var(--ink);
+  font-size: clamp(19px, 5.4vw, 24px);
+  font-weight: 800;
+  animation: rise 320ms var(--bounce);
+}
+
+.reference {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+@media (max-height: 600px) {
+  .clue {
+    font-size: 15px;
+  }
+
+  .newest {
+    font-size: 18px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .card {
+    padding: 10px 14px;
+  }
+
+  .newest {
+    font-size: 16px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

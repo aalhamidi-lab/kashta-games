@@ -13,8 +13,19 @@ import {
   type Command,
   type Segment,
 } from "#game/index.ts";
-import { rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { Ask, ChoiceAsk, DishAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
+import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
+import type {
+  Ask,
+  ChoiceAsk,
+  ClueAsk,
+  DishAsk,
+  HuntAsk,
+  LandAsk,
+  MazeAsk,
+  RecallAsk,
+  Round,
+  SureAsk,
+} from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -73,6 +84,8 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "letter", ask, letter: LETTERS[random(LETTERS.length)] ?? "ا", at },
     { type: "hit", ask, target: random(24), at },
     { type: "locate", ask, country: random(2) === 0 ? "EG" : "nowhere", at },
+    { type: "recall", ask, options: order, at },
+    { type: "openBox", evening: stage?.id ?? "none", box: random(3) },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
     { type: "review", evening: stage?.id ?? "none", score: 1 + random(10), best: "quiz" },
     { type: "leave" },
@@ -95,6 +108,18 @@ const optionOrSure = (ask: ChoiceAsk | SureAsk, isRight: boolean, random: (count
 const letterFor = ({ word, tries }: DishAsk, isRight: boolean) => {
   const keys = new Set(Array.from(word, keyFor));
   return LETTERS.find(key => keys.has(key) === isRight && !tries.some(({ letter }) => letter === key)) ?? "ا";
+};
+
+const newerAnswer = (
+  ask: LandAsk | ClueAsk | RecallAsk | MazeAsk,
+  isRight: boolean,
+  random: (count: number) => number
+) => {
+  if (ask.kind === "land") {
+    return { type: "arrange", order: isRight ? rightLetters(ask) : rightLetters(ask).reverse() } as const;
+  }
+  if (ask.kind === "recall") return { type: "recall", options: isRight ? ask.seen : [0, 1, 2] } as const;
+  return { type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) } as const;
 };
 
 // what: an answer to what is on stage, right about half of the time.
@@ -122,6 +147,11 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
       return { ...base, type: "same", isMe: isRight };
     case "line":
       return { ...base, type: "arrange", order: isRight ? rightOrder(ask) : rightOrder(ask).reverse() };
+    case "land":
+    case "clue":
+    case "recall":
+    case "maze":
+      return { ...base, ...newerAnswer(ask, isRight, random) };
   }
 };
 
@@ -137,6 +167,13 @@ const moveOnAsk = (table: Table, ask: Ask, { name, random }: Mover): [device: st
   return [cook === undefined ? name : (cook.device ?? "host-phone"), answerTo(table, random)];
 };
 
+const closingMove = (evening: string, name: string, random: (count: number) => number): [string, Command] => {
+  if (random(3) === 0) return [random(2) === 0 ? name : "host-phone", { type: "openBox", evening, box: random(3) }];
+  return random(4) === 0
+    ? ["host-phone", { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" }]
+    : [name, { type: "review", evening, score: 1 + random(10), best: "quiz" }];
+};
+
 // why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
 const fittingMove = (table: Table, random: (count: number) => number): [device: string, command: Command] => {
   const { stage, segment } = table.game;
@@ -150,12 +187,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
     return ["host-phone", opening[segment === "idle" ? 0 : random(opening.length)] ?? { type: "startRound" }];
   }
   if (stage.kind === "round") return moveOnAsk(table, stage.ask, { name, random });
-  if (stage.kind === "closing") {
-    const isEnough = random(4) === 0;
-    return isEnough
-      ? ["host-phone", { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" }]
-      : [name, { type: "review", evening: stage.id, score: 1 + random(10), best: "quiz" }];
-  }
+  if (stage.kind === "closing") return closingMove(stage.id, name, random);
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
   const goOn: Command =
     stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id };

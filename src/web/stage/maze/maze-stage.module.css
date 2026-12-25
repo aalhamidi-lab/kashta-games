@@ -1,0 +1,89 @@
+.saying {
+  font-size: clamp(21px, 6vw, 28px);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.words {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  grid-template-columns: 1fr 1fr;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.letter {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--badge);
+  place-items: center;
+}
+
+.mine {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.correct {
+  background: #c9f2dc;
+}
+
+/* why: the arrows point where the lizard goes, so they keep their places on a page that reads from the right. */
+.pad {
+  display: grid;
+  width: 180px;
+  direction: ltr;
+  gap: 6px;
+  margin-inline: auto;
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.up {
+  grid-area: up;
+}
+
+.down {
+  grid-area: down;
+}
+
+.left {
+  grid-area: left;
+}
+
+.right {
+  grid-area: right;
+}
+
+@media (max-height: 600px) {
+  .saying {
+    font-size: 18px;
+  }
+
+  .choice {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+
+  .pad {
+    width: 150px;
+  }
+}

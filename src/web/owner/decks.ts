@@ -14,6 +14,7 @@ import {
   type Prompt,
 } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
+import { NEW_DECK_FORMS } from "#web/owner/new-decks.ts";
 
 export type Draft = Record<string, string>;
 
@@ -34,7 +35,7 @@ export interface FieldSpec {
   isOptional?: boolean;
 }
 
-interface DeckForm {
+export interface DeckForm {
   title: string;
   one: string;
   letter: string;
@@ -239,6 +240,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       })),
     item: ({ topic, right, wrong }) => ({ topic, right: listed(right), wrong: listed(wrong) }),
   },
+  ...NEW_DECK_FORMS,
 };
 
 export const LEVEL_CHOICES = [

@@ -9,6 +9,10 @@ import {
   PlaceSchema,
   PollSchema,
   PromptSchema,
+  ProphetSchema,
+  SayingSchema,
+  SightsSchema,
+  TownSchema,
   QuestionSchema,
   TasteSchema,
   WordSchema,
@@ -28,6 +32,10 @@ export const DECKS = [
   "lines",
   "balloons",
   "places",
+  "towns",
+  "prophets",
+  "sights",
+  "sayings",
 ] as const;
 export type Deck = (typeof DECKS)[number];
 
@@ -44,6 +52,10 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("lines"), item: LineSchema }),
   v.object({ deck: v.literal("balloons"), item: BalloonsSchema }),
   v.object({ deck: v.literal("places"), item: PlaceSchema }),
+  v.object({ deck: v.literal("towns"), item: TownSchema }),
+  v.object({ deck: v.literal("prophets"), item: ProphetSchema }),
+  v.object({ deck: v.literal("sights"), item: SightsSchema }),
+  v.object({ deck: v.literal("sayings"), item: SayingSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -92,6 +104,10 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     lines: merged(bank.lines, put.lines, removed),
     balloons: merged(bank.balloons, put.balloons, removed),
     places: merged(bank.places, put.places, removed),
+    towns: merged(bank.towns, put.towns, removed),
+    prophets: merged(bank.prophets, put.prophets, removed),
+    sights: merged(bank.sights, put.sights, removed),
+    sayings: merged(bank.sayings, put.sayings, removed),
     images: bank.images,
     removed: bank.removed,
   };

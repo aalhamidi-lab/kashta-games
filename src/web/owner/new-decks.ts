@@ -1,0 +1,94 @@
+import {
+  MAX_CLUES,
+  MAX_ON_BALLOON,
+  MAX_SAYING_END,
+  MAX_SIGHTS,
+  MAX_SHORT,
+  MAX_TEXT,
+  MAX_TOPIC,
+  MIN_SIGHTS,
+} from "#content/schema.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import type { DeckForm } from "#web/owner/decks.ts";
+
+const splitBy = (separator: RegExp, text = "") =>
+  text
+    .split(separator)
+    .map(part => part.trim())
+    .filter(Boolean);
+
+// why: a clue may hold a comma of its own, so the clues are one to a line.
+const lines = (text = "") => splitBy(/\n/, text);
+
+export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "sayings", DeckForm> = {
+  towns: {
+    title: "أماكن «ربوع بلادي»",
+    one: "مكان",
+    letter: "r",
+    fields: [
+      { name: "place", label: "اسم المكان", max: MAX_TOPIC },
+      { name: "hint", label: "التلميح", max: MAX_SHORT },
+    ],
+    rows: ({ towns }) => towns.map(({ id, place, hint }) => ({ id, title: place, note: hint, draft: { place, hint } })),
+    item: ({ place, hint }) => ({ place, hint }),
+  },
+  prophets: {
+    title: "تلميحات «من النبي؟»",
+    one: "نبي",
+    letter: "n",
+    fields: [
+      { name: "name", label: "اسم النبي", max: MAX_ON_BALLOON },
+      {
+        name: "clues",
+        label: "التلميحات",
+        max: MAX_CLUES * (MAX_TEXT + 1),
+        hint: `كل تلميح في سطر، من الأصعب إلى الأسهل، وأكثرها ${arabicNumber(MAX_CLUES)}`,
+        isLong: true,
+      },
+      { name: "reference", label: "المرجع", max: MAX_TEXT, isLong: true },
+    ],
+    rows: ({ prophets }) =>
+      prophets.map(({ id, name, clues, reference }) => ({
+        id,
+        title: name,
+        note: clues.at(-1) ?? "",
+        draft: { name, clues: clues.join("\n"), reference },
+      })),
+    item: ({ name, clues, reference }) => ({ name, clues: lines(clues), reference }),
+  },
+  sayings: {
+    title: "أمثال «ضب الأمثال»",
+    one: "مثل",
+    letter: "y",
+    fields: [
+      { name: "start", label: "أول المثل", max: MAX_TOPIC },
+      { name: "end", label: "تكملته", max: MAX_SAYING_END },
+    ],
+    rows: ({ sayings }) =>
+      sayings.map(({ id, start, end }) => ({ id, title: `${start} ${end}`, note: "", draft: { start, end } })),
+    item: ({ start, end }) => ({ start, end }),
+  },
+  sights: {
+    title: "صور «تذكّر»",
+    one: "مجموعة صور",
+    letter: "m",
+    fields: [
+      { name: "topic", label: "المجموعة", max: MAX_TOPIC },
+      {
+        name: "items",
+        label: "الصور",
+        max: MAX_SIGHTS * (MAX_ON_BALLOON + 2),
+        hint: `كل صورة إيموجي واسمها، مثل «⛺ خيمة»، وبين كل وحدة فاصلة. من ${arabicNumber(MIN_SIGHTS)} إلى ${arabicNumber(MAX_SIGHTS)}`,
+        isLong: true,
+      },
+    ],
+    rows: ({ sights }) =>
+      sights.map(({ id, topic, items }) => ({
+        id,
+        title: topic,
+        note: items.join("، "),
+        draft: { topic, items: items.join("، ") },
+      })),
+    item: ({ topic, items }) => ({ topic, items: splitBy(/[\n،,]/, items) }),
+  },
+};

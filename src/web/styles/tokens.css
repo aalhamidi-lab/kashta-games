@@ -105,6 +105,27 @@
   --ground-shade: #0f9a8d;
 }
 
+[data-segment="land"] {
+  --ground: #f5c76b;
+  --ground-shade: #e3ac45;
+}
+
+[data-segment="prophet"] {
+  --ground: #155e63;
+  --ground-shade: #0e4a4e;
+  --on-ground: #fff;
+}
+
+[data-segment="recall"] {
+  --ground: #a6e1fa;
+  --ground-shade: #7fcdef;
+}
+
+[data-segment="maze"] {
+  --ground: #e9b872;
+  --ground-shade: #d39d52;
+}
+
 [data-segment="verse"] {
   --ground: #0e7a55;
   --ground-shade: #0a6143;
