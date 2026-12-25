@@ -25,6 +25,35 @@ describe("the quiz", () => {
     expect(table.points()).toEqual([10, 10, 0]);
   });
 
+  it.each(["quiz", "verse"] as const)("waits for both phones of the %s when there are only two", segment => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, segment);
+    const { right } = choiceOn(table);
+    answer(table, "أ", right);
+    table.wait(8000);
+    expect(askOn(table).closedAt).toBeNull();
+    expect(answer(table, "ب", right)).toBeNull();
+    expect(askOn(table).closedAt).toBe(table.now);
+    table.wait(SETTLE_MS);
+    expect(table.points()).toEqual([10, 10]);
+  });
+
+  it("does not wait for the second of two phones once it is gone, and stops at the end of the time", () => {
+    const table = setTable({ settings: { answerSeconds: 20 } });
+    table.join("أ", "ب");
+    openRound(table, "quiz");
+    answer(table, "أ", choiceOn(table).right);
+    table.wait(20_000 + SETTLE_MS);
+    expect(askOn(table).isRevealed).toBe(true);
+    table.wait(REVEAL_MS + LEAD_MS);
+    answer(table, "أ", choiceOn(table).right);
+    expect(askOn(table).closedAt).toBeNull();
+    table.drop("ب");
+    table.wait(1000);
+    expect(askOn(table).closedAt).not.toBeNull();
+  });
+
   it("still counts an answer tapped in time that arrives over a slow connection", () => {
     const table = setTable();
     table.join("أ", "ب", "ج");
@@ -66,9 +95,10 @@ describe("the quiz", () => {
     const table = setTable();
     table.join("أ", "ب", "ج", "د");
     openRound(table, "quiz");
-    table.drop("ج");
     table.drop("د");
     answer(table, "أ", choiceOn(table).right);
+    expect(askOn(table).closedAt).toBeNull();
+    answer(table, "ب", choiceOn(table).right);
     expect(askOn(table).closedAt).toBe(table.now);
   });
 

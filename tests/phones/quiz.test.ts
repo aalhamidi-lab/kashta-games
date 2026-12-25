@@ -38,8 +38,22 @@ test("three phones play a question together", async ({ browser }) => {
   await expect.poll(() => pointsOf(khalid, "نورة")).toContain("١٠");
 });
 
+test("with only two phones the question waits for both", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura] = players;
+  if (noura === undefined) throw new Error("the player did not arrive");
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  await (await answersOn(noura)).right.click();
+  await expect(noura.getByText(/وصل جوابك/).first()).toBeVisible();
+  await host.waitForTimeout(2500);
+  await (await answersOn(host)).right.click();
+  await expect(host.getByText("كفو عليك!")).toBeVisible();
+  await expect(noura.getByText("كفو عليك!")).toBeVisible();
+});
+
 test("a waiting phone keeps the same buttons under the finger", async ({ browser }) => {
-  // why: a question closes when one phone is left to answer, so it takes three for one of them to wait.
   const { host, players } = await openGame(browser, ["سعد", "نورة", "خالد"]);
   const [noura] = players;
   if (noura === undefined) throw new Error("the player did not arrive");

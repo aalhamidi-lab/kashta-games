@@ -10,11 +10,11 @@ import { SETTLE_MS } from "#game/rules.ts";
 import type { Ask, Context, Game, Round, SureAsk } from "#game/types.ts";
 import { afterAsk } from "#game/why.ts";
 
-// why: the quiz closes on the slowest phone, so nobody can wait to hear the answer from the others.
+// why: closing on the slowest phone keeps it from hearing the answer, but of only two it would never get a chance.
 const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) => {
   const isQuiz = segment === "quiz" || segment === "verse";
   const done = atTable(game).filter(({ id }) => isDone(ask, id)).length;
-  return isQuiz && done > 0 && waitingFor(game, ask, context).length <= 1;
+  return isQuiz && done > 1 && waitingFor(game, ask, context).length <= 1;
 };
 
 const winningTap = ({ segment, ask }: Round) => {
