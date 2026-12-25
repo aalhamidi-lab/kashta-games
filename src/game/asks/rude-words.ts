@@ -6,7 +6,7 @@ const RUDE = new Set(
     "كس زب طز زق بز شخ",
     "طيز نيك نيج خرا خره قحب قحاب شرج زبي زبر كسي كسم عير خول عرص فرج خصي بول زنا لبوه بزاز ديوث",
     "شرمو عاهر داعر دعار سكس لوطي سحاق شاذ منيو تناك مخنث خنيث بعبص قضيب ايري ايره مصي لعن ورع",
-    "اير دبر جلق فسا مصه خري",
+    "اير دبر جلق فسا فسو مصه خري شرمط ظرط ضرط تيز نهد لحس ناك",
   ].flatMap(line => line.split(" "))
 );
 // why: somebody who looks for words reads from the other end too, but two letters backwards are too common to matter.
