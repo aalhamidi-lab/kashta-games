@@ -40,6 +40,7 @@ const segmentSchema = v.picklist([
   "land",
   "prophet",
   "recall",
+  "maze",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [

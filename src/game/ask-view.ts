@@ -8,11 +8,13 @@ import { canCook } from "#game/cooking.ts";
 import {
   choiceView,
   clueView,
+  mazeView,
   matesView,
   sureView,
   type ChoiceView,
   type ClueView,
   type MatesView,
+  type MazeView,
   type SureView,
 } from "#game/option-view.ts";
 import { personOn } from "#game/people.ts";
@@ -111,7 +113,7 @@ export interface SameView extends AskViewBase {
   twins: Twins | null;
 }
 
-export type { ChoiceView, ClueView, LandView, LineView, MatesView, RecallView, SureView };
+export type { ChoiceView, ClueView, LandView, LineView, MatesView, MazeView, RecallView, SureView };
 
 export type AskView =
   | ChoiceView
@@ -122,6 +124,7 @@ export type AskView =
   | LandView
   | ClueView
   | RecallView
+  | MazeView
   | HuntView
   | GlobeView
   | SameView
@@ -231,6 +234,8 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
       return clueView(ask, me, base);
     case "recall":
       return recallView(ask, me, base);
+    case "maze":
+      return mazeView(ask, me, base);
     case "same":
       return sameView(round, ask, me, base);
     case "mates":

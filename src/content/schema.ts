@@ -115,6 +115,10 @@ export const SightsSchema = v.pipe(
   v.check(({ items }) => distinct(items), "repeatedOption")
 );
 
+export const MAX_SAYING_END = 22;
+
+export const SayingSchema = v.object({ id: ItemIdSchema, start: line(MAX_TOPIC), end: line(MAX_SAYING_END) });
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -137,6 +141,7 @@ export const BankSchema = v.object({
   towns: v.optional(v.array(TownSchema), []),
   prophets: v.optional(v.array(ProphetSchema), []),
   sights: v.optional(v.array(SightsSchema), []),
+  sayings: v.optional(v.array(SayingSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),
@@ -149,4 +154,5 @@ export type Place = v.InferOutput<typeof PlaceSchema>;
 export type Town = v.InferOutput<typeof TownSchema>;
 export type Prophet = v.InferOutput<typeof ProphetSchema>;
 export type Sights = v.InferOutput<typeof SightsSchema>;
+export type Saying = v.InferOutput<typeof SayingSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;

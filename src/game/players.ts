@@ -10,6 +10,7 @@ export const isDone = (ask: Ask, person: string) => {
     case "choice":
     case "clue":
     case "recall":
+    case "maze":
     case "globe":
     case "mates":
       return person in ask.picks;

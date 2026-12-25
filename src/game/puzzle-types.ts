@@ -26,3 +26,14 @@ export interface RecallAsk extends Timed {
   seen: number[];
   picks: Record<string, { options: number[]; at: number }>;
 }
+
+export interface MazeAsk extends WithOptions {
+  kind: "maze";
+  // why: everyone runs the same maze, so it is drawn once here and every phone plays it on its own.
+  grid: string[];
+  start: number;
+  words: number[];
+  scorpions: number[];
+  date: number;
+  fed: string[];
+}

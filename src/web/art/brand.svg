@@ -183,6 +183,29 @@
       <path d="M50 22H70V46H50Z" fill="#FFC414" />
     </g>
   </symbol>
+  <symbol id="maze-lizard" viewBox="0 0 60 60">
+    <g stroke="#0E1B2C" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M30 52C26 52 25 46 26 40L24 30C22 22 24 12 30 8C36 12 38 22 36 30L34 40C35 46 34 52 30 52Z" fill="#C9973F" />
+      <path d="M25 22L14 16M35 22L46 16M26 36L15 42M34 36L45 42" fill="none" />
+      <path d="M30 52C30 56 32 58 36 58" fill="none" />
+    </g>
+    <circle cx="27" cy="14" r="2" fill="#0E1B2C" />
+    <circle cx="33" cy="14" r="2" fill="#0E1B2C" />
+  </symbol>
+  <symbol id="maze-scorpion" viewBox="0 0 60 60">
+    <g stroke="#0E1B2C" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M22 44L12 50M38 44L48 50M21 38L10 40M39 38L50 40" />
+      <path d="M30 34C30 24 38 18 44 12C48 8 52 10 50 14" stroke-width="5" />
+      <path d="M22 30L14 22L8 24M38 30L46 22L52 24" />
+    </g>
+    <ellipse cx="30" cy="38" rx="10" ry="12" fill="#3B2A2A" stroke="#0E1B2C" stroke-width="3.500" />
+    <path d="M48 10L54 6L52 14Z" fill="#E5322D" stroke="#0E1B2C" stroke-width="2" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="maze-date" viewBox="0 0 60 60">
+    <ellipse cx="30" cy="32" rx="14" ry="20" fill="#7A3E12" stroke="#0E1B2C" stroke-width="3.500" />
+    <path d="M24 20C26 16 30 14 34 16" stroke="#C47A3A" stroke-width="3" fill="none" stroke-linecap="round" />
+    <path d="M30 12V6" stroke="#0E1B2C" stroke-width="3.500" stroke-linecap="round" />
+  </symbol>
   <symbol id="ladle" viewBox="0 0 120 120">
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M50 72L106 16" stroke="#0E1B2C" stroke-width="17" />

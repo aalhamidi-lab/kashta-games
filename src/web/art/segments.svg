@@ -286,6 +286,19 @@
     <use href="#character-11" x="92" y="140" width="56" height="56" />
   </symbol>
 
+  <symbol id="segment-maze" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="20" y="40" width="200" height="132" rx="12" fill="#F3D9A4" />
+      <path d="M20 84H90M130 84H220M60 128H180M90 40V84M150 128V172M60 84V128" fill="none" stroke="#A8732F" stroke-width="12" />
+      <path d="M44 14H196C204 14 210 20 210 28C210 36 204 42 196 42H44C36 42 30 36 30 28C30 20 36 14 44 14Z" fill="#fff" />
+    </g>
+    <path d="M52 28H120M134 28H170" stroke="#0E1B2C" stroke-width="5" stroke-linecap="round" />
+    <use href="#maze-lizard" x="94" y="132" width="40" height="40" />
+    <use href="#maze-scorpion" x="168" y="90" width="40" height="40" />
+    <use href="#maze-scorpion" x="28" y="128" width="36" height="36" />
+    <use href="#maze-date" x="182" y="136" width="30" height="30" />
+  </symbol>
+
   <symbol id="segment-verse" viewBox="0 0 240 180">
     <g fill="none" stroke="#FFE08A" stroke-width="3" stroke-linejoin="round">
       <path d="M120 6L136 22H158V44L174 60L158 76V98H136L120 114L104 98H82V76L66 60L82 44V22H104Z" />

@@ -4,7 +4,7 @@ import { GROUPS, SEGMENT_NAME, type Group } from "#web/copy/segments.ts";
 
 const GROUP_DECKS: Record<Group, readonly Deck[]> = {
   warmups: ["hellos", "habits", "tastes"],
-  contests: ["questions", "prophets", "balloons", "places", "towns", "words", "lines", "sights"],
+  contests: ["questions", "prophets", "balloons", "places", "towns", "words", "lines", "sights", "sayings"],
   shares: ["polls", "topics", "stories", "wisdom"],
 };
 
@@ -17,6 +17,7 @@ const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
   towns: ["land"],
   prophets: ["prophet"],
   sights: ["recall"],
+  sayings: ["maze"],
   topics: ["talk"],
   stories: ["story"],
   wisdom: ["wisdom"],

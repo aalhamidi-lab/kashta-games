@@ -17,6 +17,7 @@ export const CONTESTS: readonly Segment[] = [
   "word",
   "line",
   "recall",
+  "maze",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
@@ -45,6 +46,7 @@ const PUZZLE_KINDS: readonly Segment[] = [
   "land",
   "prophet",
   "recall",
+  "maze",
 ] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);

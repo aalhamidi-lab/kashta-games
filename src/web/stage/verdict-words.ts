@@ -52,8 +52,12 @@ export const winnersText = (names: string[]) => {
     : `اللي جابها صح: ${list}`;
 };
 
+const PICKED: ReadonlySet<WrittenView["kind"]> = new Set(["choice", "clue", "recall", "maze"]);
+const isPicked = (ask: WrittenView): ask is Extract<WrittenView, { kind: "choice" | "clue" | "recall" | "maze" }> =>
+  PICKED.has(ask.kind);
+
 const didTry = (ask: WrittenView) => {
-  if (ask.kind === "choice" || ask.kind === "clue" || ask.kind === "recall") return ask.mine !== null;
+  if (isPicked(ask)) return ask.mine !== null;
   return ask.kind === "word" ? ask.triesLeft < WORD_TRIES : ask.isMineRight !== null;
 };
 

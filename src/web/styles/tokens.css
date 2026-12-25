@@ -121,6 +121,11 @@
   --ground-shade: #7fcdef;
 }
 
+[data-segment="maze"] {
+  --ground: #e9b872;
+  --ground-shade: #d39d52;
+}
+
 [data-segment="verse"] {
   --ground: #0e7a55;
   --ground-shade: #0a6143;

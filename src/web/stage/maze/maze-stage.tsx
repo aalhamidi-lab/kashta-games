@@ -1,0 +1,54 @@
+import type { MazeView } from "#game/index.ts";
+import { counted, OPTION_LETTERS } from "#web/copy/arabic.ts";
+import { OPTION_COLORS } from "#web/stage/choice/option-look.ts";
+import { MazeBoard } from "#web/stage/maze/maze-board.tsx";
+import { MazePad } from "#web/stage/maze/maze-pad.tsx";
+import { useMaze } from "#web/stage/maze/use-maze.ts";
+import { useMe } from "#web/table/use-table.ts";
+import { cx } from "#web/ui/cx.ts";
+
+import styles from "#web/stage/maze/maze-stage.module.css";
+import stage from "#web/stage/stage.module.css";
+
+const LIVES_NOUN = { one: "روح وحدة", two: "روحين", few: "أرواح", many: "روح" };
+
+const statusOf = (ask: MazeView, picked: number | null, lives: number) => {
+  if (ask.isRevealed || ask.isClosing) return "";
+  if (picked !== null) return `وصلت «${ask.options[picked] ?? ""}»، ننتظر الباقين`;
+  if (lives === 0) return "قرصتك العقارب! خلصت أرواحك في هذا المثل";
+  return `باقي لك ${counted(lives, LIVES_NOUN)}`;
+};
+
+export const MazeStage = ({ ask }: { ask: MazeView }) => {
+  const me = useMe();
+  const { board, picked, isRunning, steer } = useMaze(ask, me !== null);
+  return (
+    <>
+      <div className={cx(stage.card, ask.isRevealed && stage.answer)} data-answer={ask.isRevealed ? "" : undefined}>
+        <p className={styles.saying}>{ask.isRevealed ? ask.reference : `${ask.text} …`}</p>
+      </div>
+      <ul className={styles.words}>
+        {ask.options.map((option, place) => (
+          <li
+            key={option}
+            className={cx(styles.choice, ask.right === place && styles.correct, picked === place && styles.mine)}
+            style={{ "--badge": OPTION_COLORS[place] }}
+          >
+            <span className={styles.letter}>{OPTION_LETTERS[place]}</span>
+            {option}
+          </li>
+        ))}
+      </ul>
+      <MazeBoard
+        maze={ask}
+        lizard={board.lizard}
+        scorpions={board.scorpions}
+        isAfraid={board.afraid > 0}
+        hasEaten={board.hasEaten}
+        onSteer={steer}
+      />
+      {isRunning && <MazePad onSteer={steer} />}
+      {me !== null && <p className={stage.status}>{statusOf(ask, picked, board.lives)}</p>}
+    </>
+  );
+};

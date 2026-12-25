@@ -16,6 +16,7 @@ import {
   type GlobeView,
   type HuntView,
   type LandView,
+  type MazeView,
   type RecallView,
   type LineView,
   type StageView,
@@ -130,6 +131,14 @@ const recallMoves = ({ id, step, options, count }: RecallView): Move[] => {
   return [{ after: between(4000, 15_000), command: at => ({ type: "recall", ask: id, options: picked, at }) }];
 };
 
+// why: a pretend player walks to the word it believes in, which takes it a while in the maze.
+const mazeMoves = ({ id, text, options }: MazeView, { bank, skill }: Player): Move[] => {
+  const end = bank.sayings.find(saying => saying.start === text)?.end;
+  const right = options.findIndex(option => option === end);
+  const option = right !== -1 && Math.random() < skill ? right : oneOf(options.length);
+  return [{ after: between(8000, 30_000), command: at => ({ type: "answer", ask: id, option, at }) }];
+};
+
 const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] => {
   const right = bank.places.find(place => place.text === text)?.country ?? "SA";
   const near = COUNTRIES.get(right)?.near ?? [];
@@ -186,6 +195,8 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       return clueMoves(ask, player);
     case "recall":
       return recallMoves(ask);
+    case "maze":
+      return mazeMoves(ask, player);
     case "globe":
       return placeMoves(ask, player);
     case "balloons":

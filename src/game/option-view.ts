@@ -1,7 +1,7 @@
 import { clueWorth } from "#game/asks/clue.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import { choosesAt, purseOf, sureOf } from "#game/asks/sure.ts";
-import type { Actor, ChoiceAsk, ClueAsk, MatesAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
+import type { Actor, ChoiceAsk, ClueAsk, MatesAsk, MazeAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
 import type { AskViewBase } from "#game/view-base.ts";
 
 export interface OptionsView extends AskViewBase {
@@ -38,6 +38,11 @@ export interface ClueView extends OptionsView {
   worth: number;
 }
 
+export interface MazeView extends OptionsView, Pick<MazeAsk, "grid" | "start" | "words" | "scorpions"> {
+  kind: "maze";
+  date: number | null;
+}
+
 export interface MatesView extends OptionsView {
   kind: "mates";
   about: string;
@@ -52,7 +57,7 @@ const countsOf = ({ options, picks }: ChoiceAsk) =>
   options.map((_, option) => Object.values(picks).filter(pick => pick.option === option).length);
 
 const withOptions = (
-  ask: ChoiceAsk | SureAsk | MatesAsk | ClueAsk,
+  ask: ChoiceAsk | SureAsk | MatesAsk | ClueAsk | MazeAsk,
   me: string | null,
   isJudged: boolean
 ): Omit<OptionsView, keyof AskViewBase> => {
@@ -89,6 +94,18 @@ export const clueView = (ask: ClueAsk, me: string | null, base: AskViewBase): Cl
     worth: clueWorth(ask.shown),
   };
 };
+
+// why: the date is on the board only for whoever named the last saying right.
+export const mazeView = (ask: MazeAsk, me: string | null, base: AskViewBase): MazeView => ({
+  ...base,
+  ...withOptions(ask, me, ask.isRevealed),
+  kind: "maze",
+  grid: ask.grid,
+  start: ask.start,
+  words: ask.words,
+  scorpions: ask.scorpions,
+  date: me !== null && ask.fed.includes(me) ? ask.date : null,
+});
 
 // why: the question stays out of here until everyone has said how sure they are, or a curious phone would know it first.
 export const sureView = (round: Round, ask: SureAsk, player: string | null, base: AskViewBase): SureView => {

@@ -102,7 +102,10 @@ tray and tiles of `line` and the same command, `arrange`. `prophet` («من ال
 and one more clue every `CLUE_MS`, so a pick is worth less the more clues were out; a clue that is not out never enters the view.
 Its clues come from the Quran, in our own words, and each is in `docs/religious-review.csv`. `recall` («تذكّر») shows
 `looked` until `opensAt`, then only the options, and takes one `recall` command with every picture somebody remembers.
-The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
+`maze` («ضب الأمثال») is a question with options, drawn as a maze: the server carves one maze for the table
+(`src/game/asks/maze.ts`) and puts a word on four cells, and each phone runs its own lizard and scorpions
+(`src/web/stage/maze/use-maze.ts`). Reaching a word is the `answer`, and the scorpions never reach the server. Whoever was right
+on the last saying gets a date in the view (`fed`). The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
 winner's phone or a host.
 
 **Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three

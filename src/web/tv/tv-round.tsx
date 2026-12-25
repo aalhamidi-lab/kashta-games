@@ -4,6 +4,7 @@ import { ClueStage } from "#web/stage/clue/clue-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LandStage } from "#web/stage/land/land-stage.tsx";
+import { MazeStage } from "#web/stage/maze/maze-stage.tsx";
 import { RecallStage } from "#web/stage/recall/recall-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { startOf } from "#web/stage/start-of.ts";
@@ -38,6 +39,8 @@ const askFor = (ask: WrittenView, segment: RoundView["segment"]) => {
       return <ClueStage ask={ask} />;
     case "recall":
       return <RecallStage ask={ask} />;
+    case "maze":
+      return <MazeStage ask={ask} />;
   }
 };
 

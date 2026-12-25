@@ -1,4 +1,13 @@
-import { MAX_CLUES, MAX_ON_BALLOON, MAX_SIGHTS, MAX_SHORT, MAX_TEXT, MAX_TOPIC, MIN_SIGHTS } from "#content/schema.ts";
+import {
+  MAX_CLUES,
+  MAX_ON_BALLOON,
+  MAX_SAYING_END,
+  MAX_SIGHTS,
+  MAX_SHORT,
+  MAX_TEXT,
+  MAX_TOPIC,
+  MIN_SIGHTS,
+} from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import type { DeckForm } from "#web/owner/decks.ts";
 
@@ -11,7 +20,7 @@ const splitBy = (separator: RegExp, text = "") =>
 // why: a clue may hold a comma of its own, so the clues are one to a line.
 const lines = (text = "") => splitBy(/\n/, text);
 
-export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights", DeckForm> = {
+export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "sayings", DeckForm> = {
   towns: {
     title: "أماكن «ربوع بلادي»",
     one: "مكان",
@@ -46,6 +55,18 @@ export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights", DeckForm> =
         draft: { name, clues: clues.join("\n"), reference },
       })),
     item: ({ name, clues, reference }) => ({ name, clues: lines(clues), reference }),
+  },
+  sayings: {
+    title: "أمثال «ضب الأمثال»",
+    one: "مثل",
+    letter: "y",
+    fields: [
+      { name: "start", label: "أول المثل", max: MAX_TOPIC },
+      { name: "end", label: "تكملته", max: MAX_SAYING_END },
+    ],
+    rows: ({ sayings }) =>
+      sayings.map(({ id, start, end }) => ({ id, title: `${start} ${end}`, note: "", draft: { start, end } })),
+    item: ({ start, end }) => ({ start, end }),
   },
   sights: {
     title: "صور «تذكّر»",

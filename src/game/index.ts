@@ -10,6 +10,7 @@ export type {
   LandView,
   LineView,
   MatesView,
+  MazeView,
   RecallView,
   SameView,
   SureView,

@@ -14,7 +14,18 @@ import {
   type Segment,
 } from "#game/index.ts";
 import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { Ask, ChoiceAsk, ClueAsk, DishAsk, HuntAsk, LandAsk, RecallAsk, Round, SureAsk } from "#game/types.ts";
+import type {
+  Ask,
+  ChoiceAsk,
+  ClueAsk,
+  DishAsk,
+  HuntAsk,
+  LandAsk,
+  MazeAsk,
+  RecallAsk,
+  Round,
+  SureAsk,
+} from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -99,7 +110,11 @@ const letterFor = ({ word, tries }: DishAsk, isRight: boolean) => {
   return LETTERS.find(key => keys.has(key) === isRight && !tries.some(({ letter }) => letter === key)) ?? "ا";
 };
 
-const newerAnswer = (ask: LandAsk | ClueAsk | RecallAsk, isRight: boolean, random: (count: number) => number) => {
+const newerAnswer = (
+  ask: LandAsk | ClueAsk | RecallAsk | MazeAsk,
+  isRight: boolean,
+  random: (count: number) => number
+) => {
   if (ask.kind === "land") {
     return { type: "arrange", order: isRight ? rightLetters(ask) : rightLetters(ask).reverse() } as const;
   }
@@ -135,6 +150,7 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "land":
     case "clue":
     case "recall":
+    case "maze":
       return { ...base, ...newerAnswer(ask, isRight, random) };
   }
 };

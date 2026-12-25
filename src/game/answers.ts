@@ -19,6 +19,7 @@ import type {
   Context,
   Game,
   MatesAsk,
+  MazeAsk,
   Outcome,
   Refusal,
   SureAsk,
@@ -103,7 +104,7 @@ interface OptionTap {
 }
 
 // why: the pictures to remember have options too, but somebody picks several of them at once.
-const hasOption = (ask: Ask, option: number): ask is ChoiceAsk | SureAsk | MatesAsk | ClueAsk =>
+const hasOption = (ask: Ask, option: number): ask is ChoiceAsk | SureAsk | MatesAsk | ClueAsk | MazeAsk =>
   "picks" in ask && ask.kind !== "recall" && "options" in ask && option < ask.options.length;
 
 export const pickOption = (game: Game, actor: Actor, tap: OptionTap, context: Context): Outcome => {
