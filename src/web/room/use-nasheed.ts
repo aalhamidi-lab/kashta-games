@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { nasheedWait } from "#web/room/nasheed-wait.ts";
+import { nasheedPlan } from "#web/room/nasheed-plan.ts";
 import { isTouched, muted } from "#web/sound/cues.ts";
 import { playNasheed } from "#web/sound/nasheed.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
@@ -24,17 +24,18 @@ const useStays = (isSo: boolean, wait: number) => {
   return isSo && isSure;
 };
 
-// what: the owner's nasheed between the segments, out of the one phone or screen that plays it for the room.
+// what: the owner's nasheed around the segments, out of the one phone or screen that plays it for the room.
 export const useNasheed = (isInGame: boolean) => {
   const { isSpeaker, link } = useTableState();
   const view = useView();
-  const wait = isInGame ? nasheedWait(view) : null;
+  const plan = isInGame ? nasheedPlan(view) : null;
+  const isLow = plan?.isLow ?? false;
   // why: the one before may only be reloading its page, and one without a line does not hear that another plays by now.
   const isChosen = useStays(isSpeaker && link === "live", TAKE_OVER_MS);
-  const isTime = useStays(wait !== null, wait ?? 0);
+  const isTime = useStays(plan !== null, plan?.wait ?? 0);
   const isMuted = useSyncExternalStore(muted.subscribe, muted.get);
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   const isSeen = useSyncExternalStore(onVisibility, isInSight);
   const isPlaying = isChosen && isTime && view.settings.hasNasheed && hasSound && !isMuted && isSeen;
-  useEffect(() => (isPlaying ? playNasheed() : undefined), [isPlaying]);
+  useEffect(() => (isPlaying ? playNasheed(isLow) : undefined), [isPlaying, isLow]);
 };

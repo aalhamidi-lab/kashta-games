@@ -1,6 +1,6 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
-import { answersOn, choose, press, sitDown, stopRound } from "./game.ts";
+import { answersOn, choose, optionsOf, press, sitDown, stopRound } from "./game.ts";
 import { lineOf } from "./line.ts";
 import { test } from "./phone-test.ts";
 
@@ -39,7 +39,12 @@ test("the host's phone alone plays the nasheed while everyone waits, and goes on
   await expect(pageOf(noura)).not.toHaveAttribute(PLAYS);
 
   await choose(host, "المسابقة");
+  await expect(host.getByRole("button", { name: /^ابدأ/ })).toBeVisible();
+  await expect(pageOf(host)).toHaveAttribute(PLAYS, "0");
+  await press(host, /^ابدأ/);
   await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
+  await expect(optionsOf(host).first()).toBeEnabled();
+  await stopRound(host);
   await choose(host, "استراحة");
   await expect(pageOf(host)).toHaveAttribute(PLAYS, /^(?!0$)/);
   await expect(pageOf(noura)).not.toHaveAttribute(PLAYS);
@@ -65,7 +70,24 @@ test("the nasheed comes back with the results, goes on into the break, and stops
   const first = await pageOf(host).getAttribute("data-first");
   await expect(pageOf(host)).toHaveAttribute(PLAYS, first ?? "");
   await choose(host, "أسرع إجابة");
+  await expect(pageOf(host)).toHaveAttribute(PLAYS, first ?? "");
+  await press(host, /^ابدأ/);
   await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
+});
+
+test("the nasheed goes on under the balloons once the host asks for it", async ({ browser }) => {
+  const host = await openGame(browser);
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  await sheet.getByRole("button", { name: "الإعدادات" }).click();
+  const inPlay = sheet.getByRole("group", { name: /^النشيد وقت اللعب/ });
+  await expect(inPlay.getByRole("button", { name: "موقّف" })).toHaveAttribute("aria-pressed", "true");
+  await inPlay.getByRole("button", { name: "شغّال" }).click();
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await choose(host, "افقع البالون");
+  await press(host, /^ابدأ/);
+  await expect(host.getByRole("button", { name: /^ابدأ/ })).toBeHidden();
+  await expect(pageOf(host)).toHaveAttribute(PLAYS, /^(?!0$)/);
 });
 
 test("a screen takes the nasheed over, and the host turns it off there from their own phone", async ({ browser }) => {

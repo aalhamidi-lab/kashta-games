@@ -33,6 +33,7 @@ export const SettingsSchema = v.object({
   categories: v.pipe(v.array(v.pipe(v.string(), v.maxLength(MAX_SHORT))), v.maxLength(MAX_CATEGORIES)),
   // why: the settings that an owner saved before there was a nasheed have to stay readable.
   hasNasheed: v.optional(v.boolean(), true),
+  hasNasheedInPlay: v.optional(v.boolean(), false),
   // why: whoever runs the evening may put their own prizes in the winner's boxes, and settings from before have none.
   prizes: v.optional(
     v.pipe(v.array(v.pipe(v.string(), v.trim(), v.maxLength(MAX_PRIZE))), v.maxLength(MAX_PRIZES)),
@@ -58,6 +59,7 @@ export const withPatch = (settings: Settings, patch: SettingsPatch): Settings =>
   level: patch.level === undefined ? settings.level : patch.level,
   categories: patch.categories ?? settings.categories,
   hasNasheed: patch.hasNasheed ?? settings.hasNasheed,
+  hasNasheedInPlay: patch.hasNasheedInPlay ?? settings.hasNasheedInPlay,
   prizes: patch.prizes ?? settings.prizes,
 });
 
@@ -74,5 +76,6 @@ export const DEFAULT_SETTINGS: Settings = {
   level: null,
   categories: [],
   hasNasheed: true,
+  hasNasheedInPlay: false,
   prizes: [],
 };

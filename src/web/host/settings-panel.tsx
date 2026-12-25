@@ -11,7 +11,7 @@ export const SettingsPanel = () => {
   return (
     <>
       <Stepper seats={settings.seats} onChange={seats => change({ seats })} />
-      <NasheedChoice isOn={settings.hasNasheed} onChange={change} />
+      <NasheedChoice settings={settings} onChange={change} />
       <SettingGroups settings={settings} categories={categories} removed={removed} onChange={change} />
     </>
   );

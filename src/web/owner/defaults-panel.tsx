@@ -42,7 +42,7 @@ export const DefaultsPanel = ({ settings, categories, removed, change }: Default
         onChange={({ target }) => patch({ tagline: target.value })}
       />
       <Stepper seats={draft.seats} onChange={seats => patch({ seats })} />
-      <NasheedChoice isOn={draft.hasNasheed} onChange={patch} />
+      <NasheedChoice settings={draft} onChange={patch} />
       <SettingGroups settings={draft} categories={categories} removed={removed} onChange={patch} />
       <Button
         type="submit"

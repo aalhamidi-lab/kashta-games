@@ -3,8 +3,12 @@ import recording from "#web/sound/nasheed.mp3";
 
 // why: people talk over it, so it stays behind them and behind the effects.
 const VOLUME = 0.7;
-const FADE_SECONDS = 0.4;
-const FADED_SECONDS = 2;
+// why: while they play it only fills the silence, under the ticks of the last seconds.
+const LOW_VOLUME = 0.22;
+const RISE_SECONDS = 0.4;
+// why: it sinks away under the countdown, and is gone when the first question opens.
+const SINK_SECONDS = 0.7;
+const SUNK_SECONDS = 3;
 
 const nasheed: { sound: Promise<AudioBuffer> | null; place: number } = { sound: null, place: 0 };
 
@@ -25,29 +29,29 @@ const soundIn = async (context: AudioContext) => {
   }
 };
 
-const start = (context: AudioContext, buffer: AudioBuffer) => {
+const start = (context: AudioContext, buffer: AudioBuffer, loudness: number) => {
   const { currentTime: startedAt } = context;
   const from = nasheed.place;
   const volume = new GainNode(context, { gain: 0 });
   const player = new AudioBufferSourceNode(context, { buffer, loop: true });
   player.connect(volume).connect(context.destination);
-  volume.gain.setTargetAtTime(VOLUME, startedAt, FADE_SECONDS);
+  volume.gain.setTargetAtTime(loudness, startedAt, RISE_SECONDS);
   player.start(0, from);
   return () => {
     const { currentTime: stoppedAt } = context;
     nasheed.place = (from + stoppedAt - startedAt) % buffer.duration;
-    volume.gain.setTargetAtTime(0, stoppedAt, FADE_SECONDS);
-    player.stop(stoppedAt + FADED_SECONDS);
+    volume.gain.setTargetAtTime(0, stoppedAt, SINK_SECONDS);
+    player.stop(stoppedAt + SUNK_SECONDS);
   };
 };
 
 // what: plays the owner's nasheed over and over until it is told to stop. The next time goes on from there.
-export const playNasheed = () => {
+export const playNasheed = (isLow: boolean) => {
   const { context } = audio;
   if (context === null) return undefined;
   const playing: { isOver: boolean; stop: () => void } = { isOver: false, stop: () => undefined };
   void soundIn(context).then(buffer => {
-    if (buffer !== null && !playing.isOver) playing.stop = start(context, buffer);
+    if (buffer !== null && !playing.isOver) playing.stop = start(context, buffer, isLow ? LOW_VOLUME : VOLUME);
   });
   return () => {
     playing.isOver = true;
