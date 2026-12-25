@@ -1,8 +1,9 @@
 import { flatFor, flatten, turnedTo, type Flat, type Turned } from "#web/globe/flat.ts";
 import { graticule } from "#web/globe/graticule.ts";
+import { haloAround } from "#web/globe/halo.ts";
 import { circle, fill, follow, lightOn, startOf, stroke, type Pen } from "#web/globe/pen.ts";
 import type { Sight } from "#web/globe/pick.ts";
-import { spotOf } from "#web/globe/sphere.ts";
+import { radiusIn, spotOf } from "#web/globe/sphere.ts";
 import { lineOf, type Land, type World } from "#web/globe/world.ts";
 
 export type Tone = "lit" | "right" | "near" | "wrong";
@@ -20,11 +21,18 @@ const TONES: Record<Tone, string> = { lit: "#ffc414", right: "#0b7f53", near: "#
 const RIM = 3;
 const AIR_DEPTH = 7;
 const DOT = 3;
-const HALO = 10;
 
 const NOWHERE = flatFor(new Float32Array(3));
 
 const tintOf = ({ isCountry, tint }: Land) => (isCountry ? TINTS[tint] : undefined) ?? ICE;
+
+const sizeOf = ({ reach }: Land, { camera, frame }: Sight) => reach * radiusIn(frame, camera.zoom);
+
+// why: an island state is thinner than its own outline, and nobody would know that there is something to press.
+const dotOf = (land: Land, sight: Sight) => {
+  const dot = Math.min(2, Math.sqrt(sight.camera.zoom)) * DOT;
+  return land.isTiny && sizeOf(land, sight) < dot ? dot : 0;
+};
 
 // what: draws the globe the way it looks from a camera, with some countries marked.
 export class Painter {
@@ -65,7 +73,7 @@ export class Painter {
     stroke(pen, INK, 1.4);
     circle(pen, turned, turned.radius);
     fill(pen, lightOn(pen, turned, turned.radius));
-    for (const land of this.lands) if (land.isTiny) this.drawDot(pen, land, sight);
+    for (const land of this.lands) this.drawDot(pen, land, sight);
     for (const land of this.lands) this.mark(pen, land, sight, marks[land.id]);
     pen.restore();
     circle(pen, turned, turned.radius);
@@ -112,27 +120,28 @@ export class Painter {
     stroke(pen, NET, 1);
   }
 
-  // why: an island state is thinner than its own outline, and nobody would know that there is something to press.
-  private drawDot(pen: Pen, land: Land, { camera, frame }: Sight) {
-    const spot = spotOf(land.middle, camera, frame);
-    if (!spot.isFront) return;
-    const size = Math.min(2, Math.sqrt(camera.zoom)) * DOT;
-    if (land.reach * turnedTo({ camera, frame }).radius >= size) return;
-    circle(pen, spot, size);
+  private drawDot(pen: Pen, land: Land, sight: Sight) {
+    const dot = dotOf(land, sight);
+    const spot = spotOf(land.middle, sight.camera, sight.frame);
+    if (dot === 0 || !spot.isFront) return;
+    circle(pen, spot, dot);
     fill(pen, tintOf(land));
     stroke(pen, INK, 1.4);
   }
 
-  private mark(pen: Pen, land: Land, { camera, frame }: Sight, tone: Tone | undefined) {
-    const spot = spotOf(land.middle, camera, frame);
+  private mark(pen: Pen, land: Land, sight: Sight, tone: Tone | undefined) {
     if (tone === undefined || !this.isSeen(land)) return;
+    const dot = dotOf(land, sight);
+    const halo = haloAround(Math.max(dot, sizeOf(land, sight)));
+    const spot = spotOf(land.middle, sight.camera, sight.frame);
     pen.lineJoin = "round";
-    this.trace(pen, land);
-    stroke(pen, INK, 5);
+    if (dot > 0) circle(pen, spot, dot);
+    else this.trace(pen, land);
+    stroke(pen, INK, halo > 0 ? 3 : 5);
     fill(pen, TONES[tone]);
-    if (!spot.isFront || land.reach * turnedTo({ camera, frame }).radius >= HALO) return;
-    circle(pen, spot, HALO);
-    stroke(pen, INK, 7);
-    stroke(pen, TONES[tone], 3.5);
+    if (halo === 0 || !spot.isFront) return;
+    circle(pen, spot, halo);
+    stroke(pen, INK, 5);
+    stroke(pen, TONES[tone], 2.5);
   }
 }

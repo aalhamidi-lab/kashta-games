@@ -1,3 +1,4 @@
+import { WIDEST_HALO } from "#web/globe/halo.ts";
 import type { Frame, Spot } from "#web/globe/sphere.ts";
 
 export interface Pin {
@@ -17,7 +18,6 @@ const MOVED = 6;
 const LEAST_COUNTRY = 14;
 const GAP = 3;
 const ARROW = 0.24;
-const HALO = 13;
 const RIM = 5;
 const ROUNDS = 3;
 
@@ -54,7 +54,7 @@ export const keptIn = ({ width, height }: Frame, { x, y }: Spot, size: Frame): S
 });
 
 const gapOf = ({ reach, size, isAnswer }: Pin) =>
-  isAnswer ? Math.max(HALO, reach) + size.height * ARROW : reach * 0.5 + GAP;
+  isAnswer ? Math.max(WIDEST_HALO, reach) + size.height * ARROW : reach * 0.5 + GAP;
 
 interface Country extends Box {
   weight: number;

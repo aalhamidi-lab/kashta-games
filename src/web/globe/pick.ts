@@ -1,7 +1,7 @@
+import { SMALL } from "#web/globe/halo.ts";
 import { placeUnder, radiusIn, spotOf, type Camera, type Frame, type Place, type Spot } from "#web/globe/sphere.ts";
 import { lineOf, type Land, type Line, type World } from "#web/globe/world.ts";
 
-const SMALL = 7;
 const GRIP_AT_SEA = 24;
 const GRIP_ON_COAST = 16;
 
