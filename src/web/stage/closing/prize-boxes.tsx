@@ -1,4 +1,5 @@
 import type { ClosingView } from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
 import { useBox } from "#web/stage/closing/use-box.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -34,7 +35,7 @@ export const PrizeBoxes = ({ closing }: { closing: ClosingView }) => {
                 isOpen && !isChosen && styles.missed
               )}
               disabled={!canOpen || shaking !== null}
-              aria-label={isOpen ? prize : `الصندوق ${place + 1}`}
+              aria-label={isOpen ? prize : `الصندوق ${arabicNumber(place + 1)}`}
               onClick={() => void open(place)}
             >
               <Art name="box-lid" className={styles.lid} />

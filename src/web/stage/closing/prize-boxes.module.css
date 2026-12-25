@@ -1,5 +1,6 @@
 .prizes {
   display: grid;
+  grid-column: 1 / -1;
   gap: 10px;
   text-align: center;
 }

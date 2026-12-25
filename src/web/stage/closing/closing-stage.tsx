@@ -19,8 +19,8 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
         <Winner />
         <TableMark closing={closing} />
       </div>
-      <PrizeBoxes closing={closing} />
       {closing.canRate && <ReviewCard closing={closing} />}
+      <PrizeBoxes closing={closing} />
       <div className={styles.standing}>
         <ScoreLabel title="النقاط" subtitle="ترتيب السهرة" />
         <Button isWide onClick={() => void shareScores(people, settings)}>

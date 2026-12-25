@@ -24,7 +24,7 @@ export const ClueStage = ({ ask }: { ask: ClueView }) => {
     <>
       <div className={cx(stage.card, styles.card)}>
         <p className={styles.count}>{`التلميح ${arabicNumber(clues.length)} من ${arabicNumber(total)}`}</p>
-        <ol className={styles.clues}>
+        <ol className={styles.clues} aria-label="التلميحات">
           {clues.map((clue, place) => (
             <li key={clue} className={cx(styles.clue, place === clues.length - 1 && styles.newest)}>
               {clue}

@@ -25,7 +25,7 @@ export const PrizesPanel = () => {
         />
       ))}
       <Button type="submit" tone="ink" disabled={isSame}>
-        احفظ الجوائز
+        ثبّت الجوائز
       </Button>
     </form>
   );

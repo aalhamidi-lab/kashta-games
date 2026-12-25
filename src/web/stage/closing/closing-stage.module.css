@@ -31,7 +31,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .head:nth-last-child(2),
+  /* why: the boxes and the points stand between the winner and the end, so without the marks the winner has the row. */
+  .head:nth-last-child(3),
   .standing {
     grid-column: 1 / -1;
   }
