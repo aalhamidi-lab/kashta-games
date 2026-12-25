@@ -97,6 +97,14 @@ rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the vi
 `data-answer`: the card with the result and the names rises over the question, and `use-answer-in-view.ts` keeps that part above
 it on every phone, also after the phone is turned.
 
+**Change the new segments.** `land` («ربوع بلادي») puts the letters of a place from `bank.towns` in order, with the
+tray and tiles of `line` and the same command, `arrange`. `prophet` («من النبي؟») asks a `clue`: the options of the quiz,
+and one more clue every `CLUE_MS`, so a pick is worth less the more clues were out; a clue that is not out never enters the view.
+Its clues come from the Quran, in our own words, and each is in `docs/religious-review.csv`. `recall` («تذكّر») shows
+`looked` until `opensAt`, then only the options, and takes one `recall` command with every picture somebody remembers.
+The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
+winner's phone or a host.
+
 **Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three
 steps: `choosing`, `chosen` while the table looks at who said what, and `out`. The view holds the question back until `out`, and nobody
 is told before `chosen` how sure the others are. What is in a hand (`purse`) is what this round has given so far, and the first result brings the

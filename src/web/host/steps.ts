@@ -133,6 +133,10 @@ const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolea
   return isOpen ? HUNTING[segment] : "استعدوا…";
 };
 
+// why: while everyone reads how sure the others are, or looks at what to remember, nothing is there to close.
+const isStillShowing = (ask: RoundView["ask"]) =>
+  (ask.kind === "sure" && ask.step === "chosen") || (ask.kind === "recall" && ask.step === "looking");
+
 const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
   !isOpen && "player" in ask && ask.player !== null && queue.length > 0;
 
@@ -153,7 +157,7 @@ const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps =>
     };
   }
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
-  const isOff = !isOpen || isHuntKind(segment) || (ask.kind === "sure" && ask.step === "chosen");
+  const isOff = !isOpen || isHuntKind(segment) || isStillShowing(ask);
   const label = revealLabel(round, view, isOpen);
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]

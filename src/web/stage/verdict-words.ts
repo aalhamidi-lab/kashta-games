@@ -53,14 +53,16 @@ export const winnersText = (names: string[]) => {
 };
 
 const didTry = (ask: WrittenView) => {
-  if (ask.kind === "choice") return ask.mine !== null;
+  if (ask.kind === "choice" || ask.kind === "clue" || ask.kind === "recall") return ask.mine !== null;
   return ask.kind === "word" ? ask.triesLeft < WORD_TRIES : ask.isMineRight !== null;
 };
+
+const isRightButLate = (ask: WrittenView) => "isMineRight" in ask && ask.isMineRight === true;
 
 const outcomeFor = (ask: WrittenView, me: string | null): Outcome => {
   if (me === null) return "watched";
   if (pointsOf(ask, me) > 0) return "won";
-  if (ask.isMineRight === true) return "late";
+  if (isRightButLate(ask)) return "late";
   return didTry(ask) ? "wrong" : "missed";
 };
 

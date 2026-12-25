@@ -7,7 +7,7 @@ import { useAct, useTable } from "#web/table/use-table.ts";
 // what: a line may repeat a word, so each tile is known by its place and not by its text.
 export const numbered = (tiles: string[]) => tiles.map((word, tile) => ({ word, tile }));
 
-export const useArrange = ({ id, tiles }: LineView) => {
+export const useArrange = ({ id, tiles }: Pick<LineView, "id" | "tiles">) => {
   const { now } = useTable();
   const act = useAct();
   const [order, setOrder] = useState<number[]>([]);

@@ -8,12 +8,15 @@ import {
   type AskView,
   type BalloonsView,
   type ChoiceView,
+  type ClueView,
   type ClosingView,
   type Command,
   type DishView,
   type GameView,
   type GlobeView,
   type HuntView,
+  type LandView,
+  type RecallView,
   type LineView,
   type StageView,
   type SureView,
@@ -95,6 +98,38 @@ const lineMoves = ({ id, tiles }: LineView, { bank, skill }: Player): Move[] => 
   return [{ after: between(9000, 24_000), command: at => ({ type: "arrange", ask: id, order, at }) }];
 };
 
+const landMoves = ({ id, tiles }: LandView, { bank, skill }: Player): Move[] => {
+  const sorted = (letters: string[]) => letters.toSorted().join("");
+  const known = bank.towns.find(({ place }) => sorted(Array.from(place.replaceAll(" ", ""))) === sorted(tiles));
+  const letters = Math.random() < skill && known !== undefined ? Array.from(known.place.replaceAll(" ", "")) : tiles;
+  const left = tiles.map((tile, place) => ({ tile, place }));
+  const order = letters.map(
+    letter =>
+      left.splice(
+        Math.max(
+          0,
+          left.findIndex(({ tile }) => tile === letter)
+        ),
+        1
+      )[0]?.place ?? 0
+  );
+  return [{ after: between(6000, 18_000), command: at => ({ type: "arrange", ask: id, order, at }) }];
+};
+
+const clueMoves = ({ id, clues, options }: ClueView, { bank, skill }: Player): Move[] => {
+  const name = bank.prophets.find(prophet => prophet.clues[0] === clues[0])?.name;
+  const right = options.findIndex(option => option === name);
+  const option = right !== -1 && Math.random() < skill ? right : oneOf(options.length);
+  return [{ after: between(3000, 20_000), command: at => ({ type: "answer", ask: id, option, at }) }];
+};
+
+// why: a pretend player cannot remember, so it picks about as many as it saw, by chance.
+const recallMoves = ({ id, step, options, count }: RecallView): Move[] => {
+  if (step !== "picking") return [];
+  const picked = options.map((_, place) => place).filter(() => Math.random() < count / options.length);
+  return [{ after: between(4000, 15_000), command: at => ({ type: "recall", ask: id, options: picked, at }) }];
+};
+
 const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] => {
   const right = bank.places.find(place => place.text === text)?.country ?? "SA";
   const near = COUNTRIES.get(right)?.near ?? [];
@@ -145,6 +180,12 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       return ask.canCook ? letterMoves(ask, player) : [];
     case "line":
       return lineMoves(ask, player);
+    case "land":
+      return landMoves(ask, player);
+    case "clue":
+      return clueMoves(ask, player);
+    case "recall":
+      return recallMoves(ask);
     case "globe":
       return placeMoves(ask, player);
     case "balloons":

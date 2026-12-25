@@ -1,4 +1,5 @@
 import { MAX_TITLE } from "#game/index.ts";
+import { PrizesPanel } from "#web/host/prizes-panel.tsx";
 import { useTitles } from "#web/host/use-titles.ts";
 import { useAct } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
@@ -29,6 +30,7 @@ export const TitlePanel = () => {
           احفظ
         </Button>
       </form>
+      <PrizesPanel />
       <div className={styles.fresh}>
         <p>لعبة جديدة: يطلع كل اللاعبين وتنمسح النقاط، ويسجّلون من جديد. والأسئلة اللي مرت عليكم ما تتكرر.</p>
         <ConfirmButton question="أكيد؟ تبدأ من جديد" onConfirm={() => void act({ type: "newGame" })}>

@@ -1,6 +1,7 @@
+import { clueWorth } from "#game/asks/clue.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import { choosesAt, purseOf, sureOf } from "#game/asks/sure.ts";
-import type { Actor, ChoiceAsk, MatesAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
+import type { Actor, ChoiceAsk, ClueAsk, MatesAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
 import type { AskViewBase } from "#game/view-base.ts";
 
 export interface OptionsView extends AskViewBase {
@@ -30,6 +31,13 @@ export interface SureView extends OptionsView {
   purses: Record<string, number>;
 }
 
+export interface ClueView extends OptionsView {
+  kind: "clue";
+  clues: string[];
+  total: number;
+  worth: number;
+}
+
 export interface MatesView extends OptionsView {
   kind: "mates";
   about: string;
@@ -44,7 +52,7 @@ const countsOf = ({ options, picks }: ChoiceAsk) =>
   options.map((_, option) => Object.values(picks).filter(pick => pick.option === option).length);
 
 const withOptions = (
-  ask: ChoiceAsk | SureAsk | MatesAsk,
+  ask: ChoiceAsk | SureAsk | MatesAsk | ClueAsk,
   me: string | null,
   isJudged: boolean
 ): Omit<OptionsView, keyof AskViewBase> => {
@@ -68,6 +76,19 @@ export const choiceView = (ask: ChoiceAsk, segment: RoundKind, me: string | null
   ...withOptions(ask, me, ask.isRevealed || segment === "fast"),
   kind: "choice",
 });
+
+// why: a clue that is not out yet stays out of here, or a curious phone would read it first.
+export const clueView = (ask: ClueAsk, me: string | null, base: AskViewBase): ClueView => {
+  const shown = ask.isRevealed ? ask.clues.length : ask.shown;
+  return {
+    ...base,
+    ...withOptions(ask, me, ask.isRevealed),
+    kind: "clue",
+    clues: ask.clues.slice(0, shown),
+    total: ask.clues.length,
+    worth: clueWorth(ask.shown),
+  };
+};
 
 // why: the question stays out of here until everyone has said how sure they are, or a curious phone would know it first.
 export const sureView = (round: Round, ask: SureAsk, player: string | null, base: AskViewBase): SureView => {

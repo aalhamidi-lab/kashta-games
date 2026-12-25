@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { MAX_SHORT } from "#content/schema.ts";
+import { MAX_SHORT, MAX_TOPIC } from "#content/schema.ts";
 
 export const LIMITS = {
   seats: [3, 30],
@@ -13,6 +13,8 @@ export const LIMITS = {
 
 export const MAX_TITLE = 60;
 export const MAX_CATEGORIES = 100;
+export const MAX_PRIZES = 3;
+export const MAX_PRIZE = MAX_TOPIC;
 
 const whole = ([min, max]: readonly [number, number]) =>
   v.pipe(v.number(), v.integer(), v.minValue(min), v.maxValue(max));
@@ -31,6 +33,11 @@ export const SettingsSchema = v.object({
   categories: v.pipe(v.array(v.pipe(v.string(), v.maxLength(MAX_SHORT))), v.maxLength(MAX_CATEGORIES)),
   // why: the settings that an owner saved before there was a nasheed have to stay readable.
   hasNasheed: v.optional(v.boolean(), true),
+  // why: whoever runs the evening may put their own prizes in the winner's boxes, and settings from before have none.
+  prizes: v.optional(
+    v.pipe(v.array(v.pipe(v.string(), v.trim(), v.maxLength(MAX_PRIZE))), v.maxLength(MAX_PRIZES)),
+    []
+  ),
 });
 
 export const SettingsPatchSchema = v.partial(SettingsSchema);
@@ -51,6 +58,7 @@ export const withPatch = (settings: Settings, patch: SettingsPatch): Settings =>
   level: patch.level === undefined ? settings.level : patch.level,
   categories: patch.categories ?? settings.categories,
   hasNasheed: patch.hasNasheed ?? settings.hasNasheed,
+  prizes: patch.prizes ?? settings.prizes,
 });
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -66,4 +74,5 @@ export const DEFAULT_SETTINGS: Settings = {
   level: null,
   categories: [],
   hasNasheed: true,
+  prizes: [],
 };

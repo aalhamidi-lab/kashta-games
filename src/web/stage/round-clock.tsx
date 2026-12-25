@@ -24,6 +24,13 @@ const noteFor = (ask: AskView, segment: RoundKind) => {
   return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? "تناقشوا على راحتكم" : null;
 };
 
+// why: before the part to answer opens, the clock counts down what comes first.
+const hiddenClock = (ask: AskView) => {
+  if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
+  if (ask.kind !== "recall" || ask.step !== "looking") return null;
+  return <SaltTimer startsAt={ask.looksAt} endsAt={ask.opensAt} label="ركّز!" />;
+};
+
 const labelFor = ({ segment, no, total }: RoundView, isCalling: boolean) => {
   if (segment === "poll" && isCalling) return "نختار واحد";
   return no < total ? "اللي بعده" : "النتائج";
@@ -34,7 +41,8 @@ export const RoundClock = ({ round }: { round: RoundView }) => {
   const view = useView();
   const { ask, segment } = round;
   const { opensAt, endsAt, isRevealed, nextAt } = ask;
-  if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
+  const hidden = hiddenClock(ask);
+  if (hidden !== null) return hidden;
   const note = noteFor(ask, segment);
   if (note !== null) return <RoundNote text={note} />;
   if (!isRevealed && !isByHands(ask)) {

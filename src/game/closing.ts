@@ -1,4 +1,5 @@
 import { atTable, average, personOn, phonesHere } from "#game/people.ts";
+import { boxesFor, canOpenBox } from "#game/prize.ts";
 import { PLAYABLE } from "#game/rules.ts";
 import type { Actor, Closing, Context, Evening, Game, Mark, Outcome, Segment } from "#game/types.ts";
 
@@ -21,7 +22,14 @@ const eveningFor = ({ evening }: Game, { now, newId }: Context): Evening =>
 export const openClosing = (game: Game, context: Context): Outcome => {
   if (atTable(game).length === 0) return "noPlayers";
   const evening = eveningFor(game, context);
-  return { ...game, segment: "closing", evening, stage: { kind: "closing", id: evening.id, isRevealed: false } };
+  const stage = {
+    kind: "closing",
+    id: evening.id,
+    isRevealed: false,
+    boxes: boxesFor(game, context),
+    box: null,
+  } as const;
+  return { ...game, segment: "closing", evening, stage };
 };
 
 const closingOn = ({ stage }: Game, evening: string) =>
@@ -65,7 +73,10 @@ const favouritesOf = (marks: Mark[]) => {
   return most === 0 ? [] : PLAYABLE.filter(segment => votesFor(segment) === most);
 };
 
-export interface ClosingView extends Closing {
+export interface ClosingView extends Omit<Closing, "boxes"> {
+  // why: what lies in the boxes stays hidden until whoever won has chosen one.
+  boxes: (string | null)[];
+  canOpen: boolean;
   played: Segment[];
   canRate: boolean;
   mine: Mark | null;
@@ -83,6 +94,8 @@ export const closingView = (game: Game, closing: Closing, actor: Actor, context:
   const isOut = closing.isRevealed && given.length > 0;
   return {
     ...closing,
+    boxes: closing.boxes.map(prize => (closing.box === null ? null : prize)),
+    canOpen: closing.box === null && canOpenBox(game, actor),
     played: playedTonight(game, context.now),
     canRate: canRate(game, actor),
     mine: marks[actor.device] ?? null,

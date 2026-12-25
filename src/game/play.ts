@@ -5,6 +5,7 @@ import {
   hitTarget,
   pickCountry,
   pickOption,
+  recallSights,
   raiseHand,
   saySame,
   saySure,
@@ -26,6 +27,7 @@ import {
   withoutEmptySeats,
 } from "#game/people.ts";
 import { playersOf } from "#game/players.ts";
+import { openBox } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
@@ -131,6 +133,8 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
       return saySame(game, { ...command, person: person.id }, command.isMe, context);
     case "arrange":
       return arrangeLine(game, { ...command, person: person.id }, command.order, context);
+    case "recall":
+      return recallSights(game, { ...command, person: person.id }, command.options, context);
     default:
       return "movedOn";
   }
@@ -178,6 +182,8 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
       return pickLetter(game, actor, command, context);
     case "review":
       return giveMark(game, actor, command, context);
+    case "openBox":
+      return openBox(game, actor, command);
     case "changeTopic":
     case "begin":
     case "finish":
@@ -202,10 +208,12 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "letter",
   "same",
   "arrange",
+  "recall",
   "hit",
   "locate",
   "takeOver",
   "review",
+  "openBox",
 ]);
 
 const isPlayerCommand = (command: Command): command is PlayerCommand => PLAYER_COMMANDS.has(command.type);

@@ -11,9 +11,12 @@ export const CONTESTS: readonly Segment[] = [
   "balloons",
   "whack",
   "verse",
+  "prophet",
   "globe",
+  "land",
   "word",
   "line",
+  "recall",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
@@ -39,6 +42,9 @@ const PUZZLE_KINDS: readonly Segment[] = [
   "whack",
   "globe",
   "sure",
+  "land",
+  "prophet",
+  "recall",
 ] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
@@ -80,6 +86,14 @@ export const secondsToTalk = (deck: CalledFor, { talkSeconds }: { talkSeconds: n
   if (deck === "hello") return HELLO_SECONDS;
   return deck === "poll" ? WHY_SECONDS : talkSeconds;
 };
+
+// why: a clue comes out every few seconds, and whoever names the prophet from fewer of them takes more.
+export const CLUE_MS = 8000;
+export const CLUE_POINTS = [10, 8, 6, 4] as const;
+export const PROPHET_OPTIONS = 6;
+
+// why: whoever picks everything must not win, so a wrong picture takes away what a right one gives.
+export const RECALL_POINTS = 2;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

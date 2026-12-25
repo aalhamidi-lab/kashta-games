@@ -89,6 +89,32 @@ export const PlaceSchema = v.object({
   level: levelSchema,
 });
 
+export const TownSchema = v.object({ id: ItemIdSchema, place: line(MAX_TOPIC), hint: line(MAX_SHORT) });
+
+export const FEWEST_CLUES = 3;
+export const MAX_CLUES = 5;
+
+// why: the clues go from the hardest to the easiest, and every one of them has its source.
+export const ProphetSchema = v.object({
+  id: ItemIdSchema,
+  name: line(MAX_ON_BALLOON),
+  clues: v.pipe(v.array(line(MAX_TEXT)), v.minLength(FEWEST_CLUES), v.maxLength(MAX_CLUES)),
+  reference: line(MAX_TEXT),
+});
+
+export const MIN_SIGHTS = 16;
+export const MAX_SIGHTS = 30;
+
+// why: each thing to remember is a picture and its name, such as «⛺ خيمة», so the lookalikes share a kind.
+export const SightsSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    topic: line(MAX_TOPIC),
+    items: v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(MIN_SIGHTS), v.maxLength(MAX_SIGHTS)),
+  }),
+  v.check(({ items }) => distinct(items), "repeatedOption")
+);
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -108,6 +134,9 @@ export const BankSchema = v.object({
   lines: v.array(LineSchema),
   balloons: v.array(BalloonsSchema),
   places: v.array(PlaceSchema),
+  towns: v.optional(v.array(TownSchema), []),
+  prophets: v.optional(v.array(ProphetSchema), []),
+  sights: v.optional(v.array(SightsSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),
@@ -117,4 +146,7 @@ export type Question = v.InferOutput<typeof QuestionSchema>;
 export type Prompt = v.InferOutput<typeof PromptSchema>;
 export type BalloonTopic = v.InferOutput<typeof BalloonsSchema>;
 export type Place = v.InferOutput<typeof PlaceSchema>;
+export type Town = v.InferOutput<typeof TownSchema>;
+export type Prophet = v.InferOutput<typeof ProphetSchema>;
+export type Sights = v.InferOutput<typeof SightsSchema>;
 export type Bank = v.InferOutput<typeof BankSchema>;

@@ -1,0 +1,57 @@
+.recall {
+  display: grid;
+  gap: 10px;
+}
+
+.topic {
+  justify-self: center;
+  padding: 4px 14px 2px;
+  border-radius: 999px;
+  background: var(--ground-shade);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.order {
+  font-size: clamp(19px, 5.2vw, 24px);
+  font-weight: 800;
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.looked {
+  --sight-size: 52px;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-height: 600px) {
+  .grid {
+    gap: 6px;
+  }
+
+  .looked {
+    --sight-size: 40px;
+  }
+
+  .order {
+    font-size: 18px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .looked {
+    --sight-size: 34px;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
