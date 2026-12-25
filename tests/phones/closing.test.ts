@@ -111,18 +111,41 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
 });
 
-test("the results go out as a picture that is tall, sharp and light enough to send", async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
-  await page.goto("/solo");
-  await addPeople(page, ["خالد", "منيرة"]);
+// why: a PNG tells its width and height in its first bytes.
+const sharedPicture = async (page: Page) => {
   await page.getByRole("button", { name: "النقاط" }).click();
   const [picture] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "شارك النتائج صورة" }).click(),
   ]);
+  await page.getByRole("button", { name: "إغلاق" }).click();
   const file = await readFile(await picture.path());
-  // why: a PNG tells its width and height in its first bytes.
-  expect(file.readUInt32BE(16)).toBe(1080);
-  expect(file.readUInt32BE(20)).toBeGreaterThan(1000);
-  expect(file.length).toBeLessThan(1_500_000);
+  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20), bytes: file.length };
+};
+
+const rename = async (host: Page, box: string, text: string) => {
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  await sheet.getByRole("button", { name: "اللعبة", exact: true }).click();
+  await sheet.getByRole("textbox", { name: box }).fill(text);
+  await sheet.getByRole("button", { name: "احفظ" }).click();
+  await expect(sheet.getByRole("button", { name: "احفظ" })).toBeDisabled();
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+};
+
+test("the results go out as a light picture, with room for the title and the line that the host wrote", async ({
+  browser,
+}) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await host.evaluate(() => Object.defineProperty(navigator, "canShare", { value: undefined }));
+  const plain = await sharedPicture(host);
+  expect(plain.width).toBe(1080);
+  expect(plain.bytes).toBeLessThan(1_500_000);
+
+  await rename(host, "العبارة اللي تحته", "الخسران عليه العشا");
+  const withLine = await sharedPicture(host);
+  expect(withLine.height).toBeGreaterThan(plain.height);
+
+  await rename(host, "عنوان اللعبة", "اجتماع العايلة السنوي في استراحة الوادي بحضور الجميع");
+  expect((await sharedPicture(host)).height).toBeGreaterThan(withLine.height);
 });

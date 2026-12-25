@@ -1,4 +1,5 @@
 import type { PersonView } from "#game/index.ts";
+import type { Named } from "#web/poster/paint-head.ts";
 import { paintScores } from "#web/poster/paint-scores.ts";
 import { siteName, wasCancelled } from "#web/room/share.ts";
 import { say } from "#web/ui/notices.ts";
@@ -17,17 +18,17 @@ const download = (file: File) => {
   window.setTimeout(() => URL.revokeObjectURL(address), 10_000);
 };
 
-const pictureOf = async (people: PersonView[], title: string) => {
+const pictureOf = async (people: PersonView[], named: Named) => {
   try {
-    const canvas = await paintScores({ people, title, address: siteName(), now: Date.now() });
+    const canvas = await paintScores({ people, named, address: siteName(), now: Date.now() });
     return canvas && (await asFile(canvas));
   } catch {
     return null;
   }
 };
 
-export const shareScores = async (people: PersonView[], title: string) => {
-  const file = await pictureOf(people, title);
+export const shareScores = async (people: PersonView[], named: Named) => {
+  const file = await pictureOf(people, named);
   if (file === null) {
     say("ما قدرنا نرسم الصورة");
     return;
@@ -38,7 +39,7 @@ export const shareScores = async (people: PersonView[], title: string) => {
     return;
   }
   try {
-    await navigator.share({ files: [file], title });
+    await navigator.share({ files: [file], title: named.title });
   } catch (error) {
     if (!wasCancelled(error)) download(file);
   }

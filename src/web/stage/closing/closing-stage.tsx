@@ -21,7 +21,7 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
       {closing.canRate && <ReviewCard closing={closing} />}
       <div className={styles.standing}>
         <ScoreLabel title="النقاط" subtitle="ترتيب السهرة" />
-        <Button isWide onClick={() => void shareScores(people, settings.title)}>
+        <Button isWide onClick={() => void shareScores(people, settings)}>
           <Icon name="share" />
           شارك النتائج صورة
         </Button>

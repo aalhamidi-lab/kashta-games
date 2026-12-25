@@ -20,7 +20,7 @@ export const ScoreSheet = ({ onClose }: { onClose: () => void }) => {
     <Sheet title="النقاط" onClose={onClose}>
       {isEmpty ? <p>ما فيه لاعبين لين الحين</p> : <Scores />}
       {!isEmpty && (
-        <Button tone="chili" onClick={() => void shareScores(people, settings.title)}>
+        <Button tone="chili" onClick={() => void shareScores(people, settings)}>
           <Icon name="share" />
           شارك النتائج صورة
         </Button>
