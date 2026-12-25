@@ -98,6 +98,6 @@ for (const [width, height] of [
     await page.clock.fastForward(1200);
     await expect(optionsOf(page)).toHaveCount(4);
     expect(await questionOn(page)).not.toBe("");
-    expect(await roomAboveBar(page, optionsOf(page).last())).toBeGreaterThanOrEqual(0);
+    await expect.poll(async () => roomAboveBar(page, optionsOf(page).last())).toBeGreaterThanOrEqual(0);
   });
 }

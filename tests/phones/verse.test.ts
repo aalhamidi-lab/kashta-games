@@ -42,3 +42,10 @@ test("the marks of a verse stand above their letters", async ({ page }) => {
   expect(bare).toBeGreaterThan(0);
   expect(await inkHeight(page, "لَ")).toBeGreaterThan(bare + 0.05);
 });
+
+test("the font of the Mushaf is there before the first verse, which would move the options when it came", async ({
+  page,
+}) => {
+  await page.goto("/solo");
+  await expect.poll(() => page.evaluate(() => document.fonts.check('20px "KFGQPC Hafs"', "ٱ"))).toBe(true);
+});

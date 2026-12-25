@@ -17,6 +17,8 @@ keepWritingInSight();
 window.addEventListener("online", () => void sendReviews());
 window.addEventListener("load", () => {
   void sendReviews();
+  // why: until it comes a verse stands in taller letters, and the options would move under the finger that picks one.
+  void document.fonts.load('20px "KFGQPC Hafs"', "ٱ").catch(() => null);
   // why: some browsers forbid it in private windows, and the game works without it while there is a connection.
   if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => null);
 });
