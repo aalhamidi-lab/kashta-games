@@ -32,6 +32,8 @@ interface Steps {
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
 
+const peopleAt = ({ people }: GameView) => people.filter(({ isGone }) => !isGone).length;
+
 const TOPIC = {
   hello: "غيّر البطاقة",
   kind: "غيّر الشخص",
@@ -40,11 +42,11 @@ const TOPIC = {
   wisdom: "غيّر الموضوع",
 };
 
-const readySteps = ({ id, deck, isChanged }: TurnView, { people }: GameView): Steps => {
+const readySteps = ({ id, deck, isChanged }: TurnView, view: GameView): Steps => {
   // why: whoever could change their card again and again would be looking for one instead of talking.
   const isStuck = deck === "hello" && isChanged;
   const topics: Step[] = isStuck ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
-  const hasOthers = people.filter(({ isGone }) => !isGone).length > 1;
+  const hasOthers = peopleAt(view) > 1;
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
     others: hasOthers ? [...topics, drawStep("غيّر المتكلم", id)] : topics,
@@ -74,6 +76,7 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
 const itemsIn = (segment: RoundKind, view: GameView) => {
   const turns = turnsToCome(view);
   if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
+  if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
   if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
@@ -106,6 +109,15 @@ const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   // why: where only hands go up there is nothing to close first.
   const isByHands = ask.kind === "same" && isOpen && ask.waiting.length === 0 && !ask.isClosing;
   if (ask.isRevealed || isByHands) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
+  if (ask.kind === "mates" && ask.isUntold) {
+    // why: whoever stepped out, or would rather not say, must not hold up the others.
+    const pass: Step = { label: "تخطّ السؤال", command: { type: "passTurn", ask: ask.id } };
+    return {
+      main: { label: "اضغط الجواب", command: { type: "reveal", ask: ask.id }, isOff: true },
+      others: [pass],
+      stop,
+    };
+  }
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
   const isOff = !isOpen || isHuntKind(segment) || (ask.kind === "sure" && ask.step === "chosen");
   const label = revealLabel(round, isOpen);

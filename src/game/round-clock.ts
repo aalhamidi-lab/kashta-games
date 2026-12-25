@@ -1,4 +1,5 @@
 import { rightPicks } from "#game/asks/choice.ts";
+import { isUntold } from "#game/asks/mates.ts";
 import { withChosen, withQuestionOut } from "#game/asks/sure.ts";
 import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
 import { atTable } from "#game/people.ts";
@@ -39,6 +40,9 @@ const stepOpen = (game: Game, round: Round, context: Context): Game => {
 const stepClosing = (game: Game, round: Round, context: Context): Game => {
   const { ask } = round;
   const isSettled = context.now >= (ask.revealsAt ?? 0) || isEveryoneIn(game, ask, context);
+  // why: with the guesses in, everyone waits for one person to say it, and no clock can do that for them.
+  if (isSettled && isUntold(ask))
+    return ask.revealsAt === null ? game : withAsk(game, round, { ...ask, revealsAt: null });
   if (isSettled) return reveal(game, round, context);
 
   // why: a faster tap can land after the first one, and it moves the finish line back with it.

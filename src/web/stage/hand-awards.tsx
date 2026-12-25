@@ -17,14 +17,15 @@ interface HandAwardsProps {
 }
 
 // why: whoever has no phone answers out loud, so the host gives them the points by hand.
-export const HandAwards = ({ awarding: { guests, give, takeBack }, place = "page" }: HandAwardsProps) => {
+export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place = "page" }: HandAwardsProps) => {
   const { isSolo } = useTable();
   const isInCard = place !== "page";
   const tone = isInCard ? "mist" : "salt";
   return (
     <section className={cx(styles.panel, isInCard && styles.inCard, place === "card" && styles.alone)}>
       <h3 className={styles.title}>
-        <span>{isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟"}</span> <span className={styles.hint}>اضغط اسمه</span>
+        <span>{title ?? (isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟")}</span>{" "}
+        <span className={styles.hint}>اضغط اسمه</span>
       </h3>
       <Button
         size="small"

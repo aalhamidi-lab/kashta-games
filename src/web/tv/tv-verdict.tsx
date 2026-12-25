@@ -15,6 +15,7 @@ const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) =>
   if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
   if (points.some(gain => gain < 0)) return "النتيجة";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
+  if (isWon && segment === "mates") return "اللي توقعها صح";
   return isWon ? "اللي جابها صح" : nobodyText(people);
 };
 

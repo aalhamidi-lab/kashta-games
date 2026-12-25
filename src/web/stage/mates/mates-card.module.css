@@ -1,0 +1,59 @@
+.card {
+  --face-size: var(--mates-face, 92px);
+
+  display: flex;
+  align-items: center;
+  gap: var(--mates-gap, 16px);
+  padding: var(--mates-pad, 18px 20px);
+  border-radius: var(--mates-round, 28px);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.words {
+  min-width: 0;
+  flex: 1;
+}
+
+.who {
+  color: var(--ink-soft);
+  font-size: var(--mates-who, 19px);
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  font-size: var(--mates-text, 27px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@media (max-height: 740px) {
+  .card {
+    --face-size: var(--mates-face, 68px);
+
+    padding: var(--mates-pad, 12px 16px);
+  }
+
+  .who {
+    font-size: var(--mates-who, 17px);
+  }
+
+  .text {
+    font-size: var(--mates-text, 23px);
+  }
+}
+
+@media (max-height: 600px) {
+  .card {
+    --face-size: var(--mates-face, 54px);
+
+    padding: var(--mates-pad, 8px 14px);
+  }
+
+  .text {
+    font-size: var(--mates-text, 20px);
+  }
+}

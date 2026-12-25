@@ -209,6 +209,8 @@ pages then reload by themselves.
 | ask     | One question of a round: `choice`, `same`, `sure`, `word`, `line`, `balloons`, `whack` or `globe`       |
 | warmup  | A segment for people who hardly know each other, at the start of an evening                             |
 | habit   | A sentence that fits some at the table and not others, for `same`                                       |
+| hello   | A card that somebody answers about themselves, for the talk deck `hello`                                |
+| taste   | A question with options about one person, whose own pick is the right answer, for `mates`               |
 | alike   | Whoever said "me too" to the sentence of `same`, in the order they said it                              |
 | twins   | The two who said it together most often in a round of `same`. What few said counts for more             |
 | sure    | How many points somebody plays for: five, ten or twenty, said before the question is out                |

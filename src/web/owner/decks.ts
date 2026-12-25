@@ -6,6 +6,7 @@ import {
   MAX_ON_BALLOON,
   MAX_POLL_OPTIONS,
   MAX_SHORT,
+  MAX_TASTES,
   MAX_TEXT,
   MAX_TOPIC,
   WRONG_OPTIONS,
@@ -52,6 +53,7 @@ const COUNTRY_CHOICES = [...COUNTRIES.values()]
 const numbered = (count: number, name: string) => Array.from({ length: count }, (_, place) => `${name}${place + 1}`);
 const WRONG = numbered(WRONG_OPTIONS, "wrong");
 const OPTIONS = numbered(MAX_POLL_OPTIONS, "option");
+const TASTES = numbered(MAX_TASTES, "option");
 const FEWEST_OPTIONS = 2;
 
 const LEVELS: Record<string, string> = { 1: "سهل", 2: "متوسط", 3: "صعب" };
@@ -146,6 +148,28 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
   wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
   habits: promptDeck("جمل «أنا بعد!»", "جملة", "h", "habits"),
   hellos: promptDeck("بطاقات «حيّ من جانا»", "بطاقة", "c", "hellos"),
+  tastes: {
+    title: "أسئلة «تعرّف على ربعك»",
+    one: "سؤال",
+    letter: "k",
+    fields: [
+      { name: "text", label: "عن وش السؤال؟ مثل: طلعة نهاية الأسبوع", max: MAX_TOPIC },
+      ...TASTES.map((name, place) => ({
+        name,
+        label: `خيار ${arabicNumber(place + 1)}`,
+        max: MAX_TOPIC,
+        isOptional: place >= FEWEST_OPTIONS,
+      })),
+    ],
+    rows: ({ tastes }) =>
+      tastes.map(({ id, text, options }) => ({
+        id,
+        title: text,
+        note: options.join("، "),
+        draft: { text, ...spread(TASTES, options) },
+      })),
+    item: draft => ({ text: draft.text, options: filled(draft, TASTES) }),
+  },
   polls: {
     title: "وش تسوي لو؟",
     one: "موقف",

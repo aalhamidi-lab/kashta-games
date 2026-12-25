@@ -5,7 +5,7 @@ export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
 export type PuzzleKind = HuntKind | "word" | "line" | "globe" | "sure";
-export type RoundKind = ChoiceKind | PuzzleKind | "same";
+export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
 // what: what falls to one person at a time: a talk in each deck, and being the friend in the kind one.
@@ -173,7 +173,16 @@ export interface SameAsk extends Timed {
   before: string[][];
 }
 
-export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk;
+export interface MatesAsk extends WithOptions {
+  kind: "mates";
+  // why: this is whose taste the others guess, so what they pick is the right answer.
+  about: string;
+  // why: with one phone there is no way to answer in secret, so everyone speaks and the host presses what was said.
+  isAloud: boolean;
+  before: string[];
+}
+
+export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk | MatesAsk;
 
 export interface Round {
   kind: "round";
@@ -215,6 +224,7 @@ export type Pool =
   | "polls"
   | "habits"
   | "hellos"
+  | "tastes"
   | "words"
   | "lines"
   | "balloons"

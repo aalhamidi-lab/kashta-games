@@ -44,8 +44,16 @@ const takeSeat = (game: Game, newcomer: Newcomer, sitting: Person, context: Cont
   return newcomer.isReturning ? withPerson(game, sitting.id, { device: newcomer.device }) : "nameAway";
 };
 
+// why: a turn that is drawn is as good as taken, or a newcomer would end up two introductions behind.
+const withDrawnTurn = ({ stage }: Game, people: Person[]) => {
+  const speaker = stage?.kind === "turn" && stage.deck === "hello" && stage.phase === "ready" ? stage.speaker : null;
+  return people.map(person =>
+    person.id === speaker ? { ...person, parts: { ...person.parts, hello: person.parts.hello + 1 } } : person
+  );
+};
+
 const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game => {
-  const people = atTable(game);
+  const people = withDrawnTurn(game, atTable(game));
   const leftBefore = game.people.find(person => person.isGone && isSameText(person.name, name));
   if (leftBefore !== undefined) {
     const parts = partsOnArrival(people, leftBefore.parts);

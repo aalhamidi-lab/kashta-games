@@ -7,6 +7,7 @@ export const MAX_TEXT = 400;
 export const MAX_SHORT = 80;
 export const WRONG_OPTIONS = 5;
 export const MAX_POLL_OPTIONS = 6;
+export const MAX_TASTES = 4;
 export const MAX_LINE_WORDS = 60;
 export const MAX_TOPIC = 40;
 export const MAX_ON_BALLOON = 18;
@@ -40,6 +41,16 @@ export const PromptSchema = v.object({ id: ItemIdSchema, text: line(MAX_TEXT) })
 export const HabitSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
 
 export const HelloSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
+
+// why: several of these have to stand in one row on the television, with the faces of whoever guessed them.
+export const TasteSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    text: line(MAX_TOPIC),
+    options: v.pipe(v.array(line(MAX_TOPIC)), v.minLength(2), v.maxLength(MAX_TASTES)),
+  }),
+  v.check(({ options }) => distinct(options), "repeatedOption")
+);
 
 export const PollSchema = v.pipe(
   v.object({
@@ -92,6 +103,7 @@ export const BankSchema = v.object({
   polls: v.array(PollSchema),
   habits: v.array(HabitSchema),
   hellos: v.array(HelloSchema),
+  tastes: v.array(TasteSchema),
   words: v.array(WordSchema),
   lines: v.array(LineSchema),
   balloons: v.array(BalloonsSchema),

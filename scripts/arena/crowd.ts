@@ -114,6 +114,14 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       return choiceMoves(ask, player);
     case "sure":
       return sureMoves(ask, player, me);
+    case "mates": {
+      const option = oneOf(ask.options.length);
+      if (ask.isUntold && ask.about === me)
+        return [{ after: 3000, command: () => ({ type: "tell", ask: ask.id, option }) }];
+      return ask.isUntold
+        ? []
+        : [{ after: between(2000, 9000), command: at => ({ type: "answer", ask: ask.id, option, at }) }];
+    }
     case "same":
       return [
         { after: between(1500, 7000), command: at => ({ type: "same", ask: ask.id, isMe: Math.random() < 0.5, at }) },

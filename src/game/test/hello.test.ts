@@ -61,6 +61,17 @@ describe("«حيّ من جانا»", () => {
     expect(table.act(speakerOn(table), { type: "changeTopic", turn: turnOn(table).id })).toBe("notHost");
   });
 
+  it("leaves a newcomer no more than one turn behind, also when they come while a second lap starts", () => {
+    const table = start("أ", "ب");
+    introduce(table);
+    introduce(table);
+    draw(table);
+    table.join("ج");
+    table.host({ type: "begin", turn: turnOn(table).id });
+    const had = table.game.people.map(({ parts }) => parts.hello);
+    expect(Math.max(...had) - Math.min(...had)).toBe(1);
+  });
+
   it("is over after one lap, and still has a turn for whoever comes after it", () => {
     const table = start("أ", "ب", "ج");
     const first = [introduce(table), introduce(table), introduce(table)];

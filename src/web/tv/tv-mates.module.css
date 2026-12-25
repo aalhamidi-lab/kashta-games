@@ -1,0 +1,8 @@
+.sizes {
+  --mates-face: calc(var(--u) * 210);
+  --mates-gap: calc(var(--u) * 40);
+  --mates-pad: calc(var(--u) * 30) calc(var(--u) * 46);
+  --mates-round: calc(var(--u) * 48);
+  --mates-who: calc(var(--u) * 48);
+  --mates-text: calc(var(--u) * 72);
+}

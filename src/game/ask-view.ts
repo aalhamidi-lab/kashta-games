@@ -3,7 +3,7 @@ import { hitPoints, hitsOf, rightTargets } from "#game/asks/hunt.ts";
 import { alikeIn, twinsIn, type Twins } from "#game/asks/same.ts";
 import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
-import { choiceView, sureView, type ChoiceView, type SureView } from "#game/option-view.ts";
+import { choiceView, matesView, sureView, type ChoiceView, type MatesView, type SureView } from "#game/option-view.ts";
 import { personOn } from "#game/people.ts";
 import { playerOn } from "#game/players.ts";
 import { WORD_TRIES } from "#game/rules.ts";
@@ -93,9 +93,9 @@ export interface SameView extends AskViewBase {
   twins: Twins | null;
 }
 
-export type { ChoiceView, SureView };
+export type { ChoiceView, MatesView, SureView };
 
-export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView | SameView;
+export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView | SameView | MatesView;
 
 const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: Context): WordView => ({
   ...base,
@@ -190,6 +190,8 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
       return lineView(ask, me, base);
     case "same":
       return sameView(round, ask, me, base);
+    case "mates":
+      return matesView(ask, { actor, me }, base);
     case "choice":
       return choiceView(ask, segment, me, base);
     case "balloons":

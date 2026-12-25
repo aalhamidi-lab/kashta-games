@@ -20,6 +20,11 @@
   gap: var(--options-gap, 12px);
 }
 
+/* why: where two stand in a row, the last of three would leave a hole beside it. */
+.options > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 640px) {
   .options {
     grid-template-columns: 1fr 1fr;
@@ -66,6 +71,10 @@
 
   .many {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .many > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .question {

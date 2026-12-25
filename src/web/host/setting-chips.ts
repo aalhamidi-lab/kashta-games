@@ -86,7 +86,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
   const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
   const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
   const contests = [
-    group("وقت كل سؤال", ["quiz", "fast", "sure", "globe", "verse", "poll"], seconds(20, 30, 45), {
+    group("وقت كل سؤال", ["quiz", "fast", "sure", "globe", "verse", "poll", "mates"], seconds(20, 30, 45), {
       current: answerSeconds,
       choose: v => change({ answerSeconds: v }),
     }),

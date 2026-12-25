@@ -9,6 +9,7 @@ export const isDone = (ask: Ask, person: string) => {
   switch (ask.kind) {
     case "choice":
     case "globe":
+    case "mates":
       return person in ask.picks;
     case "sure":
       return person in (ask.step === "choosing" ? ask.sure : ask.picks);
@@ -33,8 +34,11 @@ export const playerOn = (game: Game, ask: Ask, actor: Actor, context: Context): 
 };
 
 // what: whoever this question waits for: everyone whose phone is here, or the one whose turn it is.
-export const playersOf = (game: Game, ask: Ask, context: Context) =>
-  isHandedAround(ask) ? atTable(game).filter(({ id }) => id === ask.player) : phonesHere(game, context);
+export const playersOf = (game: Game, ask: Ask, context: Context) => {
+  // why: where everyone guesses out loud there is no phone to wait for.
+  if (ask.kind === "mates" && ask.isAloud) return [];
+  return isHandedAround(ask) ? atTable(game).filter(({ id }) => id === ask.player) : phonesHere(game, context);
+};
 
 export const waitingFor = (game: Game, ask: Ask, context: Context) =>
   playersOf(game, ask, context).filter(({ id }) => !isDone(ask, id));

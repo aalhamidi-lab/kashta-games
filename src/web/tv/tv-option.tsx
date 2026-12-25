@@ -1,6 +1,7 @@
-import type { ChoiceView, SureView } from "#game/index.ts";
+import type { ChoiceView, MatesView, SureView } from "#game/index.ts";
 import { OPTION_LETTERS, shareText } from "#web/copy/arabic.ts";
 import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
+import { Guessers } from "#web/stage/mates/guessers.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Icon } from "#web/ui/icon.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
@@ -8,7 +9,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/tv/tv-option.module.css";
 
 interface TvOptionProps {
-  ask: ChoiceView | SureView;
+  ask: ChoiceView | MatesView | SureView;
   place: number;
   isVerse: boolean;
 }
@@ -27,6 +28,7 @@ export const TvOption = ({ ask, place, isVerse }: TvOptionProps) => {
         <Scripture text={ask.options[place] ?? ""} isVerse={isVerse} />
       </span>
       {votes !== null && <span className={styles.share}>{shareText(share)}</span>}
+      {ask.kind === "mates" && <Guessers ask={ask} place={place} />}
     </li>
   );
 };

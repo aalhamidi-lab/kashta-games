@@ -8,6 +8,7 @@ import { GlobeStage } from "#web/stage/globe/globe-stage.tsx";
 import { HuntStage } from "#web/stage/hunt/hunt-stage.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
+import { MatesStage } from "#web/stage/mates/mates-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { SameStage } from "#web/stage/same/same-stage.tsx";
 import { startOf } from "#web/stage/start-of.ts";
@@ -28,6 +29,8 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
       return <ChoiceStage key={ask.id} ask={ask} isVerse={segment === "verse"} />;
     case "sure":
       return <SureStage key={ask.id} ask={ask} />;
+    case "mates":
+      return <MatesStage key={ask.id} ask={ask} />;
     case "word":
       return <WordStage key={ask.id} ask={ask} />;
     case "line":

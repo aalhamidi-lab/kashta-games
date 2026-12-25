@@ -1,0 +1,31 @@
+.who {
+  --face-size: var(--guesser, 34px);
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  animation: arrive 420ms var(--bounce) backwards 200ms;
+}
+
+.who > * + * {
+  margin-inline-start: calc(var(--guesser, 34px) * -0.24);
+}
+
+.who .rest {
+  margin-inline-start: 6px;
+  font-weight: 800;
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (max-height: 600px) {
+  .who {
+    --face-size: var(--guesser, 28px);
+  }
+}

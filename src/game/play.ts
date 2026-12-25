@@ -8,6 +8,7 @@ import {
   raiseHand,
   saySame,
   saySure,
+  tellTruth,
 } from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
@@ -149,6 +150,7 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
   if (command.type === "answer") return pickOption(game, actor, command, context);
+  if (command.type === "tell") return tellTruth(game, actor, command, context);
   if (command.type === "sure") return saySure(game, actor, command, context);
   if (command.type === "hit") return hitTarget(game, actor, command, context);
   if (command.type === "locate") return pickCountry(game, actor, command, context);
@@ -170,6 +172,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "finish",
   "rate",
   "answer",
+  "tell",
   "sure",
   "guess",
   "same",

@@ -1,6 +1,6 @@
 import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
-export const WARMUPS: readonly Segment[] = ["same", "hello"];
+export const WARMUPS: readonly Segment[] = ["same", "hello", "mates"];
 
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
 export const CONTESTS: readonly Segment[] = [
@@ -37,7 +37,7 @@ export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_
 export const isPuzzleKind = (segment: Segment): segment is PuzzleKind => PUZZLE_KINDS.includes(segment);
 export const isHuntKind = (segment: Segment): segment is HuntKind => segment === "balloons" || segment === "whack";
 export const isRoundKind = (segment: Segment): segment is RoundKind =>
-  isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same";
+  isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same" || segment === "mates";
 
 export const FACES = 16;
 export const MAX_NAME = 30;

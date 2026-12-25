@@ -1,5 +1,6 @@
+import { isUntold } from "#game/asks/mates.ts";
 import { choosesAt, purseOf, sureOf } from "#game/asks/sure.ts";
-import type { ChoiceAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
+import type { Actor, ChoiceAsk, MatesAsk, Round, RoundKind, SureAsk } from "#game/types.ts";
 import type { AskViewBase } from "#game/view-base.ts";
 
 export interface OptionsView extends AskViewBase {
@@ -29,11 +30,21 @@ export interface SureView extends OptionsView {
   purses: Record<string, number>;
 }
 
+export interface MatesView extends OptionsView {
+  kind: "mates";
+  about: string;
+  isAloud: boolean;
+  // what: whether the guesses are in and it only has to be said, and whether this phone may say it.
+  isUntold: boolean;
+  canTell: boolean;
+  guesses: Record<string, number>;
+}
+
 const countsOf = ({ options, picks }: ChoiceAsk) =>
   options.map((_, option) => Object.values(picks).filter(pick => pick.option === option).length);
 
 const withOptions = (
-  ask: ChoiceAsk | SureAsk,
+  ask: ChoiceAsk | SureAsk | MatesAsk,
   me: string | null,
   isJudged: boolean
 ): Omit<OptionsView, keyof AskViewBase> => {
@@ -76,5 +87,26 @@ export const sureView = (round: Round, ask: SureAsk, player: string | null, base
     mySure: step === "choosing" || player === null ? said : sureOf(ask, player),
     sure: step === "choosing" ? null : Object.fromEntries(everyone.map(id => [id, sureOf(ask, id)])),
     purses: Object.fromEntries(everyone.map(id => [id, purseOf(round, id)])),
+  };
+};
+
+interface Viewer {
+  actor: Actor;
+  me: string | null;
+}
+
+export const matesView = (ask: MatesAsk, { actor, me }: Viewer, base: AskViewBase): MatesView => {
+  const { about, isAloud, isRevealed, picks } = ask;
+  const guesses = Object.entries(picks).filter(([person]) => person !== about);
+  const untold = isUntold(ask);
+  return {
+    ...base,
+    ...withOptions(ask, me, isRevealed && me !== about),
+    kind: "mates",
+    about,
+    isAloud,
+    isUntold: untold,
+    canTell: untold && (actor.isHost || me === about),
+    guesses: isRevealed ? Object.fromEntries(guesses.map(([person, { option }]) => [person, option])) : {},
   };
 };

@@ -15,6 +15,7 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
     polls: [],
     habits: [],
     hellos: [],
+    tastes: [],
     words: [],
     lines: [],
     balloons: [],

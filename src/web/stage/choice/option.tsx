@@ -1,6 +1,7 @@
-import type { ChoiceView, SureView } from "#game/index.ts";
+import type { ChoiceView, MatesView, SureView } from "#game/index.ts";
 import { counted, OPTION_LETTERS, shareText, VOTES } from "#web/copy/arabic.ts";
 import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
+import { Guessers } from "#web/stage/mates/guessers.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Icon } from "#web/ui/icon.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
@@ -8,7 +9,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/stage/choice/option.module.css";
 
 interface OptionProps {
-  ask: ChoiceView | SureView;
+  ask: ChoiceView | MatesView | SureView;
   place: number;
   picked: number | null;
   isOpen: boolean;
@@ -39,6 +40,7 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
           {shareText(share)}
         </span>
       )}
+      {ask.kind === "mates" && <Guessers ask={ask} place={place} />}
     </button>
   );
 };

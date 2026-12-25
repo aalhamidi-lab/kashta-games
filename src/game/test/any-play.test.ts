@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { isHandedAround } from "#game/asks/in-turn.ts";
+import { isUntold } from "#game/asks/mates.ts";
 import { isScored, LEAST_SURE, nextWake, SEGMENTS, SURE_POINTS, type Command, type Segment } from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { ChoiceAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
+import type { Ask, ChoiceAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -53,6 +54,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "join", name, isReturning: random(2) === 0 },
     { type: "answer", ask, option: random(6), at },
     { type: "answer", ask, option: random(6), at },
+    { type: "tell", ask, option: random(6) },
     { type: "sure", ask, points: SURE_POINTS[random(SURE_POINTS.length)] ?? LEAST_SURE, at },
     { type: "same", ask, isMe: random(2) === 0, at },
     { type: "guess", ask, text: "كبسة", at },
@@ -95,11 +97,23 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
     case "sure":
     case "choice":
       return { ...base, ...optionOrSure(ask, isRight, random) };
+    case "mates":
+      return { ...base, type: "answer", option: isRight ? 0 : 1 };
     case "same":
       return { ...base, type: "same", isMe: isRight };
     case "line":
       return { ...base, type: "arrange", order: isRight ? rightOrder(ask) : rightOrder(ask).reverse() };
   }
+};
+
+interface Mover {
+  name: string;
+  random: (count: number) => number;
+}
+
+const moveOnAsk = (table: Table, ask: Ask, { name, random }: Mover): [device: string, command: Command] => {
+  if (isUntold(ask)) return ["host-phone", { type: "tell", ask: ask.id, option: random(2) }];
+  return ask.isRevealed ? ["host-phone", { type: "next", ask: ask.id }] : [name, answerTo(table, random)];
 };
 
 // why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
@@ -114,9 +128,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
     ];
     return ["host-phone", opening[segment === "idle" ? 0 : random(opening.length)] ?? { type: "startRound" }];
   }
-  if (stage.kind === "round") {
-    return stage.ask.isRevealed ? ["host-phone", { type: "next", ask: stage.ask.id }] : [name, answerTo(table, random)];
-  }
+  if (stage.kind === "round") return moveOnAsk(table, stage.ask, { name, random });
   if (stage.kind === "closing") {
     const isEnough = random(4) === 0;
     return isEnough

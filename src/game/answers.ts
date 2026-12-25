@@ -2,10 +2,11 @@ import { withPick } from "#game/asks/globe.ts";
 import { hitRefusal, isHunt, type Hit } from "#game/asks/hunt.ts";
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isInOrder } from "#game/asks/line.ts";
+import { isUntold } from "#game/asks/mates.ts";
 import { chosenAt, purseOf, sureOf } from "#game/asks/sure.ts";
-import { personAt, phonesHere } from "#game/people.ts";
+import { personAt, personOn, phonesHere } from "#game/people.ts";
 import { isDone, playerOn } from "#game/players.ts";
-import { runningRound, withAsk } from "#game/round.ts";
+import { reveal, runningRound, withAsk } from "#game/round.ts";
 import { canPlayFor, SETTLE_MS } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
 import type { Actor, Ask, Context, Game, Outcome, Refusal } from "#game/types.ts";
@@ -87,12 +88,30 @@ export const pickOption = (game: Game, actor: Actor, tap: OptionTap, context: Co
   if (person === undefined) return notPlaying(round.ask);
 
   return answered(game, { ...tap, person: person.id }, context, (ask, at) => {
-    if (!("options" in ask) || tap.option >= ask.options.length) return null;
+    if (!("options" in ask) || tap.option >= ask.options.length || isUntold(ask)) return null;
     const picks = { ...ask.picks, [person.id]: { option: tap.option, at } };
     return ask.kind === "sure"
       ? { ...ask, picks, sure: { ...ask.sure, [person.id]: sureOf(ask, person.id) } }
       : { ...ask, picks };
   });
+};
+
+interface Truth {
+  ask: string;
+  option: number;
+}
+
+// why: whoever has no phone says it out loud, and only the host can press it for them.
+export const tellTruth = (game: Game, actor: Actor, { ask: id, option }: Truth, context: Context): Outcome => {
+  const round = runningRound(game);
+  if (round?.ask.id !== id || !isUntold(round.ask)) return "movedOn";
+
+  const { ask } = round;
+  if (!actor.isHost && personOn(game, actor.device)?.id !== ask.about) return "notHost";
+  if (context.now < ask.opensAt) return "tooEarly";
+  if (option >= ask.options.length) return "movedOn";
+  const told = { ...ask, picks: { ...ask.picks, [ask.about]: { option, at: context.now } } };
+  return reveal(game, { ...round, ask: told }, context);
 };
 
 interface SureTap {

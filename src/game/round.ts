@@ -4,6 +4,7 @@ import { globeAwards, newGlobe } from "#game/asks/globe.ts";
 import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
+import { isUntold, matesAwards, newMates, turnsToBeGuessed, withTruth } from "#game/asks/mates.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newSame } from "#game/asks/same.ts";
 import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
@@ -49,6 +50,8 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newSure(game, slotFor(game, progress, context), context);
     case "same":
       return newSame(game, progress.no, context);
+    case "mates":
+      return newMates(game, progress, context);
     default:
       return newChoice(game, segment, context);
   }
@@ -58,7 +61,7 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
 const isRace = (segment: RoundKind) => segment === "fast" || (isPuzzleKind(segment) && segment !== "sure");
 
 const leadTime = ({ segment, no, queue }: Progress) => {
-  if (queue.length > 0) return HANDOVER_MS;
+  if (needsFingers(segment) && queue.length > 0) return HANDOVER_MS;
   return no === 0 || isRace(segment) ? COUNTDOWN_MS : LEAD_MS;
 };
 
@@ -80,13 +83,19 @@ const roundLength = ({ settings }: Game, segment: RoundKind) => {
   return segment === "fast" ? settings.fastCount : settings.quizCount;
 };
 
+const turnsFor = (game: Game, segment: RoundKind, context: Context) => {
+  if (segment === "mates") return turnsToBeGuessed(game, context);
+  return needsFingers(segment) ? turnsOnOnePhone(game, context) : [];
+};
+
 export const startRound = (game: Game, context: Context): Outcome => {
   const { segment, stage } = game;
   if (!isRoundKind(segment)) return "noSegment";
   if (stage?.kind === "round" && !stage.isOver) return "movedOn";
   if (needsFingers(segment) && atTable(game).length === 0) return "noPlayers";
+  if (segment === "mates" && atTable(game).length < 2) return "needsTwoPlayers";
 
-  const queue = needsFingers(segment) ? turnsOnOnePhone(game, context) : [];
+  const queue = turnsFor(game, segment, context);
   const total = queue.length > 0 ? queue.length : roundLength(game, segment);
   const start = { kind: "round", id: context.newId(), segment, no: 0, total, isOver: false, gains: {}, queue } as const;
   return askNext(withoutEmptySeats(game), start, context) ?? "nothingLeft";
@@ -110,6 +119,8 @@ const awardsOf = (game: Game, round: Round): Award[] => {
       return globeAwards(ask);
     case "sure":
       return sureAwards(round, ask, game.people);
+    case "mates":
+      return matesAwards(ask);
     case "same":
       return [];
     case "choice":
@@ -120,15 +131,18 @@ const awardsOf = (game: Game, round: Round): Award[] => {
 const revealPause = (segment: RoundKind) => (isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS);
 
 // why: people talk about a poll or what they share, and with one phone the host has names to press or it goes around.
+const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["poll", "same", "mates"]);
+
 const isHostPaced = (game: Game, { segment, ask }: Round, context: Context) =>
-  segment === "poll" || segment === "same" || isHandedAround(ask) || phonesHere(game, context).length === 0;
+  TALKED_OVER.has(segment) || isHandedAround(ask) || phonesHere(game, context).length === 0;
 
 export const reveal = (game: Game, round: Round, context: Context): Game => {
   const { now } = context;
-  const { ask, gains, segment } = round;
+  const { gains, segment } = round;
+  const ask = withTruth(round.ask);
   const sitting = new Set(atTable(game).map(({ id }) => id));
   const isSitting = ({ person }: Award) => sitting.has(person);
-  const awards = awardsOf(game, round).filter(isSitting);
+  const awards = awardsOf(game, { ...round, ask }).filter(isSitting);
   const purses = ask.kind === "sure" ? startPurses(round, ask).filter(isSitting) : [];
   const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
@@ -159,13 +173,22 @@ export const revealNow = (game: Game, id: string, context: Context): Outcome => 
 
 const withQueue = (round: Round, queue: string[]): Round => ({ ...round, queue, total: round.no + queue.length });
 
+const ownerOf = (ask: Ask) => {
+  if (ask.kind === "mates") return ask.about;
+  return isHandedAround(ask) ? ask.player : null;
+};
+
+const hadTurn = ({ ask, gains }: Round) => (ask.kind === "mates" ? ask.before : Object.keys(gains));
+
 // why: everyone gets one turn. Whoever comes in the middle plays at the end, and whoever has left is passed over.
 export const withEveryTurn = (game: Game, round: Round): Round => {
-  const { ask, queue, gains } = round;
-  if (!isHandedAround(ask)) return round;
+  const { ask, queue } = round;
+  const owner = ownerOf(ask);
+  if (owner === null) return round;
   const here = atTable(game).map(({ id }) => id);
   const waiting = queue.filter(id => here.includes(id));
-  const late = here.filter(id => id !== ask.player && !(id in gains) && !queue.includes(id));
+  const done = hadTurn(round);
+  const late = here.filter(id => id !== owner && !done.includes(id) && !queue.includes(id));
   const isSame = late.length === 0 && waiting.length === queue.length;
   return isSame ? round : withQueue(round, [...waiting, ...late]);
 };
@@ -175,7 +198,10 @@ export const nextAsk = (game: Game, round: Round, context: Context): Game => {
   return next ?? { ...game, stage: round.no > 0 ? { ...round, isOver: true } : null };
 };
 
-export const isPlayerGone = (game: Game, ask: Ask) => isHandedAround(ask) && personAt(game, ask.player) === undefined;
+export const isPlayerGone = (game: Game, ask: Ask) => {
+  const owner = ownerOf(ask);
+  return owner !== null && personAt(game, owner) === undefined;
+};
 
 // why: a turn that nobody played does not count among those of the round.
 export const dropTurn = (game: Game, round: Round, context: Context) =>
@@ -184,6 +210,8 @@ export const dropTurn = (game: Game, round: Round, context: Context) =>
 // why: whoever stepped out plays at the end of the round, the way it is with a talk, and loses nothing.
 export const passTurn = (game: Game, id: string, context: Context): Outcome => {
   const round = runningRound(game);
+  // why: whoever does not say it has been guessed about all the same, and the table goes on without the answer.
+  if (round?.ask.id === id && isUntold(round.ask)) return dropTurn(game, round, context);
   if (round?.ask.id !== id || !isHandedAround(round.ask)) return "movedOn";
   if (context.now >= round.ask.opensAt || round.queue.length === 0) return "movedOn";
   return dropTurn(game, { ...round, queue: [...round.queue, round.ask.player] }, context);

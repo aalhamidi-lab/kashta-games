@@ -37,7 +37,16 @@
   grid-template-columns: 1fr 1fr;
 }
 
+/* why: the last of three would leave a hole beside it. */
+.options > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 @media (min-aspect-ratio: 2 / 1) {
+  .many > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
   .many {
     grid-template-columns: repeat(3, 1fr);
   }

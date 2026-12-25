@@ -1,4 +1,6 @@
 .option {
+  --guesser: calc(var(--u) * 84);
+
   position: relative;
   display: flex;
   min-height: calc(var(--u) * 124);

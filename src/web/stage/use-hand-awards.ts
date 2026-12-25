@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { isScored, type GameView } from "#game/index.ts";
+import { isScored, type AskView, type GameView, type PersonView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
@@ -13,11 +13,17 @@ interface Given {
 }
 
 // why: what is hit for points, and the globe when it goes around, counts for each player by itself.
+const isHeld = (ask: AskView) =>
+  (ask.kind === "sure" && ask.step !== "out") || (ask.kind === "mates" && !ask.isRevealed);
+
+// why: whoever it is about knows the answer, and where everyone speaks the phones guess nothing either.
+const canBePaid = (ask: AskView | null, { id, hasPhone }: PersonView) =>
+  ask?.kind === "mates" ? id !== ask.about && (ask.isAloud || !hasPhone) : !hasPhone;
+
 const askWithAnswer = ({ stage }: GameView) => {
   if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
   const { ask } = stage;
-  const isHidden = ask.kind === "sure" && ask.step !== "out";
-  return isHidden || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
+  return isHeld(ask) || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.
@@ -32,7 +38,7 @@ export const useHandAwards = () => {
   const named = given.ask === ask?.id ? given.people : [];
   const isGiven = (person: string) => named.includes(person) || (ask !== null && pointsOf(ask, person) > 0);
   const guests = view.people
-    .filter(({ hasPhone, isGone }) => !hasPhone && !isGone)
+    .filter(person => !person.isGone && canBePaid(ask, person))
     .map(({ id, name, face }) => ({ id, name, face, isGiven: isGiven(id) }));
 
   const give = (person: string) => {
@@ -45,7 +51,8 @@ export const useHandAwards = () => {
     setGiven({ ask: ask?.id ?? "", people: named.slice(0, -1) });
     void act({ type: "undo" });
   };
-  return { guests: isOffered ? guests : [], give, takeBack: canTakeBack ? takeBack : null };
+  const title = ask?.kind === "mates" ? "مين توقعها صح؟" : null;
+  return { guests: isOffered ? guests : [], title, give, takeBack: canTakeBack ? takeBack : null };
 };
 
 export type HandAwarding = ReturnType<typeof useHandAwards>;
