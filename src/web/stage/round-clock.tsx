@@ -8,6 +8,8 @@ import {
 } from "#game/index.ts";
 import { RoundNote } from "#web/stage/round-note.tsx";
 import { SureClock } from "#web/stage/sure/sure-clock.tsx";
+import { isAlone } from "#web/table/one-phone.ts";
+import { useView } from "#web/table/use-table.ts";
 import { SaltTimer } from "#web/ui/salt-timer.tsx";
 
 // why: where only hands go up nobody runs against a clock.
@@ -22,13 +24,14 @@ const noteFor = (ask: AskView, segment: RoundKind) => {
   return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? "تناقشوا على راحتكم" : null;
 };
 
-const labelFor = ({ segment, no, total }: RoundView) => {
-  if (segment === "poll") return "نختار واحد";
+const labelFor = ({ segment, no, total }: RoundView, isCalling: boolean) => {
+  if (segment === "poll" && isCalling) return "نختار واحد";
   return no < total ? "اللي بعده" : "النتائج";
 };
 
 // why: the row keeps its place from the question to its answer, so the options never jump under a finger.
 export const RoundClock = ({ round }: { round: RoundView }) => {
+  const view = useView();
   const { ask, segment } = round;
   const { opensAt, endsAt, isRevealed, nextAt } = ask;
   if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
@@ -41,5 +44,5 @@ export const RoundClock = ({ round }: { round: RoundView }) => {
   if (nextAt === null) return <RoundNote text="خذوا راحتكم" />;
 
   const pause = isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS;
-  return <SaltTimer startsAt={nextAt - pause} endsAt={nextAt} label={labelFor(round)} />;
+  return <SaltTimer startsAt={nextAt - pause} endsAt={nextAt} label={labelFor(round, !isAlone(view))} />;
 };

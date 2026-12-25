@@ -11,9 +11,17 @@ const orAllOf = (people: Person[], suits: (person: Person) => boolean) => {
   return suited.length > 0 ? suited : people;
 };
 
+interface Calling {
+  passed: string | null;
+  random: Random;
+  // why: whoever has nothing to say right now may have it later in the same lap.
+  isReady?: (person: Person) => boolean;
+}
+
 // what: everyone talks once in a deck before anyone talks twice in it, and chance makes a new order for every lap.
-export const nextSpeaker = (game: Game, deck: CalledFor, passed: string | null, random: Random) => {
-  const due = orAllOf(withFewest(atTable(game), partsAs(deck)), ({ isPassed }) => !isPassed);
+export const nextSpeaker = (game: Game, deck: CalledFor, { passed, random, isReady = () => true }: Calling) => {
+  const waiting = orAllOf(withFewest(atTable(game), partsAs(deck)), ({ isPassed }) => !isPassed);
+  const due = orAllOf(waiting, isReady);
   // why: nobody ends one lap and starts the next, and whoever talked least in the other decks goes first.
   const others = orAllOf(due, ({ id }) => id !== passed);
   const rested = orAllOf(others, ({ id }) => id !== game.lastSpeaker);

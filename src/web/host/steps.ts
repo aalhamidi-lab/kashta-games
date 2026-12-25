@@ -17,7 +17,7 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
-import { turnsToCome } from "#web/table/one-phone.ts";
+import { isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
 
 export interface Step {
   label: string;
@@ -122,8 +122,9 @@ const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step =
 
 const HUNTING = { balloons: "البالونات طايرة…", whack: "الجلد شغّال…" } as const;
 
-const revealLabel = ({ segment, ask }: RoundView, isOpen: boolean) => {
-  if (segment === "poll") return "اعرض النتيجة";
+const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolean) => {
+  // why: with one phone the answers are said out loud, and there is no count of them to show.
+  if (segment === "poll") return isOnOnePhone(view) ? "الكل جاوب" : "اعرض النتيجة";
   if (segment === "same") return "يكفي";
   if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
   if (segment === "dish") return "اكشف الكلمة";
@@ -153,7 +154,7 @@ const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps =>
   }
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
   const isOff = !isOpen || isHuntKind(segment) || (ask.kind === "sure" && ask.step === "chosen");
-  const label = revealLabel(round, isOpen);
+  const label = revealLabel(round, view, isOpen);
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
     : [];

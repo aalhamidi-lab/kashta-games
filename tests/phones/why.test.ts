@@ -28,6 +28,11 @@ test("after the votes one person says why, and the others rate it", async ({ bro
   await expect(screen.getByText("ليش؟", { exact: true })).toBeVisible();
   const choice = chosen.split("\n").at(1) ?? chosen;
   await expect(screen.getByText(choice.trim(), { exact: true })).toBeVisible();
+  // why: the host has the most buttons at the bottom, and still has to see what the question is.
+  await host.setViewportSize({ width: 375, height: 553 });
+  expect(await roomAboveBar(host, host.getByText("ليش؟", { exact: true }))).toBeGreaterThan(0);
+  await host.setViewportSize({ width: 320, height: 568 });
+  expect(await roomAboveBar(host, host.getByText("ليش؟", { exact: true }))).toBeGreaterThan(0);
   await press(host, "ابدأ");
   await press(host, "انتهى الكلام");
   const canRate = async () => Promise.all(phones.map(async page => ratingOn(page).isVisible()));
@@ -49,7 +54,7 @@ test("one phone rates together, and the round can stop in the middle", async ({ 
   await addPeople(page, ["خالد", "نورة"]);
   await choose(page, SEGMENT);
   await press(page, /ابدأ/);
-  await press(page, "اعرض النتيجة");
+  await press(page, "الكل جاوب");
   await press(page, "مين يقول ليش؟");
   await press(page, "ابدأ");
   await press(page, "انتهى الكلام");

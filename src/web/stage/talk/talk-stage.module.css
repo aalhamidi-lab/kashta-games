@@ -119,6 +119,28 @@
   }
 }
 
+/* why: on a short phone the host's two rows of buttons must leave room for the whole topic. */
+@media (max-height: 640px) and (max-width: 519px) {
+  .speaker {
+    --display-size: 32px;
+    --face-size: 64px;
+
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    grid-template-columns: auto minmax(0, auto);
+    text-align: start;
+  }
+
+  .who {
+    gap: 0;
+  }
+
+  .score {
+    --badge-size: 150px;
+  }
+}
+
 /* why: a phone held sideways has little height, so whoever talks stands beside the topic and beside the numbers. */
 @media (max-height: 480px) and (min-width: 520px) {
   .turn {

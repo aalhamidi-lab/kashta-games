@@ -66,7 +66,7 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
   const { stage, segment: deck } = game;
   const passed = stage?.kind === "turn" && stage.phase === "ready" ? stage : null;
   const table = withoutEmptySeats(passed === null ? game : passOver(game, passed));
-  const speaker = nextSpeaker(table, deck, passed?.speaker ?? null, context.random);
+  const speaker = nextSpeaker(table, deck, { passed: passed?.speaker ?? null, random: context.random });
   if (speaker === undefined) return "noPlayers";
   if (deck === "kind" && atTable(table).length < 2) return "needsTwoPlayers";
 

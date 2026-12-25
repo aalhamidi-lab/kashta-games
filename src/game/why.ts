@@ -1,6 +1,6 @@
 import { atTable, personAt } from "#game/people.ts";
 import { nextAsk } from "#game/round.ts";
-import type { Context, Game, Outcome, Round, Topic, Turn } from "#game/types.ts";
+import type { Context, Game, Outcome, Person, Round, Topic, Turn } from "#game/types.ts";
 import { leftInLap, nextSpeaker, passOver } from "#game/whose-turn.ts";
 
 const chosenBy = ({ ask }: Round, person: string): Topic | null => {
@@ -9,8 +9,14 @@ const chosenBy = ({ ask }: Round, person: string): Topic | null => {
   return { kind: "why", text: ask.text, choice: option === undefined ? null : (ask.options[option] ?? null) };
 };
 
+// why: whoever has a phone and let the question pass has no choice to explain, and may have one next time.
+const didAnswer =
+  ({ ask }: Round) =>
+  ({ id, device }: Person) =>
+    device === null || (ask.kind === "choice" && ask.picks[id] !== undefined);
+
 const callOne = (game: Game, round: Round, context: Context, passed: string | null = null): Game => {
-  const speaker = nextSpeaker(game, "poll", passed, context.random)?.id;
+  const speaker = nextSpeaker(game, "poll", { passed, random: context.random, isReady: didAnswer(round) })?.id;
   const topic = speaker === undefined ? null : chosenBy(round, speaker);
   if (speaker === undefined || topic === null) return nextAsk(game, round, context);
   const turn: Turn = {

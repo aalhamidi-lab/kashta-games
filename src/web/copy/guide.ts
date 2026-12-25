@@ -1,11 +1,12 @@
 import type { GameView, Segment } from "#game/index.ts";
-import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
 
 const KEEPS_PHONE = new Set<Segment>(["dish", "sure", "balloons", "whack", "globe"]);
 
 // what: how a segment is played, in the words of whoever holds this phone.
 export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHost">, isSolo: boolean) => {
+  if (segment === "poll" && isAlone(view)) return ALONE_POLL_GUIDE;
   if (!view.isHost) return PLAYER_GUIDE[segment];
   if (!isSolo && !isOnOnePhone(view)) return HOST_GUIDE[segment];
   // why: whoever plays alone passes the phone to nobody, and only wants to know what to do with it.
@@ -13,5 +14,7 @@ export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHo
 };
 
 // why: a television speaks to the whole room, and when there is one phone the room plays around it.
-export const roomGuideFor = (segment: Segment, view: Pick<GameView, "people">) =>
-  (isOnOnePhone(view) ? SOLO_GUIDE : PLAYER_GUIDE)[segment];
+export const roomGuideFor = (segment: Segment, view: Pick<GameView, "people">) => {
+  if (segment === "poll" && isAlone(view)) return ALONE_POLL_GUIDE;
+  return (isOnOnePhone(view) ? SOLO_GUIDE : PLAYER_GUIDE)[segment];
+};

@@ -98,21 +98,28 @@
   }
 
   .table {
-    padding: 8px 12px;
+    --pot: 46px;
+
+    padding: 4px 12px 3px;
+    gap: 0;
     grid-template-columns: 1fr;
+  }
+
+  .hint {
+    line-height: 1.25;
   }
 
   /* why: whose turn it is matters more than who comes next, and there is only room for one of them. */
   .status {
-    height: 58px;
-    grid-template-rows: 32px 24px;
-    line-height: 24px;
+    height: 50px;
+    grid-template-rows: 28px 22px;
+    line-height: 22px;
   }
 
   .status > .call {
     display: block;
-    font-size: 23px;
-    line-height: 32px;
+    font-size: 22px;
+    line-height: 28px;
   }
 
   .status > .call ~ :last-child {

@@ -118,6 +118,10 @@ export const ROUND_ITEM: Record<RoundKind, CountedNoun> = {
 
 const CLOSING_GUIDE = "يتوّج صاحب المركز الأول في السهرة، وبعدها تقيّمون اللعبة من ١٠.";
 
+// why: with nobody else at the table there is no one to say it to, and no one to rate it.
+export const ALONE_POLL_GUIDE =
+  "خمس مواقف، وفي كل موقف قل وش بتسوي وليش. وأنت لحالك ما فيها تقييم ولا نقاط. وإذا ضفت أحد معك، كل واحد يقول ليش والباقين يقيّمونه.";
+
 export const HOST_GUIDE: Record<Segment, string> = {
   same: "تطلع جملة مثل «الشاهي عندي قبل القهوة»، واللي تنطبق عليه يضغط «أنا بعد!» وينوّر وجهه عند الكل. واللي بدون جوال يرفع يده وتضغط اسمه. وفي الأخير يطلع أكثر اثنين متشابهين. هذي الفقرة بدون نقاط.",
   hello:

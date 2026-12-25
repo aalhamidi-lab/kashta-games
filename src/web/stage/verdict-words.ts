@@ -71,7 +71,9 @@ export const pollText = (people: PersonView[]) =>
 
 // what: the line that ends a question: what happened to me, and who took the points.
 export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: Around): VerdictWords => {
-  if (segment === "poll") return { mood: "hello", title: "هذي آراءكم", detail: pollText(people) };
+  // why: on one phone the answers are said out loud, so there are no votes to show.
+  if (segment === "poll")
+    return { mood: "hello", title: isSolo ? "سمعنا آراءكم" : "هذي آراءكم", detail: pollText(people) };
   if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
 
   const names = namesOf(

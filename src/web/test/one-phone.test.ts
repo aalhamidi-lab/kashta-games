@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { balloonsOn, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
-import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { stepsFor } from "#web/host/steps.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { turnsToCome } from "#web/table/one-phone.ts";
@@ -85,6 +85,14 @@ describe("balloons with one phone", () => {
     expect(guideFor("balloons", table.view(HOST), true)).toBe(PLAYER_GUIDE.balloons);
     expect(guideFor("quiz", table.view(HOST), true)).toBe(SOLO_GUIDE.quiz);
     expect(callsOn(table, HOST)).toEqual(new Set([""]));
+  });
+
+  it("promise nobody a rating in a poll that is played alone", () => {
+    const table = tableOf({ guests: ["جدي"] });
+    expect(guideFor("poll", table.view(HOST), true)).toBe(ALONE_POLL_GUIDE);
+    expect(roomGuideFor("poll", table.view("television"))).toBe(ALONE_POLL_GUIDE);
+    table.host({ type: "seat", name: "جدتي" });
+    expect(guideFor("poll", table.view(HOST), true)).toBe(SOLO_GUIDE.poll);
   });
 
   it("let the host put a turn off while the phone is on its way, and not once the balloons fly", () => {
