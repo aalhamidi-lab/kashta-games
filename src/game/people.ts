@@ -1,7 +1,7 @@
 import { pickOne } from "#game/chance.ts";
 import { partsOnArrival } from "#game/parts.ts";
 import { FACES, FULL_POINTS, MAX_NAME } from "#game/rules.ts";
-import { isSameName, tidyName } from "#game/same-text.ts";
+import { isSameText, tidyName } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome, Person, Round } from "#game/types.ts";
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
@@ -46,7 +46,7 @@ const takeSeat = (game: Game, newcomer: Newcomer, sitting: Person, context: Cont
 
 const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game => {
   const people = atTable(game);
-  const leftBefore = game.people.find(person => person.isGone && isSameName(person.name, name));
+  const leftBefore = game.people.find(person => person.isGone && isSameText(person.name, name));
   if (leftBefore !== undefined) {
     const parts = partsOnArrival(people, leftBefore.parts);
     return withPerson(game, leftBefore.id, { name, device, parts, isGone: false });
@@ -63,7 +63,7 @@ export const sit = (game: Game, newcomer: Newcomer, context: Context): Outcome =
   if (newcomer.device !== null && personOn(game, newcomer.device) !== undefined) return "alreadySeated";
 
   const people = atTable(game);
-  const sitting = people.find(person => isSameName(person.name, name));
+  const sitting = people.find(person => isSameText(person.name, name));
   if (sitting !== undefined) return takeSeat(game, newcomer, sitting, context);
   return people.length < game.settings.seats ? newSeat(game, { ...newcomer, name }, context) : "tableFull";
 };

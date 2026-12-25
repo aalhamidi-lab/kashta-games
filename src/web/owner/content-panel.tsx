@@ -89,6 +89,7 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
       {showMore !== null && <Button onClick={showMore}>اعرض أكثر</Button>}
       {open !== null && (
         <ItemSheet
+          bank={bank}
           deck={deck}
           row={open === "new" ? null : open}
           categories={categories}

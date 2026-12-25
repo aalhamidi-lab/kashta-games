@@ -108,7 +108,30 @@ describe("pressing a country", () => {
       const camera = { ...within({ ...place, zoom: 1 }) };
       return [id, pickAt(world, spotOf(middle, camera, small), { camera, frame: small })];
     });
-    expect(seen.filter(([id, pressed]) => id !== pressed)).toEqual([]);
+    // why: from this far a finger covers all of Italy, so the two inside of it need a closer look.
+    expect(seen.filter(([id, pressed]) => id !== pressed)).toEqual([
+      ["SM", "IT"],
+      ["VA", "IT"],
+    ]);
+  });
+
+  it.each([
+    ["IT", 358, 212],
+    ["IT", 328, 276],
+    ["IT", 288, 135],
+    ["MY", 358, 212],
+    ["MY", 328, 276],
+  ])("counts %s wherever a finger is on it, and not a dot inside or beside it, on a globe of %d by %d", (id, w, h) => {
+    const small = { width: w, height: h };
+    const { place, reach } = land(id);
+    const camera = { ...within({ ...place, lon: place.lon + 15, zoom: home.zoom }) };
+    const steps = Array.from({ length: 25 }, (_, step) => ((step - 12) / 12) * reach * 3 * (180 / Math.PI));
+    const spots = steps
+      .flatMap(up => steps.map(right => ({ lon: place.lon + right, lat: place.lat + up })))
+      .filter(spot => landUnder(world, spot)?.id === id);
+    expect(spots.length).toBeGreaterThan(20);
+    const pressed = spots.map(spot => pickAt(world, spotOf(vectorAt(spot), camera, small), { camera, frame: small }));
+    expect(new Set(pressed)).toEqual(new Set([id]));
   });
 
   it("draws the finger to an island that is hard to hit, and to a coast, but not from the open sea", () => {

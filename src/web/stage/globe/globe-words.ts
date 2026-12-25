@@ -23,7 +23,7 @@ const TITLE: Record<Outcome, string> = {
 };
 
 const TURN_TITLE: Record<Outcome, string> = {
-  right: "جابها صح!",
+  right: "صح عليك!",
   near: "قريب!",
   wrong: "ما صابت",
   missed: "بدون جواب",

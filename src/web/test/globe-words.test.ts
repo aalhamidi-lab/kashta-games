@@ -87,6 +87,6 @@ describe("the words after a question on the globe", () => {
     openRound(table, "globe");
     press(table, HOST, globeOn(table).country);
     reveal(table);
-    expect(wordsOn(table, HOST, true)).toMatchObject({ title: "جدي: جابها صح!", detail: "" });
+    expect(wordsOn(table, HOST, true)).toMatchObject({ title: "جدي: صح عليك!", detail: "" });
   });
 });

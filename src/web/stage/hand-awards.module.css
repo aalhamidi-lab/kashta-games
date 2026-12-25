@@ -17,7 +17,7 @@
 
 /* why: beside the button it takes one line from 360px on, which leaves another row to the names. */
 .title {
-  font-size: clamp(15px, 4.2vw, 17px);
+  font-size: var(--hand-title, clamp(15px, 4.2vw, 17px));
   font-weight: 800;
   line-height: 1.4;
 }
@@ -25,6 +25,14 @@
 /* why: when it takes two lines it breaks between the question and what to do, and nowhere else. */
 .title span {
   display: inline-block;
+}
+
+.title .hint {
+  display: var(--hand-hint, inline-block);
+}
+
+.undoWord {
+  display: var(--hand-hint, inline);
 }
 
 /* why: under an open question the names have to show above the host's bar, so the title keeps to the line that fits. */
@@ -51,11 +59,18 @@
   max-height: 42dvh;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 10px;
+  gap: 9px 8px;
   grid-column: 1 / -1;
   mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
   overflow-y: auto;
   padding-bottom: 14px;
+}
+
+/* why: the answer above needs the height, and a host looks for one name among all of them. */
+.names button {
+  min-height: 42px;
+  padding: 3px 11px 1px;
+  gap: 7px;
 }
 
 .inCard .names {
@@ -70,6 +85,10 @@
 
 .given:disabled {
   opacity: 1;
+}
+
+.mark {
+  display: var(--hand-mark, contents);
 }
 
 /* why: it takes the place of the face, so the name keeps its width and the ones after it stay where they are. */

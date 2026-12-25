@@ -20,7 +20,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
         <p className={styles.detail}>{detail}</p>
       </div>
       {isScored(round.segment) && (
-        <ScoreLabel title="النتائج" subtitle={`بعد ${SEGMENT_NAME[round.segment]}`} gains={round.gains} />
+        <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[round.segment]}»`} gains={round.gains} />
       )}
     </section>
   );

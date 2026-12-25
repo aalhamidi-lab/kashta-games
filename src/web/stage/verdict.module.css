@@ -211,9 +211,32 @@
     display: none;
   }
 
+  /* why: with names to press, a question of two lines and this card just fit above the bar, and the globe shows who was right. */
+  .beside.shared .detail {
+    display: none;
+  }
+
+  .beside.shared .badge {
+    width: 44px;
+    height: 44px;
+    margin-block: -8px;
+  }
+
+  .beside.shared .badge span {
+    font-size: 16px;
+  }
+
   .beside .names {
-    max-height: max(88px, calc(100dvh - var(--dock, 0px) - 196px));
+    --hand-title: 14px;
+    --hand-hint: none;
+    --hand-mark: none;
+
+    max-height: max(88px, calc(100dvh - var(--dock, 0px) - 172px));
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .beside .names button {
+    min-height: 38px;
   }
 }

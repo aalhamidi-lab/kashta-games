@@ -1,5 +1,6 @@
 import { cameraForAgain, cameraForPick } from "#web/globe/flight.ts";
-import { pickAt, type Sight } from "#web/globe/pick.ts";
+import type { Sight } from "#web/globe/halo.ts";
+import { pickAt } from "#web/globe/pick.ts";
 import { placeUnder, type Camera, type Spot } from "#web/globe/sphere.ts";
 import type { World } from "#web/globe/world.ts";
 

@@ -23,7 +23,7 @@ export const isSameAnswer = (a: string, b: string) => {
   return plain(a) !== "" && plain(a) === plain(b);
 };
 
-export const isSameName = (a: string, b: string) => {
+export const isSameText = (a: string, b: string) => {
   const plain = (text: string) => sameLetters(text).join(" ").toLowerCase() || text;
   return plain(a) === plain(b);
 };

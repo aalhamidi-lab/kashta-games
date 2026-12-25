@@ -6,7 +6,7 @@ import { readForm, type FormIssue } from "#web/owner/edits-from.ts";
 const UNKNOWN = "فيه خانة تحتاج مراجعة";
 const MOST_QUOTED = 24;
 
-const quote = (text: string) => `«${text.length > MOST_QUOTED ? `${text.slice(0, MOST_QUOTED)}…` : text}»`;
+export const quote = (text: string) => `«${text.length > MOST_QUOTED ? `${text.slice(0, MOST_QUOTED)}…` : text}»`;
 
 // what: the first of the texts that have to differ, and stands there twice.
 const repeatedIn = ({ answer, right, options, wrong }: Record<string, unknown>) =>

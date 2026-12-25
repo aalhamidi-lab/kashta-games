@@ -1,4 +1,4 @@
-import type { Sight } from "#web/globe/pick.ts";
+import type { Sight } from "#web/globe/halo.ts";
 import { axesOf, radiusIn } from "#web/globe/sphere.ts";
 
 const LEAST_STEP = 0.7;

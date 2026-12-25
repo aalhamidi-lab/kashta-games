@@ -39,7 +39,7 @@ const MOST_FAVOURITES = 2;
 
 const favouriteText = (favourites: Segment[]) => {
   if (favourites.length === 0 || favourites.length > MOST_FAVOURITES) return "";
-  return `وأحلى فقرة عندكم: ${inWords(favourites.map(segment => SEGMENT_NAME[segment]))}`;
+  return `وأحلى فقرة عندكم: ${inWords(favourites.map(segment => `«${SEGMENT_NAME[segment]}»`))}`;
 };
 
 // what: how the whole table rates the game: who is still to come, and then what it came to.

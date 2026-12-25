@@ -102,8 +102,9 @@ capitals, which you may edit, and `near`, which the drawing works out. `node scr
 `src/web/globe/world.json` and `near` again; the script says where the map comes from. The owner chose nothing about borders yet, so
 keep to the Saudi view of that map and tell them before you change it. In `src/web/globe`, `sphere.ts`, `pick.ts`, `overview.ts` and
 `pin-layout.ts` are pure: where a place is on the screen, what a finger means, where the camera goes for the answer, and where the
-names stand. `LiveGlobe` paints outside of React. In a test, `answerWith(page, country)` from `tests/phones/on-globe.ts` turns the
-globe and presses.
+names stand. A finger on land means the country under it, unless it touches a dot and that country's own heart is farther away
+(`pick.ts`), so the two inside of Italy need the globe closer. `LiveGlobe` paints outside of React. In a test,
+`answerWith(page, country)` from `tests/phones/on-globe.ts` turns the globe, brings it closer where it has to, and presses.
 
 **Change a game of fingers.** `balloons` and `whack` are both a hunt: targets come up at set moments, whoever hits a right one gets two
 points, and a wrong one takes two. `src/game/asks/hunt.ts` holds that rule for both, the command is `hit`, and `src/web/stage/hunt/` is

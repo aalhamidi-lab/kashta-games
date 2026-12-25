@@ -5,6 +5,7 @@ import { DECKS } from "#content/edits.ts";
 import { DECK_FORMS } from "#web/owner/decks.ts";
 import { editsFrom } from "#web/owner/edits-from.ts";
 import { faultIn } from "#web/owner/fault-in.ts";
+import { twinIn } from "#web/owner/twin-in.ts";
 
 describe("the owner's forms", () => {
   it.each(DECKS)("reads every item of %s back exactly as it was", deck => {
@@ -66,6 +67,15 @@ describe("the owner's forms", () => {
     expect(faultIn("topics", { text: `قصير\n${"طويل ".repeat(90)}` })).toContain("وأكثرها ٤٠٠ حرف");
     const half = "كلمة ".repeat(31);
     expect(faultIn("lines", { first: half, second: half })).toContain("البيت طويل");
+  });
+
+  it("notices what is there already, however it is spelled, and also twice in one list", () => {
+    const twinOf = (...form: Parameters<typeof editsFrom>) => twinIn(form[0], bundledBank, editsFrom(...form) ?? []);
+    expect(twinOf("places", { text: "وين المغرب", country: "DZ" }, null)).toBe("وين المغرب");
+    expect(twinOf("topics", { text: "موضوع جديد تمامًا\nموضوع جديد تماما" }, null)).toBe("موضوع جديد تمامًا");
+    expect(twinOf("topics", { text: "موضوع جديد تمامًا\nوموضوع غيره" }, null)).toBeNull();
+    const { id = "", draft = {} } = DECK_FORMS.places.rows(bundledBank)[0] ?? {};
+    expect(twinOf("places", { ...draft, level: "3" }, id)).toBeNull();
   });
 
   it("refuses a line of poetry with more words than a player could put back in order", () => {

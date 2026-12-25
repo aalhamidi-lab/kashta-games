@@ -4,7 +4,16 @@ import * as v from "valibot";
 import { COUNTRIES } from "#content/countries.ts";
 import { START } from "#web/globe/live-globe.ts";
 import { pickAt } from "#web/globe/pick.ts";
-import { angleBetween, placeAt, pulledBy, spotOf, type Camera, type Frame, type Spot } from "#web/globe/sphere.ts";
+import {
+  angleBetween,
+  closer,
+  placeAt,
+  pulledBy,
+  spotOf,
+  type Camera,
+  type Frame,
+  type Spot,
+} from "#web/globe/sphere.ts";
 import { WorldFileSchema } from "#web/globe/world-file.ts";
 import raw from "#web/globe/world.json" with { type: "json" };
 import { worldFrom } from "#web/globe/world.ts";
@@ -21,6 +30,7 @@ const ARROWS: Record<string, Spot> = {
   ArrowDown: { x: 0, y: -PULL },
 };
 const MOST_PRESSES = 40;
+const CLOSER = { key: "+", times: 1.5 };
 
 export const globeOn = (page: Page) => page.getByRole("img", { name: "الكرة الأرضية" });
 
@@ -60,6 +70,16 @@ const wayTo = (country: string, frame: Frame, { camera, keys }: Way): Way => {
   return wayTo(country, frame, { camera: best.to, keys: [...keys, best.key] });
 };
 
+const pressedFrom = (camera: Camera, country: string, frame: Frame) =>
+  pickAt(world, seenFrom(camera, country, frame).spot, { camera, frame });
+
+// why: from afar a finger on Rome means Italy, so for the Vatican the globe has to come closer first.
+const closeEnoughTo = (country: string, frame: Frame, { camera, keys }: Way): Way => {
+  if (pressedFrom(camera, country, frame) === country) return { camera, keys };
+  if (keys.length > MOST_PRESSES) throw new Error(`no finger can press ${country}`);
+  return closeEnoughTo(country, frame, { camera: closer(camera, CLOSER.times), keys: [...keys, CLOSER.key] });
+};
+
 const pressAll = async (page: Page, [key, ...rest]: string[]): Promise<void> => {
   if (key === undefined) return;
   await globeOn(page).press(key);
@@ -69,12 +89,9 @@ const pressAll = async (page: Page, [key, ...rest]: string[]): Promise<void> => 
 export const pointAt = async (page: Page, country: string) => {
   const frame = await globeOn(page).boundingBox();
   if (frame === null) throw new Error("there is no globe to press");
-  const { camera, keys } = wayTo(country, frame, { camera: START, keys: [] });
-  const { spot } = seenFrom(camera, country, frame);
-  const pressed = pickAt(world, spot, { camera, frame });
-  if (pressed !== country) throw new Error(`a finger on ${country} would press ${pressed ?? "the sea"}`);
+  const { camera, keys } = closeEnoughTo(country, frame, wayTo(country, frame, { camera: START, keys: [] }));
   await pressAll(page, keys);
-  await globeOn(page).tap({ position: spot });
+  await globeOn(page).tap({ position: seenFrom(camera, country, frame).spot });
 };
 
 export const answerWith = async (page: Page, country: string) => {

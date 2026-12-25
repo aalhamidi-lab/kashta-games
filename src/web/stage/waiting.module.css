@@ -1,14 +1,20 @@
 .waiting {
   display: var(--waiting, flex);
-  flex-wrap: wrap;
+  flex-wrap: var(--waiting-wrap, wrap);
   justify-content: center;
   gap: 8px;
-  padding: 10px;
+  padding: var(--waiting-pad, 10px);
 }
 
+/* why: when they keep to one row, a long one gets narrower and each face covers a little of the one before it. */
 .one {
   position: relative;
+  min-width: 0;
   transition: opacity 240ms;
+}
+
+.one:last-child {
+  flex-shrink: 0;
 }
 
 .pending {

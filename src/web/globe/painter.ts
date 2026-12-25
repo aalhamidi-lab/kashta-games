@@ -1,9 +1,9 @@
 import { flatFor, flatten, turnedTo, type Flat, type Turned } from "#web/globe/flat.ts";
 import { graticule } from "#web/globe/graticule.ts";
-import { haloAround } from "#web/globe/halo.ts";
+import { dotOf, haloAround, sizeOf } from "#web/globe/halo.ts";
+import type { Sight } from "#web/globe/halo.ts";
 import { circle, fill, follow, lightOn, startOf, stroke, type Pen } from "#web/globe/pen.ts";
-import type { Sight } from "#web/globe/pick.ts";
-import { radiusIn, spotOf } from "#web/globe/sphere.ts";
+import { spotOf } from "#web/globe/sphere.ts";
 import { lineOf, type Land, type World } from "#web/globe/world.ts";
 
 export type Tone = "lit" | "right" | "near" | "wrong";
@@ -20,19 +20,10 @@ const TONES: Record<Tone, string> = { lit: "#ffc414", right: "#0b7f53", near: "#
 
 const RIM = 3;
 const AIR_DEPTH = 7;
-const DOT = 3;
 
 const NOWHERE = flatFor(new Float32Array(3));
 
 const tintOf = ({ isCountry, tint }: Land) => (isCountry ? TINTS[tint] : undefined) ?? ICE;
-
-const sizeOf = ({ reach }: Land, { camera, frame }: Sight) => reach * radiusIn(frame, camera.zoom);
-
-// why: an island state is thinner than its own outline, and nobody would know that there is something to press.
-const dotOf = (land: Land, sight: Sight) => {
-  const dot = Math.min(2, Math.sqrt(sight.camera.zoom)) * DOT;
-  return land.isTiny && sizeOf(land, sight) < dot ? dot : 0;
-};
 
 // what: draws the globe the way it looks from a camera, with some countries marked.
 export class Painter {

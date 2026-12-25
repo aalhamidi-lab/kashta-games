@@ -1,4 +1,5 @@
 import type { Deck } from "#content/edits.ts";
+import type { Bank } from "#content/schema.ts";
 import { DECK_FORMS, LEVEL_CHOICES, type Row } from "#web/owner/decks.ts";
 import { DraftField } from "#web/owner/draft-field.tsx";
 import { useItem } from "#web/owner/use-item.ts";
@@ -13,6 +14,7 @@ import styles from "#web/owner/owner.module.css";
 const CATEGORY_LIST = "owner-categories";
 
 interface ItemSheetProps {
+  bank: Bank;
   deck: Deck;
   row: Row | null;
   categories: string[];
@@ -20,8 +22,8 @@ interface ItemSheetProps {
   onClose: () => void;
 }
 
-export const ItemSheet = ({ deck, row, categories, change, onClose }: ItemSheetProps) => {
-  const { draft, fill, submit, remove, isSending } = useItem({ deck, row, change, onClose });
+export const ItemSheet = ({ bank, deck, row, categories, change, onClose }: ItemSheetProps) => {
+  const { draft, fill, submit, remove, isSending } = useItem({ bank, deck, row, change, onClose });
   const { one, fields, isOnePerLine = false, hasLevels = false } = DECK_FORMS[deck];
   const isNew = row === null;
   return (

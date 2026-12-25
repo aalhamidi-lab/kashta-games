@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import type { Browser, Locator, Page } from "@playwright/test";
@@ -17,7 +18,9 @@ export const OWNERS_TOPIC = "موضوع من الاختبار";
 export const TWIN_WORDS = bundled.words.filter(word => !words.includes(word)).map(({ id }) => id);
 
 export const newPhone = async (browser: Browser, path = "/") => {
-  const page = await (await browser.newContext()).newPage();
+  // why: only sixty games start behind one address in a while, and all these phones are on one machine.
+  const context = await browser.newContext({ extraHTTPHeaders: { "cf-connecting-ip": randomUUID() } });
+  const page = await context.newPage();
   await page.goto(path);
   return page;
 };

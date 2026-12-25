@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { anchorOf } from "#web/globe/anchor.ts";
 import { cameraForAnswer } from "#web/globe/overview.ts";
-import { keptIn, layOut, type Pin } from "#web/globe/pin-layout.ts";
-import { radiusIn, spotOf, type Frame } from "#web/globe/sphere.ts";
+import { layOut, standsAt, type Pin } from "#web/globe/pin-layout.ts";
+import type { Frame } from "#web/globe/sphere.ts";
 import raw from "#web/globe/world.json";
 import { worldFrom } from "#web/globe/world.ts";
 
@@ -17,22 +18,17 @@ const pinsFor = (answer: string, pressed: string[], { frame, tag, face }: typeof
   if (right === undefined) throw new Error(`${answer} is not drawn`);
   const others = found.slice(1).map(({ place }) => place);
   const camera = cameraForAnswer(right, others, frame);
-  return found.map((land, order) => {
-    const { x, y } = spotOf(land.middle, camera, frame);
-    return {
-      at: { x: x - frame.width / 2, y: y - frame.height / 2 },
-      reach: land.reach * radiusIn(frame, camera.zoom),
-      size: order === 0 ? tag : face,
-      isAnswer: order === 0,
-    };
-  });
+  return found.map((land, order) => ({
+    anchor: anchorOf(land, { camera, frame }),
+    size: order === 0 ? tag : face,
+    holds: order === 0 ? "answer" : "missed",
+  }));
 };
 
 const boxes = (pins: Pin[], frame: Frame) =>
-  layOut(pins, frame).map((aside, order) => {
-    const { at, size } = pins[order] ?? { at: { x: 0, y: 0 }, size: frame };
-    const { x, y } = keptIn(frame, { x: at.x + aside.x, y: at.y + aside.y }, size);
-    return { x, y, size };
+  layOut(pins, frame).flatMap((aside, order) => {
+    const pin = pins[order];
+    return pin === undefined ? [] : [{ ...standsAt(pin, aside, frame), size: pin.size }];
   });
 
 const hiddenShare = (all: ReturnType<typeof boxes>) => {
@@ -61,11 +57,21 @@ describe("the names and faces on the globe", () => {
     }
   });
 
-  it("make way for a country that someone pressed above the answer", () => {
-    const below = layOut(pinsFor("JO", ["SY"], PHONE), PHONE.frame)[0];
-    const above = layOut(pinsFor("JO", ["SA"], PHONE), PHONE.frame)[0];
-    expect(below?.y).toBeGreaterThan(0);
-    expect(above?.y).toBeLessThan(0);
+  it("keep the name of the answer off the country that someone pressed beside it", () => {
+    for (const [answer, pressed] of [
+      ["JO", "SY"],
+      ["JO", "SA"],
+      ["LB", "SY"],
+      ["KW", "IQ"],
+      ["TN", "LY"],
+    ] as const) {
+      const pins = pinsFor(answer, [pressed], PHONE);
+      const [name] = boxes(pins, PHONE.frame);
+      const at = pins[1]?.anchor.at ?? { x: 0, y: 0 };
+      const isOver =
+        Math.abs((name?.x ?? 0) - at.x) < PHONE.tag.width / 2 && Math.abs((name?.y ?? 0) - at.y) < PHONE.tag.height / 2;
+      expect([answer, pressed, isOver]).toEqual([answer, pressed, false]);
+    }
   });
 
   it("never put the name of the answer over the answer itself", () => {
@@ -77,14 +83,23 @@ describe("the names and faces on the globe", () => {
     ] as const) {
       const pins = pinsFor(answer, [pressed], PHONE);
       const [name] = boxes(pins, PHONE.frame);
-      const away = Math.abs((name?.y ?? 0) - (pins[0]?.at.y ?? 0)) - PHONE.tag.height / 2;
+      const away = Math.abs((name?.y ?? 0) - (pins[0]?.anchor.at.y ?? 0)) - PHONE.tag.height / 2;
       expect([answer, away > 8]).toEqual([answer, true]);
     }
   });
 
-  it("stay inside of the picture", () => {
-    const { frame, face } = PHONE;
-    const { x, y } = keptIn(frame, { x: -900, y: 20 }, face);
-    expect([x - face.width / 2 > -frame.width / 2, y]).toEqual([true, 20]);
+  it("wait inside of the edge for a country out of the picture, each in a place of its own", () => {
+    for (const screen of [PHONE, TV]) {
+      const pins = pinsFor("AZ", ["GE", "TR", "BR", "VE", "CN", "JP"], screen);
+      const { width, height } = screen.frame;
+      const stands = boxes(pins, screen.frame);
+      const far = stands.filter((_, order) => pins[order]?.anchor.isFar);
+      expect(far.length).toBe(4);
+      for (const { x, y, size } of far) {
+        expect(width / 2 - Math.abs(x) - size.width / 2).toBeGreaterThan(0);
+        expect(height / 2 - Math.abs(y) - size.height / 2).toBeGreaterThan(0);
+      }
+      expect(hiddenShare(stands)).toBeLessThan(0.05);
+    }
   });
 });

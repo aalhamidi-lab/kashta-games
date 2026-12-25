@@ -15,7 +15,7 @@ export { newGame } from "#game/new-game.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";
 export * from "#game/rules.ts";
-export { holdsText } from "#game/same-text.ts";
+export { holdsText, isSameText } from "#game/same-text.ts";
 export {
   DEFAULT_SETTINGS,
   LIMITS,

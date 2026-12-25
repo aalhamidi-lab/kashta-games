@@ -14,9 +14,11 @@
   flex: 1;
 }
 
+/* why: a globe this low has no height for a name in two lines, with a face and its country beside it. */
 @media (max-height: 640px) {
   .window {
     --globe-least: 132px;
+    --pin-flow: column;
   }
 }
 
@@ -30,7 +32,11 @@
     font-size: 17px;
   }
 
+  /* why: here the card stands beside the globe and covers none of it. */
   .window {
+    --covered: 0px;
+    --pin-flow: row;
+
     grid-column: 2;
     grid-row: 1 / span 4;
   }

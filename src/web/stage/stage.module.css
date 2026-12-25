@@ -48,6 +48,12 @@
   scroll-margin: 8px 0 calc(var(--dock, 0px) + var(--covered, 0px) + 12px);
 }
 
+/* why: what is played there takes all the height that is left, so the faces under it never take a second row. */
+.beside {
+  --waiting-wrap: nowrap;
+  --waiting-pad: 2px 0 6px;
+}
+
 .status {
   min-height: 30px;
   font-size: 18px;

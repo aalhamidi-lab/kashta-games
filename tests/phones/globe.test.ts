@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { countryName } from "#content/countries.ts";
 
-import { addPeople, choose, newPhone, openGame, press } from "./game.ts";
+import { addGuests, addPeople, choose, newPhone, openGame, press } from "./game.ts";
 import { roomAboveBar, sightOf } from "./measure.ts";
 import { answerWith, askedOn, globeOn, pointAt } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
@@ -60,7 +60,7 @@ test("a finger that turns the globe presses nothing, and one that is late still 
   await page.mouse.click(x, y);
   await expect(page.getByRole("button", { name: "هذي هي" })).toBeEnabled();
   await page.clock.fastForward(1000 * (await secondsLeft(page)) - 3000);
-  await expect(resultOn(page)).toContainText(/ما صابت|قريب|جابها صح/);
+  await expect(resultOn(page)).toContainText(/ما صابت|قريب|صح عليك/);
 });
 
 for (const [width, height] of [
@@ -86,6 +86,35 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [390, 664],
+  [320, 568],
+  [667, 331],
+] as const) {
+  test(`the answer and five people without a phone share a screen of ${width} by ${height}`, async ({ browser }) => {
+    const { host, players } = await openGame(browser, ["سعد", "منيرة"]);
+    const [player = host] = players;
+    await host.setViewportSize({ width, height });
+    await addGuests(host, ["جدتي", "خالتي نوف", "عبدالمحسن", "ريان", "أم خالد"]);
+    await choose(host, SEGMENT);
+    await press(host, /ابدأ/);
+    await expect(globeOn(host)).toBeVisible();
+    const { country, near } = await askedOn(host);
+    await answerWith(host, country);
+    await answerWith(player, near);
+
+    const card = resultOn(host);
+    await expect(card).toContainText("جاوب صح بدون جوال؟");
+    const bar = host.getByRole("navigation");
+    const over = width < height ? card : bar;
+    // why: on its way up the card covers nothing yet, so the page has to come to rest first.
+    await expect.poll(async () => sightOf(card.getByRole("button", { name: "جدتي" }), bar)).toBe("in sight");
+    await expect.poll(async () => sightOf(globeOn(host), over)).toBe("in sight");
+    await expect(globeOn(host)).toBeInViewport({ ratio: 1 });
+    await expect(nameOn(host, country)).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("one phone goes around, and each one looks for a country of their own", async ({ page }) => {
   await page.clock.install();
   await page.goto("/solo");
@@ -99,7 +128,7 @@ test("one phone goes around, and each one looks for a country of their own", asy
   await expect(page.getByRole("heading", { name: `الدور على ${first}` })).toBeVisible();
   const { country } = await askedOn(page);
   await answerWith(page, country);
-  await expect(resultOn(page)).toContainText(`${first}: جابها صح!`);
+  await expect(resultOn(page)).toContainText(`${first}: صح عليك!`);
   await expect(resultOn(page)).toContainText(`الدور الجاي: ${second}`);
   await press(page, "التالي");
   await expect(turn).toContainText(second);

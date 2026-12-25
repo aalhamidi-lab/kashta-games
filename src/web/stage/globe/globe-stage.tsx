@@ -19,13 +19,12 @@ export const GlobeStage = ({ ask }: { ask: GlobeView }) => {
       <div className={cx(stage.card, styles.card)}>
         <h2 className={styles.question}>{text}</h2>
       </div>
-      <div className={styles.window}>
+      <div className={cx(stage.answer, styles.window)} data-answer={isRevealed ? "" : undefined}>
         <Globe
           marks={marksOn(ask, lit)}
           goal={goalFor(ask, person => person === (player ?? me))}
           lit={lit}
           onPick={point}
-          isAnswer={isRevealed}
         >
           <Pins ask={ask} />
         </Globe>

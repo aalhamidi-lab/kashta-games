@@ -57,7 +57,7 @@ describe("the words of the closing", () => {
     expect(tableMarkWords(closing(), false).title).toBe("ننتظر تقييمكم");
     expect(tableMarkWords(closing({ rated: ["أ"], waiting: ["ب", "ج"] }), false).title).toBe("قيّم ١ من ٣");
     const out = tableMarkWords(closing({ average: 8.7, favourites: ["balloons"] }), false);
-    expect(out).toEqual({ mark: "٨٫٧", title: "عطيتوها ٨٫٧ من ١٠", note: "وأحلى فقرة عندكم: فقّع البالون" });
+    expect(out).toEqual({ mark: "٨٫٧", title: "عطيتوها ٨٫٧ من ١٠", note: "وأحلى فقرة عندكم: «فقّع البالون»" });
   });
 
   it("asks only what there is to answer", () => {

@@ -50,9 +50,32 @@
   white-space: nowrap;
 }
 
+/* why: the name of a country out of the picture stands over another one, so it looks different and points the way there. */
+.crowd[data-far] .name {
+  background: #fff;
+  color: var(--ink);
+}
+
+.way {
+  display: none;
+  width: 0.95em;
+  height: 0.8em;
+  margin-inline-start: 0.4em;
+  background: var(--chili);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 26% 50%);
+  transform: rotate(var(--way));
+}
+
+.crowd[data-far] .way {
+  display: inline-block;
+}
+
 .answer {
   display: grid;
+  align-items: baseline;
   justify-items: center;
+  gap: 0 0.5em;
+  grid-auto-flow: var(--pin-flow, row);
   padding: 0.32em 0.9em 0.2em;
   border-radius: 0.8em;
   background: var(--mint);

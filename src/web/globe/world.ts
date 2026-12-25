@@ -6,7 +6,7 @@ const RAD = Math.PI / 180;
 const EDGE = 179.99;
 const TINY = 0.005;
 
-// what: a country. Its reach is about how far its main part goes from its middle, as an angle.
+// what: a country. As angles: about how far its main part goes from its middle, and how far its heart is from its edge.
 export interface Land {
   id: string;
   tint: number;
@@ -14,6 +14,7 @@ export interface Land {
   middle: Vector;
   place: Place;
   reach: number;
+  depth: number;
   isTiny: boolean;
   rings: readonly (readonly number[])[];
 }
@@ -69,22 +70,37 @@ const areaOf = (ring: readonly number[], lines: readonly Float32Array[]) => {
   return Math.abs(area);
 };
 
+const lengthOf = (ring: readonly number[], lines: readonly Float32Array[]) => {
+  let length = 0;
+  for (const arc of ring) {
+    const vectors = lines[lineOf(arc)] ?? new Float32Array();
+    for (let at = 3; at < vectors.length; at += 3) {
+      const step = (axis: number) => (vectors[at + axis] ?? 0) - (vectors[at + axis - 3] ?? 0);
+      length += Math.hypot(step(0), step(1), step(2));
+    }
+  }
+  return length;
+};
+
 const isCut = (places: Float32Array) => places.every((value, at) => at % 2 === 1 || Math.abs(value) > EDGE);
 
 // what: the drawing in the file, made ready to be turned around.
 export const worldFrom = ({ scale, start, arcs, shapes }: WorldFile): World => {
   const lines = arcs.map(steps => placesIn(steps, { scale, start }));
+  const vectors = lines.map(vectorsOf);
   const used = new Uint8Array(lines.length);
   for (const arc of shapes.flatMap(({ rings }) => rings.flat())) used[lineOf(arc)] = (used[lineOf(arc)] ?? 0) + 1;
   return {
     lines: lines.map((places, line) => ({
       places,
-      vectors: vectorsOf(places),
+      vectors: vectors[line] ?? new Float32Array(),
       isCoast: used[line] === 1,
       isCut: isCut(places),
     })),
     lands: shapes.map(({ id, tint, middle: [lon = 0, lat = 0], rings }) => {
-      const reach = Math.sqrt(areaOf(rings[0] ?? [], lines) / Math.PI);
+      const [main = []] = rings;
+      const area = areaOf(main, lines);
+      const reach = Math.sqrt(area / Math.PI);
       return {
         id,
         tint,
@@ -92,6 +108,7 @@ export const worldFrom = ({ scale, start, arcs, shapes }: WorldFile): World => {
         middle: vectorAt({ lon, lat }),
         place: { lon, lat },
         reach,
+        depth: (2 * area) / lengthOf(main, vectors),
         isTiny: reach < TINY,
         rings,
       };

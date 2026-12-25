@@ -24,7 +24,7 @@ export const HandAwards = ({ awarding: { guests, give, takeBack }, place = "page
   return (
     <section className={cx(styles.panel, isInCard && styles.inCard, place === "card" && styles.alone)}>
       <h3 className={styles.title}>
-        <span>{isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟"}</span> <span>اضغط اسمه</span>
+        <span>{isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟"}</span> <span className={styles.hint}>اضغط اسمه</span>
       </h3>
       <Button
         size="small"
@@ -32,9 +32,10 @@ export const HandAwards = ({ awarding: { guests, give, takeBack }, place = "page
         className={cx(styles.undo, takeBack === null && styles.unused)}
         disabled={takeBack === null}
         onClick={takeBack ?? undefined}
+        aria-label="تراجع"
       >
         <Icon name="undo" />
-        تراجع
+        <span className={styles.undoWord}>تراجع</span>
       </Button>
       <div className={styles.names}>
         {guests.map(({ id, name, face, isGiven }) => (
@@ -46,7 +47,9 @@ export const HandAwards = ({ awarding: { guests, give, takeBack }, place = "page
             disabled={isGiven}
             onClick={() => give(id)}
           >
-            {isGiven ? <span className={styles.points}>{signed(FULL)}</span> : <Face face={face} size={32} />}
+            <span className={styles.mark}>
+              {isGiven ? <b className={styles.points}>{signed(FULL)}</b> : <Face face={face} size={32} />}
+            </span>
             <span className={styles.name}>{name}</span>
           </Button>
         ))}

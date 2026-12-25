@@ -1,17 +1,12 @@
-import { SMALL } from "#web/globe/halo.ts";
-import { placeUnder, radiusIn, spotOf, type Camera, type Frame, type Place, type Spot } from "#web/globe/sphere.ts";
+import { dotOf, SMALL, sizeOf, type Sight } from "#web/globe/halo.ts";
+import { placeUnder, radiusIn, spotOf, type Place, type Spot } from "#web/globe/sphere.ts";
 import { lineOf, type Land, type Line, type World } from "#web/globe/world.ts";
 
 const GRIP_AT_SEA = 24;
 const GRIP_ON_COAST = 16;
-
-// why: a dot inside of another country would swallow its middle, so it draws a finger only as far as it can be seen.
-const gripOnLand = (size: number) => Math.min(8, 3 * size + 2);
-
-export interface Sight {
-  camera: Camera;
-  frame: Frame;
-}
+const GRIP_ON_LAND = 4;
+const GRIP_ON_DOT = 2;
+const SLIP = 3;
 
 const crossings = ({ places }: Line, { lon, lat }: Place) => {
   let count = 0;
@@ -41,21 +36,6 @@ const nearest = (found: Found[]) =>
 
 const awayFrom = ({ x, y }: Spot, other: Spot) => Math.hypot(x - other.x, y - other.y);
 
-const awayFromMiddle = ({ id, middle }: Land, spot: Spot, { camera, frame }: Sight): Found => {
-  const seen = spotOf(middle, camera, frame);
-  return { id, away: seen.isFront ? awayFrom(spot, seen) : Infinity };
-};
-
-// why: some countries are too small on the screen to be hit, so there it counts how close to them the finger came.
-const smallOnes = ({ lands }: World, spot: Spot, { camera, frame }: Sight, isAtSea: boolean) => {
-  const radius = radiusIn(frame, camera.zoom);
-  return lands
-    .filter(({ isCountry, reach }) => isCountry && reach * radius < SMALL)
-    .map(land => ({ found: awayFromMiddle(land, spot, { camera, frame }), size: land.reach * radius }))
-    .filter(({ found, size }) => found.away <= (isAtSea ? GRIP_AT_SEA : gripOnLand(size)))
-    .map(({ found }) => found);
-};
-
 const awayFromStretch = (spot: Spot, from: Spot, to: Spot) => {
   const [x, y] = [to.x - from.x, to.y - from.y];
   const share = ((spot.x - from.x) * x + (spot.y - from.y) * y) / (x * x + y * y || 1);
@@ -74,25 +54,54 @@ const awayFromLine = ({ vectors }: Line, spot: Spot, { camera, frame }: Sight) =
   return least;
 };
 
-const coasts = (world: World, spot: Spot, sight: Sight) =>
-  world.lands
-    .filter(({ isCountry }) => isCountry)
-    .map((land): Found => {
-      const shores = linesOf(world, land).filter(({ isCoast }) => isCoast);
-      return { id: land.id, away: Math.min(...shores.map(shore => awayFromLine(shore, spot, sight))) };
-    });
+const awayFromEdge = (lines: readonly Line[], spot: Spot, sight: Sight) =>
+  Math.min(...lines.map(line => awayFromLine(line, spot, sight)));
 
-// what: the country that a finger means. A tiny one draws the finger to itself, and from the sea so does the coast.
+const awayFromMiddle = ({ middle }: Land, spot: Spot, { camera, frame }: Sight) => {
+  const seen = spotOf(middle, camera, frame);
+  return seen.isFront ? awayFrom(spot, seen) : Infinity;
+};
+
+const depthOf = ({ depth }: Land, { camera, frame }: Sight) => depth * radiusIn(frame, camera.zoom);
+
+const isSmall = (land: Land, sight: Sight) => land.isCountry && sizeOf(land, sight) < SMALL;
+
+const gripOnLand = (land: Land, sight: Sight) =>
+  Math.max(sizeOf(land, sight), dotOf(land, sight)) + (land.isTiny ? GRIP_ON_DOT : GRIP_ON_LAND);
+
+// what: the small ones that the finger touches while it is on another country.
+const touched = ({ lands }: World, spot: Spot, sight: Sight) =>
+  lands
+    .filter(land => isSmall(land, sight) && awayFromMiddle(land, spot, sight) <= gripOnLand(land, sight))
+    .map(land => ({ id: land.id, away: awayFromMiddle(land, spot, sight) }));
+
+// why: from afar a finger covers all of Italy with San Marino in it, and whoever presses there means Italy.
+const pickOnLand = (world: World, under: Land, spot: Spot, sight: Sight) => {
+  const small = nearest(touched(world, spot, sight));
+  if (small === null) return under.id;
+  const awayFromHeart = depthOf(under, sight) - awayFromEdge(linesOf(world, under), spot, sight);
+  return small.away + SLIP < awayFromHeart ? small.id : under.id;
+};
+
+const pickAtSea = (world: World, spot: Spot, sight: Sight) => {
+  const found = world.lands
+    .filter(({ isCountry }) => isCountry)
+    .flatMap((land): Found[] => {
+      const coast = linesOf(world, land).filter(({ isCoast }) => isCoast);
+      const shore = awayFromEdge(coast, spot, sight);
+      const isIsland = isSmall(land, sight);
+      const away = isIsland ? Math.min(shore, awayFromMiddle(land, spot, sight)) : shore;
+      if (away > (isIsland ? GRIP_AT_SEA : GRIP_ON_COAST)) return [];
+      // why: people press the heart of a country, so a wide one is missed by more than the water between.
+      return [{ id: land.id, away: away + depthOf(land, sight) }];
+    });
+  return nearest(found)?.id ?? null;
+};
+
+// what: the country that a finger means: the one it is on, or from the sea the one it most likely slipped off.
 export const pickAt = (world: World, spot: Spot, sight: Sight) => {
   const place = placeUnder(spot, sight.camera, sight.frame);
   if (place === null) return null;
-
   const under = landUnder(world, place);
-  const small = smallOnes(world, spot, sight, under === null);
-  // why: whoever aims at the middle of a country means that one, and not the smaller one beside it.
-  const meant = nearest(under === null ? small : [awayFromMiddle(under, spot, sight), ...small]);
-  if (meant !== null) return meant.id;
-
-  const shore = nearest(coasts(world, spot, sight));
-  return shore !== null && shore.away <= GRIP_ON_COAST ? shore.id : null;
+  return under === null ? pickAtSea(world, spot, sight) : pickOnLand(world, under, spot, sight);
 };

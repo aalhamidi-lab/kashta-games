@@ -22,7 +22,12 @@ export const Pins = ({ ask }: { ask: GlobeView }) => {
             ))}
             {more > 0 && <span className={styles.more}>{`+${arabicNumber(more)}`}</span>}
           </p>
-          {country !== right && <p className={styles.name}>{countryName(country)}</p>}
+          {country !== right && (
+            <p className={styles.name}>
+              {countryName(country)}
+              <span className={styles.way} />
+            </p>
+          )}
         </div>
       ))}
       <div data-at={right} data-answer-tag="" className={styles.answer}>
