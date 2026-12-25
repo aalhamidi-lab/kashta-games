@@ -30,7 +30,7 @@ export const ClueStage = ({ ask }: { ask: ClueView }) => {
         ) : (
           <p className={styles.prophet}>{name}</p>
         )}
-        <ol className={styles.clues} aria-label="التلميحات">
+        <ol className={cx(styles.clues, name !== null && stage.beforeAnswer)} aria-label="التلميحات">
           {clues.map((clue, place) => (
             <li key={clue} className={cx(styles.clue, place === clues.length - 1 && name === null && styles.newest)}>
               {clue}

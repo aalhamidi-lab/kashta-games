@@ -20,6 +20,21 @@ const WAYS = [
   { x: 0, y: -30 },
 ];
 
+// what: how far each word lies from the cell of the maze that the lizard has to stand on to reach it.
+const wordsOffTheirCells = async (page: Page) =>
+  mazeOn(page).evaluate(board => {
+    const parts = [...board.children];
+    const cells = parts.filter(part => part.getAttribute("style") === null);
+    const size = Math.sqrt(cells.length);
+    const words = parts.filter(part => part.textContent !== "");
+    return words.map(word => {
+      const { style } = word as HTMLElement;
+      const place = Number(style.getPropertyValue("--row")) * size + Number(style.getPropertyValue("--column"));
+      const [at, cell] = [word.getBoundingClientRect(), cells[place]?.getBoundingClientRect()];
+      return cell === undefined ? Infinity : Math.round(Math.abs(at.x + at.width / 2 - cell.x - cell.width / 2));
+    });
+  });
+
 const middleOf = async (page: Page) => {
   const box = await mazeOn(page).boundingBox();
   if (box === null) throw new Error("no maze on this phone");
@@ -44,6 +59,17 @@ const expectLed = async (page: Page) => {
   }).toPass();
 };
 
+const revealPictures = async (page: Page) => {
+  await expect(async () => {
+    await page.clock.fastForward(2000);
+    await expect(page.getByText("وش الصور اللي شفتها؟")).toBeVisible({ timeout: 300 });
+  }).toPass();
+  await press(page, "اكشف الجواب");
+  await expect(page.getByText("هذي اللي طلعت")).toBeVisible();
+  // why: two presses in the bar that follow at once count as one.
+  await page.clock.fastForward(1000);
+};
+
 for (const { name, width, height } of SIZES) {
   test.describe(name, () => {
     test.use({ viewport: { width, height } });
@@ -55,7 +81,14 @@ for (const { name, width, height } of SIZES) {
       await press(page, /ابدأ/);
       await expect(mazeOn(page)).toBeInViewport({ ratio: 1 });
       await expect.poll(async () => roomAboveBar(page, mazeOn(page))).toBeGreaterThanOrEqual(0);
+      const off = await wordsOffTheirCells(page);
+      expect(off, "a wall that is drawn elsewhere would let the lizard through").toHaveLength(4);
+      expect(Math.max(...off)).toBeLessThanOrEqual(1);
       await expectLed(page);
+      await page.mouse.up();
+      await press(page, "اكشف الجواب");
+      const names = page.getByRole("status").getByRole("button", { name: "خالد" });
+      await expect.poll(async () => roomAboveBar(page, names)).toBeGreaterThanOrEqual(0);
     });
 
     test("shows all six prophets over the host's bar with every clue out", async ({ browser }) => {
@@ -68,6 +101,22 @@ for (const { name, width, height } of SIZES) {
       const prophet = bank.prophets.find(({ clues: [clue] }) => clue === first);
       await expect(clues).toHaveCount(prophet?.clues.length ?? 0, { timeout: 40_000 });
       await expect.poll(async () => roomAboveBar(host, optionsOf(host).last())).toBeGreaterThanOrEqual(0);
+    });
+
+    test("keeps the names over the bar when the pictures that had shown are out", async ({ page }) => {
+      await page.goto("/solo");
+      await addPeople(page, ["خالد", "منيرة"]);
+      await page.clock.install();
+      await choose(page, "تذكّر");
+      await press(page, /ابدأ/);
+      await revealPictures(page);
+      await press(page, "التالي");
+      await revealPictures(page);
+      await press(page, "التالي");
+      // why: there are more pictures each time.
+      await revealPictures(page);
+      const khalid = page.getByRole("status").getByRole("button", { name: "خالد" });
+      await expect.poll(async () => roomAboveBar(page, khalid)).toBeGreaterThanOrEqual(0);
     });
   });
 }

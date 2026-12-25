@@ -71,6 +71,8 @@ test("whoever has lost everything still plays, for five that cost nothing", asyn
   await expect(page.getByText("خلصت نقاطك في الجولة، والخمس من عندنا")).toBeVisible();
   await expect(amountsOn(page).filter({ hasText: "٢٠" })).toBeDisabled();
   await expect(amountsOn(page).filter({ hasText: "١٠" })).toBeDisabled();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(async () => roomAboveBar(page, amountsOn(page).last())).toBeGreaterThanOrEqual(0);
   await say(page, "٥");
   await page.clock.fastForward(1200);
   await answer(page, true);

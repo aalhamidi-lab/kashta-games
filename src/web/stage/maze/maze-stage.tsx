@@ -11,7 +11,7 @@ import styles from "#web/stage/maze/maze-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
 const statusOf = (ask: MazeView, picked: number | null, bites: number, isSeated: boolean) => {
-  if (ask.isRevealed || ask.isClosing) return "";
+  if (ask.isClosing) return "";
   if (picked !== null) return `وصلت «${ask.options[picked] ?? ""}»${isSeated ? "، ننتظر الباقين" : ""}`;
   return bites > 0 ? "قرصك العقرب! ارجع من البداية" : "اسحب بإصبعك على المتاهة";
 };
@@ -26,7 +26,7 @@ export const MazeStage = ({ ask }: { ask: MazeView }) => {
       <div className={cx(stage.card, ask.isRevealed && stage.answer)} data-answer={ask.isRevealed ? "" : undefined}>
         <p className={styles.saying}>{ask.isRevealed ? ask.reference : `${ask.text} …`}</p>
       </div>
-      <ul className={styles.words}>
+      <ul className={cx(styles.words, ask.isRevealed && stage.beforeAnswer)}>
         {ask.options.map((option, place) => (
           <li
             key={option}
@@ -49,7 +49,9 @@ export const MazeStage = ({ ask }: { ask: MazeView }) => {
         />
       </div>
       {isRunning && <MazePad onSteer={steer} />}
-      {isPlaying && <p className={stage.status}>{statusOf(ask, picked, board.bites, me !== null)}</p>}
+      {isPlaying && !ask.isRevealed && (
+        <p className={stage.status}>{statusOf(ask, picked, board.bites, me !== null)}</p>
+      )}
     </>
   );
 };

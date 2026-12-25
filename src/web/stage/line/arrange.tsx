@@ -34,7 +34,14 @@ export const Arrange = ({ ask, isLocked, empty = "اضغط الكلمات بال
         ))}
       </div>
       {pool.length === 0 && (
-        <Button tone="ink" size="big" isWide disabled={!isReady} onClick={() => void confirm()}>
+        <Button
+          className={styles.confirm}
+          tone="ink"
+          size="big"
+          isWide
+          disabled={!isReady}
+          onClick={() => void confirm()}
+        >
           تأكيد الترتيب
         </Button>
       )}

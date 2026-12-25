@@ -76,6 +76,17 @@ describe("the words after a question that people were more or less sure of", () 
     ]);
   });
 
+  it("tell the host who was wrong on a phone of their own, and who said nothing", () => {
+    const table = setTable();
+    table.join("نورة", "سعد");
+    openRound(table, "sure");
+    const { ask, people, next } = seenBy(table, HOST);
+    const [noura, saad] = people.map(({ id }) => id);
+    const over = { ...ask, isRevealed: true, mine: null, awards: [], done: [noura ?? ""] };
+    const titleOf = (player = "") => sureWords({ ...over, player }, { people, me: null, next }).title;
+    expect([titleOf(noura), titleOf(saad)]).toEqual(["نورة: ما صابت", "سعد: بدون جواب"]);
+  });
+
   it("call whoever played by name when one phone goes around, and then whoever is next", () => {
     const table = setTable();
     for (const name of ["جدي", "ريان"]) table.host({ type: "seat", name });

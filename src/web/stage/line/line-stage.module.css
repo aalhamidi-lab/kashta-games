@@ -23,6 +23,13 @@
   gap: var(--tile-gap, 10px);
 }
 
+/* why: a long name takes three rows, and the button has to stay at hand over the host's bar. */
+.confirm {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(var(--dock, 0px) + 10px);
+}
+
 .tile {
   animation: hop 260ms var(--bounce);
 }

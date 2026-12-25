@@ -33,6 +33,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
       className={cx(
         styles.verdict,
         styles[mood],
+        names !== null && styles.named,
         words !== null && names !== null && styles.shared,
         isBeside && styles.beside
       )}

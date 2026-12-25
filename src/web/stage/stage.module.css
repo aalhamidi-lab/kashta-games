@@ -177,6 +177,11 @@
     padding: 6px 14px 4px;
   }
 
+  /* why: once the answer is out the result takes this place, and the answer itself stands above it. */
+  .beforeAnswer.beforeAnswer {
+    display: none;
+  }
+
   .status {
     min-height: 26px;
     font-size: 16px;

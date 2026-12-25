@@ -35,7 +35,8 @@ export const purseText = (purse: number) =>
 const outcomeFor = (ask: SureView, person: string | null): Outcome => {
   if (person === null) return "watched";
   if (pointsOf(ask, person) > 0) return "won";
-  return ask.mine === null ? "missed" : "wrong";
+  // why: a host sees the turn of somebody on another phone, whose answer is not theirs.
+  return ask.done.includes(person) ? "wrong" : "missed";
 };
 
 const whoWon = ({ awards }: SureView, people: PersonView[]) => {

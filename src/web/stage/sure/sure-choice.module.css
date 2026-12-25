@@ -101,6 +101,11 @@
     grid-template-rows: minmax(32px, auto);
   }
 
+  /* why: the line about the gift takes the whole width, and it matters more there than how the points are counted. */
+  .broke .status {
+    display: none;
+  }
+
   .one {
     --label-number: 27px;
     --label-word: 15px;

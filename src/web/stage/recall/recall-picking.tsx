@@ -14,6 +14,10 @@ const statusOf = (ask: RecallView, chosen: number) => {
   return `اخترت ${arabicNumber(chosen)}، والصور اللي طلعت ${arabicNumber(ask.count)}`;
 };
 
+// why: whoever picked nothing compares nothing, and a host with names to press needs the height.
+const isLeftOut = ({ isRevealed, mine, seen }: RecallView, option: number) =>
+  isRevealed && mine === null && seen?.includes(option) === false;
+
 export const RecallPicking = ({ ask }: { ask: RecallView }) => {
   const me = useMe();
   const { chosen, toggle, confirm, isSending } = useRecall(ask);
@@ -23,16 +27,18 @@ export const RecallPicking = ({ ask }: { ask: RecallView }) => {
     <>
       <p className={styles.order}>{ask.isRevealed ? "هذي اللي طلعت" : "وش الصور اللي شفتها؟"}</p>
       <div className={styles.grid} role="group" aria-label="الصور">
-        {ask.options.map((item, option) => (
-          <Sight
-            key={item}
-            item={item}
-            look={lookOf(ask, marked, option)}
-            disabled={isLocked}
-            aria-pressed={marked?.includes(option) ?? false}
-            onClick={() => toggle(option)}
-          />
-        ))}
+        {ask.options.map((item, option) =>
+          isLeftOut(ask, option) ? null : (
+            <Sight
+              key={item}
+              item={item}
+              look={lookOf(ask, marked, option)}
+              disabled={isLocked}
+              aria-pressed={marked?.includes(option) ?? false}
+              onClick={() => toggle(option)}
+            />
+          )
+        )}
       </div>
       {!isLocked && (
         <Button

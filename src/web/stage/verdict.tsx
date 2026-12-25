@@ -1,6 +1,7 @@
 import type { RoundKind, RoundView } from "#game/index.ts";
 import { quotesVerse } from "#web/copy/mushaf.ts";
 import { pointsOf } from "#web/stage/awards.ts";
+import { BESIDE } from "#web/stage/beside.ts";
 import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 import { HandAwards } from "#web/stage/hand-awards.tsx";
@@ -44,14 +45,18 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     return verdictWords(ask, { people, me, segment, isSolo });
   };
   const words = wordsFor();
+  const isBeside = BESIDE.has(ask.kind);
   return (
     <VerdictCard
       words={words}
       points={pointsOf(ask, player ?? me)}
       calm={calmFor(segment, [text, reference])}
-      reference={reference}
-      isBeside={ask.kind === "globe"}
-      names={hasNames ? <HandAwards awarding={awarding} place={words === null ? "card" : "beside"} /> : null}
+      // why: the whole saying already stands over the maze.
+      reference={ask.kind === "maze" ? "" : reference}
+      isBeside={isBeside}
+      names={
+        hasNames ? <HandAwards awarding={awarding} place={words === null && !isBeside ? "card" : "beside"} /> : null
+      }
     />
   );
 };

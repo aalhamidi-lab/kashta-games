@@ -20,7 +20,7 @@ export const SureChoice = ({ ask }: { ask: SureView }) => {
   const { said, say } = useSure(ask);
   const purse = ask.purses[ask.player ?? me ?? ""];
   return (
-    <div className={styles.choice}>
+    <div className={cx(styles.choice, purse === 0 && styles.broke)}>
       <h2 className={styles.asked}>كم ثقتك؟</h2>
       {purse !== undefined && <p className={styles.purse}>{purseText(purse)}</p>}
       <div className={styles.points} role="group" aria-label="كم ثقتك">

@@ -2,6 +2,7 @@ import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AskEnd } from "#web/stage/ask-end.tsx";
+import { BESIDE } from "#web/stage/beside.ts";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
 import { ClueStage } from "#web/stage/clue/clue-stage.tsx";
 import { Countdown } from "#web/stage/countdown.tsx";
@@ -54,9 +55,6 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
       return <GlobeStage key={ask.id} ask={ask} />;
   }
 };
-
-// what: where what is played stands beside its question on a phone held sideways.
-const BESIDE: ReadonlySet<AnswerView["kind"]> = new Set(["globe", "maze", "clue"]);
 
 export const RoundStage = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;

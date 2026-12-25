@@ -8,6 +8,8 @@
   border-radius: 14px;
   margin-inline: auto;
   aspect-ratio: 1;
+  /* why: the cells are laid out from the left, as the lizard counts them, or the walls would stand mirrored. */
+  direction: ltr;
   background: #f3d9a4;
   grid-template-columns: repeat(var(--size), 1fr);
   touch-action: none;
