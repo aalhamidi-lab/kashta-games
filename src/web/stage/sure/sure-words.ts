@@ -30,7 +30,7 @@ const TURN_TITLE: Record<Outcome, string> = {
 };
 
 export const purseText = (purse: number) =>
-  purse === 0 ? "خلصت نقاطك، والخمس من عندنا" : `معك ${counted(purse, POINTS)}`;
+  purse === 0 ? "خلصت نقاطك في الجولة، والخمس من عندنا" : `معك ${counted(purse, POINTS)}`;
 
 const outcomeFor = (ask: SureView, person: string | null): Outcome => {
   if (person === null) return "watched";

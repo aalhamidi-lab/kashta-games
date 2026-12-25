@@ -43,7 +43,7 @@ export const inRows = (brush: Brush, parts: string[], between: string, widest: n
     if (rows.length > 0 && brush.measureText(longer).width <= widest) rows[rows.length - 1] = longer;
     else rows.push(part);
   }
-  return rows;
+  return rows.map((row, no) => (no < rows.length - 1 ? `${row}${between}`.trimEnd() : row));
 };
 
 interface Box {

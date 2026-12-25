@@ -1,6 +1,6 @@
 import type { ClosingView, PersonView, Segment } from "#game/index.ts";
 import type { Trouble } from "#protocol/review.ts";
-import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
+import { arabicNumber, counted, PLAYERS, POINTS } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { inWords } from "#web/stage/awards.ts";
 import { isWinner, standings } from "#web/stage/results/standings.ts";
@@ -19,7 +19,7 @@ export const TROUBLE_TEXT: Record<Trouble, string> = {
 const LONGEST_TITLE = 18;
 
 // what: who won the whole evening, in words that fit one winner, several, or none.
-export const winnerWords = (people: PersonView[]) => {
+export const winnerWords = (people: PersonView[], mostNamed = Infinity) => {
   const winners = standings(people)
     .filter(isWinner)
     .map(({ person }) => person);
@@ -30,6 +30,10 @@ export const winnerWords = (people: PersonView[]) => {
   const names = inWords(winners.map(({ name }) => name));
   const points = counted(first.points, POINTS);
   if (winners.length === 1) return { winners, caption: "المركز الأول في السهرة", title: names, detail: points };
+  if (winners.length > mostNamed) {
+    const detail = `${counted(winners.length, PLAYERS)}، ولكل واحد ${points}`;
+    return { winners, caption: "المركز الأول في السهرة", title: "تعادل!", detail };
+  }
   return names.length > LONGEST_TITLE
     ? { winners, caption: "المركز الأول في السهرة", title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
     : { winners, caption: "المركز الأول بالتعادل", title: names, detail: `لكل واحد ${points}` };

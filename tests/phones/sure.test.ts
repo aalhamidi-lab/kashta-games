@@ -68,7 +68,7 @@ test("whoever has lost everything still plays, for five that cost nothing", asyn
   await page.clock.fastForward(1000);
   await press(page, "التالي");
   await page.clock.fastForward(4000);
-  await expect(page.getByText("خلصت نقاطك، والخمس من عندنا")).toBeVisible();
+  await expect(page.getByText("خلصت نقاطك في الجولة، والخمس من عندنا")).toBeVisible();
   await expect(amountsOn(page).filter({ hasText: "٢٠" })).toBeDisabled();
   await expect(amountsOn(page).filter({ hasText: "١٠" })).toBeDisabled();
   await say(page, "٥");

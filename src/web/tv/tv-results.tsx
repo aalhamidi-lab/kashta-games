@@ -17,8 +17,9 @@ export const TvResults = ({ round }: { round: RoundView }) => {
   const gains = people
     .map(({ id, name, face }) => ({ id, name, face, gain: round.gains[id] ?? 0 }))
     .filter(({ gain }) => gain > 0)
-    .sort((a, b) => b.gain - a.gain)
-    .slice(0, MOST_SHOWN);
+    .sort((a, b) => b.gain - a.gain);
+  // why: whoever shares the first place is a winner too, and nobody of them is left out for lack of room.
+  const winners = gains.filter(({ gain }) => gain === gains[0]?.gain).length;
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <Fit>
@@ -27,7 +28,7 @@ export const TvResults = ({ round }: { round: RoundView }) => {
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.detail}>{detail}</p>
         <ul className={styles.gains} aria-label="نقاط الجولة">
-          {gains.map(({ id, name, face, gain }) => (
+          {gains.slice(0, Math.max(MOST_SHOWN, winners)).map(({ id, name, face, gain }) => (
             <li key={id} className={styles.one}>
               <Face face={face} />
               <span className={styles.name}>{name}</span>

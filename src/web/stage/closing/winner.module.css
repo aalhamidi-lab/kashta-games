@@ -5,35 +5,6 @@
   text-align: center;
 }
 
-.faces {
-  --face-size: var(--winner-face, 108px);
-
-  display: flex;
-  justify-content: center;
-  padding-top: calc(var(--face-size) * 0.34);
-}
-
-.face {
-  position: relative;
-  animation: crowned 620ms var(--bounce);
-}
-
-/* why: two or three who share the first place stand close, like in a photo. */
-.face + .face {
-  margin-inline-start: calc(var(--face-size) * -0.16);
-}
-
-.crown {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--face-size) * -0.36);
-  left: 50%;
-  width: calc(var(--face-size) * 0.68);
-  height: calc(var(--face-size) * 0.5);
-  transform: translateX(-50%) rotate(-7deg);
-  animation: crown 700ms 300ms var(--bounce) both;
-}
-
 .mascot {
   width: calc(var(--winner-face, 108px) * 1.25);
   height: calc(var(--winner-face, 108px) * 1.3);
@@ -56,20 +27,6 @@
 .detail {
   font-size: var(--winner-caption, 17px);
   font-weight: 800;
-}
-
-@keyframes crowned {
-  from {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-}
-
-@keyframes crown {
-  from {
-    transform: translate(-50%, -160%) rotate(20deg);
-    opacity: 0;
-  }
 }
 
 /* why: the marks have to show above the host's bar without scrolling, so here the winner stands beside the name. */

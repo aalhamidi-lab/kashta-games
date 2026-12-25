@@ -1,0 +1,53 @@
+.faces {
+  --face-size: calc(var(--winner-face, 108px) * var(--share));
+
+  display: flex;
+  max-width: calc(var(--face-size) * var(--in-row) * 1.1);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.face {
+  position: relative;
+  margin: 0 calc(var(--face-size) * 0.04);
+  padding-top: calc(var(--face-size) * 0.35);
+  animation: crowned 620ms var(--bounce);
+}
+
+/* why: two or three who share the first place stand close, like in a photo. */
+.photo {
+  flex-wrap: nowrap;
+}
+
+.photo .face {
+  margin: 0;
+}
+
+.photo .face + .face {
+  margin-right: calc(var(--face-size) * -0.2);
+}
+
+.crown {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: calc(var(--face-size) * 0.7);
+  height: calc(var(--face-size) * 0.51);
+  transform: translateX(-50%) rotate(-7deg);
+  animation: crown 700ms 300ms var(--bounce) both;
+}
+
+@keyframes crowned {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes crown {
+  from {
+    transform: translate(-50%, -160%) rotate(20deg);
+    opacity: 0;
+  }
+}

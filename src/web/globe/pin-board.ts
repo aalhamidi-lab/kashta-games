@@ -27,19 +27,16 @@ export class PinBoard {
   }
 
   // why: they choose their sides for the picture at the end of the flight, so that none jumps about on the way.
-  arrange({ country, others }: Goal, sight: Sight) {
+  arrange({ country }: Goal, sight: Sight) {
     const all = this.pins().map(({ pin, land }) => {
       const anchor = anchorOf(land, sight);
       // why: the arrow of a far one is part of its width, so it has to be there before anyone measures.
       pin.toggleAttribute("data-far", anchor.isFar);
       const size = { width: pin.offsetWidth, height: pin.offsetHeight };
-      // why: a phone leaves out whoever pressed far from what it shows, and never its own press.
-      const isShown = land.id === country || others.includes(land.id) || !anchor.isFar;
-      return { anchor, pin, size, isShown, holds: holdsOf(pin, land.id === country) } as const;
+      return { anchor, pin, size, holds: holdsOf(pin, land.id === country) } as const;
     });
-    const shown = all.filter(({ isShown }) => isShown);
-    for (const [place, aside] of layOut(shown, sight.frame).entries()) {
-      const { pin, size } = shown[place] ?? {};
+    for (const [place, aside] of layOut(all, sight.frame).entries()) {
+      const { pin, size } = all[place] ?? {};
       if (pin === undefined || size === undefined) continue;
       this.seats.set(pin, { aside, size });
       pin.dataset.side = aside.y > 0 ? "below" : "above";

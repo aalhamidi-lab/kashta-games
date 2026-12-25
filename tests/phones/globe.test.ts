@@ -41,6 +41,21 @@ test("ten for the country, three for the one next door, and the television shows
   await expect(nameOn(screen, near)).toBeInViewport(WHOLE);
 });
 
+test("a press on the other side of the world shows on every phone", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "منيرة"]);
+  const [player = host] = players;
+  await choose(host, SEGMENT);
+  await press(host, /ابدأ/);
+  await expect(globeOn(player)).toBeVisible();
+  const { country, near } = await askedOn(player);
+  const far = ["BR", "AU"].find(one => one !== country && one !== near) ?? "";
+  await answerWith(host, country);
+  await answerWith(player, far);
+  await expect(resultOn(host)).toContainText("كفو عليك!");
+  await expect(nameOn(host, far)).toBeInViewport(WHOLE);
+  await expect(nameOn(player, far)).toBeInViewport(WHOLE);
+});
+
 test("a finger that turns the globe presses nothing, and one that is late still counts", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["خالد"]);

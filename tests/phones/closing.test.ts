@@ -76,6 +76,28 @@ test("the ten marks show above the host's bar on the smallest phones, upright an
   await expectInSight(568, 320);
 });
 
+test("everyone who shares the first place is crowned, and the ten marks stay in sight", async ({ page }) => {
+  await page.goto("/solo");
+  const names = ["سعد", "نورة", "خالد", "أم خالد", "عبدالمحسن", "ريم"];
+  await addPeople(page, names);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await press(page, "الإدارة");
+  const sheet = page.getByRole("dialog");
+  const give = async ([name, ...rest]: string[]): Promise<void> => {
+    if (name === undefined) return;
+    const row = sheet.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+    await row.getByRole("button", { name: "+١٠" }).click();
+    await expect(row).toContainText("١٠");
+    await give(rest);
+  };
+  await give(names);
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await choose(page, "الختام");
+  await expect(page.getByRole("heading", { name: "تعادل!" })).toBeVisible();
+  await expect(page.locator("section").first().locator("> div").first().locator('use[href="#crown"]')).toHaveCount(6);
+  await expect.poll(async () => roomAboveBar(page, marksOn(page).filter({ hasText: "١٠" }))).toBeGreaterThanOrEqual(0);
+});
+
 test("a mark that was given without a connection reaches the owner once it is back", async ({ page, browser }) => {
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);

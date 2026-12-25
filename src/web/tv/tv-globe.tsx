@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { GlobeView, RoundView } from "#game/index.ts";
 import { Globe } from "#web/globe/globe.tsx";
-import { goalFor, marksOn } from "#web/stage/globe/on-globe.ts";
+import { goalOf, marksOn } from "#web/stage/globe/on-globe.ts";
 import { Pins } from "#web/stage/globe/pins.tsx";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
@@ -33,7 +33,7 @@ export const TvGlobe = ({ round: { queue }, ask, note, clock }: TvGlobeProps) =>
           <h2 className={stage.question}>{ask.text}</h2>
         </div>
       </Fit>
-      <Globe marks={marksOn(ask, null)} goal={goalFor(ask, () => true)} isFar>
+      <Globe marks={marksOn(ask, null)} goal={goalOf(ask)} isFar>
         <Pins ask={ask} />
       </Globe>
     </div>

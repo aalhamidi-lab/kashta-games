@@ -5,7 +5,7 @@ import type { Step } from "#web/poster/podium.ts";
 
 const STEP = 324;
 const BORDER = 9;
-const ABOVE = 88;
+const ABOVE = 108;
 const GAP = 14;
 
 interface Look {
@@ -91,7 +91,7 @@ const paintFaces = (brush: Brush, pictures: Pictures, step: Step, [x, bottom]: P
   brush.save();
   brush.translate(x, bottom - crowdHeight(step) - 12);
   brush.rotate(-0.1);
-  brush.drawImage(pictures.crown, -CROWN.width / 2, -CROWN.height / 2 - 14);
+  brush.drawImage(pictures.crown, -CROWN.width / 2, -CROWN.height / 2 - (step.people.length > FEW ? 34 : 14));
   brush.restore();
 };
 

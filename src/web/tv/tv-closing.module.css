@@ -13,35 +13,6 @@
   text-align: center;
 }
 
-.faces {
-  --face-size: calc(var(--u) * 280);
-  --face-edge: calc(var(--u) * 12);
-
-  display: flex;
-  justify-content: center;
-  padding-top: calc(var(--u) * 100);
-}
-
-.face {
-  position: relative;
-  animation: crowned 620ms var(--bounce);
-}
-
-.face + .face {
-  margin-right: calc(var(--u) * -70);
-}
-
-.crown {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--u) * -102);
-  left: 50%;
-  width: calc(var(--u) * 200);
-  height: calc(var(--u) * 146);
-  transform: translateX(-50%) rotate(-7deg);
-  animation: crown 700ms 300ms var(--bounce) both;
-}
-
 .mascot {
   width: calc(var(--u) * 360);
   height: calc(var(--u) * 375);
@@ -61,6 +32,11 @@
   line-height: 1.35;
   overflow-wrap: normal;
   text-wrap: balance;
+}
+
+.winner {
+  --winner-face: calc(var(--u) * 280);
+  --face-edge: calc(var(--u) * 12);
 }
 
 .table {
@@ -111,20 +87,6 @@
   font-size: calc(var(--u) * 124);
   font-weight: 800;
   line-height: 1;
-}
-
-@keyframes crowned {
-  from {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-}
-
-@keyframes crown {
-  from {
-    transform: translate(-50%, -160%) rotate(20deg);
-    opacity: 0;
-  }
 }
 
 @keyframes stamp {

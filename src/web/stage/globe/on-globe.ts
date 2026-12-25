@@ -16,12 +16,10 @@ export const marksOn = ({ right, picks }: GlobeView, lit: string | null): Marks 
   return { ...Object.fromEntries(pressed), [right]: "right" };
 };
 
-// why: a phone shows its own press beside the answer, and the television in front of everyone shows them all.
-export const goalFor = ({ right, picks }: GlobeView, isShown: (person: string) => boolean): Goal | null => {
-  if (right === null) return null;
-  const shown = picks.filter(({ person }) => isShown(person));
-  return { country: right, others: shown.map(({ country }) => country).filter(country => country !== right) };
-};
+export const goalOf = ({ right, picks }: GlobeView): Goal | null =>
+  right === null
+    ? null
+    : { country: right, others: picks.map(({ country }) => country).filter(country => country !== right) };
 
 interface Crowd {
   country: string;
