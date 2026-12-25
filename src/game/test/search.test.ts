@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
-import { ACROSS, DOWN, hideWords, lineBetween, SLANTED, SLANTED_BACK, wordBetween } from "#game/asks/search-grid.ts";
-import { SETTLE_MS } from "#game/index.ts";
+import { EVERY_WAY, lineBetween } from "#game/asks/letter-lines.ts";
+import { rudeLines } from "#game/asks/rude-words.ts";
+import { hideWords, wordBetween } from "#game/asks/search-grid.ts";
+import { LAST_ONE_MS, SETTLE_MS } from "#game/index.ts";
 import { askOn, openRound, seededRandom, setTable, type Table } from "#game/test/table.ts";
 
 const HOST = "host-phone";
@@ -37,14 +39,26 @@ describe("a square of letters", () => {
     for (const { topic, words } of bundledBank.searches) {
       for (let from = 0; from + 7 <= words.length; from += 1) {
         const wanted = words.slice(from, from + 7);
-        const steps = [ACROSS, DOWN, SLANTED, SLANTED_BACK];
-        const grid = hideWords({ words: wanted, size: 8, steps }, random);
+        const grid = hideWords({ words: wanted, size: 8, steps: EVERY_WAY }, random);
         expect(grid.words.map(({ word }) => word).sort(), topic).toEqual([...wanted].sort());
         for (const { word, cells } of grid.words) {
           expect(cells.map(cell => grid.letters[cell]).join("")).toBe(word);
           expect(lineBetween(cells.at(0) ?? 0, cells.at(-1) ?? 0, 8)).toEqual(cells);
         }
       }
+    }
+  });
+
+  it("spells nothing rude between the words, in whichever way they are read", () => {
+    const random = seededRandom(29);
+    const { searches } = bundledBank;
+    for (let round = 0; round < 400; round += 1) {
+      const words = searches[round % searches.length]?.words.slice(0, 7) ?? [];
+      const grid = hideWords({ words, size: 8, steps: EVERY_WAY }, random);
+      const between = rudeLines(grid.letters, 8).filter(
+        cells => !grid.words.some(word => cells.every(cell => word.cells.includes(cell)))
+      );
+      expect(between.map(cells => cells.map(cell => grid.letters[cell]).join(""))).toEqual([]);
     }
   });
 
@@ -85,6 +99,22 @@ describe("وين الكلمة؟", () => {
     expect(searchOn(table).isRevealed).toBe(false);
     traceAll(table, "ب");
     table.wait(SETTLE_MS);
+    expect(searchOn(table).isRevealed).toBe(true);
+  });
+
+  it("gives the last one a few seconds more once the others have everything", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "search");
+    const { endsAt } = searchOn(table);
+    traceAll(table, "أ");
+    table.wait(100);
+    expect(searchOn(table).endsAt, "two are still looking").toBe(endsAt);
+    traceAll(table, "ب");
+    table.wait(100);
+    expect(searchOn(table).endsAt - table.now).toBeLessThanOrEqual(LAST_ONE_MS);
+    expect(trace(table, "ج", 0)).toBeNull();
+    table.wait(LAST_ONE_MS + SETTLE_MS);
     expect(searchOn(table).isRevealed).toBe(true);
   });
 

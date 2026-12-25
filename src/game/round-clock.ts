@@ -7,16 +7,16 @@ import { stepDish } from "#game/cooking.ts";
 import { atTable } from "#game/people.ts";
 import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
 import { close, dropTurn, isPlayerGone, reveal, withAsk, withEveryTurn } from "#game/round.ts";
-import { SETTLE_MS } from "#game/rules.ts";
+import { LAST_ONE_MS, SETTLE_MS } from "#game/rules.ts";
 import type { Ask, Context, Game, RecallAsk, Round, SureAsk } from "#game/types.ts";
 import { afterAsk } from "#game/why.ts";
 
+const isLastOne = (game: Game, ask: Ask, context: Context) =>
+  atTable(game).filter(({ id }) => isDone(ask, id)).length > 1 && waitingFor(game, ask, context).length <= 1;
+
 // why: closing on the slowest phone keeps it from hearing the answer, but of only two it would never get a chance.
-const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) => {
-  const isQuiz = segment === "quiz" || segment === "verse";
-  const done = atTable(game).filter(({ id }) => isDone(ask, id)).length;
-  return isQuiz && done > 1 && waitingFor(game, ask, context).length <= 1;
-};
+const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) =>
+  (segment === "quiz" || segment === "verse") && isLastOne(game, ask, context);
 
 const winningTap = ({ segment, ask }: Round) => {
   if (ask.kind === "word") return firstSolver(ask)?.at ?? null;
@@ -38,6 +38,8 @@ const stepOpen = (game: Game, round: Round, context: Context): Game => {
     const clueAt = nextClueAt(ask);
     return clueAt !== null && context.now >= clueAt ? withAsk(game, round, { ...ask, shown: ask.shown + 1 }) : game;
   }
+  if (ask.kind === "search" && ask.endsAt > context.now + LAST_ONE_MS && isLastOne(game, ask, context))
+    return withAsk(game, round, { ...ask, endsAt: context.now + LAST_ONE_MS });
   if (ask.kind !== "word") return game;
 
   const letterAt = nextLetterAt(ask);

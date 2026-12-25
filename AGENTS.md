@@ -103,7 +103,7 @@ and one more clue every `CLUE_MS`, so a pick is worth less the more clues were o
 Its clues come from the Quran, in our own words, and each is in `docs/religious-review.csv`. `recall` («تذكّر») shows
 `looked` until `opensAt`, then only the options, and takes one `recall` command with every picture somebody remembers; what was marked and not sent goes out by itself when
 the question closes.
-`search` («وين الكلمة؟») hides words of `bank.searches` in a square of letters. `src/game/asks/search-grid.ts` lays them so that each can be read
+`search` («وين الكلمة؟») hides words of `bank.searches` in a square of letters. `src/game/asks/search-grid.ts` lays them so that nothing in `rude-words.ts` can be read between them and each can be read
 once only, and never backwards; its first column is the one on the right. A phone sends the two ends of a line with `trace`, and
 the server reads the word. Where a word lies enters the view (`spots`) only after that phone found it, or at the end. The finger is in
 `src/web/stage/search/use-search.ts`. The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a

@@ -25,10 +25,27 @@
   height: 100%;
 }
 
+/* why: two words may share a letter, and the colour of one must not hide that the other has it too. */
 .stroke {
   fill: none;
+  mix-blend-mode: multiply;
   stroke-linecap: round;
   stroke-width: 0.8;
+}
+
+.wrong {
+  animation: fade 420ms ease-in forwards;
+  stroke: var(--chili);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 .missed {

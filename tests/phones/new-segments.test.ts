@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { addPeople, bank, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
-import { drawLine, linesOn, revealLetters, tapEnds } from "./letters.ts";
+import { drawLine, lettersOn, linesOn, revealLetters, tapEnds } from "./letters.ts";
 import { test } from "./phone-test.ts";
 
 const sorted = (letters: string[]) => letters.toSorted().join("");
@@ -65,10 +65,12 @@ test("a finger drawn along a word finds it, and so do two taps at its ends", asy
   await choose(host, "وين الكلمة؟");
   await press(host, /ابدأ/);
   const [first, second] = await linesOn(noura);
+  const before = await lettersOn(noura).boundingBox();
   await drawLine(noura, first);
   await expect(noura.getByText("لقيت ١ من ٥")).toBeVisible();
   await tapEnds(noura, second);
   await expect(noura.getByText("لقيت ٢ من ٥")).toBeVisible();
+  expect(await lettersOn(noura).boundingBox(), "the letters moved under the finger").toEqual(before);
   await revealLetters(host);
   await expect(noura.getByRole("status").getByText("لقيت ٢ من ٥")).toBeVisible();
   await expect(host.getByRole("status").getByText(/الأعلى: نورة، ٤ نقاط/)).toBeVisible();

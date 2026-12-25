@@ -17,7 +17,8 @@ export type {
   WhackView,
   WordView,
 } from "#game/ask-view.ts";
-export { lineBetween, wordBetween } from "#game/asks/search-grid.ts";
+export { lineBetween } from "#game/asks/letter-lines.ts";
+export { wordBetween } from "#game/asks/search-grid.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
 export { FACE_NAMES } from "#game/face-names.ts";

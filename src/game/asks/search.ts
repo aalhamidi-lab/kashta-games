@@ -1,6 +1,7 @@
 import type { Slot } from "#game/asks/in-turn.ts";
+import { ACROSS, DOWN, EVERY_WAY, lineBetween, SLANTED } from "#game/asks/letter-lines.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
-import { ACROSS, DOWN, hideWords, lineBetween, SLANTED, SLANTED_BACK, wordBetween } from "#game/asks/search-grid.ts";
+import { hideWords, wordBetween } from "#game/asks/search-grid.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { FIND_POINTS, FOUND_ALL_POINTS } from "#game/rules.ts";
 import type { Award, Context, Game, SearchAsk } from "#game/types.ts";
@@ -9,7 +10,7 @@ import type { Award, Context, Game, SearchAsk } from "#game/types.ts";
 const LEVELS = [
   { size: 7, count: 5, seconds: 60, steps: [ACROSS, DOWN] },
   { size: 8, count: 6, seconds: 70, steps: [ACROSS, DOWN, SLANTED] },
-  { size: 8, count: 7, seconds: 80, steps: [ACROSS, DOWN, SLANTED, SLANTED_BACK] },
+  { size: 8, count: 7, seconds: 80, steps: EVERY_WAY },
 ] as const;
 // why: when one phone goes around it has to be as hard for everyone, and the others are waiting.
 const SAME_FOR_ALL = { size: 7, count: 5, seconds: 45, steps: [ACROSS, DOWN, SLANTED] } as const;

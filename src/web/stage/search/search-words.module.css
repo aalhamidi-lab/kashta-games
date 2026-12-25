@@ -21,9 +21,25 @@
   line-height: 1.45;
 }
 
-.word svg {
+/* why: a mark that arrived with the word would push the others to another line, and the letters down under a finger. */
+.mark {
+  display: grid;
   width: 0.9em;
   height: 0.9em;
+  flex: none;
+  border: 2px solid rgb(14 27 44 / 35%);
+  border-radius: 50%;
+  margin-bottom: 0.12em;
+  place-items: center;
+}
+
+.mark svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.found .mark {
+  border-color: transparent;
 }
 
 .found {
@@ -33,5 +49,12 @@
 @media (max-height: 600px) {
   .words {
     --text: var(--chip, 14.5px);
+  }
+}
+
+/* why: here the result comes under this card, and the letters show every word in its colour. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .words.over {
+    display: none;
   }
 }

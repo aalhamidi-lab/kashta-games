@@ -10,6 +10,8 @@ interface SearchBoardProps {
   ask: SearchView;
   kept?: ReadonlyMap<number, number[]>;
   line?: number[];
+  // what: the last line that was drawn along no word, with a number of its own.
+  miss?: { no: number; cells: number[] } | null;
   hands?: Record<"onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel", PointerEventHandler>;
 }
 
@@ -25,7 +27,7 @@ const strokeOf = (cells: number[], size: number) => {
 };
 
 // what: the square of letters, with a stroke over every word that is found, and over the others once it is over.
-export const SearchBoard = ({ ask, kept = NONE, line = [], hands }: SearchBoardProps) => {
+export const SearchBoard = ({ ask, kept = NONE, line = [], miss = null, hands }: SearchBoardProps) => {
   const { size, letters, words, spots, mine, isRevealed, canPlay, player } = ask;
   const isSomeones = canPlay || player !== null;
   const strokes = words.flatMap((word, place) => {
@@ -44,6 +46,9 @@ export const SearchBoard = ({ ask, kept = NONE, line = [], hands }: SearchBoardP
             className={cx(styles.stroke, isMissed && styles.missed)}
           />
         ))}
+        {miss !== null && (
+          <line key={miss.no} {...strokeOf(miss.cells, size)} className={cx(styles.stroke, styles.wrong)} />
+        )}
         {line.length > 0 && <line {...strokeOf(line, size)} className={cx(styles.stroke, styles.drawn)} />}
       </svg>
       {letters.map((letter, cell) => (

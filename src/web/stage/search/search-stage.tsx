@@ -10,9 +10,10 @@ import { cx } from "#web/ui/cx.ts";
 import styles from "#web/stage/search/search-stage.module.css";
 import stage from "#web/stage/stage.module.css";
 
-const statusOf = ({ canPlay, player, words }: SearchView, found: number, people: PersonView[]) => {
+const statusOf = ({ canPlay, player, words, done, waiting }: SearchView, found: number, people: PersonView[]) => {
   const [seeker] = namesOf(people, [player ?? ""]);
   if (!canPlay) return seeker === undefined ? "" : `${seeker} يدوّر الحين`;
+  if (found < words.length && done.length > 1 && waiting.length === 1) return "ما بقى إلا أنت، عجّل!";
   if (found === 0) return "اسحب إصبعك على الكلمة";
   if (found < words.length) return `لقيت ${arabicNumber(found)} من ${arabicNumber(words.length)}`;
   return player === null ? "لقيتها كلها! ننتظر الباقين" : "لقيتها كلها!";
@@ -20,7 +21,7 @@ const statusOf = ({ canPlay, player, words }: SearchView, found: number, people:
 
 export const SearchStage = ({ ask }: { ask: SearchView }) => {
   const { people } = useView();
-  const { kept, line, hands } = useSearch(ask);
+  const { kept, line, miss, hands } = useSearch(ask);
   const { canPlay, isRevealed, isClosing, mine, topic } = ask;
   const isOpen = canPlay && !isRevealed && !isClosing;
   const found = new Set([...mine, ...kept.keys()]).size;
@@ -31,7 +32,7 @@ export const SearchStage = ({ ask }: { ask: SearchView }) => {
         <SearchWords ask={ask} kept={kept} />
       </div>
       <div className={cx(stage.played, stage.answer, styles.square)} data-answer={isRevealed ? "" : undefined}>
-        <SearchBoard ask={ask} kept={kept} {...(isOpen && { line, hands })} />
+        <SearchBoard ask={ask} kept={kept} {...(isOpen && { line, miss, hands })} />
       </div>
       {!isRevealed && <p className={stage.status}>{statusOf(ask, found, people)}</p>}
     </>
