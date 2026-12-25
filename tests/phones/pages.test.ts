@@ -39,6 +39,7 @@ for (const [width, height] of [
     await expect(optionsOf(player).first()).toBeEnabled();
     await expectToFit(player, "a question");
     await (await answersOn(player)).right.click();
+    await (await answersOn(host)).right.click();
     await expect(player.getByRole("status").getByText("+١٠")).toBeVisible();
     await expectToFit(player, "the answer");
     await press(host, "الإدارة");
