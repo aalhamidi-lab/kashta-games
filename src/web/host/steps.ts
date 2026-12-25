@@ -17,7 +17,7 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
-import { isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
+import { isAlone, isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
 
 export interface Step {
   label: string;
@@ -122,9 +122,14 @@ const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step =
 
 const HUNTING = { balloons: "البالونات طايرة…", whack: "الجلد شغّال…" } as const;
 
+// why: with one phone the answers are said out loud, and there is no count of them to show.
+const pollLabel = (view: GameView) => {
+  if (isAlone(view)) return "جاوبت";
+  return isOnOnePhone(view) ? "الكل جاوب" : "اعرض النتيجة";
+};
+
 const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolean) => {
-  // why: with one phone the answers are said out loud, and there is no count of them to show.
-  if (segment === "poll") return isOnOnePhone(view) ? "الكل جاوب" : "اعرض النتيجة";
+  if (segment === "poll") return pollLabel(view);
   if (segment === "same") return "يكفي";
   if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
   if (segment === "dish") return "اكشف الكلمة";

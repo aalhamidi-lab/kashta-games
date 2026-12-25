@@ -34,7 +34,7 @@ export const MeSheet = ({ me, onClose }: MeSheetProps) => {
             disabled={taken.has(face)}
             onClick={() => void act({ type: "face", face })}
           >
-            <Face face={face} size={58} />
+            <Face face={face} />
           </button>
         ))}
       </div>
