@@ -1,0 +1,25 @@
+.shared {
+  --one: var(--shared-unit, 1px);
+
+  width: 100%;
+  max-width: calc(var(--one) * 460);
+  margin-top: calc(var(--one) * 16);
+  padding: calc(var(--one) * 14) calc(var(--one) * 20);
+  border-radius: calc(var(--one) * 24);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.title {
+  font-size: calc(var(--one) * 16);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.texts {
+  display: grid;
+  gap: calc(var(--one) * 4);
+  font-size: calc(var(--one) * 20);
+  font-weight: 800;
+  line-height: 1.45;
+}

@@ -84,7 +84,9 @@ describe("«أنا بعد!»", () => {
     openRound(table, "same");
     const hands = [["أ", "ب", "ج"], ["أ", "ج"], ["ج", "أ"], ["ب"], [], ["ب", "ج"], [], ["أ"]];
     expect(hands).toHaveLength(SAMES_PER_ROUND);
+    const texts: string[] = [];
     for (const up of hands) {
+      texts.push(seenBy(table, "screen").text);
       expect(seenBy(table, "screen").twins).toBeNull();
       for (const name of up) raise(table, name);
       expect(goOn(table)).toBeNull();
@@ -92,7 +94,8 @@ describe("«أنا بعد!»", () => {
     expect(table.game.stage).toMatchObject({ isOver: true, gains: {} });
     const { twins } = seenBy(table, "screen");
     expect(twins?.times).toBe(3);
-    expect(twins?.pairs.map(pair => new Set(pair))).toEqual([new Set([idOf(table, "أ"), idOf(table, "ج")])]);
+    expect(twins?.groups.map(group => new Set(group))).toEqual([new Set([idOf(table, "أ"), idOf(table, "ج")])]);
+    expect(twins?.shared, "what fewest others said").toEqual(texts.slice(1, 3));
     table.host({ type: "startRound" });
     expect(askOn(table)).toMatchObject({ before: [], said: {} });
   });
@@ -106,12 +109,47 @@ describe("«أنا بعد!»", () => {
       goOn(table);
     }
     const { twins } = seenBy(table, "screen");
-    expect(twins).toEqual({ times: 2, pairs: [[idOf(table, "أ"), idOf(table, "ب")].sort()] });
+    expect(twins).toMatchObject({ times: 2, groups: [[idOf(table, "أ"), idOf(table, "ب")].sort()] });
+  });
+
+  it("takes three who always agree for one group, and leaves out whoever agreed with nobody", () => {
+    const table = setTable();
+    for (const name of ["أ", "ب", "ج", "د", "هـ"]) table.host({ type: "seat", name });
+    openRound(table, "same");
+    const trio = ["أ", "ب", "ج"];
+    for (const up of [trio, trio, ["د"], trio, ["هـ"], trio, trio, []]) {
+      for (const name of up) raise(table, name);
+      goOn(table);
+    }
+    const { twins } = seenBy(table, "screen");
+    expect(twins?.times).toBe(5);
+    expect(twins?.groups.map(group => new Set(group))).toEqual([new Set(trio.map(name => idOf(table, name)))]);
+    expect(twins?.shared).toHaveLength(2);
+  });
+
+  it("keeps pairs apart when somebody agreed with two who did not agree with each other", () => {
+    const table = setTable();
+    for (const name of ["أ", "ب", "ج"]) table.host({ type: "seat", name });
+    openRound(table, "same");
+    for (const up of [["أ", "ب"], ["أ", "ب"], ["ب", "ج"], ["ب", "ج"], [], [], [], []]) {
+      for (const name of up) raise(table, name);
+      goOn(table);
+    }
+    const { twins } = seenBy(table, "screen");
+    expect(twins?.groups.map(({ length }) => length)).toEqual([2, 2]);
+    expect(twins?.shared).toEqual([]);
+  });
+
+  it("needs two, since nobody is alike alone", () => {
+    const table = setTable();
+    table.host({ type: "seat", name: "جدي" });
+    table.host({ type: "segment", segment: "same" });
+    expect(table.host({ type: "startRound" })).toBe("needsTwoPlayers");
   });
 
   it("shows no sentence twice before all of them were shown", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدي" });
+    for (const name of ["جدي", "جدتي"]) table.host({ type: "seat", name });
     const seen = new Set<string>();
     for (let round = 0; round < 8; round += 1) {
       openRound(table, "same");

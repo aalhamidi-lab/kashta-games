@@ -4,18 +4,20 @@ import { phonesHere } from "#game/people.ts";
 import { SAME_SECONDS } from "#game/rules.ts";
 import type { Context, Game, SameAsk } from "#game/types.ts";
 
-const MOST_PAIRS = 4;
+const MOST_GROUPS = 4;
+const MOST_SHARED = 2;
 const HOUR = 3600;
 
-// what: everyone who said that it is them as well, in the order they said it.
 export const alikeIn = ({ said }: SameAsk) =>
   Object.entries(said)
     .filter(([, { isMe }]) => isMe)
     .sort(([, a], [, b]) => a.at - b.at)
     .map(([person]) => person);
 
+const toldIn = (ask: SameAsk) => ({ text: ask.text, alike: alikeIn(ask) });
+
 const earlierIn = ({ stage }: Game, no: number) =>
-  no > 0 && stage?.kind === "round" && stage.ask.kind === "same" ? [...stage.ask.before, alikeIn(stage.ask)] : [];
+  no > 0 && stage?.kind === "round" && stage.ask.kind === "same" ? [...stage.ask.before, toldIn(stage.ask)] : [];
 
 export const newSame = (game: Game, no: number, context: Context): NewAsk | null => {
   const { bank, random, newId } = context;
@@ -55,13 +57,36 @@ const bondsIn = (people: string[]): Bond[] =>
 
 export interface Twins {
   times: number;
-  pairs: string[][];
+  groups: string[][];
+  // what: sentences that everyone in the one group said, those that few others said first.
+  shared: string[];
 }
 
-// what: the two who said it together most often, or every such pair when nothing tells them apart.
+const isWhole = (group: string[], pairs: string[][]) =>
+  pairs.filter(([one = ""]) => group.includes(one)).length === (group.length * (group.length - 1)) / 2;
+
+// why: three who always agree are one group of three, and not three pairs.
+const groupsIn = (pairs: string[][]) => {
+  let groups: string[][] = [];
+  for (const pair of pairs) {
+    const touched = groups.filter(group => group.some(person => pair.includes(person)));
+    groups = [...groups.filter(group => !touched.includes(group)), [...new Set([...touched.flat(), ...pair])]];
+  }
+  return groups.every(group => isWhole(group, pairs)) ? groups : pairs;
+};
+
+const sharedBy = (group: string[], told: SameAsk["before"]) =>
+  told
+    .filter(({ alike }) => group.every(person => alike.includes(person)))
+    .sort((a, b) => a.alike.length - b.alike.length)
+    .slice(0, MOST_SHARED)
+    .map(({ text }) => text);
+
+// what: those who said it together most often, or every such group when nothing tells them apart.
 export const twinsIn = (ask: SameAsk): Twins => {
+  const told = [...ask.before, toldIn(ask)];
   const bonds = new Map<string, Bond>();
-  for (const { pair, times, closeness } of [...ask.before, alikeIn(ask)].flatMap(bondsIn)) {
+  for (const { pair, times, closeness } of told.flatMap(({ alike }) => bondsIn(alike))) {
     const key = pair.join(" ");
     const earlier = bonds.get(key);
     bonds.set(key, {
@@ -74,6 +99,7 @@ export const twinsIn = (ask: SameAsk): Twins => {
   const most = Math.max(0, ...all.map(({ times }) => times));
   const often = all.filter(({ times }) => times === most);
   const closest = Math.max(0, ...often.map(({ closeness }) => closeness));
-  const pairs = often.filter(({ closeness }) => closeness === closest).map(({ pair }) => pair);
-  return { times: most, pairs: pairs.slice(0, MOST_PAIRS) };
+  const groups = groupsIn(often.filter(({ closeness }) => closeness === closest).map(({ pair }) => pair));
+  const [only = [], ...others] = groups;
+  return { times: most, groups: groups.slice(0, MOST_GROUPS), shared: others.length > 0 ? [] : sharedBy(only, told) };
 };

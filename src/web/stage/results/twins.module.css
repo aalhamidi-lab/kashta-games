@@ -5,6 +5,10 @@
   justify-content: center;
 }
 
+.many {
+  --face-size: var(--group-size, 66px);
+}
+
 .twins span {
   animation: meet 620ms var(--bounce) both;
 }

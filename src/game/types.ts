@@ -169,8 +169,8 @@ export interface SameAsk extends Timed {
   kind: "same";
   text: string;
   said: Record<string, { isMe: boolean; at: number }>;
-  // why: the round ends with the two most alike, so who said each sentence before this one is kept.
-  before: string[][];
+  // why: the round ends with those most alike, so who said each sentence before this one is kept.
+  before: { text: string; alike: string[] }[];
 }
 
 export interface MatesAsk extends WithOptions {

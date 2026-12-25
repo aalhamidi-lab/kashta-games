@@ -93,7 +93,7 @@ export const startRound = (game: Game, context: Context): Outcome => {
   if (!isRoundKind(segment)) return "noSegment";
   if (stage?.kind === "round" && !stage.isOver) return "movedOn";
   if (needsFingers(segment) && atTable(game).length === 0) return "noPlayers";
-  if (segment === "mates" && atTable(game).length < 2) return "needsTwoPlayers";
+  if ((segment === "mates" || segment === "same") && atTable(game).length < 2) return "needsTwoPlayers";
 
   const queue = turnsFor(game, segment, context);
   const total = queue.length > 0 ? queue.length : roundLength(game, segment);

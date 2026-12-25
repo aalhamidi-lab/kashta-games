@@ -1,5 +1,7 @@
 .results {
   --twin-size: calc(var(--u) * 300);
+  --group-size: calc(var(--u) * 210);
+  --shared-unit: calc(var(--u) * 2.1);
 
   display: grid;
   justify-items: center;

@@ -28,8 +28,8 @@ test("a hand goes up everywhere at once, and the host puts up those of people wi
   await say(other, true);
   await Promise.all([
     expect(handsOn(host)).toHaveText("تنطبق عليك؟"),
-    expect(handsOn(other)).toHaveText("بس منيرة!"),
-    expect(handsOn(screen)).toHaveText("بس منيرة!"),
+    expect(handsOn(other)).toHaveText("منيرة!"),
+    expect(handsOn(screen)).toHaveText("منيرة!"),
   ]);
   await say(host, false);
   await expect(host.getByText("خذوا راحتكم")).toBeVisible();
@@ -67,6 +67,9 @@ test("one phone plays it with raised hands, to the two most alike", async ({ pag
   await playOn(page, [alike, alike, ["خالد", "نورة"], alike, alike, alike, alike, alike]);
   await expect(page.getByRole("main").getByRole("heading", { name: "خالد وبدر" })).toBeVisible();
   await expect(page.getByText("«أنا بعد!» سوا ٧ مرات")).toBeVisible();
+  const shared = page.getByRole("main").getByRole("listitem");
+  await expect(shared).toHaveCount(2);
+  expect(await roomAboveBar(page, shared.last())).toBeGreaterThan(0);
 });
 
 for (const [width, height] of [

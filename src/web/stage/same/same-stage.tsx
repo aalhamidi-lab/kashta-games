@@ -24,7 +24,9 @@ export const SameStage = ({ round, ask }: SameStageProps) => {
   const { people, me, isHost } = useView();
   const { isMe, say, raise } = useSame(ask);
   const isPlaying = me !== null && !isSolo;
-  const hasGuests = isHost && people.some(person => !person.isGone && isByHand(person));
+  const here = people.filter(({ isGone }) => !isGone);
+  const hasGuests = isHost && here.some(isByHand);
+  const hint = here.every(isByHand) ? "اللي يرفع يده، اضغط اسمه" : "اللي يرفع يده بدون جوال، اضغط اسمه";
   return (
     <section className={cx(stage.round, isHost && stage.hosted)}>
       <header className={stage.head}>
@@ -44,7 +46,7 @@ export const SameStage = ({ round, ask }: SameStageProps) => {
           <p role="status" className={styles.status}>
             {sameStatus(ask, { isMe, isPlaying }, people)}
           </p>
-          {hasGuests && <p className={styles.hint}>اللي يرفع يده بدون جوال، اضغط اسمه</p>}
+          {hasGuests && <p className={styles.hint}>{hint}</p>}
           <SameCrowd ask={ask} onRaise={raise} />
         </div>
       </div>
