@@ -20,7 +20,9 @@ test("everyone says who they are once, with one change of card, and the segment 
   const [other = host] = players;
   await choose(host, "حيّ من جانا");
   await press(host, "اسحب");
-  await expect(other.getByText(/جاك الدور يا|الدور على/)).toBeVisible();
+  // why: the guide on the host's phone names a card of its own as an example, until the turn takes its place.
+  const called = /جاك الدور يا|الدور على/;
+  await Promise.all([host, other].map(async page => expect(page.getByText(called)).toBeVisible()));
   const first = await cardOn(host);
   expect(first).toBeDefined();
 
