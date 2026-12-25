@@ -21,6 +21,10 @@
   color: #ff8fb8;
 }
 
+.head[data-group="ending"] .mark {
+  color: #8fd0ff;
+}
+
 .name {
   font-size: 23px;
   font-weight: 800;

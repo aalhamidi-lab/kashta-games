@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { DEFAULT_SETTINGS, REMOVED_AT_FIRST } from "#game/index.ts";
+import { DEFAULT_SETTINGS } from "#game/index.ts";
 import type { Home } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
 
 const { title, tagline } = DEFAULT_SETTINGS;
-const FIRST: Home = { online: 0, title, tagline, removed: [...REMOVED_AT_FIRST] };
+const FIRST: Home = { online: 0, title, tagline, removed: [] };
 
 export const useHome = () => {
   const [home, setHome] = useState(FIRST);

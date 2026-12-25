@@ -63,7 +63,7 @@ test("the ten marks show above the host's bar on the smallest phones, upright an
   await page.goto("/solo");
   await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
   await playOne(page);
-  await choose(page, "الختام");
+  await choose(page, "التتويج");
   const expectInSight = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     const ten = marksOn(page).filter({ hasText: "١٠" });
@@ -92,7 +92,7 @@ test("everyone who shares the first place is crowned, and the ten marks stay in 
   };
   await give(names);
   await sheet.getByRole("button", { name: "إغلاق" }).click();
-  await choose(page, "الختام");
+  await choose(page, "التتويج");
   await expect(page.getByRole("heading", { name: "تعادل!" })).toBeVisible();
   await expect(page.locator("section").first().locator("> div").first().locator('use[href="#crown"]')).toHaveCount(6);
   await expect.poll(async () => roomAboveBar(page, marksOn(page).filter({ hasText: "١٠" }))).toBeGreaterThanOrEqual(0);
@@ -101,7 +101,7 @@ test("everyone who shares the first place is crowned, and the ten marks stay in 
 test("a mark that was given without a connection reaches the owner once it is back", async ({ page, browser }) => {
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
-  await choose(page, "الختام");
+  await choose(page, "التتويج");
   await page.context().setOffline(true);
   await rate(page, "٤");
   await cardOn(page).getByRole("button", { name: "تخطّى" }).click();
@@ -119,7 +119,7 @@ test("a mark that was given without a connection reaches the owner once it is ba
 test("two taps in one place answer one question, and an answer can be changed", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
-  await choose(page, "الختام");
+  await choose(page, "التتويج");
   const seven = marksOn(page).filter({ hasText: "٧" });
   await seven.click({ trial: true });
   await seven.dblclick();

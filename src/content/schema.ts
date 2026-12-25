@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import { isCountry } from "#content/countries.ts";
-import { PLAYABLE, REMOVED_AT_FIRST } from "#game/rules.ts";
+import { PLAYABLE } from "#game/rules.ts";
 
 export const MAX_TEXT = 400;
 export const MAX_SHORT = 80;
@@ -91,7 +91,7 @@ export const BankSchema = v.object({
   places: v.array(PlaceSchema),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
-  removed: v.optional(SegmentsSchema, [...REMOVED_AT_FIRST]),
+  removed: v.optional(SegmentsSchema, []),
 });
 
 export type Question = v.InferOutput<typeof QuestionSchema>;

@@ -54,7 +54,7 @@ describe("the owner's page", () => {
     expect(bank.topics.map(({ id }) => id)).not.toContain(first?.id);
   });
 
-  it("brings a removed segment back to every game, and takes it out again", async () => {
+  it("takes a segment out of every game, and brings it back", async () => {
     const owner = await signIn();
     const bringBack = async () => (await owner.call("DELETE", "owner/removed", { segment: "kind" })).status;
     const remove = async () => (await owner.call("POST", "owner/removed", { segment: "kind" })).status;
@@ -62,14 +62,14 @@ describe("the owner's page", () => {
       const { host } = await setLiveTable("أ");
       return { isListed: host.view?.removed.includes("kind"), refusal: await host.send(KIND) };
     };
+    expect(await pick()).toEqual({ isListed: false, refusal: null });
+    expect(await remove()).toBe(200);
+    expect((await overview(owner)).bank.removed).toContain("kind");
     expect(await pick()).toEqual({ isListed: true, refusal: "segmentRemoved" });
     expect(await bringBack()).toBe(200);
-    expect(await pick()).toEqual({ isListed: false, refusal: null });
     const visitor = await newPhone();
     const home = await (await visitor.call("POST", "visit", { isPlaying: false })).json();
     expect(home).toMatchObject({ removed: [] });
-    expect(await remove()).toBe(200);
-    expect((await overview(owner)).bank.removed).toContain("kind");
     expect((await owner.call("POST", "owner/removed", { segment: "idle" })).status).toBe(400);
   });
 

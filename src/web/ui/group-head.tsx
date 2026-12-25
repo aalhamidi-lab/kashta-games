@@ -7,6 +7,7 @@ const ICONS: Record<Shelf | "removed", IconName> = {
   new: "new",
   contests: "trophy",
   shares: "talk",
+  ending: "crown",
   removed: "remove",
 };
 

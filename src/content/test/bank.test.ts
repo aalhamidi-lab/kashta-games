@@ -18,8 +18,8 @@ describe("the bundled bank", () => {
     expect(images).toEqual([]);
   });
 
-  it("starts without the segment that the owner took out", () => {
-    expect(new Set(removed)).toEqual(new Set(["kind"]));
+  it("starts with every segment in the game", () => {
+    expect(removed).toEqual([]);
   });
 
   it("passes over a segment it does not know, and never takes out the break", () => {

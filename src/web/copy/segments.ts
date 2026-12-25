@@ -1,11 +1,11 @@
-import { CONTESTS, isScored, SHARES, type RoundKind, type Segment } from "#game/index.ts";
+import { CONTESTS, FAREWELLS, isScored, SHARES, type RoundKind, type Segment } from "#game/index.ts";
 import type { CountedNoun } from "#web/copy/arabic.ts";
 
 export type Group = "contests" | "shares";
 export const GROUPS: readonly Group[] = ["contests", "shares"];
 
-// what: where a list of segments may put one: the newest stand apart, before the contests and the shares.
-export type Shelf = Group | "new";
+// what: where a list of segments may put one. The newest stand apart, and the others go as an evening does.
+export type Shelf = Group | "new" | "ending";
 
 export const NEW_SEGMENTS: readonly Segment[] = ["sure"];
 
@@ -16,6 +16,7 @@ const SHELVES: { group: Shelf; all: readonly Segment[] }[] = [
   { group: "new", all: NEW_SEGMENTS },
   { group: "contests", all: without(CONTESTS, NEW_SEGMENTS) },
   { group: "shares", all: without(SHARES, NEW_SEGMENTS) },
+  { group: "ending", all: [...FAREWELLS, "closing"] },
 ];
 
 export const groupsWithout = (removed: readonly Segment[]) =>
@@ -27,6 +28,7 @@ export const GROUP_NAME: Record<Shelf | "removed", string> = {
   new: "فقرات جديدة",
   contests: "مسابقات",
   shares: "سوالف",
+  ending: "ختام",
   removed: "فقرات محذوفة",
 };
 
@@ -34,6 +36,7 @@ export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
   shares: "كل واحد يسولف، والربع يقيّمونه من ١٠",
+  ending: "آخر السهرة، قبل ما تقومون",
 };
 
 export const UNSCORED = "بدون نقاط";
@@ -41,6 +44,7 @@ export const UNSCORED = "بدون نقاط";
 // what: tells everyone, before a segment starts, what sort it is and where its points come from.
 export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
+  if (FAREWELLS.includes(segment)) return "ختام السهرة";
   return isScored(segment) ? "سوالف بتقييم الربع" : `سوالف ${UNSCORED}`;
 };
 
@@ -60,7 +64,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
   kind: "كلمة طيبة",
   wisdom: "حكمة ومعنى",
   idle: "استراحة",
-  closing: "الختام",
+  closing: "التتويج",
 };
 
 export const SEGMENT_TEASER: Record<Segment, string> = {

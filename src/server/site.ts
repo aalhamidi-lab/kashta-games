@@ -3,14 +3,7 @@ import * as v from "valibot";
 
 import type { Edit } from "#content/edits.ts";
 import { SegmentsSchema } from "#content/schema.ts";
-import {
-  DEFAULT_SETTINGS,
-  REMOVED_AT_FIRST,
-  SettingsSchema,
-  withRemoved,
-  type Segment,
-  type Settings,
-} from "#game/index.ts";
+import { DEFAULT_SETTINGS, SettingsSchema, withRemoved, type Segment, type Settings } from "#game/index.ts";
 import type { Home } from "#protocol/messages.ts";
 import type { DayStats } from "#protocol/owner.ts";
 import type { Review } from "#protocol/review.ts";
@@ -112,7 +105,7 @@ export class Site extends DurableObject<Env> {
 
   removed(): Segment[] {
     const saved = v.safeParse(SegmentsSchema, this.ctx.storage.kv.get("removed"));
-    return saved.success ? saved.output : [...REMOVED_AT_FIRST];
+    return saved.success ? saved.output : [];
   }
 
   removeSegment(segment: Segment) {

@@ -1,4 +1,4 @@
-import type { Segment } from "#game/index.ts";
+import { PLAYABLE, type Segment } from "#game/index.ts";
 import { GROUP_NAME, groupsWithout, SEGMENT_NAME } from "#web/copy/segments.ts";
 import { bringBack, removeSegment } from "#web/owner/owner-api.ts";
 import { SegmentRow } from "#web/owner/segment-row.tsx";
@@ -17,7 +17,7 @@ interface SegmentsPanelProps {
 
 export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
   const groups = groupsWithout(removed);
-  const isLast = groups.flatMap(({ segments }) => segments).length === 1;
+  const isLast = removed.length === PLAYABLE.length - 1;
   const restore = (segment: Segment) => void change(() => bringBack(segment), `رجعت «${SEGMENT_NAME[segment]}» للعبة`);
   const remove = (segment: Segment) =>
     void change(() => removeSegment(segment), `انحذفت «${SEGMENT_NAME[segment]}»، وتلقاها في الفقرات المحذوفة`);
@@ -43,9 +43,11 @@ export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
           <ul>
             {segments.map(segment => (
               <SegmentRow key={segment} segment={segment}>
-                <ConfirmButton size="small" question="أكيد؟" disabled={isLast} onConfirm={() => remove(segment)}>
-                  احذفها
-                </ConfirmButton>
+                {PLAYABLE.includes(segment) && (
+                  <ConfirmButton size="small" question="أكيد؟" disabled={isLast} onConfirm={() => remove(segment)}>
+                    احذفها
+                  </ConfirmButton>
+                )}
               </SegmentRow>
             ))}
           </ul>

@@ -78,7 +78,7 @@ default: see "Change what a saved game looks like".
 
 **Add a segment of an existing kind** (a new deck to talk about, or a new sort of question with options). Add its name to
 `TalkDeck` or `ChoiceKind` in `src/game/types.ts` and follow the compiler: rules, wording, colour and drawing are all
-records with one entry for each segment. Then add it to `CONTESTS` or `SHARES` in `src/game/rules.ts` (the order there is the
+records with one entry for each segment. Then add it to `CONTESTS`, `SHARES` or `FAREWELLS` in `src/game/rules.ts` (the order there is the
 order of the menu), to `UNSCORED` beside them when it gives no points, and to the list in `src/game/commands.ts`. Give it a
 drawing `segment-<name>` in `src/web/art/segments.svg` and a ground in `tokens.css`. A deck of its own also goes into
 `GROUP_DECKS` in `src/web/owner/deck-groups.ts`, or the owner will not find it.
@@ -201,6 +201,7 @@ pages then reload by themselves.
 | segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break                                     |
 | contest | A segment with a right answer to find                                                                   |
 | share   | A segment where everyone brings something of their own                                                  |
+| shelf   | A section in a list of segments: new, contests, shares, ending. `FAREWELLS` are in the last             |
 | stage   | What is on now: a turn, a round, or nothing                                                             |
 | turn    | One person talks about a topic, and the rest rate it                                                    |
 | lap     | Everyone at the table has had one turn in a deck                                                        |

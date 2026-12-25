@@ -12,12 +12,10 @@ export const CONTESTS: readonly Segment[] = [
   "word",
   "line",
 ];
-export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
-export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
+export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "poll"];
+export const FAREWELLS: readonly Segment[] = ["kind"];
+export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES, ...FAREWELLS];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
-
-// why: the owner took it out, and can bring it back from their page.
-export const REMOVED_AT_FIRST: readonly Segment[] = ["kind"];
 
 // what: the removed segments with one more, or null when that would leave nothing to play.
 export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
