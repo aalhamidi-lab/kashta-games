@@ -1,4 +1,4 @@
-import type { ChoiceView } from "#game/index.ts";
+import type { ChoiceView, SureView } from "#game/index.ts";
 import { counted, OPTION_LETTERS, shareText, VOTES } from "#web/copy/arabic.ts";
 import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
 import { cx } from "#web/ui/cx.ts";
@@ -8,7 +8,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/stage/choice/option.module.css";
 
 interface OptionProps {
-  ask: ChoiceView;
+  ask: ChoiceView | SureView;
   place: number;
   picked: number | null;
   isOpen: boolean;

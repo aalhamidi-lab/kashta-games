@@ -12,13 +12,11 @@ export const Waiting = ({ ask }: { ask: AskView }) => {
   const shown = whoAnswered(ask, people);
   return shown.length === 0 ? null : (
     <ul className={styles.waiting} aria-label="اللي جاوبوا">
-      {shown.map(({ id, name, face, isDone }) => (
+      {shown.map(({ id, name, face, isDone, note }) => (
         <li key={id} className={cx(styles.one, !isDone && styles.pending)}>
           <Face face={face} size={42} />
-          {isDone && (
-            <span className={styles.tick}>
-              <Icon name="check" />
-            </span>
+          {(isDone || note !== null) && (
+            <span className={cx(styles.tick, note !== null && styles.note)}>{note ?? <Icon name="check" />}</span>
           )}
           <span className="hiddenText">{isDone ? `${name} جاوب` : `ننتظر ${name}`}</span>
         </li>

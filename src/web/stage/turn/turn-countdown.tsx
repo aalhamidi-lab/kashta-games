@@ -1,5 +1,7 @@
-import type { GlobeView, HuntView, RoundView } from "#game/index.ts";
+import type { GlobeView, HuntView, RoundView, SureView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
+import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
+import { startOf } from "#web/stage/start-of.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnGoal } from "#web/stage/turn/turn-goal.tsx";
 import { TurnPlayer } from "#web/stage/turn/turn-player.tsx";
@@ -12,12 +14,12 @@ import styles from "#web/stage/countdown.module.css";
 
 interface TurnCountdownProps {
   round: RoundView;
-  ask: HuntView | GlobeView;
+  ask: HuntView | GlobeView | SureView;
 }
 
-// why: what to hit shows before it comes up, but a country has to wait until the phone is in the right hands.
+// why: what to hit shows before it comes up, but a question has to wait until the phone is in the right hands.
 export const TurnCountdown = ({ round: { no, total }, ask }: TurnCountdownProps) => {
-  const seconds = useSecondsLeft(ask.opensAt);
+  const seconds = useSecondsLeft(startOf(ask));
   const isTurn = turnCall(ask, useView()) !== null;
   return (
     <div className={cx(styles.box, styles.turn)}>
@@ -26,7 +28,7 @@ export const TurnCountdown = ({ round: { no, total }, ask }: TurnCountdownProps)
         <Art name="badge" />
         <span>{arabicNumber(Math.max(1, seconds))}</span>
       </p>
-      {ask.kind !== "globe" && (
+      {isHuntView(ask) && (
         <div className={cx(isTurn && styles.wide)}>
           <TurnGoal ask={ask} />
         </div>

@@ -1,6 +1,7 @@
 /* what: --clock is the size of its digits, and the rest follows it. */
 .timer {
   display: flex;
+  min-height: calc(var(--clock, 32px) * 1.0625);
   align-items: center;
   gap: calc(var(--clock, 32px) * 0.375);
 }

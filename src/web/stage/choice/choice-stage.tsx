@@ -1,4 +1,4 @@
-import type { ChoiceView, RoundKind } from "#game/index.ts";
+import type { ChoiceView, SureView } from "#game/index.ts";
 import { choiceStatus } from "#web/stage/choice/choice-status.ts";
 import { Option } from "#web/stage/choice/option.tsx";
 import { usePick } from "#web/stage/choice/use-pick.ts";
@@ -13,16 +13,16 @@ import stage from "#web/stage/stage.module.css";
 const ONE_COLUMN = 4;
 
 interface ChoiceStageProps {
-  ask: ChoiceView;
-  segment: RoundKind;
+  ask: ChoiceView | SureView;
+  isVerse?: boolean;
 }
 
-export const ChoiceStage = ({ ask, segment }: ChoiceStageProps) => {
+export const ChoiceStage = ({ ask, isVerse = false }: ChoiceStageProps) => {
   const me = useMe();
+  const isPlaying = ask.kind === "sure" ? ask.canPlay : me !== null;
   const { picked, pick } = usePick(ask);
   const { category, text, options, isRevealed, isClosing } = ask;
-  const isVerse = segment === "verse";
-  const isOpen = me !== null && picked === null && !isRevealed && !isClosing;
+  const isOpen = isPlaying && picked === null && !isRevealed && !isClosing;
   return (
     <>
       <div className={stage.card}>
@@ -48,7 +48,7 @@ export const ChoiceStage = ({ ask, segment }: ChoiceStageProps) => {
           />
         ))}
       </div>
-      {!isRevealed && <p className={stage.status}>{choiceStatus(ask, { picked, isPlaying: me !== null })}</p>}
+      {!isRevealed && <p className={stage.status}>{choiceStatus(ask, { picked, isPlaying })}</p>}
     </>
   );
 };

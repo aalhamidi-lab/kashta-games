@@ -1,0 +1,19 @@
+.label {
+  display: grid;
+  justify-items: center;
+  gap: var(--label-gap, 2px);
+}
+
+/* why: the digits stand high in their line, and without this they would touch the edge above them. */
+.number {
+  padding-top: 0.14em;
+  font-size: var(--label-number, 44px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.word {
+  font-size: var(--label-word, 18px);
+  font-weight: 800;
+  line-height: 1.3;
+}

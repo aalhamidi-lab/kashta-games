@@ -3,6 +3,7 @@ import { arabicNumber } from "#web/copy/arabic.ts";
 import { Countdown } from "#web/stage/countdown.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import { startOf } from "#web/stage/start-of.ts";
 import type { WrittenView } from "#web/stage/verdict-words.ts";
 import { useHasPassed } from "#web/table/use-clock.ts";
 import { Fit } from "#web/tv/fit.tsx";
@@ -12,13 +13,14 @@ import { TvGlobe } from "#web/tv/tv-globe.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHunt } from "#web/tv/tv-hunt.tsx";
 import { TvLine } from "#web/tv/tv-line.tsx";
+import { TvSure } from "#web/tv/tv-sure.tsx";
 import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 import { TvWord } from "#web/tv/tv-word.tsx";
 
 const askFor = (ask: WrittenView, segment: RoundView["segment"]) => {
   switch (ask.kind) {
     case "choice":
-      return <TvChoice ask={ask} segment={segment} />;
+      return <TvChoice ask={ask} isVerse={segment === "verse"} />;
     case "word":
       return <TvWord ask={ask} />;
     case "line":
@@ -28,7 +30,7 @@ const askFor = (ask: WrittenView, segment: RoundView["segment"]) => {
 
 export const TvRound = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
-  const isOpen = useHasPassed(ask.opensAt);
+  const isOpen = useHasPassed(startOf(ask));
   if (!isOpen) {
     return (
       <Fit key={`before ${ask.id}`}>
@@ -41,6 +43,7 @@ export const TvRound = ({ round }: { round: RoundView }) => {
   const clock = <RoundClock round={round} />;
   if (isHuntView(ask)) return <TvHunt key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "globe") return <TvGlobe key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
+  if (ask.kind === "sure") return <TvSure key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
 
   return (
     <>

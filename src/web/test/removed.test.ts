@@ -20,7 +20,7 @@ describe("what a removed segment leaves behind", () => {
   });
 
   it("a word on where the rest of its content still turns up", () => {
-    expect(whereShown("questions", ["fast"])).toBe("تطلع في «المسابقة» و«أكمل الآية»");
+    expect(whereShown("questions", ["fast"])).toBe("تطلع في «المسابقة» و«من الرابح الأكبر؟» و«أكمل الآية»");
     expect(whereShown("stories", ["story"])).toContain("«قصة وعبرة» محذوفة");
   });
 });

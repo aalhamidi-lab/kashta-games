@@ -91,6 +91,10 @@
   fill: var(--mint);
 }
 
+.loss svg {
+  fill: var(--chili);
+}
+
 .badge span {
   position: relative;
   color: #fff;

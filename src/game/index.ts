@@ -6,6 +6,7 @@ export type {
   GlobeView,
   HuntView,
   LineView,
+  SureView,
   WhackView,
   WordView,
 } from "#game/ask-view.ts";

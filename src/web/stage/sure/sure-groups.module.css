@@ -1,0 +1,147 @@
+/* why: the surest stand on top, where everyone looks first, and they are the last to land. */
+.groups {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+
+.group {
+  --label-number: 34px;
+  --label-word: 16px;
+
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: 70px minmax(0, 1fr);
+  padding: 8px 12px;
+  border-radius: 24px;
+  background: var(--tone);
+  color: var(--ink);
+  animation: land 420ms var(--bounce) backwards;
+}
+
+.group:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.group:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.empty {
+  display: none;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.one {
+  --face-size: 48px;
+
+  display: grid;
+  width: 60px;
+  justify-items: center;
+}
+
+.name {
+  width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* why: thirty names have no room on a phone, and their faces still tell who it is. */
+.crowded .one {
+  --face-size: 40px;
+
+  width: auto;
+}
+
+.crowded .name {
+  display: none;
+}
+
+.packed .one {
+  --face-size: 32px;
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* why: three rows of them have to stand above the bar of a host with a small phone. */
+@media (max-height: 640px) {
+  .groups {
+    gap: 7px;
+  }
+
+  .group {
+    --label-number: 26px;
+    --label-word: 14px;
+
+    gap: 8px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 5px 10px 4px;
+    border-radius: 18px;
+  }
+
+  .who {
+    gap: 3px 4px;
+  }
+
+  .one {
+    --face-size: 34px;
+
+    width: 48px;
+  }
+
+  .crowded .one {
+    --face-size: 31px;
+  }
+
+  .packed .one {
+    --face-size: 26px;
+  }
+
+  .name {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+/* why: held sideways, each group stands where its button was. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .groups {
+    flex-direction: row;
+    gap: 11px;
+  }
+
+  .group {
+    min-width: 0;
+    flex: 1 1 0;
+    align-content: start;
+    justify-items: center;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 8px;
+  }
+
+  .empty {
+    display: grid;
+    opacity: 0.42;
+  }
+
+  .who {
+    justify-content: center;
+  }
+}

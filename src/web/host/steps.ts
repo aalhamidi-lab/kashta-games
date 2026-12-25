@@ -78,8 +78,9 @@ const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step =
 
 const HUNTING = { balloons: "البالونات طايرة…", whack: "الجلد شغّال…" } as const;
 
-const revealLabel = (segment: RoundKind, isOpen: boolean) => {
+const revealLabel = ({ segment, ask }: RoundView, isOpen: boolean) => {
   if (segment === "poll") return "اعرض النتيجة";
+  if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
   if (!isHuntKind(segment)) return "اكشف الجواب";
   // why: nothing comes up yet while everyone reads what to hit, or while the phone is passed on.
   return isOpen ? HUNTING[segment] : "استعدوا…";
@@ -93,8 +94,8 @@ const roundSteps = (round: RoundView, isOpen: boolean): Steps => {
   const stop: Step = { label: "أوقف", command: { type: "stopRound", round: id } };
   if (ask.isRevealed) return { main: { label: "التالي", command: { type: "next", ask: ask.id } }, stop };
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
-  const isOff = !isOpen || isHuntKind(segment);
-  const label = revealLabel(segment, isOpen);
+  const isOff = !isOpen || isHuntKind(segment) || (ask.kind === "sure" && ask.step === "chosen");
+  const label = revealLabel(round, isOpen);
   const others: Step[] = isTurnOnItsWay(round, isOpen)
     ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
     : [];

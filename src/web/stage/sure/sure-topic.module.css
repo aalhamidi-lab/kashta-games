@@ -1,0 +1,47 @@
+.topic {
+  display: grid;
+  grid-auto-flow: var(--topic-flow, row);
+  justify-items: center;
+  gap: var(--topic-gap, 2px);
+  padding: var(--topic-pad, 20px 18px 16px);
+  border-radius: var(--topic-round, 24px);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.about {
+  color: var(--ink-soft);
+  font-size: var(--topic-about, 17px);
+  font-weight: 700;
+}
+
+.category {
+  composes: display from "../../styles/type.module.css";
+  font-size: var(--topic-size, clamp(31px, 10vw, 46px));
+}
+
+@media (max-height: 740px) {
+  .topic {
+    padding: var(--topic-pad, 12px 16px 8px);
+  }
+
+  .category {
+    font-size: var(--topic-size, 32px);
+  }
+}
+
+/* why: the buttons below need the height, so there it takes one line. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .topic {
+    grid-auto-flow: var(--topic-flow, column);
+    align-items: center;
+    justify-content: center;
+    gap: var(--topic-gap, 12px);
+    padding: var(--topic-pad, 3px 16px 4px);
+  }
+
+  .category {
+    font-size: var(--topic-size, 26px);
+  }
+}

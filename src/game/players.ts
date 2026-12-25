@@ -1,0 +1,41 @@
+import { hasHitAll } from "#game/asks/hunt.ts";
+import { isHandedAround } from "#game/asks/in-turn.ts";
+import { isOutOfTries } from "#game/asks/word.ts";
+import { atTable, personAt, personOn, phonesHere } from "#game/people.ts";
+import type { Actor, Ask, Context, Game, Person } from "#game/types.ts";
+
+// what: whether this person has nothing left to do on this question.
+export const isDone = (ask: Ask, person: string) => {
+  switch (ask.kind) {
+    case "choice":
+    case "globe":
+      return person in ask.picks;
+    case "sure":
+      return person in (ask.step === "choosing" ? ask.sure : ask.picks);
+    case "word":
+      return person in ask.solved || isOutOfTries(ask, person);
+    case "line":
+      return person in ask.tried;
+    case "balloons":
+    case "whack":
+      return hasHitAll(ask, person);
+  }
+};
+
+// why: whoever has no phone plays on the host's, and what they get is theirs and not the host's.
+export const playerOn = (game: Game, ask: Ask, actor: Actor, context: Context): Person | undefined => {
+  const own = personOn(game, actor.device);
+  if (!isHandedAround(ask) || own?.id === ask.player) return own;
+  const hasOwnPhone = phonesHere(game, context).some(({ id }) => id === ask.player);
+  return actor.isHost && !hasOwnPhone ? personAt(game, ask.player) : undefined;
+};
+
+// what: whoever this question waits for: everyone whose phone is here, or the one whose turn it is.
+export const playersOf = (game: Game, ask: Ask, context: Context) =>
+  isHandedAround(ask) ? atTable(game).filter(({ id }) => id === ask.player) : phonesHere(game, context);
+
+export const waitingFor = (game: Game, ask: Ask, context: Context) =>
+  playersOf(game, ask, context).filter(({ id }) => !isDone(ask, id));
+
+export const isEveryoneIn = (game: Game, ask: Ask, context: Context) =>
+  playersOf(game, ask, context).length > 0 && waitingFor(game, ask, context).length === 0;

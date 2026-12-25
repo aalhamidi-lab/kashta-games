@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import { MAX_LINE_WORDS, MAX_SHORT } from "#content/schema.ts";
-import { FACES, MAX_RATING } from "#game/rules.ts";
+import { FACES, MAX_RATING, SURE_POINTS } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
 
 const LONGEST_ID = 40;
@@ -30,6 +30,7 @@ const segmentSchema = v.picklist([
   "balloons",
   "whack",
   "globe",
+  "sure",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -40,6 +41,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("finish"), turn: idSchema }),
   v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
   v.object({ type: v.literal("answer"), ask: idSchema, option: placeSchema(MOST_OPTIONS), at: momentSchema }),
+  v.object({ type: v.literal("sure"), ask: idSchema, points: v.picklist(SURE_POINTS), at: momentSchema }),
   v.object({ type: v.literal("guess"), ask: idSchema, text: textSchema, at: momentSchema }),
   v.object({
     type: v.literal("arrange"),

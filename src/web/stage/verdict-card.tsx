@@ -47,8 +47,8 @@ export const VerdictCard = (props: VerdictCardProps) => {
           </div>
         </>
       )}
-      {points > 0 && (
-        <p className={styles.badge}>
+      {points !== 0 && (
+        <p className={cx(styles.badge, points < 0 && styles.loss)}>
           <Art name="badge" />
           <span>{signed(points)}</span>
         </p>

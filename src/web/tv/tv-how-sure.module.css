@@ -1,0 +1,77 @@
+/* what: the sizes on a television of the parts that phones also have. */
+.sizes {
+  --topic-flow: row;
+  --topic-gap: calc(var(--u) * 4);
+  --topic-pad: calc(var(--u) * 26) calc(var(--u) * 60) calc(var(--u) * 18);
+  --topic-round: calc(var(--u) * 48);
+  --topic-about: calc(var(--u) * 42);
+  --topic-size: calc(var(--u) * 116);
+  --label-gap: calc(var(--u) * 2);
+  --label-number: calc(var(--u) * 96);
+  --label-word: calc(var(--u) * 42);
+
+  display: grid;
+  gap: calc(var(--u) * 22);
+}
+
+.asked {
+  font-size: calc(var(--u) * 54);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.choices {
+  display: grid;
+  gap: calc(var(--u) * 26);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.one {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 20) calc(var(--u) * 8) calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 44);
+  background: var(--tone);
+  color: var(--ink);
+  transition: opacity 240ms;
+}
+
+.empty {
+  opacity: 0.42;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+}
+
+.person {
+  --face-size: calc(var(--u) * 106);
+
+  display: grid;
+  width: calc(var(--u) * 118);
+  justify-items: center;
+  animation: land 420ms var(--bounce) backwards;
+}
+
+.name {
+  width: 100%;
+  overflow: hidden;
+  font-size: calc(var(--u) * 28);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}

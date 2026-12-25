@@ -1,4 +1,4 @@
-import type { ChoiceView } from "#game/index.ts";
+import type { ChoiceView, SureView } from "#game/index.ts";
 import { OPTION_LETTERS, shareText } from "#web/copy/arabic.ts";
 import { OPTION_COLORS, optionLook } from "#web/stage/choice/option-look.ts";
 import { cx } from "#web/ui/cx.ts";
@@ -8,7 +8,7 @@ import { Scripture } from "#web/ui/scripture.tsx";
 import styles from "#web/tv/tv-option.module.css";
 
 interface TvOptionProps {
-  ask: ChoiceView;
+  ask: ChoiceView | SureView;
   place: number;
   isVerse: boolean;
 }

@@ -1,17 +1,15 @@
-import { isDone, playerOn, playersOf } from "#game/answers.ts";
 import { placeWorth } from "#game/asks/globe.ts";
 import { hitPoints, hitsOf, rightTargets } from "#game/asks/hunt.ts";
 import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
+import { choiceView, sureView, type ChoiceView, type SureView } from "#game/option-view.ts";
 import { personOn } from "#game/people.ts";
+import { playerOn } from "#game/players.ts";
 import { WORD_TRIES } from "#game/rules.ts";
 import type {
   Actor,
-  Ask,
-  Award,
   Balloon,
   BalloonsAsk,
-  ChoiceAsk,
   Context,
   Game,
   GlobeAsk,
@@ -20,35 +18,11 @@ import type {
   LineAsk,
   Popup,
   Round,
-  RoundKind,
   Sign,
   WhackAsk,
   WordAsk,
 } from "#game/types.ts";
-
-interface AskViewBase {
-  id: string;
-  opensAt: number;
-  endsAt: number;
-  isClosing: boolean;
-  isRevealed: boolean;
-  nextAt: number | null;
-  awards: Award[];
-  done: string[];
-  waiting: string[];
-}
-
-export interface ChoiceView extends AskViewBase {
-  kind: "choice";
-  category: string;
-  text: string;
-  options: string[];
-  mine: number | null;
-  isMineRight: boolean | null;
-  right: number | null;
-  reference: string;
-  counts: number[] | null;
-}
+import { askBase, type AskViewBase } from "#game/view-base.ts";
 
 export interface WordView extends AskViewBase {
   kind: "word";
@@ -108,43 +82,9 @@ export interface GlobeView extends AskViewBase {
   picks: { person: string; country: string; points: number }[];
 }
 
-export type AskView = ChoiceView | WordView | LineView | HuntView | GlobeView;
+export type { ChoiceView, SureView };
 
-const askBase = (game: Game, ask: Ask, context: Context): AskViewBase => ({
-  id: ask.id,
-  opensAt: ask.opensAt,
-  endsAt: ask.endsAt,
-  isClosing: ask.closedAt !== null && !ask.isRevealed,
-  isRevealed: ask.isRevealed,
-  nextAt: ask.nextAt,
-  awards: [...ask.awards, ...game.ledger.filter(byHand => byHand.ask === ask.id)],
-  done: game.people.filter(({ id }) => isDone(ask, id)).map(({ id }) => id),
-  waiting: playersOf(game, ask, context)
-    .filter(({ id }) => !isDone(ask, id))
-    .map(({ id }) => id),
-});
-
-const countsOf = ({ options, picks }: ChoiceAsk) =>
-  options.map((_, option) => Object.values(picks).filter(pick => pick.option === option).length);
-
-// why: only the race tells a phone at once whether it was right. The quiz keeps it for the reveal, or it would spread.
-const choiceView = (ask: ChoiceAsk, segment: RoundKind, me: string | null, base: AskViewBase): ChoiceView => {
-  const mine = me === null ? null : (ask.picks[me]?.option ?? null);
-  const isJudged = ask.isRevealed || segment === "fast";
-  const isOpenBook = ask.isRevealed && ask.right !== null;
-  return {
-    ...base,
-    kind: "choice",
-    category: ask.category,
-    text: ask.text,
-    options: ask.options,
-    mine,
-    isMineRight: isJudged && mine !== null && ask.right !== null ? mine === ask.right : null,
-    right: isOpenBook ? ask.right : null,
-    reference: ask.isRevealed ? ask.reference : "",
-    counts: ask.isRevealed && ask.right === null ? countsOf(ask) : null,
-  };
-};
+export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView;
 
 const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: Context): WordView => ({
   ...base,
@@ -219,7 +159,8 @@ const globeView = (ask: GlobeAsk, player: string | null, base: AskViewBase): Glo
   };
 };
 
-export const askView = (game: Game, { ask, segment }: Round, actor: Actor, context: Context): AskView => {
+export const askView = (game: Game, round: Round, actor: Actor, context: Context): AskView => {
+  const { ask, segment } = round;
   const me = personOn(game, actor.device)?.id ?? null;
   const base = askBase(game, ask, context);
   switch (ask.kind) {
@@ -233,6 +174,8 @@ export const askView = (game: Game, { ask, segment }: Round, actor: Actor, conte
       return balloonsView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
     case "whack":
       return whackView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
+    case "sure":
+      return sureView(round, ask, playerOn(game, ask, actor, context)?.id ?? null, base);
     case "globe":
       return globeView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
   }

@@ -1,0 +1,41 @@
+import type { SureView } from "#game/index.ts";
+import { SureLabel } from "#web/stage/sure/sure-label.tsx";
+import { SureTopic } from "#web/stage/sure/sure-topic.tsx";
+import { TONE } from "#web/stage/sure/tone.ts";
+import { whoIsHowSure } from "#web/stage/sure/who-is-how-sure.ts";
+import { useView } from "#web/table/use-table.ts";
+import { cx } from "#web/ui/cx.ts";
+import { Face } from "#web/ui/face.tsx";
+
+import styles from "#web/tv/tv-how-sure.module.css";
+
+// what: what the next question is about, how sure one can be, and in the end who is how sure.
+export const TvHowSure = ({ ask }: { ask: SureView }) => {
+  const { people } = useView();
+  const isChosen = ask.step === "chosen";
+  return (
+    <div className={styles.sizes}>
+      <SureTopic category={ask.category} />
+      <p className={styles.asked}>{isChosen ? "كل واحد وثقته" : "كم ثقتكم؟"}</p>
+      <ul className={styles.choices}>
+        {whoIsHowSure(ask, people).map(({ points, who }) => (
+          <li
+            key={points}
+            className={cx(styles.one, isChosen && who.length === 0 && styles.empty)}
+            style={{ "--tone": TONE[points] }}
+          >
+            <SureLabel points={points} />
+            <ul className={styles.who}>
+              {who.map(({ id, face, name }) => (
+                <li key={id} className={styles.person}>
+                  <Face face={face} />
+                  <span className={styles.name}>{name}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};

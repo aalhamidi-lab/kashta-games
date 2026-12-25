@@ -5,6 +5,7 @@ import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
+import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
 import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { notePlayed } from "#game/closing.ts";
@@ -23,6 +24,7 @@ import {
   PUZZLES_PER_ROUND,
   REVEAL_MS,
   SETTLE_MS,
+  SURE_MS,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
 
@@ -41,13 +43,15 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
       return newWhack(game, slotFor(game, progress, context), context);
     case "globe":
       return newGlobe(game, slotFor(game, progress, context), context);
+    case "sure":
+      return newSure(game, slotFor(game, progress, context), context);
     default:
       return newChoice(game, segment, context);
   }
 };
 
 // why: a race needs every phone to start together, so each question waits for a countdown they all share.
-const isRace = (segment: RoundKind) => segment === "fast" || isPuzzleKind(segment);
+const isRace = (segment: RoundKind) => segment === "fast" || (isPuzzleKind(segment) && segment !== "sure");
 
 const leadTime = ({ segment, no, queue }: Progress) => {
   if (queue.length > 0) return HANDOVER_MS;
@@ -59,7 +63,8 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
   if (drawn === null) return null;
 
   const { no, queue } = progress;
-  const opensAt = context.now + leadTime(progress);
+  const startsAt = context.now + leadTime(progress);
+  const opensAt = drawn.ask.kind === "sure" ? startsAt + SURE_MS : startsAt;
   const ask: Ask = { ...drawn.ask, opensAt, endsAt: opensAt + drawn.seconds * 1000 };
   return { ...game, used: drawn.used, stage: { ...progress, no: no + 1, queue: queue.slice(1), ask } };
 };
@@ -86,7 +91,8 @@ export const runningRound = ({ stage }: Game) => (stage?.kind === "round" && !st
 
 export const withAsk = (game: Game, round: Round, ask: Ask): Game => ({ ...game, stage: { ...round, ask } });
 
-const awardsOf = ({ ask, segment }: Round): Award[] => {
+const awardsOf = (game: Game, round: Round): Award[] => {
+  const { ask, segment } = round;
   switch (ask.kind) {
     case "word":
       return wordAwards(ask);
@@ -97,6 +103,8 @@ const awardsOf = ({ ask, segment }: Round): Award[] => {
       return huntAwards(ask);
     case "globe":
       return globeAwards(ask);
+    case "sure":
+      return sureAwards(round, ask, game.people);
     case "choice":
       return isChoiceKind(segment) ? choiceAwards(ask, segment) : [];
   }
@@ -112,17 +120,35 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
   const { now } = context;
   const { ask, gains, segment } = round;
   const sitting = new Set(atTable(game).map(({ id }) => id));
-  const awards = awardsOf(round).filter(({ person }) => sitting.has(person));
+  const isSitting = ({ person }: Award) => sitting.has(person);
+  const awards = awardsOf(game, round).filter(isSitting);
+  const purses = ask.kind === "sure" ? startPurses(round, ask).filter(isSitting) : [];
   const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
   // why: whoever played and took nothing has had their turn as well.
   const taken = isHandedAround(ask) ? { [ask.player]: 0, ...gains } : gains;
-  return award(withAsk(notePlayed(game, segment, context), { ...round, gains: taken }, revealed), awards);
+  return award(withAsk(notePlayed(game, segment, context), { ...round, gains: taken }, revealed), [
+    ...purses,
+    ...awards,
+  ]);
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.
 export const close = (game: Game, round: Round, closedAt: number, { now }: Context) =>
   withAsk(game, round, { ...round.ask, closedAt, revealsAt: Math.min(now, round.ask.endsAt) + SETTLE_MS });
+
+// what: the host shows what is hidden: the question that everyone is choosing for, or the answer to it.
+export const revealNow = (game: Game, id: string, context: Context): Outcome => {
+  const { now } = context;
+  const round = runningRound(game);
+  if (round?.ask.id !== id || round.ask.closedAt !== null) return "movedOn";
+
+  const { ask } = round;
+  if (ask.kind === "sure" && ask.step === "choosing" && now >= choosesAt(ask)) {
+    return withAsk(game, round, withChosen(ask, now));
+  }
+  return now < ask.opensAt ? "tooEarly" : close(game, round, now, context);
+};
 
 const withQueue = (round: Round, queue: string[]): Round => ({ ...round, queue, total: round.no + queue.length });
 

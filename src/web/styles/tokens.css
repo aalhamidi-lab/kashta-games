@@ -47,6 +47,12 @@
   --on-ground: #fff;
 }
 
+[data-segment="sure"] {
+  --ground: #7a2468;
+  --ground-shade: #5f1950;
+  --on-ground: #fff;
+}
+
 [data-segment="balloons"] {
   --ground: #6fcbff;
   --ground-shade: #45b0ee;

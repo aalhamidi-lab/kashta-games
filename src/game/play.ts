@@ -1,5 +1,5 @@
 import { advance } from "#game/advance.ts";
-import { arrangeLine, guessWord, hitTarget, pickCountry, pickOption } from "#game/answers.ts";
+import { arrangeLine, guessWord, hitTarget, pickCountry, pickOption, saySure } from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { newGame } from "#game/new-game.ts";
@@ -14,7 +14,7 @@ import {
   undoAward,
   withoutEmptySeats,
 } from "#game/people.ts";
-import { close, nextAsk, passTurn, runningRound, startRound, stopRound } from "#game/round.ts";
+import { nextAsk, passTurn, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
@@ -24,13 +24,6 @@ const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
   if (context.bank.removed.includes(segment)) return "segmentRemoved";
   const table = withoutEmptySeats(game);
   return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
-};
-
-const revealNow = (game: Game, ask: string, context: Context): Outcome => {
-  const round = runningRound(game);
-  const isWaiting = round?.ask.id === ask && round.ask.closedAt === null;
-  if (!isWaiting) return "movedOn";
-  return context.now < round.ask.opensAt ? "tooEarly" : close(game, round, context.now, context);
 };
 
 const moveOn = (game: Game, ask: string, context: Context): Outcome => {
@@ -105,8 +98,6 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
       return chooseFace(game, person.id, command.face);
     case "rate":
       return rate(game, command.turn, { rater: person.id, value: command.value });
-    case "answer":
-      return pickOption(game, { ...command, person: person.id }, command.option, context);
     case "guess":
       return guessWord(game, { ...command, person: person.id }, command.text, context);
     case "arrange":
@@ -129,6 +120,8 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
 
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
+  if (command.type === "answer") return pickOption(game, actor, command, context);
+  if (command.type === "sure") return saySure(game, actor, command, context);
   if (command.type === "hit") return hitTarget(game, actor, command, context);
   if (command.type === "locate") return pickCountry(game, actor, command, context);
   if (command.type === "review") return giveMark(game, actor, command, context);
@@ -149,6 +142,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "finish",
   "rate",
   "answer",
+  "sure",
   "guess",
   "arrange",
   "hit",

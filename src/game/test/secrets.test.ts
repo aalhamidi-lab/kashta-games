@@ -102,6 +102,22 @@ describe("what a phone receives before the answer is out", () => {
     }
   });
 
+  it("never lets a question out while people say how sure they are, nor tells who said what", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "sure");
+    const ask = askOn(table);
+    const { text, options } = ask.kind === "sure" ? ask : { text: "", options: [] };
+    expect(table.act("أ", { type: "sure", ask: ask.id, points: 20, at: table.now })).toBeNull();
+    expect(table.view("أ").stage).toMatchObject({ ask: { mySure: 20, sure: null } });
+    for (const device of ["host-phone", "أ", "ب", "stranger"]) {
+      const seen = seenBy(table, device);
+      for (const secret of [text, ...options]) expect(seen).not.toContain(JSON.stringify(secret).slice(1, -1));
+      expect(seen).not.toMatch(/"picks"/);
+    }
+    expect(table.view("ب").stage).toMatchObject({ ask: { mySure: null, sure: null, right: null } });
+  });
+
   it("leaves the phones that play alone when someone else pops a balloon", () => {
     const table = setTable();
     table.join("أ", "ب");

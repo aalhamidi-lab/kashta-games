@@ -8,7 +8,7 @@ const GROUP_DECKS: Record<Group, readonly Deck[]> = {
 };
 
 const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
-  questions: ["quiz", "fast", "verse"],
+  questions: ["quiz", "fast", "sure", "verse"],
   balloons: ["balloons"],
   places: ["globe"],
   words: ["word"],

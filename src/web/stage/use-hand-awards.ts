@@ -16,7 +16,8 @@ interface Given {
 const askWithAnswer = ({ stage }: GameView) => {
   if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
   const { ask } = stage;
-  return isHuntView(ask) || playerOf(ask) !== null ? null : ask;
+  const isHidden = ask.kind === "sure" && ask.step !== "out";
+  return isHidden || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.

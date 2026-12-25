@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { isHandedAround } from "#game/asks/in-turn.ts";
-import { isScored, nextWake, SEGMENTS, type Command, type Segment } from "#game/index.ts";
+import { isScored, LEAST_SURE, nextWake, SEGMENTS, SURE_POINTS, type Command, type Segment } from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { HuntAsk, Round } from "#game/types.ts";
+import type { ChoiceAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -52,6 +52,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "join", name, isReturning: random(2) === 0 },
     { type: "answer", ask, option: random(6), at },
     { type: "answer", ask, option: random(6), at },
+    { type: "sure", ask, points: SURE_POINTS[random(SURE_POINTS.length)] ?? LEAST_SURE, at },
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
     { type: "hit", ask, target: random(24), at },
@@ -70,6 +71,11 @@ const upNow = ({ targets, opensAt, lasts }: HuntAsk, now: number, isRight: boole
   return Math.max(0, place);
 };
 
+const optionOrSure = (ask: ChoiceAsk | SureAsk, isRight: boolean, random: (count: number) => number) => {
+  if (ask.kind === "sure" && ask.step !== "out") return { type: "sure", points: random(2) === 0 ? 20 : 10 } as const;
+  return { type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) } as const;
+};
+
 // what: an answer to what is on stage, right about half of the time.
 const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => number): Command => {
   if (stage?.kind !== "round") return { type: "leave" };
@@ -84,8 +90,9 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
       return { ...base, type: "hit", target: upNow(ask, now, isRight) };
     case "globe":
       return { ...base, type: "locate", country: isRight ? ask.country : "JP" };
+    case "sure":
     case "choice":
-      return { ...base, type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) };
+      return { ...base, ...optionOrSure(ask, isRight, random) };
     case "line":
       return { ...base, type: "arrange", order: isRight ? rightOrder(ask) : rightOrder(ask).reverse() };
   }
@@ -223,7 +230,7 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "word", "line", "balloons", "whack", "globe"] as const)(
+  it.each(["quiz", "verse", "fast", "sure", "word", "line", "balloons", "whack", "globe"] as const)(
     "finishes %s with nobody touching it",
     segment => {
       const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });

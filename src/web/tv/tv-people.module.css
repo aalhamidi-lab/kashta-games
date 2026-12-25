@@ -116,6 +116,11 @@
   animation: pop 420ms 200ms var(--bounce) both;
 }
 
+.loss {
+  background: var(--chili);
+  color: #fff;
+}
+
 /* what: the points of whoever is still hitting. The number jumps when it changes. */
 .score {
   position: absolute;

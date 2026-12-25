@@ -2,7 +2,7 @@ import type { GameView, Segment } from "#game/index.ts";
 import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
 import { isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
 
-const KEEPS_PHONE = new Set<Segment>(["balloons", "whack", "globe"]);
+const KEEPS_PHONE = new Set<Segment>(["sure", "balloons", "whack", "globe"]);
 
 // what: how a segment is played, in the words of whoever holds this phone.
 export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHost">, isSolo: boolean) => {

@@ -4,7 +4,7 @@ import type { Settings } from "#game/settings.ts";
 export type TalkDeck = "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
-export type PuzzleKind = HuntKind | "word" | "line" | "globe";
+export type PuzzleKind = HuntKind | "word" | "line" | "globe" | "sure";
 export type RoundKind = ChoiceKind | PuzzleKind;
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
@@ -65,14 +65,26 @@ export interface Pick {
   at: number;
 }
 
-export interface ChoiceAsk extends Timed {
-  kind: "choice";
+interface WithOptions extends Timed {
   category: string;
   text: string;
   options: string[];
   right: number | null;
   reference: string;
   picks: Record<string, Pick>;
+}
+
+export interface ChoiceAsk extends WithOptions {
+  kind: "choice";
+}
+
+export interface SureAsk extends WithOptions {
+  kind: "sure";
+  // why: as with the balloons, this is for one person when one phone goes around.
+  player: string | null;
+  // why: everyone says how sure they are of the category, and sees how sure the others are, before the question is out.
+  step: "choosing" | "chosen" | "out";
+  sure: Record<string, number>;
 }
 
 export interface WordAsk extends Timed {
@@ -152,7 +164,7 @@ export interface GlobeAsk extends Timed {
   picks: Record<string, { country: string; at: number }>;
 }
 
-export type Ask = ChoiceAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk;
+export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk;
 
 export interface Round {
   kind: "round";

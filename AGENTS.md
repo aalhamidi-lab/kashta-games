@@ -97,6 +97,12 @@ rules are in `src/game/asks/word.ts`, its command is `guess`, its part of the vi
 `data-answer`: the card with the result and the names rises over the question, and `use-answer-in-view.ts` keeps that part above
 it on every phone, also after the phone is turned.
 
+**Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three
+steps: `choosing`, `chosen` while the table looks at who said what, and `out`. The view holds the question back until `out`, and nobody
+is told before `chosen` how sure the others are. What is in a hand (`purse`) is what this round has given so far, and the first result brings the
+twenty that everyone started with. The amounts and the times are in `src/game/rules.ts`, the rest is in `src/game/asks/sure.ts`. It is
+about being sure and not about betting, so words of betting stay out of it.
+
 **Change the globe.** The bank's `places` ask for a country by its two letters. `src/content/countries.json` holds the names and
 capitals, which you may edit, and `near`, which the drawing works out. `node scripts/world/draw.ts MAP.geojson && npm run fix` draws
 `src/web/globe/world.json` and `near` again; the script says where the map comes from. The owner chose nothing about borders yet, so
@@ -114,7 +120,7 @@ adding its name to `HuntKind`. A face in `whack` is up for a second and a half, 
 
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
-`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt or the `globe`, `withEveryTurn`
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt, the `globe` or `sure`, `withEveryTurn`
 in `src/game/round.ts` holds to the same rule as people come and go. Whoever plays alone has nobody to hand the phone to and gets a
 whole round (`slotFor` in `src/game/asks/in-turn.ts`).
 
@@ -199,7 +205,9 @@ pages then reload by themselves.
 | lap     | Everyone at the table has had one turn in a deck                                                        |
 | part    | What falls to one person: a talk in one deck, or being its friend                                       |
 | round   | A row of questions, with results at the end                                                             |
-| ask     | One question of a round: `choice`, `word`, `line`, `balloons`, `whack` or `globe`                       |
+| ask     | One question of a round: `choice`, `sure`, `word`, `line`, `balloons`, `whack` or `globe`               |
+| sure    | How many points somebody plays for: five, ten or twenty, said before the question is out                |
+| purse   | What somebody can play for in this round of `sure`                                                      |
 | hunt    | An ask where many targets come up and fingers hit them: `balloons` or `whack`                           |
 | target  | One balloon, or one face that comes out of a pot (a popup). It is right or wrong                        |
 | head    | Whoever may come out of the pots on one board: six people, or characters when there are fewer           |
@@ -208,7 +216,7 @@ pages then reload by themselves.
 | place   | One question about a country, for the `globe`                                                           |
 | near    | A country next door, by land or over a short stretch of sea. It gives a few points                      |
 | pick    | The country that somebody pressed. A pin shows it once the answer is out                                |
-| queue   | Who still has to play when one phone goes around for a hunt or the `globe`                              |
+| queue   | Who still has to play when one phone goes around for a hunt, the `globe` or `sure`                      |
 | crowd   | Pretend people in the arena                                                                             |
 | screen  | The game on a television, at `/tv`. It takes no part in the game                                        |
 | nasheed | The owner's song, voices only, behind the waits between the segments                                    |

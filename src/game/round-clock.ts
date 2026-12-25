@@ -1,0 +1,79 @@
+import { rightPicks } from "#game/asks/choice.ts";
+import { withChosen, withQuestionOut } from "#game/asks/sure.ts";
+import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
+import { atTable } from "#game/people.ts";
+import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
+import { close, dropTurn, isPlayerGone, nextAsk, reveal, withAsk, withEveryTurn } from "#game/round.ts";
+import type { Ask, Context, Game, Round, SureAsk } from "#game/types.ts";
+
+// why: the quiz closes on the slowest phone, so nobody can wait to hear the answer from the others.
+const isDownToOne = (game: Game, { segment, ask }: Round, context: Context) => {
+  const isQuiz = segment === "quiz" || segment === "verse";
+  const done = atTable(game).filter(({ id }) => isDone(ask, id)).length;
+  return isQuiz && done > 0 && waitingFor(game, ask, context).length <= 1;
+};
+
+const winningTap = ({ segment, ask }: Round) => {
+  if (ask.kind === "word") return firstSolver(ask)?.at ?? null;
+  return segment === "fast" && ask.kind === "choice" ? (rightPicks(ask)[0]?.at ?? null) : null;
+};
+
+const closingTime = (game: Game, round: Round, context: Context) => {
+  const won = winningTap(round);
+  if (won !== null) return won;
+  if (context.now >= round.ask.endsAt) return round.ask.endsAt;
+  return isDownToOne(game, round, context) || isEveryoneIn(game, round.ask, context) ? context.now : null;
+};
+
+const stepOpen = (game: Game, round: Round, context: Context): Game => {
+  const { ask } = round;
+  const closedAt = closingTime(game, round, context);
+  if (closedAt !== null) return close(game, round, closedAt, context);
+  if (ask.kind !== "word") return game;
+
+  const letterAt = nextLetterAt(ask);
+  const isDue = letterAt !== null && context.now >= letterAt;
+  return isDue ? withAsk(game, round, { ...ask, shown: ask.shown + 1 }) : game;
+};
+
+const stepClosing = (game: Game, round: Round, context: Context): Game => {
+  const { ask } = round;
+  const isSettled = context.now >= (ask.revealsAt ?? 0) || isEveryoneIn(game, ask, context);
+  if (isSettled) return reveal(game, round, context);
+
+  // why: a faster tap can land after the first one, and it moves the finish line back with it.
+  const won = winningTap(round);
+  return won !== null && won < (ask.closedAt ?? 0) ? withAsk(game, round, { ...ask, closedAt: won }) : game;
+};
+
+const isStillHidden = (ask: Ask): ask is SureAsk => ask.kind === "sure" && ask.step !== "out";
+
+const stepHidden = (game: Game, round: Round, ask: SureAsk, context: Context): Game => {
+  const { now } = context;
+  const isDue = now >= ask.opensAt;
+  if (ask.step === "choosing") {
+    return isDue || isEveryoneIn(game, ask, context) ? withAsk(game, round, withChosen(ask, now)) : game;
+  }
+  return isDue ? withAsk(game, round, withQuestionOut(ask, playersOf(game, ask, context), now)) : game;
+};
+
+export const stepRound = (game: Game, round: Round, context: Context): Game => {
+  const { ask, isOver } = round;
+  if (isOver) return game;
+  const turns = withEveryTurn(game, round);
+  if (turns !== round) return { ...game, stage: turns };
+  if (ask.isRevealed) return ask.nextAt !== null && context.now >= ask.nextAt ? nextAsk(game, round, context) : game;
+  // why: whatever comes up for whoever just left would come for nobody, with everyone waiting for the last one.
+  if (isPlayerGone(game, ask)) return dropTurn(game, round, context);
+  if (isStillHidden(ask)) return stepHidden(game, round, ask, context);
+  return ask.closedAt === null ? stepOpen(game, round, context) : stepClosing(game, round, context);
+};
+
+export const roundWake = ({ ask, isOver }: Round) => {
+  if (isOver) return null;
+  if (ask.isRevealed) return ask.nextAt;
+  if (ask.closedAt !== null) return ask.revealsAt;
+  if (isStillHidden(ask)) return ask.opensAt;
+  const letterAt = ask.kind === "word" ? nextLetterAt(ask) : null;
+  return letterAt === null ? ask.endsAt : Math.min(letterAt, ask.endsAt);
+};

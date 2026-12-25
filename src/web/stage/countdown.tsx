@@ -2,6 +2,7 @@ import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
+import { startOf } from "#web/stage/start-of.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnCountdown } from "#web/stage/turn/turn-countdown.tsx";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
@@ -14,10 +15,10 @@ const itemName = ({ segment }: RoundView) => ROUND_ITEM[segment].many;
 
 export const Countdown = ({ round }: { round: RoundView }) => {
   const { no, total, ask } = round;
-  const seconds = useSecondsLeft(ask.opensAt);
+  const seconds = useSecondsLeft(startOf(ask));
   const view = useView();
   const isFirst = no === 1;
-  if (isHuntView(ask) || (ask.kind === "globe" && turnCall(ask, view) !== null)) {
+  if (isHuntView(ask) || ("player" in ask && turnCall(ask, view) !== null)) {
     return <TurnCountdown round={round} ask={ask} />;
   }
   return (

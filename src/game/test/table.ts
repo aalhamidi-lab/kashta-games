@@ -1,6 +1,6 @@
 import { bundledBank } from "#content/bundled.ts";
 import { COUNTRIES } from "#content/countries.ts";
-import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, viewFor } from "#game/index.ts";
+import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, SURE_MS, viewFor } from "#game/index.ts";
 import type { Command, GameView, Refusal, RoundKind, Segment, Settings } from "#game/index.ts";
 
 const HOST = "host-phone";
@@ -141,8 +141,11 @@ export const turnOn = (table: Table) => {
   return stage;
 };
 
+const firstMoment = ({ opensAt, ...ask }: ReturnType<typeof askOn>) =>
+  ask.kind === "sure" ? opensAt - SURE_MS : opensAt;
+
 export const openRound = (table: Table, segment: RoundKind) => {
   table.host({ type: "segment", segment });
   table.host({ type: "startRound" });
-  table.wait(askOn(table).opensAt - table.now);
+  table.wait(firstMoment(askOn(table)) - table.now);
 };

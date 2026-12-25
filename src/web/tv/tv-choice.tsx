@@ -1,4 +1,4 @@
-import type { ChoiceView, RoundKind } from "#game/index.ts";
+import type { ChoiceView, SureView } from "#game/index.ts";
 import { TvOption } from "#web/tv/tv-option.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Scripture } from "#web/ui/scripture.tsx";
@@ -8,13 +8,12 @@ import styles from "#web/tv/tv-round.module.css";
 const FEW = 4;
 
 interface TvChoiceProps {
-  ask: ChoiceView;
-  segment: RoundKind;
+  ask: ChoiceView | SureView;
+  isVerse?: boolean;
 }
 
-export const TvChoice = ({ ask, segment }: TvChoiceProps) => {
+export const TvChoice = ({ ask, isVerse = false }: TvChoiceProps) => {
   const { category, text, options, reference } = ask;
-  const isVerse = segment === "verse";
   return (
     <>
       <div className={styles.card}>

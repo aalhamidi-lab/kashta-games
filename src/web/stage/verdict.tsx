@@ -3,6 +3,7 @@ import { quotesVerse } from "#web/copy/mushaf.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 import { HandAwards } from "#web/stage/hand-awards.tsx";
+import { sureWords } from "#web/stage/sure/sure-words.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
 import { VerdictCard } from "#web/stage/verdict-card.tsx";
@@ -21,15 +22,16 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
   const view = useView();
   const { people, me } = view;
   const hasNames = awarding.guests.length > 0;
-  const { text, reference } = ask.kind === "choice" ? ask : { text: "", reference: "" };
+  const { text, reference } = "reference" in ask ? ask : { text: "", reference: "" };
   const player = playerOf(ask);
   const wordsFor = () => {
     // why: one phone has nobody of its own to praise, only names to press.
     if (isSolo && hasNames) return null;
-    if (ask.kind !== "globe") return verdictWords(ask, { people, me, segment, isSolo });
     // why: a phone that goes around speaks to everyone, so it calls each player by name.
     const reader = player !== null && isPassedAround(view) ? null : me;
-    return globeWords(ask, { people, me: reader, next: queue[0] });
+    if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next: queue[0] });
+    if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0] });
+    return verdictWords(ask, { people, me, segment, isSolo });
   };
   const words = wordsFor();
   return (

@@ -19,7 +19,11 @@ const NOTHING: Moments = { id: "", opensAt: null, endsAt: null };
 const momentsOf = (stage: StageView | null): Moments => {
   if (stage?.kind === "turn") return { id: `${stage.id}${stage.phase}`, opensAt: null, endsAt: stage.endsAt };
   if (stage?.kind !== "round" || stage.isOver || stage.ask.isRevealed || stage.ask.isClosing) return NOTHING;
-  return { id: stage.ask.id, opensAt: stage.ask.opensAt, endsAt: stage.ask.endsAt };
+  const { ask } = stage;
+  if (ask.kind === "sure" && ask.step === "choosing") {
+    return { id: ask.id, opensAt: ask.choosesAt, endsAt: ask.opensAt };
+  }
+  return { id: ask.id, opensAt: ask.opensAt, endsAt: ask.endsAt };
 };
 
 // what: the sounds everyone hears together: the count in, the start, the last seconds and the end of a talk.
@@ -29,9 +33,13 @@ export const useGameSounds = () => {
   const untilOpen = useSecondsLeft(opensAt);
   const untilEnd = useSecondsLeft(endsAt);
   const isTicking = untilOpen > 0 || (untilEnd > 0 && untilEnd <= LAST_SECONDS);
+  const chosen = stage?.kind === "round" && stage.ask.kind === "sure" && stage.ask.step === "chosen" ? id : null;
   const tick = isTicking ? `${id} ${untilOpen} ${untilEnd}` : null;
   useCueAt(opensAt, "go");
   useCueAt(stage?.kind === "turn" && stage.phase === "talking" ? endsAt : null, "whistle");
+  useEffect(() => {
+    if (chosen !== null) playCue("shaker");
+  }, [chosen]);
   useEffect(() => {
     if (tick !== null) playCue("clock");
   }, [tick]);

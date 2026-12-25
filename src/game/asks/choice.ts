@@ -22,18 +22,28 @@ const drawQuestion = (game: Game, segment: ChoiceKind, { bank, random }: Context
   });
 };
 
-const newQuestion = (game: Game, segment: ChoiceKind, context: Context): NewAsk | null => {
+// what: a question out of the bank, with its options in an order of their own.
+export const dealQuestion = (game: Game, segment: ChoiceKind, context: Context) => {
   const drawn = drawQuestion(game, segment, context);
   if (drawn === null) return null;
 
   const { category, text, answer, reference } = drawn.item;
   const options = optionsOf(drawn.item, segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS, context.random);
-  const right = options.indexOf(answer);
   return {
     used: { ...game.used, questions: drawn.used },
-    ask: { ...UNTIMED, kind: "choice", id: context.newId(), category, text, options, right, reference, picks: {} },
-    seconds: game.settings.answerSeconds,
+    question: { category, text, options, right: options.indexOf(answer), reference },
   };
+};
+
+const newQuestion = (game: Game, segment: ChoiceKind, context: Context): NewAsk | null => {
+  const dealt = dealQuestion(game, segment, context);
+  return (
+    dealt && {
+      used: dealt.used,
+      ask: { ...UNTIMED, ...dealt.question, kind: "choice", id: context.newId(), picks: {} },
+      seconds: game.settings.answerSeconds,
+    }
+  );
 };
 
 const newPoll = (game: Game, { bank, random, newId }: Context): NewAsk | null => {

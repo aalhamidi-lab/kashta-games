@@ -9,6 +9,8 @@ import { HuntStage } from "#web/stage/hunt/hunt-stage.tsx";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { LineStage } from "#web/stage/line/line-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import { startOf } from "#web/stage/start-of.ts";
+import { SureStage } from "#web/stage/sure/sure-stage.tsx";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import type { AnswerView } from "#web/stage/verdict-words.ts";
 import { WordStage } from "#web/stage/word/word-stage.tsx";
@@ -22,7 +24,9 @@ import styles from "#web/stage/stage.module.css";
 const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
   switch (ask.kind) {
     case "choice":
-      return <ChoiceStage key={ask.id} ask={ask} segment={segment} />;
+      return <ChoiceStage key={ask.id} ask={ask} isVerse={segment === "verse"} />;
+    case "sure":
+      return <SureStage key={ask.id} ask={ask} />;
     case "word":
       return <WordStage key={ask.id} ask={ask} />;
     case "line":
@@ -35,11 +39,11 @@ const stageFor = (ask: AnswerView, segment: RoundView["segment"]) => {
 export const RoundStage = ({ round }: { round: RoundView }) => {
   const { ask, segment, no, total } = round;
   const view = useView();
-  const isOpen = useHasPassed(ask.opensAt);
+  const isOpen = useHasPassed(startOf(ask));
   if (!isOpen) return <Countdown round={round} />;
   if (isHuntView(ask)) return <HuntStage key={ask.id} round={round} ask={ask} />;
 
-  const call = ask.kind === "globe" ? turnCall(ask, view) : null;
+  const call = "player" in ask ? turnCall(ask, view) : null;
   return (
     <section className={cx(styles.round, view.isHost && styles.hosted, ask.kind === "globe" && styles.beside)}>
       <header className={styles.head}>

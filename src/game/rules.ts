@@ -1,7 +1,17 @@
 import type { ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
 // what: a contest has a right answer to find. In a share everyone brings something of their own.
-export const CONTESTS: readonly Segment[] = ["quiz", "fast", "balloons", "whack", "globe", "verse", "word", "line"];
+export const CONTESTS: readonly Segment[] = [
+  "quiz",
+  "fast",
+  "sure",
+  "balloons",
+  "whack",
+  "globe",
+  "verse",
+  "word",
+  "line",
+];
 export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "kind", "poll"];
 export const PLAYABLE: readonly Segment[] = [...CONTESTS, ...SHARES];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
@@ -20,7 +30,7 @@ export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
 const CHOICE_KINDS: readonly Segment[] = ["quiz", "verse", "poll", "fast"] satisfies ChoiceKind[];
-const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "whack", "globe"] satisfies PuzzleKind[];
+const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "whack", "globe", "sure"] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
 export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_KINDS.includes(segment);
@@ -49,8 +59,21 @@ export const POTS = 9;
 // why: the eyes are on the pots, so nobody comes up until a new sign has been read.
 export const CALL_MS = 1500;
 
+// why: everyone starts a round of `sure` with something in hand, so that the first question can already cost something.
+export const START_PURSE = 20;
+export const SURE_POINTS = [5, 10, 20] as const;
+export type SurePoints = (typeof SURE_POINTS)[number];
+export const LEAST_SURE = SURE_POINTS[0];
+export const SURE_MS = 10_000;
+export const CHOSEN_MS = 2500;
+// why: on one phone there is nobody to read about, and the finger only has to leave the glass before the options come.
+export const CHOSEN_ALONE_MS = 900;
+
+// why: whoever has less than the least plays for that much anyway, or they would only watch from there on.
+export const canPlayFor = (purse: number, points: number) => points === LEAST_SURE || points <= purse;
+
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
-export const needsFingers = (segment: Segment) => isHuntKind(segment) || segment === "globe";
+export const needsFingers = (segment: Segment) => isHuntKind(segment) || segment === "globe" || segment === "sure";
 export const takesTurns = (people: number, phones: number) => phones < 2 && people > phones;
 
 export const COUNTDOWN_MS = 3000;

@@ -5,6 +5,7 @@ import {
   type HuntView,
   type PersonView,
   type RoundKind,
+  type SureView,
 } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
@@ -18,7 +19,7 @@ export interface VerdictWords {
 // what: every question with one answer. What is hit for points ends in its own words.
 export type AnswerView = Exclude<AskView, HuntView>;
 
-export type WrittenView = Exclude<AnswerView, GlobeView>;
+export type WrittenView = Exclude<AnswerView, GlobeView | SureView>;
 
 type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
 

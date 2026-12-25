@@ -1,21 +1,25 @@
 import { COUNTRIES } from "#content/countries.ts";
 import type { Bank } from "#content/schema.ts";
-import type {
-  AskView,
-  BalloonsView,
-  ChoiceView,
-  ClosingView,
-  Command,
-  GameView,
-  GlobeView,
-  HuntView,
-  LineView,
-  StageView,
-  TurnView,
-  WhackView,
-  WordView,
+import {
+  canPlayFor,
+  SURE_POINTS,
+  type AskView,
+  type BalloonsView,
+  type ChoiceView,
+  type ClosingView,
+  type Command,
+  type GameView,
+  type GlobeView,
+  type HuntView,
+  type LineView,
+  type StageView,
+  type SureView,
+  type TurnView,
+  type WhackView,
+  type WordView,
 } from "#game/index.ts";
 import type { Review } from "#protocol/review.ts";
+import { startOf } from "#web/stage/start-of.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
 
@@ -85,18 +89,28 @@ const placeMoves = ({ id, text }: GlobeView, { bank, skill }: Player): Move[] =>
   return [{ after: between(4000, 14_000), command: at => ({ type: "locate", ask: id, country, at }) }];
 };
 
-const choiceMoves = ({ id, text, options }: ChoiceView, { bank, skill }: Player): Move[] => {
+const choiceMoves = ({ id, text, options }: ChoiceView | SureView, { bank, skill }: Player): Move[] => {
   const answer = bank.questions.find(question => question.text === text)?.answer;
   const right = options.findIndex(option => option === answer);
   const option = right !== -1 && Math.random() < skill ? right : oneOf(options.length);
   return [{ after: between(1500, 8000), command: at => ({ type: "answer", ask: id, option, at }) }];
 };
 
-const movesFor = (ask: AskView, player: Player): Move[] => {
+const sureMoves = (ask: SureView, player: Player, me: string | null): Move[] => {
+  if (ask.step === "out") return choiceMoves(ask, player);
+  if (ask.step === "chosen") return [];
+  const affordable = SURE_POINTS.filter(points => canPlayFor(ask.purses[ask.player ?? me ?? ""] ?? 0, points));
+  const points = affordable[oneOf(affordable.length)] ?? SURE_POINTS[0];
+  return [{ after: between(1200, 6000), command: at => ({ type: "sure", ask: ask.id, points, at }) }];
+};
+
+const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
   if ("canPlay" in ask && !ask.canPlay) return [];
   switch (ask.kind) {
     case "choice":
       return choiceMoves(ask, player);
+    case "sure":
+      return sureMoves(ask, player, me);
     case "word":
       return guessMoves(ask, player);
     case "line":
@@ -130,14 +144,14 @@ const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
 };
 
 const keyOf = (stage: StageView) => {
-  if (stage.kind === "round") return stage.ask.id;
+  if (stage.kind === "round") return "step" in stage.ask ? `${stage.ask.id}-${stage.ask.step}` : stage.ask.id;
   return stage.kind === "turn" ? `${stage.id}-${stage.phase}` : stage.id;
 };
 
 const movesOn = (stage: StageView, { me }: GameView, player: Player) => {
   if (stage.kind === "closing") return reviewMoves(stage);
   if (stage.kind === "turn") return turnMoves(stage, me);
-  return stage.ask.isRevealed ? [] : movesFor(stage.ask, player);
+  return stage.ask.isRevealed ? [] : movesFor(stage.ask, player, me);
 };
 
 // why: a real phone tells the owner as well, so the owner's page has something to show in the arena.
@@ -161,7 +175,7 @@ const play = (phone: Phone, player: Player) => {
     const { view } = phone;
     const stage = view?.stage ?? null;
     if (view === null || stage === null || handled.has(keyOf(stage))) return;
-    if (stage.kind === "round" && Date.now() < stage.ask.opensAt) return;
+    if (stage.kind === "round" && Date.now() < startOf(stage.ask)) return;
     handled.add(keyOf(stage));
     for (const { after, command } of movesOn(stage, view, player)) {
       setTimeout(() => void act(phone, stage, command(Date.now())).catch(() => null), after);

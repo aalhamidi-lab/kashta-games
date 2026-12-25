@@ -13,6 +13,7 @@ const titleFor = (segment: RoundKind, points: number[], people: PersonView[]) =>
   const isWon = points.length > 0;
   if (segment === "poll") return "هذي آراءكم! يلا، كل واحد يقول ليش";
   if (isHuntKind(segment)) return isWon ? "الحصيلة" : "ما أحد جمع نقاط";
+  if (points.some(gain => gain < 0)) return "النتيجة";
   if (points.some(gain => gain === NEAR_POINTS) && segment === "globe") return "اللي صابوا أو قرّبوا";
   return isWon ? "اللي جابها صح" : nobodyText(people);
 };
@@ -32,7 +33,12 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   const shown = winners.length > MOST_SHOWN ? winners.slice(0, MOST_SHOWN - 1) : winners;
   const rest = winners.length - shown.length;
   const gains = winners.map(({ points }) => points);
-  useVerdictSound(moodFor(segment, winners.length > 0));
+  useVerdictSound(
+    moodFor(
+      segment,
+      gains.some(gain => gain > 0)
+    )
+  );
   return (
     <div role="status" className={styles.strip}>
       <p className={styles.title}>{titleFor(segment, gains, people)}</p>

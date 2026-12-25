@@ -56,8 +56,8 @@ const toggled = (all: string[], chosen: string[], category: string) => {
   return rest.length > 0 ? chosenOrEvery(all, rest) : active;
 };
 
-// why: these two draw from every category and level, and the verses are a category of their own.
-const QUIZZES: readonly Segment[] = ["quiz", "fast"];
+// why: these draw from every category and level, and the verses are a category of their own.
+const QUIZZES: readonly Segment[] = ["quiz", "fast", "sure"];
 
 const categoryGroup = ({ categories: chosen }: Settings, all: string[], change: Change): Row => {
   const isAll = !all.some(name => chosen.includes(name)) || all.every(name => chosen.includes(name));
@@ -86,7 +86,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
   const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, topics, level } = settings;
   const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
   const contests = [
-    group("وقت كل سؤال", ["quiz", "fast", "globe", "verse", "poll"], seconds(20, 30, 45), {
+    group("وقت كل سؤال", ["quiz", "fast", "sure", "globe", "verse", "poll"], seconds(20, 30, 45), {
       current: answerSeconds,
       choose: v => change({ answerSeconds: v }),
     }),
