@@ -50,6 +50,12 @@ const skipStep = ({ id, deck, left }: TurnView): Step =>
     ? { label: "خلّصنا", command: { type: "segment", segment: deck } }
     : drawStep("غيّر المتكلم", id);
 
+const nextTurnStep = ({ id, deck, left }: TurnView, people: number) => {
+  if (left > 0) return drawStep("اللي بعده", id);
+  if (ONCE_EACH.has(deck)) return null;
+  return drawStep(people > 1 ? "لفّة ثانية" : "اللي بعده", id);
+};
+
 const readySteps = (turn: TurnView, view: GameView): Steps => {
   const { id, deck, isChanged } = turn;
   // why: whoever could change their card again and again would be looking for one instead of talking.
@@ -63,7 +69,7 @@ const readySteps = (turn: TurnView, view: GameView): Steps => {
 };
 
 const turnSteps = (turn: TurnView, view: GameView): Steps => {
-  const { id, deck, phase, raters, left } = turn;
+  const { id, phase, raters } = turn;
   switch (phase) {
     case "ready":
       return readySteps(turn, view);
@@ -77,7 +83,7 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
         },
       };
     case "done":
-      return { main: ONCE_EACH.has(deck) && left === 0 ? null : drawStep("اللي بعده", id) };
+      return { main: nextTurnStep(turn, peopleAt(view)) };
   }
 };
 

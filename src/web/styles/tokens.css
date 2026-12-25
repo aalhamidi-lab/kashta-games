@@ -30,6 +30,13 @@
   --settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* why: a card in the menu stands inside the page of another segment, and must not take its colours. */
+[data-segment] {
+  --ground: var(--sun);
+  --on-ground: var(--ink);
+  --ground-shade: #e9ad00;
+}
+
 [data-segment="talk"] {
   --ground: #ff8fb8;
   --ground-shade: #ec6f9d;

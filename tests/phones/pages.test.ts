@@ -3,6 +3,7 @@ import { expect, type Page } from "@playwright/test";
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 
 import { answersOn, choose, openGame, optionsOf, press } from "./game.ts";
+import { contrastsOf } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
 const expectToFit = async (page: Page, where: string) => {
@@ -44,6 +45,20 @@ for (const [width, height] of [
     await expect(host.getByRole("dialog")).toBeVisible();
     await expectToFit(host, "the host's tools");
     expect(errors).toEqual([]);
+  });
+}
+
+// why: one of these writes in white and the other in dark.
+for (const segment of ["المسابقة", "وين الدولة"]) {
+  test(`the words of every card in the menu can be read over «${segment}»`, async ({ page }) => {
+    await page.goto("/solo");
+    await choose(page, segment);
+    await press(page, "الفقرات");
+    const cards = page.getByRole("dialog").getByRole("listitem").getByRole("button");
+    await expect(cards.first()).toBeVisible();
+    const contrasts = await contrastsOf(cards);
+    expect(contrasts.length).toBeGreaterThan(10);
+    expect(contrasts.filter(({ contrast }) => contrast < 4.5)).toEqual([]);
   });
 }
 

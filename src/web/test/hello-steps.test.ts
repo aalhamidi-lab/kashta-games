@@ -65,5 +65,10 @@ describe("the host's bar where everyone speaks once", () => {
     table.host({ type: "judge", turn: id, value: null });
     table.host({ type: "draw", after: id });
     expect(stepsOn(table).others).toContain("غيّر المتكلم");
+    const { id: last } = turnOn(table);
+    table.host({ type: "begin", turn: last });
+    table.host({ type: "finish", turn: last });
+    table.host({ type: "judge", turn: last, value: null });
+    expect(stepsOn(table).main, "everyone has spoken, and the button says what comes").toBe("لفّة ثانية");
   });
 });

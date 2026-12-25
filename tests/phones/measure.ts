@@ -37,3 +37,19 @@ export const sightOf = async (part: Locator, cover: Locator) => {
 };
 
 export const roomAboveBar = async (page: Page, part: Locator) => roomAbove(page.getByRole("navigation"), part);
+
+export const contrastsOf = async (buttons: Locator) =>
+  buttons.evaluateAll(all => {
+    const lightness = (color: string) => {
+      const [red = 0, green = 0, blue = 0] = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(part => {
+        const share = Number(part) / 255;
+        return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+      });
+      return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+    };
+    return all.map(button => {
+      const { color, backgroundColor } = getComputedStyle(button);
+      const [dark = 0, light = 0] = [lightness(color), lightness(backgroundColor)].sort((a, b) => a - b);
+      return { name: button.textContent, contrast: (light + 0.05) / (dark + 0.05) };
+    });
+  });
