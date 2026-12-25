@@ -15,7 +15,7 @@ export const CONTESTS: readonly Segment[] = [
   "word",
   "line",
 ];
-export const SHARES: readonly Segment[] = ["talk", "story", "wisdom", "poll"];
+export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
 export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...SHARES, ...FAREWELLS];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
