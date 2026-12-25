@@ -89,6 +89,8 @@ export const choose = async (page: Page, segment: string) => {
     .getByRole("dialog")
     .getByRole("button", { name: new RegExp(segment) })
     .click();
+  // why: the bar has new buttons now, and for 400 ms it takes a press for the second half of a double tap.
+  await page.waitForTimeout(500);
 };
 
 export const optionsOf = (page: Page) => page.getByRole("group", { name: "الخيارات" }).getByRole("button");
