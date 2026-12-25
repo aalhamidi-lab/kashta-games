@@ -1,5 +1,9 @@
 # ملح اللمّة: الوثيقة الفنية
 
+> **هذي النسخة القديمة من الموقع.** رابطها https://old-1.allamma.workers.dev، وفرعها `old`، ومحتواها في قاعدتها `allamma`.
+> الموقع الأساسي على فرع `main`. الرمز السري لصفحة إدارتها: `npx wrangler preview secret put ADMIN_PIN --name old`.
+> والتنظيف اليومي ما يشتغل هنا، لأن المواعيد المجدولة ما تشتغل على نسخ الفروع.
+
 > النسخة: 1.1 · آخر تحديث: ٢١ ديسمبر ٢٠٢٦ (بعد ملاحظات المراجع المستقل الأول)
 > الموقع: https://allamma.pages.dev (رابط مختصر يحوّل إلى https://1.allamma.workers.dev) · المستودع: https://github.com/aalhamidi-lab/kashta-games
 
