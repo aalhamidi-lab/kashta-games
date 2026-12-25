@@ -10,6 +10,11 @@
   text-align: center;
 }
 
+.cards {
+  display: grid;
+  gap: 12px;
+}
+
 .mascot {
   width: 116px;
   height: 121px;

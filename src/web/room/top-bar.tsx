@@ -46,6 +46,9 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
       {me !== null && !isSolo && (
         <button type="button" className={cx(styles.round, styles.me)} aria-label="أنت" onClick={() => setOpen("me")}>
           <Face face={me.face} size={40} />
+          <span className={styles.pen}>
+            <Icon name="edit" />
+          </span>
         </button>
       )}
       {me === null && !isSolo && !isJoining && (

@@ -1,0 +1,15 @@
+.card {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+  gap: 12px;
+}
+
+.words {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 800;
+}
