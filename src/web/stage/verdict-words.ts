@@ -1,6 +1,7 @@
 import {
   WORD_TRIES,
   type AskView,
+  type DishView,
   type GlobeView,
   type HuntView,
   type MatesView,
@@ -21,7 +22,7 @@ export interface VerdictWords {
 // what: every question with one answer. What is hit for points, or has no answer at all, ends in its own words.
 export type AnswerView = Exclude<AskView, HuntView | SameView>;
 
-export type WrittenView = Exclude<AnswerView, GlobeView | MatesView | SureView>;
+export type WrittenView = Exclude<AnswerView, DishView | GlobeView | MatesView | SureView>;
 
 type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
 

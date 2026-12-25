@@ -54,6 +54,11 @@
   --on-ground: #fff;
 }
 
+[data-segment="dish"] {
+  --ground: #e3a06f;
+  --ground-shade: #cc8450;
+}
+
 [data-segment="sure"] {
   --ground: #7a2468;
   --ground-shade: #5f1950;

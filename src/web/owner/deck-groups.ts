@@ -12,7 +12,7 @@ const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
   questions: ["quiz", "fast", "sure", "verse"],
   balloons: ["balloons"],
   places: ["globe"],
-  words: ["word"],
+  words: ["word", "dish"],
   lines: ["line"],
   topics: ["talk"],
   stories: ["story"],

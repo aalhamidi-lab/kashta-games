@@ -1,6 +1,7 @@
 import { isHuntKind, NEAR_POINTS, type AskView, type PersonView, type RoundKind } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { nobodyText } from "#web/stage/awards.ts";
+import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { nobodyGuessedOnTv } from "#web/stage/mates/mates-words.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -25,6 +26,15 @@ const moodFor = (segment: RoundKind, isWon: boolean): Mood => {
   return isWon ? "cheer" : "oops";
 };
 
+const endFor = (ask: AskView, segment: RoundKind, points: number[], people: PersonView[]) => {
+  const mood = moodFor(
+    segment,
+    points.some(gain => gain > 0)
+  );
+  const isMissed = ask.kind === "mates" && points.length === 0;
+  return { mood, title: isMissed ? nobodyGuessedOnTv(ask, people) : titleFor(segment, points, people) };
+};
+
 // what: the end of a question: who took the points.
 export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }) => {
   const { people } = useView();
@@ -35,16 +45,11 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   const shown = winners.length > MOST_SHOWN ? winners.slice(0, MOST_SHOWN - 1) : winners;
   const rest = winners.length - shown.length;
   const gains = winners.map(({ points }) => points);
-  const isMissed = ask.kind === "mates" && gains.length === 0;
-  useVerdictSound(
-    moodFor(
-      segment,
-      gains.some(gain => gain > 0)
-    )
-  );
+  const { mood, title } = ask.kind === "dish" ? dishWords(ask, people) : endFor(ask, segment, gains, people);
+  useVerdictSound(mood);
   return (
     <div role="status" className={styles.strip}>
-      <p className={styles.title}>{isMissed ? nobodyGuessedOnTv(ask, people) : titleFor(segment, gains, people)}</p>
+      <p className={styles.title}>{title}</p>
       {shown.map(person => (
         <TvWinner key={person.id} person={person} points={person.points} />
       ))}

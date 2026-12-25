@@ -1,0 +1,38 @@
+.dish {
+  --cell-most: calc(var(--u) * 120);
+  --pot: calc(var(--u) * 210);
+  --key: calc(var(--u) * 84);
+  --key-gap: calc(var(--u) * 10);
+  --key-columns: 14;
+
+  display: grid;
+  gap: calc(var(--u) * 24);
+}
+
+.table {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: calc(var(--u) * 20) calc(var(--u) * 48);
+  border-radius: calc(var(--u) * 48);
+  background: #fff;
+  color: var(--ink);
+}
+
+.dish small {
+  display: none;
+}
+
+.status {
+  display: flex;
+  min-height: calc(var(--u) * 60);
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: calc(var(--u) * 44);
+  font-weight: 800;
+}
+
+.status > :last-child {
+  margin-inline-start: auto;
+  font-size: calc(var(--u) * 36);
+}

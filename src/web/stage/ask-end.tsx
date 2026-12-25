@@ -10,6 +10,8 @@ import { Waiting } from "#web/stage/waiting.tsx";
 export const AskEnd = ({ round, ask }: { round: RoundView; ask: AnswerView }) => {
   const awarding = useHandAwards();
   if (ask.isRevealed) return <Verdict round={round} ask={ask} awarding={awarding} />;
+  // why: only one person picks a letter, and their name is already on top.
+  if (ask.kind === "dish") return null;
   return (
     <>
       {awarding.guests.length > 0 && <HandAwards awarding={awarding} />}

@@ -69,6 +69,24 @@
     </g>
   </symbol>
 
+  <symbol id="segment-dish" viewBox="0 0 240 180">
+    <g transform="rotate(-128 176 44)">
+      <use href="#shaker" x="128" y="-16" width="96" height="120" />
+    </g>
+    <use href="#pot-back" x="8" y="76" width="152" height="99" />
+    <path d="M28 102C34 84 48 82 56 76C64 66 76 62 86 62C98 62 106 68 112 76C122 82 134 86 140 102C126 112 42 112 28 102Z" fill="#fff" stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" />
+    <use href="#pot-front" x="8" y="76" width="152" height="99" />
+    <g fill="#fff" stroke="#0E1B2C" stroke-width="3">
+      <rect x="112" y="42" width="10" height="10" rx="3" transform="rotate(20 117 47)" />
+      <rect x="94" y="34" width="9" height="9" rx="3" transform="rotate(-12 98 38)" />
+      <rect x="96" y="50" width="9" height="9" rx="3" transform="rotate(40 100 54)" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round">
+      <rect x="180" y="118" width="50" height="54" rx="11" fill="#FFC414" transform="rotate(7 205 145)" />
+    </g>
+    <use href="#letter-meem" x="188" y="132" width="34" height="25" transform="rotate(7 205 145)" fill="#0E1B2C" />
+  </symbol>
+
   <symbol id="segment-sure" viewBox="0 0 240 180">
     <use href="#character-6" x="74" y="0" width="92" height="92" transform="rotate(5 120 46)" />
     <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">

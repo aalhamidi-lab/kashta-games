@@ -5,6 +5,7 @@ import {
   isTalkDeck,
   needsFingers,
   PUZZLES_PER_ROUND,
+  DISHES_PER_ROUND,
   HUNTS_PER_ROUND,
   SAMES_PER_ROUND,
   type ClosingView,
@@ -50,10 +51,9 @@ const skipStep = ({ id, deck, left }: TurnView): Step =>
     ? { label: "خلّصنا", command: { type: "segment", segment: deck } }
     : drawStep("غيّر المتكلم", id);
 
-const nextTurnStep = ({ id, deck, left }: TurnView, people: number) => {
+const nextTurnStep = ({ id, deck, left }: TurnView) => {
   if (left > 0) return drawStep("اللي بعده", id);
-  if (ONCE_EACH.has(deck)) return null;
-  return drawStep(people > 1 ? "لفّة ثانية" : "اللي بعده", id);
+  return ONCE_EACH.has(deck) ? null : drawStep("لفّة ثانية", id);
 };
 
 const readySteps = (turn: TurnView, view: GameView): Steps => {
@@ -83,7 +83,7 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
         },
       };
     case "done":
-      return { main: nextTurnStep(turn, peopleAt(view)) };
+      return { main: nextTurnStep(turn) };
   }
 };
 
@@ -93,6 +93,7 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
   if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
   if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
+  if (segment === "dish") return counted(DISHES_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
   return counted(isPuzzleKind(segment) ? PUZZLES_PER_ROUND : count, ROUND_ITEM[segment]);
@@ -109,6 +110,7 @@ const revealLabel = ({ segment, ask }: RoundView, isOpen: boolean) => {
   if (segment === "poll") return "اعرض النتيجة";
   if (segment === "same") return "يكفي";
   if (ask.kind === "sure" && ask.step !== "out") return "اعرض السؤال";
+  if (segment === "dish") return "اكشف الكلمة";
   if (!isHuntKind(segment)) return "اكشف الجواب";
   // why: nothing comes up yet while everyone reads what to hit, or while the phone is passed on.
   return isOpen ? HUNTING[segment] : "استعدوا…";

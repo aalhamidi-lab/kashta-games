@@ -1,4 +1,4 @@
-import type { AskView, GameView, PersonView } from "#game/index.ts";
+import type { AskView, DishView, GameView, PersonView } from "#game/index.ts";
 import { namesOf } from "#web/stage/awards.ts";
 import { isAlone, isPassedAround } from "#web/table/one-phone.ts";
 
@@ -23,8 +23,23 @@ export const turnCall = ({ player, canPlay }: TurnAsk, view: Pick<GameView, "peo
   };
 };
 
-export const afterTurn = (people: PersonView[], next: string | undefined) => {
+export const cookCall = (
+  { cook, canCook }: Pick<DishView, "cook" | "canCook">,
+  view: Pick<GameView, "people" | "isHost" | "me">
+) => turnCall({ player: cook, canPlay: canCook }, view);
+
+export const callFor = (ask: AskView, view: Pick<GameView, "people" | "isHost" | "me">) => {
+  if (ask.kind === "dish") return ask.isRevealed ? null : cookCall(ask, view);
+  return "player" in ask ? turnCall(ask, view) : null;
+};
+
+export const nextCall = ({ next }: Pick<DishView, "next">, people: PersonView[]) => {
   const [name] = namesOf(people, [next ?? ""]);
-  if (name !== undefined) return `الدور الجاي: ${name}`;
+  return name === undefined ? "" : `الدور الجاي: ${name}`;
+};
+
+export const afterTurn = (people: PersonView[], next: string | undefined) => {
+  const call = nextCall({ next: next ?? null }, people);
+  if (call !== "") return call;
   return isAlone({ people }) ? "" : "خلصت الأدوار، باقي النتائج";
 };

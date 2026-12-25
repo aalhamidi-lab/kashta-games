@@ -7,7 +7,7 @@ const LONGEST_TITLE = 18;
 
 export const roundWords = ({ gains, segment, ask }: RoundView, people: PersonView[], isHost: boolean) => {
   if (segment === "poll") {
-    const detail = isHost ? "اختر الفقرة اللي بعدها" : "المدير يختار الفقرة اللي بعدها";
+    const detail = isHost ? "تبون جولة ثانية؟ وإلا اختر فقرة غيرها" : "المدير يختار وش بعدها";
     return { isWon: false, title: "خلصت المواقف", detail };
   }
 

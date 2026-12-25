@@ -1,6 +1,7 @@
 import type { RoundView } from "#game/index.ts";
 import { quotesVerse } from "#web/copy/mushaf.ts";
 import { pointsOf } from "#web/stage/awards.ts";
+import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 import { HandAwards } from "#web/stage/hand-awards.tsx";
 import { matesWords } from "#web/stage/mates/mates-words.ts";
@@ -30,6 +31,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     if (isSolo && hasNames) return null;
     // why: a phone that goes around speaks to everyone, so it calls each player by name.
     const reader = player !== null && isPassedAround(view) ? null : me;
+    if (ask.kind === "dish") return dishWords(ask, people);
     if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next: queue[0] });
     if (ask.kind === "mates") return matesWords(ask, people, me);
     if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0] });

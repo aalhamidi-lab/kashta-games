@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { viewFor } from "#game/index.ts";
+import { keyFor, viewFor } from "#game/index.ts";
+import { cookPicks, dishOn, lettersLeft } from "#game/test/dish.ts";
 import { balloonsOn, hit, targetsOf } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -47,6 +48,21 @@ describe("what a phone receives before the answer is out", () => {
       expect(seenBy(table, "أ")).not.toContain(word);
       expect(seenBy(table, "أ")).not.toMatch(/"order"|"solved"|"tries"/);
       table.wait(6000);
+    }
+  });
+
+  it("sends only the letters of a dish that someone found", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "dish");
+    const { word } = dishOn(table);
+    for (const isRight of [false, true, true]) {
+      cookPicks(table, isRight);
+      const { stage } = table.view("أ");
+      const cells = stage?.kind === "round" && stage.ask.kind === "dish" ? stage.ask.cells : [];
+      const hidden = new Set(lettersLeft(table, true));
+      expect(cells.map(cell => cell === null)).toEqual(Array.from(word, one => hidden.has(keyFor(one) ?? "")));
+      for (const device of ["host-phone", "أ", "stranger"]) expect(seenBy(table, device)).not.toContain(word);
     }
   });
 

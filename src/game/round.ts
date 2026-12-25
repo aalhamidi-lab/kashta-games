@@ -1,5 +1,6 @@
 import { newBalloons } from "#game/asks/balloons.ts";
 import { choiceAwards, newChoice } from "#game/asks/choice.ts";
+import { dishAwards, newDish } from "#game/asks/dish.ts";
 import { globeAwards, newGlobe } from "#game/asks/globe.ts";
 import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
@@ -14,6 +15,7 @@ import { notePlayed } from "#game/closing.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
   COUNTDOWN_MS,
+  DISHES_PER_ROUND,
   HANDOVER_MS,
   HUNTS_PER_ROUND,
   isChoiceKind,
@@ -38,6 +40,8 @@ const newAsk = (game: Game, progress: Progress, context: Context): NewAsk | null
   switch (segment) {
     case "word":
       return newWord(game, context);
+    case "dish":
+      return newDish(game, context);
     case "line":
       return newLine(game, context);
     case "balloons":
@@ -78,6 +82,7 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
 
 const roundLength = ({ settings }: Game, segment: RoundKind) => {
   if (isHuntKind(segment)) return HUNTS_PER_ROUND;
+  if (segment === "dish") return DISHES_PER_ROUND;
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
   if (segment === "same") return SAMES_PER_ROUND;
   return segment === "fast" ? settings.fastCount : settings.quizCount;
@@ -92,7 +97,7 @@ export const startRound = (game: Game, context: Context): Outcome => {
   const { segment, stage } = game;
   if (!isRoundKind(segment)) return "noSegment";
   if (stage?.kind === "round" && !stage.isOver) return "movedOn";
-  if (needsFingers(segment) && atTable(game).length === 0) return "noPlayers";
+  if ((needsFingers(segment) || segment === "dish") && atTable(game).length === 0) return "noPlayers";
   if ((segment === "mates" || segment === "same") && atTable(game).length < 2) return "needsTwoPlayers";
 
   const queue = turnsFor(game, segment, context);
@@ -110,6 +115,8 @@ const awardsOf = (game: Game, round: Round): Award[] => {
   switch (ask.kind) {
     case "word":
       return wordAwards(ask);
+    case "dish":
+      return dishAwards(ask);
     case "line":
       return lineAwards(ask);
     case "balloons":

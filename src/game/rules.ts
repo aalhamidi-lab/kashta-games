@@ -6,6 +6,7 @@ export const WARMUPS: readonly Segment[] = ["same", "hello", "mates"];
 export const CONTESTS: readonly Segment[] = [
   "quiz",
   "fast",
+  "dish",
   "sure",
   "balloons",
   "whack",
@@ -30,7 +31,15 @@ export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["hello", "talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
 const CHOICE_KINDS: readonly Segment[] = ["quiz", "verse", "poll", "fast"] satisfies ChoiceKind[];
-const PUZZLE_KINDS: readonly Segment[] = ["word", "line", "balloons", "whack", "globe", "sure"] satisfies PuzzleKind[];
+const PUZZLE_KINDS: readonly Segment[] = [
+  "word",
+  "dish",
+  "line",
+  "balloons",
+  "whack",
+  "globe",
+  "sure",
+] satisfies PuzzleKind[];
 
 export const isTalkDeck = (segment: Segment): segment is TalkDeck => TALK_DECKS.includes(segment);
 export const isChoiceKind = (segment: Segment): segment is ChoiceKind => CHOICE_KINDS.includes(segment);
@@ -52,6 +61,14 @@ export const QUIZ_OPTIONS = 4;
 export const FAST_OPTIONS = 6;
 export const WORD_TRIES = 3;
 export const PUZZLES_PER_ROUND = 5;
+
+export const DISHES_PER_ROUND = 3;
+export const MOST_PINCHES = 7;
+export const LETTER_POINTS = 2;
+export const LAST_LETTER_POINTS = 5;
+export const COOK_SECONDS = 10;
+// why: everyone looks at what a letter did before the next one is asked for theirs.
+export const TASTE_MS = 1300;
 
 export const SAMES_PER_ROUND = 8;
 export const SAME_SECONDS = 20;

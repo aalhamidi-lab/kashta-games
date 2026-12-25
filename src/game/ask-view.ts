@@ -1,8 +1,10 @@
+import { dishCells, isCooked, pinchesIn, turnStart } from "#game/asks/dish.ts";
 import { placeWorth } from "#game/asks/globe.ts";
 import { hitPoints, hitsOf, rightTargets } from "#game/asks/hunt.ts";
 import { alikeIn, twinsIn, type Twins } from "#game/asks/same.ts";
 import { beatenIn } from "#game/asks/whack.ts";
 import { cellsOf, lettersDue, wordWorth } from "#game/asks/word.ts";
+import { canCook } from "#game/cooking.ts";
 import { choiceView, matesView, sureView, type ChoiceView, type MatesView, type SureView } from "#game/option-view.ts";
 import { personOn } from "#game/people.ts";
 import { playerOn } from "#game/players.ts";
@@ -12,10 +14,12 @@ import type {
   Balloon,
   BalloonsAsk,
   Context,
+  DishAsk,
   Game,
   GlobeAsk,
   Head,
   HuntAsk,
+  LetterTry,
   LineAsk,
   Popup,
   Round,
@@ -33,6 +37,19 @@ export interface WordView extends AskViewBase {
   worth: number;
   triesLeft: number;
   isMineRight: boolean;
+}
+
+export interface DishView extends AskViewBase {
+  kind: "dish";
+  hint: string;
+  cells: (string | null)[];
+  tries: LetterTry[];
+  pinches: number;
+  isCooked: boolean;
+  cook: string | null;
+  next: string | null;
+  turnAt: number;
+  canCook: boolean;
 }
 
 export interface LineView extends AskViewBase {
@@ -95,7 +112,16 @@ export interface SameView extends AskViewBase {
 
 export type { ChoiceView, MatesView, SureView };
 
-export type AskView = ChoiceView | SureView | WordView | LineView | HuntView | GlobeView | SameView | MatesView;
+export type AskView =
+  | ChoiceView
+  | SureView
+  | WordView
+  | DishView
+  | LineView
+  | HuntView
+  | GlobeView
+  | SameView
+  | MatesView;
 
 const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: Context): WordView => ({
   ...base,
@@ -105,6 +131,20 @@ const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: C
   worth: wordWorth(lettersDue(ask, now)),
   triesLeft: WORD_TRIES - (me === null ? 0 : (ask.tries[me] ?? 0)),
   isMineRight: me !== null && me in ask.solved,
+});
+
+const dishView = (ask: DishAsk, isCook: boolean, base: AskViewBase): DishView => ({
+  ...base,
+  kind: "dish",
+  hint: ask.hint,
+  cells: dishCells(ask),
+  tries: ask.tries,
+  pinches: pinchesIn(ask),
+  isCooked: isCooked(ask),
+  cook: ask.cook,
+  next: ask.next,
+  turnAt: turnStart(ask),
+  canCook: isCook,
 });
 
 const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): LineView => ({
@@ -186,6 +226,8 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
   switch (ask.kind) {
     case "word":
       return wordView(ask, me, base, context);
+    case "dish":
+      return dishView(ask, canCook(game, ask, actor, context), base);
     case "line":
       return lineView(ask, me, base);
     case "same":

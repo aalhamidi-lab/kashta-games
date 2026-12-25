@@ -17,6 +17,8 @@ export const isDone = (ask: Ask, person: string) => {
       return person in ask.solved || isOutOfTries(ask, person);
     case "line":
       return person in ask.tried;
+    case "dish":
+      return false;
     case "same":
       return person in ask.said;
     case "balloons":
@@ -37,6 +39,8 @@ export const playerOn = (game: Game, ask: Ask, actor: Actor, context: Context): 
 export const playersOf = (game: Game, ask: Ask, context: Context) => {
   // why: where everyone guesses out loud there is no phone to wait for.
   if (ask.kind === "mates" && ask.isAloud) return [];
+  // why: one letter ends a turn and not the word, so nobody here is ever done.
+  if (ask.kind === "dish") return [];
   return isHandedAround(ask) ? atTable(game).filter(({ id }) => id === ask.player) : phonesHere(game, context);
 };
 

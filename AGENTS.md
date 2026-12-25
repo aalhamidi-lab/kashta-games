@@ -103,6 +103,12 @@ is told before `chosen` how sure the others are. What is in a hand (`purse`) is 
 twenty that everyone started with. The amounts and the times are in `src/game/rules.ts`, the rest is in `src/game/asks/sure.ts`. It is
 about being sure and not about betting, so words of betting stay out of it.
 
+**Change the dish.** `dish` is the one question that goes around the table letter by letter. The word stays the same ask, and only `cook`,
+`next`, `turnAt` and `endsAt` move (`src/game/cooking.ts`), so it is not `isHandedAround`: nobody passes the phone, and the host presses
+for whoever has none. Whose turn it is comes from the part `letter` that everyone carries (`src/game/whose-letter.ts`), so it stays even
+through words and rounds. A turn that runs out is a pinch too, which is what ends a word when nobody plays. `src/game/letters.ts` says
+which shapes share a key.
+
 **Change the globe.** The bank's `places` ask for a country by its two letters. `src/content/countries.json` holds the names and
 capitals, which you may edit, and `near`, which the drawing works out. `node scripts/world/draw.ts MAP.geojson && npm run fix` draws
 `src/web/globe/world.json` and `near` again; the script says where the map comes from. The owner chose nothing about borders yet, so
@@ -191,49 +197,51 @@ pages then reload by themselves.
 
 ## Words
 
-| Word    | Means                                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------------- |
-| room    | One running game with its code. A table seen from the server                                            |
-| host    | The phone, or phones, that run the game. A host may also play                                           |
-| person  | Someone at the table, with a name, a face and points. May have no phone                                 |
-| device  | A phone, known by a random cookie                                                                       |
-| segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break                                     |
-| contest | A segment with a right answer to find                                                                   |
-| share   | A segment where everyone brings something of their own                                                  |
-| shelf   | A section in a list of segments: new, warmups, contests, shares, ending. `FAREWELLS` are in the last    |
-| stage   | What is on now: a turn, a round, or nothing                                                             |
-| turn    | One person talks about a topic, and the rest rate it                                                    |
-| lap     | Everyone at the table has had one turn in a deck                                                        |
-| part    | What falls to one person: a talk in one deck, or being its friend                                       |
-| round   | A row of questions, with results at the end                                                             |
-| ask     | One question of a round: `choice`, `same`, `sure`, `word`, `line`, `balloons`, `whack` or `globe`       |
-| warmup  | A segment for people who hardly know each other, at the start of an evening                             |
-| habit   | A sentence that fits some at the table and not others, for `same`                                       |
-| hello   | A card that somebody answers about themselves, for the talk deck `hello`                                |
-| taste   | A question with options about one person, whose own pick is the right answer, for `mates`               |
-| alike   | Whoever said "me too" to the sentence of `same`, in the order they said it                              |
-| twins   | The two who said it together most often in a round of `same`. What few said counts for more             |
-| sure    | How many points somebody plays for: five, ten or twenty, said before the question is out                |
-| purse   | What somebody can play for in this round of `sure`                                                      |
-| hunt    | An ask where many targets come up and fingers hit them: `balloons` or `whack`                           |
-| target  | One balloon, or one face that comes out of a pot (a popup). It is right or wrong                        |
-| head    | Whoever may come out of the pots on one board: six people, or characters when there are fewer           |
-| sign    | Whom to hit from this moment on. A board has three of them                                              |
-| sky     | One topic of `balloons`, with everything that flies in it                                               |
-| place   | One question about a country, for the `globe`                                                           |
-| near    | A country next door, by land or over a short stretch of sea. It gives a few points                      |
-| pick    | The country that somebody pressed. A pin shows it once the answer is out                                |
-| queue   | Who still has to play when one phone goes around for a hunt, the `globe` or `sure`                      |
-| crowd   | Pretend people in the arena                                                                             |
-| screen  | The game on a television, at `/tv`. It takes no part in the game                                        |
-| nasheed | The owner's song, voices only, behind the waits between the segments                                    |
-| speaker | The one phone or screen in a room that the nasheed comes out of                                         |
-| closing | The end of an evening: the winner, and a mark for the game from each phone                              |
-| evening | What was played since the table last closed one, up to ten hours back                                   |
-| mark    | What one phone gives the game out of ten. The table sees the average                                    |
-| review  | The same mark on its way to the owner, with the best segment, what tired the host and a remark. No name |
-| view    | What one phone is allowed to see of the game                                                            |
-| bank    | All the content. A deck is one kind of it                                                               |
-| edit    | One thing the owner added, changed or removed, kept apart from the bank                                 |
-| removed | A segment that the owner took out of the game. Its content is kept                                      |
-| owner   | Whoever has the PIN of `/admin`                                                                         |
+| Word    | Means                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------- |
+| room    | One running game with its code. A table seen from the server                                              |
+| host    | The phone, or phones, that run the game. A host may also play                                             |
+| person  | Someone at the table, with a name, a face and points. May have no phone                                   |
+| device  | A phone, known by a random cookie                                                                         |
+| segment | What is being played now: `talk`, `quiz`, `word`… `idle` is a break                                       |
+| contest | A segment with a right answer to find                                                                     |
+| share   | A segment where everyone brings something of their own                                                    |
+| shelf   | A section in a list of segments: new, warmups, contests, shares, ending. `FAREWELLS` are in the last      |
+| stage   | What is on now: a turn, a round, or nothing                                                               |
+| turn    | One person talks about a topic, and the rest rate it                                                      |
+| lap     | Everyone at the table has had one turn in a deck                                                          |
+| part    | What falls to one person: a talk in one deck, being its friend, or picking a letter                       |
+| round   | A row of questions, with results at the end                                                               |
+| ask     | One question of a round: `choice`, `same`, `sure`, `word`, `dish`, `line`, `balloons`, `whack` or `globe` |
+| cook    | Whoever picks the next letter of a `dish`                                                                 |
+| pinch   | Salt that a wrong letter, or none in time, drops into the pot. Seven spoil the dish                       |
+| warmup  | A segment for people who hardly know each other, at the start of an evening                               |
+| habit   | A sentence that fits some at the table and not others, for `same`                                         |
+| hello   | A card that somebody answers about themselves, for the talk deck `hello`                                  |
+| taste   | A question with options about one person, whose own pick is the right answer, for `mates`                 |
+| alike   | Whoever said "me too" to the sentence of `same`, in the order they said it                                |
+| twins   | The two who said it together most often in a round of `same`. What few said counts for more               |
+| sure    | How many points somebody plays for: five, ten or twenty, said before the question is out                  |
+| purse   | What somebody can play for in this round of `sure`                                                        |
+| hunt    | An ask where many targets come up and fingers hit them: `balloons` or `whack`                             |
+| target  | One balloon, or one face that comes out of a pot (a popup). It is right or wrong                          |
+| head    | Whoever may come out of the pots on one board: six people, or characters when there are fewer             |
+| sign    | Whom to hit from this moment on. A board has three of them                                                |
+| sky     | One topic of `balloons`, with everything that flies in it                                                 |
+| place   | One question about a country, for the `globe`                                                             |
+| near    | A country next door, by land or over a short stretch of sea. It gives a few points                        |
+| pick    | The country that somebody pressed. A pin shows it once the answer is out                                  |
+| queue   | Who still has to play when one phone goes around for a hunt, the `globe` or `sure`                        |
+| crowd   | Pretend people in the arena                                                                               |
+| screen  | The game on a television, at `/tv`. It takes no part in the game                                          |
+| nasheed | The owner's song, voices only, behind the waits between the segments                                      |
+| speaker | The one phone or screen in a room that the nasheed comes out of                                           |
+| closing | The end of an evening: the winner, and a mark for the game from each phone                                |
+| evening | What was played since the table last closed one, up to ten hours back                                     |
+| mark    | What one phone gives the game out of ten. The table sees the average                                      |
+| review  | The same mark on its way to the owner, with the best segment, what tired the host and a remark. No name   |
+| view    | What one phone is allowed to see of the game                                                              |
+| bank    | All the content. A deck is one kind of it                                                                 |
+| edit    | One thing the owner added, changed or removed, kept apart from the bank                                   |
+| removed | A segment that the owner took out of the game. Its content is kept                                        |
+| owner   | Whoever has the PIN of `/admin`                                                                           |

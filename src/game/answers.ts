@@ -7,8 +7,9 @@ import { chosenAt, purseOf, sureOf } from "#game/asks/sure.ts";
 import { personAt, personOn, phonesHere } from "#game/people.ts";
 import { isDone, playerOn } from "#game/players.ts";
 import { reveal, runningRound, withAsk } from "#game/round.ts";
-import { canPlayFor, SETTLE_MS } from "#game/rules.ts";
+import { canPlayFor } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
+import { tapTime } from "#game/tap-time.ts";
 import type { Actor, Ask, Context, Game, Outcome, Refusal } from "#game/types.ts";
 
 interface Tap {
@@ -16,9 +17,6 @@ interface Tap {
   ask: string;
   at: number;
 }
-
-// why: a phone reports when it was tapped, but it can only move that time back as far as a slow connection would.
-const tapTime = (at: number, now: number) => Math.min(now, Math.max(at, now - SETTLE_MS));
 
 const refusalFor = (ask: Ask, tap: Tap, at: number): Refusal | null => {
   if (at < ask.opensAt) return "tooEarly";

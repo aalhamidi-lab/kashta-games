@@ -18,7 +18,7 @@ const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["poll", "mates"]);
 // what: what stands in place of the clock when nobody runs against it.
 const noteFor = (ask: AskView, segment: RoundKind) => {
   if (ask.kind === "mates" && ask.isUntold) return ask.isAloud ? "خذوا راحتكم" : "اتقفلت التوقعات";
-  if (ask.isClosing) return "اتقفل! لحظة…";
+  if (ask.isClosing) return ask.kind === "dish" ? "نذوقها…" : "اتقفل! لحظة…";
   return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? "تناقشوا على راحتكم" : null;
 };
 
@@ -28,7 +28,10 @@ export const RoundClock = ({ round: { ask, segment, no, total } }: { round: Roun
   if (ask.kind === "sure" && ask.step !== "out") return <SureClock ask={ask} />;
   const note = noteFor(ask, segment);
   if (note !== null) return <RoundNote text={note} />;
-  if (!isRevealed && !isByHands(ask)) return <SaltTimer startsAt={opensAt} endsAt={endsAt} />;
+  if (!isRevealed && !isByHands(ask)) {
+    // why: here every letter has its own ten seconds.
+    return <SaltTimer startsAt={ask.kind === "dish" ? ask.turnAt : opensAt} endsAt={endsAt} />;
+  }
   if (nextAt === null) return <RoundNote text="خذوا راحتكم" />;
 
   const pause = isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS;

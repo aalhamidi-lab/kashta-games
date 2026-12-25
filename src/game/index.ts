@@ -3,6 +3,7 @@ export type {
   AskView,
   BalloonsView,
   ChoiceView,
+  DishView,
   GlobeView,
   HuntView,
   LineView,
@@ -15,6 +16,7 @@ export type {
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
 export { FACE_NAMES } from "#game/face-names.ts";
+export { keyFor, LETTERS, SHAPES } from "#game/letters.ts";
 export { newGame } from "#game/new-game.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";
@@ -31,6 +33,7 @@ export {
   type SettingsPatch,
 } from "#game/settings.ts";
 export type {
+  LetterTry,
   Actor,
   Award,
   Context,

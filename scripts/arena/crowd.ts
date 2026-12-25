@@ -2,12 +2,15 @@ import { COUNTRIES } from "#content/countries.ts";
 import type { Bank } from "#content/schema.ts";
 import {
   canPlayFor,
+  keyFor,
+  LETTERS,
   SURE_POINTS,
   type AskView,
   type BalloonsView,
   type ChoiceView,
   type ClosingView,
   type Command,
+  type DishView,
   type GameView,
   type GlobeView,
   type HuntView,
@@ -66,6 +69,16 @@ const guessMoves = ({ id, hint, cells }: WordView, { bank, skill }: Player): Mov
   const word = bank.words.find(one => one.hint === hint && Array.from(one.word).length === cells.length)?.word;
   const text = Math.random() < skill ? (word ?? "") : "ما أدري";
   return [{ after: between(9000, 26_000), command: at => ({ type: "guess", ask: id, text, at }) }];
+};
+
+const letterMoves = ({ id, hint, cells, tries }: DishView, { bank, skill }: Player): Move[] => {
+  const word = bank.words.find(one => one.hint === hint && Array.from(one.word).length === cells.length)?.word ?? "";
+  const keys = new Set(Array.from(word, keyFor));
+  const left = LETTERS.filter(letter => !tries.some(one => one.letter === letter));
+  const good = left.filter(letter => keys.has(letter));
+  const from = Math.random() < skill && good.length > 0 ? good : left;
+  const letter = from[oneOf(from.length)] ?? "ا";
+  return [{ after: between(2200, 6500), command: at => ({ type: "letter", ask: id, letter, at }) }];
 };
 
 const lineMoves = ({ id, tiles }: LineView, { bank, skill }: Player): Move[] => {
@@ -128,6 +141,8 @@ const movesFor = (ask: AskView, player: Player, me: string | null): Move[] => {
       ];
     case "word":
       return guessMoves(ask, player);
+    case "dish":
+      return ask.canCook ? letterMoves(ask, player) : [];
     case "line":
       return lineMoves(ask, player);
     case "globe":
@@ -159,6 +174,7 @@ const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
 };
 
 const keyOf = (stage: StageView) => {
+  if (stage.kind === "round" && stage.ask.kind === "dish") return `${stage.ask.id}-${stage.ask.turnAt}`;
   if (stage.kind === "round") return "step" in stage.ask ? `${stage.ask.id}-${stage.ask.step}` : stage.ask.id;
   return stage.kind === "turn" ? `${stage.id}-${stage.phase}` : stage.id;
 };

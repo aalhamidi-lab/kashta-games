@@ -31,6 +31,7 @@ export const PLAYERS: CountedNoun = { one: "لاعب واحد", two: "لاعبي
 export const POINTS: CountedNoun = { one: "نقطة", two: "نقطتين", few: "نقاط", many: "نقطة" };
 export const MISTAKES: CountedNoun = { one: "غلطة", two: "غلطتين", few: "غلطات", many: "غلطة" };
 export const HITS: CountedNoun = { one: "جلدة وحدة", two: "جلدتين", few: "جلدات", many: "جلدة" };
+export const PINCHES: CountedNoun = { one: "رشة وحدة", two: "رشتين", few: "رشات", many: "رشة" };
 export const TIMES: CountedNoun = { one: "مرة وحدة", two: "مرتين", few: "مرات", many: "مرة" };
 export const TURNS: CountedNoun = { one: "دور واحد", two: "دورين", few: "أدوار", many: "دور" };
 export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };

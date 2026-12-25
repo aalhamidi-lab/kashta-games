@@ -12,6 +12,7 @@ import {
 } from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
+import { pickLetter } from "#game/cooking.ts";
 import { newGame } from "#game/new-game.ts";
 import {
   awardByHand,
@@ -127,8 +128,6 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
   }
 };
 
-const TALK_COMMANDS: ReadonlySet<string> = new Set(["changeTopic", "begin", "finish"]);
-
 const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   const turn = game.stage?.kind === "turn" ? game.stage : null;
   const isSpeaker = turn !== null && personOn(game, actor.device)?.id === turn.speaker;
@@ -147,20 +146,37 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
   }
 };
 
-const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
-  if (command.type === "join") return sit(game, { ...command, device: actor.device }, context);
-  if (command.type === "answer") return pickOption(game, actor, command, context);
-  if (command.type === "tell") return tellTruth(game, actor, command, context);
-  if (command.type === "sure") return saySure(game, actor, command, context);
-  if (command.type === "hit") return hitTarget(game, actor, command, context);
-  if (command.type === "locate") return pickCountry(game, actor, command, context);
-  if (command.type === "review") return giveMark(game, actor, command, context);
-
-  if (TALK_COMMANDS.has(command.type)) return playTalk(game, actor, command, context);
-
+const playFromSeat = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   const person = personOn(game, actor.device);
   if (person === undefined) return "notSeated";
   return command.type === "takeOver" ? takeOver(game, actor, context) : playSeat(game, person, command, context);
+};
+
+const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
+  switch (command.type) {
+    case "join":
+      return sit(game, { ...command, device: actor.device }, context);
+    case "answer":
+      return pickOption(game, actor, command, context);
+    case "tell":
+      return tellTruth(game, actor, command, context);
+    case "sure":
+      return saySure(game, actor, command, context);
+    case "hit":
+      return hitTarget(game, actor, command, context);
+    case "locate":
+      return pickCountry(game, actor, command, context);
+    case "letter":
+      return pickLetter(game, actor, command, context);
+    case "review":
+      return giveMark(game, actor, command, context);
+    case "changeTopic":
+    case "begin":
+    case "finish":
+      return playTalk(game, actor, command, context);
+    default:
+      return playFromSeat(game, actor, command, context);
+  }
 };
 
 const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
@@ -175,6 +191,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "tell",
   "sure",
   "guess",
+  "letter",
   "same",
   "arrange",
   "hit",

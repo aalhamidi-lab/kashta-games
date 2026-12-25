@@ -2,9 +2,11 @@ import { rightPicks } from "#game/asks/choice.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import { withChosen, withQuestionOut } from "#game/asks/sure.ts";
 import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
+import { stepDish } from "#game/cooking.ts";
 import { atTable } from "#game/people.ts";
 import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
 import { close, dropTurn, isPlayerGone, nextAsk, reveal, withAsk, withEveryTurn } from "#game/round.ts";
+import { SETTLE_MS } from "#game/rules.ts";
 import type { Ask, Context, Game, Round, SureAsk } from "#game/types.ts";
 
 // why: the quiz closes on the slowest phone, so nobody can wait to hear the answer from the others.
@@ -70,7 +72,8 @@ export const stepRound = (game: Game, round: Round, context: Context): Game => {
   // why: whatever comes up for whoever just left would come for nobody, with everyone waiting for the last one.
   if (isPlayerGone(game, ask)) return dropTurn(game, round, context);
   if (isStillHidden(ask)) return stepHidden(game, round, ask, context);
-  return ask.closedAt === null ? stepOpen(game, round, context) : stepClosing(game, round, context);
+  if (ask.closedAt !== null) return stepClosing(game, round, context);
+  return ask.kind === "dish" ? stepDish(game, round, ask, context) : stepOpen(game, round, context);
 };
 
 export const roundWake = ({ ask, isOver }: Round) => {
@@ -78,6 +81,7 @@ export const roundWake = ({ ask, isOver }: Round) => {
   if (ask.isRevealed) return ask.nextAt;
   if (ask.closedAt !== null) return ask.revealsAt;
   if (isStillHidden(ask)) return ask.opensAt;
+  if (ask.kind === "dish") return ask.endsAt + SETTLE_MS;
   const letterAt = ask.kind === "word" ? nextLetterAt(ask) : null;
   return letterAt === null ? ask.endsAt : Math.min(letterAt, ask.endsAt);
 };

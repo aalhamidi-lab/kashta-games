@@ -2,9 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isUntold } from "#game/asks/mates.ts";
-import { isScored, LEAST_SURE, nextWake, SEGMENTS, SURE_POINTS, type Command, type Segment } from "#game/index.ts";
+import {
+  isScored,
+  keyFor,
+  LEAST_SURE,
+  LETTERS,
+  nextWake,
+  SEGMENTS,
+  SURE_POINTS,
+  type Command,
+  type Segment,
+} from "#game/index.ts";
 import { rightOrder, setTable, type Table } from "#game/test/table.ts";
-import type { Ask, ChoiceAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
+import type { Ask, ChoiceAsk, DishAsk, HuntAsk, Round, SureAsk } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
 const MOVES = 400;
@@ -59,6 +69,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "same", ask, isMe: random(2) === 0, at },
     { type: "guess", ask, text: "كبسة", at },
     { type: "arrange", ask, order, at },
+    { type: "letter", ask, letter: LETTERS[random(LETTERS.length)] ?? "ا", at },
     { type: "hit", ask, target: random(24), at },
     { type: "locate", ask, country: random(2) === 0 ? "EG" : "nowhere", at },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
@@ -80,6 +91,11 @@ const optionOrSure = (ask: ChoiceAsk | SureAsk, isRight: boolean, random: (count
   return { type: "answer", option: isRight ? (ask.right ?? 0) : random(ask.options.length) } as const;
 };
 
+const letterFor = ({ word, tries }: DishAsk, isRight: boolean) => {
+  const keys = new Set(Array.from(word, keyFor));
+  return LETTERS.find(key => keys.has(key) === isRight && !tries.some(({ letter }) => letter === key)) ?? "ا";
+};
+
 // what: an answer to what is on stage, right about half of the time.
 const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => number): Command => {
   if (stage?.kind !== "round") return { type: "leave" };
@@ -89,6 +105,8 @@ const answerTo = ({ game: { stage }, now }: Table, random: (count: number) => nu
   switch (ask.kind) {
     case "word":
       return { ...base, type: "guess", text: isRight ? ask.word : "كبسة" };
+    case "dish":
+      return { ...base, type: "letter", letter: letterFor(ask, isRight) };
     case "balloons":
     case "whack":
       return { ...base, type: "hit", target: upNow(ask, now, isRight) };
@@ -113,7 +131,9 @@ interface Mover {
 
 const moveOnAsk = (table: Table, ask: Ask, { name, random }: Mover): [device: string, command: Command] => {
   if (isUntold(ask)) return ["host-phone", { type: "tell", ask: ask.id, option: random(2) }];
-  return ask.isRevealed ? ["host-phone", { type: "next", ask: ask.id }] : [name, answerTo(table, random)];
+  if (ask.isRevealed) return ["host-phone", { type: "next", ask: ask.id }];
+  const cook = ask.kind === "dish" ? table.game.people.find(({ id }) => id === ask.cook) : undefined;
+  return [cook === undefined ? name : (cook.device ?? "host-phone"), answerTo(table, random)];
 };
 
 // why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
@@ -246,7 +266,7 @@ describe("any order of moves", () => {
     expect(SEGMENTS.filter(segment => paid.has(segment))).toEqual(SEGMENTS.filter(isScored));
   });
 
-  it.each(["quiz", "verse", "fast", "sure", "word", "line", "balloons", "whack", "globe"] as const)(
+  it.each(["quiz", "verse", "fast", "sure", "word", "dish", "line", "balloons", "whack", "globe"] as const)(
     "finishes %s with nobody touching it",
     segment => {
       const table = setTable({ settings: { quizCount: 3, fastCount: 3 } });

@@ -23,6 +23,8 @@ const canBePaid = (ask: AskView | null, { id, hasPhone }: PersonView) =>
 const askWithAnswer = ({ stage }: GameView) => {
   if (stage?.kind !== "round" || stage.isOver || !isScored(stage.segment)) return null;
   const { ask } = stage;
+  // why: whoever has no phone picks a letter through the host, and is paid for it like everyone else.
+  if (ask.kind === "dish") return null;
   return isHeld(ask) || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 

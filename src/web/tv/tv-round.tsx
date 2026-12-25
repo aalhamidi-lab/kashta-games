@@ -9,6 +9,7 @@ import { useHasPassed } from "#web/table/use-clock.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
 import { TvChoice } from "#web/tv/tv-choice.tsx";
+import { TvDish } from "#web/tv/tv-dish.tsx";
 import { TvGlobe } from "#web/tv/tv-globe.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHunt } from "#web/tv/tv-hunt.tsx";
@@ -45,6 +46,7 @@ export const TvRound = ({ round }: { round: RoundView }) => {
   const clock = <RoundClock round={round} />;
   if (isHuntView(ask)) return <TvHunt key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "same") return <TvSame key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
+  if (ask.kind === "dish") return <TvDish key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "mates") return <TvMates key={ask.id} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "globe") return <TvGlobe key={ask.id} round={round} ask={ask} note={note} clock={clock} />;
   if (ask.kind === "sure") return <TvSure key={ask.id} round={round} ask={ask} note={note} clock={clock} />;

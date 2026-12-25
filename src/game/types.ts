@@ -4,12 +4,12 @@ import type { Settings } from "#game/settings.ts";
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
 export type HuntKind = "balloons" | "whack";
-export type PuzzleKind = HuntKind | "word" | "line" | "globe" | "sure";
+export type PuzzleKind = HuntKind | "word" | "dish" | "line" | "globe" | "sure";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
 export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
 
-// what: what falls to one person at a time: a talk in each deck, and being the friend in the kind one.
-export type Part = TalkDeck | "friend";
+// what: what falls to one person at a time: a talk in each deck, being the friend in the kind one, and picking a letter.
+export type Part = TalkDeck | "friend" | "letter";
 
 export interface Person {
   id: string;
@@ -98,6 +98,23 @@ export interface WordAsk extends Timed {
   solved: Record<string, number>;
 }
 
+export interface LetterTry {
+  person: string | null;
+  letter: string | null;
+  isRight: boolean;
+}
+
+export interface DishAsk extends Timed {
+  kind: "dish";
+  hint: string;
+  word: string;
+  tries: LetterTry[];
+  cook: string | null;
+  next: string | null;
+  // why: a turn starts only after everyone has seen what the last letter did, and `endsAt` is the end of this turn.
+  turnAt: number;
+}
+
 export interface LineAsk extends Timed {
   kind: "line";
   halves: [string, string];
@@ -182,7 +199,7 @@ export interface MatesAsk extends WithOptions {
   before: string[];
 }
 
-export type Ask = ChoiceAsk | SureAsk | WordAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk | MatesAsk;
+export type Ask = ChoiceAsk | SureAsk | WordAsk | DishAsk | LineAsk | HuntAsk | GlobeAsk | SameAsk | MatesAsk;
 
 export interface Round {
   kind: "round";
