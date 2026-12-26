@@ -60,3 +60,21 @@
     padding: 4px 14px 2px;
   }
 }
+
+/* why: held sideways, the way past a question with many answers fell under the host's bar, so it stands beside it. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .skippable {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .skippable .question {
+    font-size: 18px;
+    text-align: start;
+  }
+
+  .skippable fieldset {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

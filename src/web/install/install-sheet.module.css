@@ -1,0 +1,42 @@
+.steps {
+  display: grid;
+  gap: 14px;
+}
+
+.step {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 700;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.number {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--chili);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sign {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--mist);
+  font-size: 20px;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 700;
+}

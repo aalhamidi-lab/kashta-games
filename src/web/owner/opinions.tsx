@@ -48,7 +48,7 @@ export const Opinions = ({ segments, mostLiked, leastLiked }: OpinionsProps) => 
                 <th scope="row">{SEGMENT_NAME[segment]}</th>
                 <td>{scoreText(played)}</td>
                 <td>{scoreText(best)}</td>
-                <td>{scoreText(least)}</td>
+                <td>{segment === "verse" ? "—" : scoreText(least)}</td>
               </tr>
             ))}
           </tbody>

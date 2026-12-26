@@ -5,11 +5,13 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "#web/app.tsx";
 import { mountArt } from "#web/art/mount-art.ts";
+import { keepInstallOffer } from "#web/install/offer.ts";
 import { sendReviews } from "#web/review/kept-reviews.ts";
 import { openSoundOnFirstTouch } from "#web/sound/cues.ts";
 import { ignoreDoublePresses } from "#web/ui/double-press.ts";
 import { keepWritingInSight } from "#web/ui/writing.ts";
 
+keepInstallOffer();
 mountArt();
 openSoundOnFirstTouch();
 keepWritingInSight();

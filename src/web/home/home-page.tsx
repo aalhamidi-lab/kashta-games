@@ -4,6 +4,7 @@ import { Directions } from "#web/home/directions.tsx";
 import { Ingredients } from "#web/home/ingredients.tsx";
 import { StartButton } from "#web/home/start-button.tsx";
 import { useHome } from "#web/home/use-home.ts";
+import { InstallStrip } from "#web/install/install-strip.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Credit } from "#web/ui/credit.tsx";
 import { LinkStrip } from "#web/ui/link-strip.tsx";
@@ -39,6 +40,7 @@ export const HomePage = () => {
         title="نلعب من جوال واحد"
         text="بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت"
       />
+      <InstallStrip />
       <Directions />
       <Ingredients removed={removed} />
       <Credit hasVersion />

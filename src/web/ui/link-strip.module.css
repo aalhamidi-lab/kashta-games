@@ -4,9 +4,11 @@
   gap: 4px 14px;
   grid-template-columns: auto 1fr;
   padding: 16px 18px;
+  border: 0;
   border-radius: var(--round);
   background: var(--ink);
   color: #fff;
+  text-align: start;
   text-decoration: none;
 }
 

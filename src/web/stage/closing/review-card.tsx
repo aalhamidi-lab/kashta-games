@@ -1,6 +1,7 @@
 import type { ClosingView } from "#game/index.ts";
 import { TROUBLES } from "#protocol/review.ts";
 import { TROUBLE_TEXT } from "#web/copy/closing.ts";
+import type { Step } from "#web/review/kept-reviews.ts";
 import { RemarkForm } from "#web/stage/closing/remark-form.tsx";
 import { maybeLeast } from "#web/stage/closing/review-steps.ts";
 import { SegmentQuestion } from "#web/stage/closing/segment-question.tsx";
@@ -8,6 +9,7 @@ import { useReview } from "#web/stage/closing/use-review.ts";
 import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Chips } from "#web/ui/chips.tsx";
+import { cx } from "#web/ui/cx.ts";
 import { RatingGrid } from "#web/ui/rating-grid.tsx";
 
 import styles from "#web/stage/closing/review-card.module.css";
@@ -16,13 +18,20 @@ const BEST = "وش أحلى فقرة في السهرة؟";
 const LEAST = "وش أقل فقرة أعجبتك؟";
 const TROUBLE = "وش أكثر شي أتعبك في الإدارة؟";
 
+const CAN_SKIP: ReadonlySet<Step> = new Set(["best", "least", "trouble"]);
+
 // what: what this phone says about the game, one question at a time in the same place.
 export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
   const { step, review, isSettled, isSent, give, pickBest, pickLeast, pickTrouble, say, startAgain } =
     useReview(closing);
   const isOnePhone = useIsOnePhone();
   return (
-    <div role="group" aria-label="رأيك في اللعبة" aria-disabled={!isSettled} className={styles.card}>
+    <div
+      role="group"
+      aria-label="رأيك في اللعبة"
+      aria-disabled={!isSettled}
+      className={cx(styles.card, CAN_SKIP.has(step) && styles.skippable)}
+    >
       {step === "score" && (
         <>
           <h2 className={styles.question}>كم تستاهل اللعبة من ١٠؟</h2>

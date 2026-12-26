@@ -5,7 +5,7 @@ import { chromium, type Browser } from "@playwright/test";
 const OUT = "src/web/public";
 const SUN = "#ffc414";
 const INK = "#0e1b2c";
-const CROWD = [4, 0, 9, 2, 13, 1, 6, 11, 3];
+const CROWD = [0, 9, 13, 1, 6];
 
 const art = async (name: string) => {
   const source = await readFile(`src/web/art/${name}.svg`, "utf8");
@@ -14,19 +14,23 @@ const art = async (name: string) => {
 
 const font = async (name: string) => (await readFile(`src/web/fonts/${name}.woff2`)).toString("base64");
 
-const ICON = `<svg viewBox="0 0 200 200" width="100%" height="100%">
-  <use href="#shaker" y="-14" width="200" height="250" />
-  <use href="#face-happy" x="60" y="120" width="80" height="60" />
+// why: a launcher may cut a circle out of the middle four fifths, so there the shaker is smaller.
+const iconOf = (
+  room: number
+) => `<svg viewBox="${100 - room / 2} ${140 - room / 2} ${room} ${room}" width="100%" height="100%">
+  <use href="#shaker" width="200" height="250" />
+  <use href="#face-happy" x="60" y="134" width="80" height="60" />
 </svg>`;
 
+// why: a chat shows either the whole picture or a square from its middle, so everything stands inside that square.
 const CARD = `<style>
-  body { display: grid; justify-items: center; align-content: start; padding-top: 22px }
-  p { margin: 4px 0 0; color: ${INK}; font: 800 41px Baloo; direction: rtl }
-  div { position: absolute; bottom: -34px; display: flex; gap: 2px }
+  body { display: grid; justify-items: center; align-content: center; gap: 10px }
+  p { margin: 0; color: ${INK}; font: 800 33px/1.5 Baloo; direction: rtl }
+  div { display: flex; gap: 2px }
 </style>
-<svg viewBox="-24 -24 402 270" width="560" height="376"><use href="#logo" x="-24" y="-24" width="402" height="270" /></svg>
+<svg viewBox="-24 -24 402 270" width="536" height="360"><use href="#logo" x="-24" y="-24" width="402" height="270" /></svg>
 <p>منافسة ووناسة في جمعاتكم وطلعاتكم</p>
-<div>${CROWD.map(id => `<svg width="130" height="130"><use href="#character-${id}" /></svg>`).join("")}</div>`;
+<div>${CROWD.map(id => `<svg width="112" height="112"><use href="#character-${id}" /></svg>`).join("")}</div>`;
 
 interface Picture {
   name: string;
@@ -38,10 +42,11 @@ interface Picture {
 
 // why: phones crop an installed icon to their own shape, and only the browser tab shows it as it is.
 const PICTURES: Picture[] = [
-  { name: "tab", body: ICON, width: 96, height: 96, corner: "24%" },
-  { name: "icon-180", body: ICON, width: 180, height: 180 },
-  { name: "icon-192", body: ICON, width: 192, height: 192 },
-  { name: "icon-512", body: ICON, width: 512, height: 512 },
+  { name: "tab", body: iconOf(230), width: 96, height: 96, corner: "24%" },
+  { name: "icon-180", body: iconOf(254), width: 180, height: 180 },
+  { name: "icon-192", body: iconOf(254), width: 192, height: 192 },
+  { name: "icon-512", body: iconOf(254), width: 512, height: 512 },
+  { name: "icon-maskable", body: iconOf(318), width: 512, height: 512 },
   { name: "card", body: CARD, width: 1200, height: 630 },
 ];
 
