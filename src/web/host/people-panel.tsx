@@ -1,5 +1,6 @@
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
+import { Dismissed } from "#web/host/dismissed.tsx";
 import { PersonRow } from "#web/host/person-row.tsx";
 import { undoText } from "#web/stage/awards.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
@@ -21,6 +22,7 @@ export const PeoplePanel = () => {
       <>
         <AddGuest />
         <p className={styles.empty}>ما فيه لاعبين لين الحين</p>
+        <Dismissed />
       </>
     );
   }
@@ -39,6 +41,7 @@ export const PeoplePanel = () => {
           <PersonRow key={person.id} person={person} />
         ))}
       </ul>
+      <Dismissed />
       <ConfirmButton size="small" question="أكيد؟ تنمسح النقاط" onConfirm={() => void act({ type: "clearPoints" })}>
         صفّر النقاط
       </ConfirmButton>

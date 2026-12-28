@@ -141,8 +141,30 @@ describe("«برا السالفة»", () => {
     const isOut = first?.from === outsiderOn(table).outsider;
     table.host({ type: "unseat", person: first?.from ?? "" });
     table.settle();
-    if (isOut) expect(table.game.stage).toBeNull();
+    if (isOut) expect(outsiderOn(table)).toMatchObject({ step: "done", gains: {} });
     else expect(outsiderOn(table).pair).toBeGreaterThan(0);
+  });
+
+  it("is over without points when the one who was out is sent away in the middle of the vote", () => {
+    const { table } = begin(...PHONES);
+    playUntil(table, "voting");
+    const { id: game, order, outsider } = outsiderOn(table);
+    const voter = order.find(id => id !== outsider) ?? "";
+    table.act(phoneOf(table, voter), { type: "vote", game, person: voter, suspect: outsider });
+    table.host({ type: "unseat", person: outsider });
+    table.settle();
+    expect(outsiderOn(table)).toMatchObject({ step: "done", votes: {}, gains: {} });
+  });
+
+  it("leaves the card of someone without a phone open while the others hide theirs", () => {
+    const { table } = begin("أ", "ب");
+    table.host({ type: "seat", name: "الجد" });
+    table.host({ type: "startRound" });
+    const { id: game } = outsiderOn(table);
+    const [one, , guest] = table.game.people.map(({ id }) => id);
+    table.host({ type: "openCard", game, person: guest ?? "" });
+    table.act("أ", { type: "closeCard", game, person: one ?? "" });
+    expect(table.view("host-phone").stage).toMatchObject({ held: { person: guest }, seen: [one] });
   });
 
   it("shows the card of someone without a phone on the host's, and only while it is open", () => {

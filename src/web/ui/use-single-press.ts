@@ -7,8 +7,9 @@ export const useSinglePress = () => {
   const pressedAt = useRef(0);
   return (run: () => void) => {
     const now = Date.now();
-    const isSecondTap = now - pressedAt.current < DOUBLE_TAP_MS;
+    if (now - pressedAt.current < DOUBLE_TAP_MS) return;
+    // why: only a press that counts starts the wait, or whoever keeps tapping would never get through.
     pressedAt.current = now;
-    if (!isSecondTap) run();
+    run();
   };
 };

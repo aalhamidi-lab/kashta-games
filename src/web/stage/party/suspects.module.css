@@ -93,8 +93,19 @@
     --display-size: 22px;
   }
 
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  }
+
   .one {
-    --face-size: 28px;
+    --face-size: 30px;
+
+    min-height: 44px;
+    align-items: center;
+    gap: 6px;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    padding: 2px 6px;
   }
 
   .confirm {

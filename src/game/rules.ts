@@ -116,6 +116,8 @@ export const GUESS_SECONDS = 25;
 export const CAUGHT_POINTS = 5;
 export const UNCAUGHT_POINTS = 10;
 export const KNOWN_POINTS = 5;
+// why: nobody can break the rules of a word that has only just come up, so such a press is about the word before it.
+export const LATE_BAN_MS = 1000;
 export const DESCRIBE_SECONDS = 60;
 export const DESCRIBED_POINTS = 3;
 

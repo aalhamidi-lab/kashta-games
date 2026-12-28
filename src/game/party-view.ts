@@ -1,6 +1,6 @@
 import { countedVotes, isCaught } from "#game/outsider.ts";
 import type { Outsider, Pair, Taboo, TabooCard } from "#game/party-types.ts";
-import { judgesFor, playsFor } from "#game/party.ts";
+import { describesOn, judgesFor, mustHandOver, playsFor } from "#game/party.ts";
 import { atTable, personOn } from "#game/people.ts";
 import type { Actor, Context, Game } from "#game/types.ts";
 
@@ -29,11 +29,13 @@ export interface OutsiderView extends Pick<
   word: string | null;
 }
 
-export interface TabooView extends Omit<Taboo, "card" | "queue"> {
+export interface TabooView extends Omit<Taboo, "card" | "cardAt" | "holder" | "queue"> {
   // why: only whoever describes and the judge may read it, and everyone else is still guessing.
   card: TabooCard | null;
   isDescribing: boolean;
   isJudging: boolean;
+  // what: whoever describes lost their phone, and this one waits to be handed to them.
+  mustHandOver: boolean;
   next: string | null;
 }
 
@@ -67,9 +69,16 @@ export const outsiderView = (game: Game, stage: Outsider, actor: Actor, context:
 };
 
 export const tabooView = (game: Game, stage: Taboo, actor: Actor, context: Context): TabooView => {
-  const { card, queue, ...shown } = stage;
-  const isDescribing = playsFor(game, actor, stage.speaker, context);
+  const { card, cardAt: _, holder: __, queue, ...shown } = stage;
+  const isDescribing = describesOn(game, stage, actor, context);
   const isJudging = judgesFor(game, stage, actor, context);
   const next = queue.find(id => atTable(game).some(person => person.id === id)) ?? null;
-  return { ...shown, card: isDescribing || isJudging ? card : null, isDescribing, isJudging, next };
+  return {
+    ...shown,
+    card: isDescribing || isJudging ? card : null,
+    isDescribing,
+    isJudging,
+    mustHandOver: mustHandOver(game, stage, actor, context),
+    next,
+  };
 };

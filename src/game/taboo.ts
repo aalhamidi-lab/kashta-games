@@ -3,7 +3,7 @@ import { notePlayed } from "#game/closing.ts";
 import { partsAs, withFewest } from "#game/parts.ts";
 import type { Said, Taboo } from "#game/party-types.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
-import { DESCRIBE_SECONDS, DESCRIBED_POINTS, FEWEST_AT_PARTY, SETTLE_MS } from "#game/rules.ts";
+import { DESCRIBE_SECONDS, DESCRIBED_POINTS, FEWEST_AT_PARTY, LATE_BAN_MS, SETTLE_MS } from "#game/rules.ts";
 import { tapTime } from "#game/tap-time.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
 import { withPart } from "#game/whose-turn.ts";
@@ -46,6 +46,8 @@ const readyFor = (game: Game, { id, no, queue, gains }: Next, context: Context):
     speaker,
     judge,
     card: null,
+    cardAt: 0,
+    holder: null,
     endsAt: null,
     said: [],
     gains,
@@ -66,18 +68,22 @@ export const startTaboo = (game: Game, context: Context): Outcome => {
 const goOn = (game: Game, stage: Taboo, context: Context): Game =>
   readyFor(game, { ...stage, no: stage.no + 1 }, context) ?? over(game, stage);
 
-const withNewCard = (game: Game, stage: Taboo, { bank, random }: Context): Game => {
+const withNewCard = (game: Game, stage: Taboo, { bank, random, now }: Context): Game => {
   const drawn = drawFresh({ items: bank.taboos, used: game.used.taboos, random });
   if (drawn === null) return onStage(game, stage, { card: null });
-  return onStage({ ...game, used: { ...game.used, taboos: drawn.used } }, stage, { card: drawn.item });
+  return onStage({ ...game, used: { ...game.used, taboos: drawn.used } }, stage, { card: drawn.item, cardAt: now });
 };
 
-export const describe = (game: Game, stage: Taboo, context: Context): Outcome => {
+export const describe = (game: Game, stage: Taboo, holder: string | null, context: Context): Outcome => {
   if (stage.step !== "ready") return "movedOn";
   const counted = withPart(withPart(game, stage.speaker, "describe"), stage.judge, "judge");
   const endsAt = context.now + DESCRIBE_SECONDS * 1000;
-  return withNewCard(notePlayed(counted, "taboo", context), { ...stage, step: "talking", endsAt }, context);
+  return withNewCard(notePlayed(counted, "taboo", context), { ...stage, step: "talking", holder, endsAt }, context);
 };
+
+// why: the phone of whoever describes may die, and then they go on with a host's.
+export const takeCard = (game: Game, stage: Taboo, device: string): Outcome =>
+  stage.step === "talking" ? onStage(game, stage, { holder: device }) : "movedOn";
 
 interface Tap {
   card: string;
@@ -101,13 +107,31 @@ export const closeWord = (
   return withNewCard(game, { ...stage, said: [...said, { card: card.id, word: card.word, result, by }] }, context);
 };
 
+// why: a judge may take back the latest word alone, and not one that was given before a word was passed.
+export const lastGiven = (said: Said[]) => {
+  const heard = [...said].reverse().find(({ result }) => result !== "left");
+  return heard?.result === "got" ? heard : null;
+};
+
+const takeBack = (game: Game, stage: Taboo, given: Said): Game => {
+  const said = stage.said.map((one): Said => (one === given ? { ...one, result: "banned", by: null } : one));
+  const changed = onStage(game, stage, { said });
+  if (stage.step === "talking") return changed;
+  const paid = [given.by, stage.speaker].filter(id => id !== null && personAt(game, id) !== undefined);
+  return award(
+    changed,
+    paid.flatMap(person => (person === null ? [] : [{ person, points: -DESCRIBED_POINTS }]))
+  );
+};
+
 // why: the judge has to hear the word before pressing, and by then somebody may already have been given it.
 export const banWord = (game: Game, stage: Taboo, tap: Tap, context: Context): Outcome => {
-  const last = stage.said.at(-1);
-  if (stage.step !== "talking" || last?.card !== tap.card || last.result !== "got") {
-    return closeWord(game, stage, { ...tap, result: "banned", by: null }, context);
-  }
-  return onStage(game, stage, { said: [...stage.said.slice(0, -1), { ...last, result: "banned", by: null }] });
+  const { step, card, cardAt, said } = stage;
+  if (step !== "talking" && step !== "said") return "movedOn";
+  const given = lastGiven(said);
+  const isTooSoon = said.length > 0 && tap.card === card?.id && tap.at < cardAt + LATE_BAN_MS;
+  if (given !== null && (isTooSoon || tap.card === given.card)) return takeBack(game, stage, given);
+  return isTooSoon ? "movedOn" : closeWord(game, stage, { ...tap, result: "banned", by: null }, context);
 };
 
 const awardsOf = ({ said, speaker }: Taboo): Award[] => {

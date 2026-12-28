@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { PartyKind } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
@@ -11,9 +13,10 @@ interface PartyEndProps {
   title: string;
   details: string[];
   gains: Record<string, number>;
+  children?: ReactNode;
 }
 
-export const PartyEnd = ({ segment, title, details, gains }: PartyEndProps) => {
+export const PartyEnd = ({ segment, title, details, gains, children }: PartyEndProps) => {
   const isWon = Object.keys(gains).length > 0;
   useVerdictSound(isWon ? "win" : "hello");
   return (
@@ -28,6 +31,7 @@ export const PartyEnd = ({ segment, title, details, gains }: PartyEndProps) => {
         ))}
       </div>
       <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[segment]}»`} gains={gains} />
+      {children}
     </section>
   );
 };

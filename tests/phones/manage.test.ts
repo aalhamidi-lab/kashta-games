@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { openGame, press } from "./game.ts";
+import { openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 test("points given twice in a row go to the same person", async ({ browser }) => {
@@ -18,4 +18,21 @@ test("points given twice in a row go to the same person", async ({ browser }) =>
   // why: the finger comes down where the button was, not where it may have moved to.
   await host.mouse.click(x + width / 2, y + height / 2);
   await expect(row).toContainText("٢٠");
+});
+
+test("someone the host sent out stays out until the host lets them back", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura] = players;
+  if (noura === undefined) throw new Error("nobody sits at the table");
+  await press(host, "الإدارة");
+  const row = host
+    .getByRole("list", { name: /^اللاعبين/ })
+    .getByRole("listitem")
+    .filter({ hasText: "نورة" });
+  await pressAndConfirm(row.getByRole("button", { name: "طلّعه" }));
+  await expect(noura.getByText(/المدير طلّعك من هذي السهرة/)).toBeVisible();
+  await expect(noura.getByRole("button", { name: "ادخل اللعبة" })).toBeDisabled();
+  await host.getByRole("button", { name: "اسمح له" }).click();
+  await noura.getByRole("button", { name: "ادخل اللعبة" }).click();
+  await expect(row).toContainText("طلّعه");
 });

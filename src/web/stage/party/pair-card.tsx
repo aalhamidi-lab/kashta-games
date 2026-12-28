@@ -31,7 +31,9 @@ export const PairCard = ({ game: { turn, topic }, me, isHost }: PairCardProps) =
     <div className={styles.card}>
       <div className={styles.faces} aria-hidden="true">
         <Face face={faceOf(turn.from)} />
-        <Icon name="back" />
+        <span className={styles.arrow}>
+          <Icon name="back" />
+        </span>
         <Face face={faceOf(turn.to)} />
       </div>
       <h2 className={styles.title}>{turn.from === me ? `اسأل ${to}` : others}</h2>

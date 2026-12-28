@@ -19,6 +19,12 @@
   font-size: var(--pair-icon, 26px);
 }
 
+/* why: the picture points to the right, and whoever answers is on the left. */
+.arrow {
+  display: flex;
+  transform: scaleX(-1);
+}
+
 .title {
   --display-size: var(--pair-title, clamp(27px, 7.6vmin, 38px));
 

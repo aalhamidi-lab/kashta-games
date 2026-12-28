@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvGains } from "#web/tv/tv-gains.tsx";
@@ -9,9 +11,10 @@ interface TvPartyEndProps {
   title: string;
   details: string[];
   gains: Record<string, number>;
+  children?: ReactNode;
 }
 
-export const TvPartyEnd = ({ title, details, gains }: TvPartyEndProps) => {
+export const TvPartyEnd = ({ title, details, gains, children }: TvPartyEndProps) => {
   const isWon = Object.keys(gains).length > 0;
   useVerdictSound(isWon ? "win" : "hello");
   return (
@@ -24,6 +27,7 @@ export const TvPartyEnd = ({ title, details, gains }: TvPartyEndProps) => {
             {detail}
           </p>
         ))}
+        {children}
         <TvGains gains={gains} />
       </section>
     </Fit>

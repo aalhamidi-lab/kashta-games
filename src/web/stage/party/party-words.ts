@@ -11,18 +11,44 @@ const WORDS: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few:
 
 export const nameOf = (people: PersonView[], id: string) => namesOf(people, [id])[0] ?? "";
 
-export const caughtTitle = ({ outsider, isCaught }: OutsiderView, people: PersonView[]) => {
+// what: whether the round ended because the one who was out of it is no longer at the table.
+const hasLeft = ({ outsider, votes, guess }: OutsiderView, people: PersonView[]) =>
+  guess === null && Object.keys(votes).length === 0 && people.every(({ id, isGone }) => id !== outsider || isGone);
+
+export const caughtTitle = (view: OutsiderView, people: PersonView[]) => {
+  const { outsider, isCaught } = view;
   const name = nameOf(people, outsider ?? "");
+  if (hasLeft(view, people)) return `اللي برا السالفة: ${name}`;
   return isCaught ? `كشفتوا ${name}!` : `ما كشفتوا ${name}!`;
 };
 
-// why: a vote may find them and still lose to the others, and whoever was right has points for it.
-export const catchersText = ({ votes, outsider }: OutsiderView, people: PersonView[]) => {
-  const catchers = Object.keys(votes).filter(voter => votes[voter] === outsider);
-  return catchers.length === 0 ? "ما أحد شك صح" : `اللي شكّوا صح: ${inWords(namesOf(people, catchers))}`;
+interface Suspicion {
+  suspect: string;
+  voters: string[];
+}
+
+// what: who was suspected, and by whom, starting with whoever most of them suspected.
+export const suspicions = ({ votes, order }: OutsiderView): Suspicion[] =>
+  order
+    .map(suspect => ({ suspect, voters: Object.keys(votes).filter(voter => votes[voter] === suspect) }))
+    .filter(({ voters }) => voters.length > 0)
+    .sort((one, other) => other.voters.length - one.voters.length);
+
+// why: some may have been right and still lost the vote, and without a reason that looks like a mistake.
+export const voteText = (view: OutsiderView) => {
+  const [first, second] = suspicions(view);
+  if (view.isCaught) return "أكثر الأصوات عليه";
+  if (first === undefined) return "ما أحد صوّت";
+  if (!Object.values(view.votes).includes(view.outsider ?? "")) return "ما أحد شك صح";
+  return first.voters.length === second?.voters.length ? "الأصوات تعادلت" : "أكثر الأصوات على غيره";
 };
 
-export const guessText = ({ options, guess, word }: OutsiderView) => {
+export const endText = (view: OutsiderView, people: PersonView[]) =>
+  hasLeft(view, people)
+    ? ["انتهت الجولة لأنه طلع من اللعبة", `السالفة كانت «${view.word ?? ""}»`]
+    : [guessText(view), voteText(view)];
+
+const guessText = ({ options, guess, word }: OutsiderView) => {
   const isRight = guess !== null && options[guess] === word;
   return `السالفة كانت «${word ?? ""}»، و${isRight ? "انعرفت" : "ما انعرفت"} في الأخير`;
 };

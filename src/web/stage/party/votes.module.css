@@ -1,0 +1,38 @@
+/* what: these sizes are for a phone, and the television gives its own. */
+.votes {
+  display: grid;
+  margin-top: var(--votes-gap, 6px);
+  gap: var(--votes-gap, 6px);
+  font-size: var(--votes-size, 16px);
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.one {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0.25em 0.8em;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.one > * {
+  margin-inline: 0.2em;
+}
+
+.one b {
+  font-weight: 800;
+}
+
+.right {
+  background: var(--mint-light);
+  color: var(--mint-shade);
+}
+
+.arrow {
+  font-weight: 800;
+}

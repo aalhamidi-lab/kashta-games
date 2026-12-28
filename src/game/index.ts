@@ -30,6 +30,7 @@ export type { OutsiderView, SecretCard, TabooView } from "#game/party-view.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";
 export * from "#game/rules.ts";
+export { lastGiven } from "#game/taboo.ts";
 export { holdsText, isSameText } from "#game/same-text.ts";
 export {
   DEFAULT_SETTINGS,

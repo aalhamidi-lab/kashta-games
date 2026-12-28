@@ -12,6 +12,8 @@
   --caught-round: calc(var(--u) * 48);
   --caught-title: calc(var(--u) * 88);
   --caught-detail: calc(var(--u) * 44);
+  --votes-size: calc(var(--u) * 40);
+  --votes-gap: calc(var(--u) * 14);
   --said-gap: calc(var(--u) * 18);
   --said-pad: calc(var(--u) * 16) calc(var(--u) * 34) calc(var(--u) * 8);
   --said-round: calc(var(--u) * 28);

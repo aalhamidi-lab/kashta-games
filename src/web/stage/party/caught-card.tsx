@@ -1,5 +1,5 @@
 import type { OutsiderView } from "#game/index.ts";
-import { catchersText, caughtTitle } from "#web/stage/party/party-words.ts";
+import { caughtTitle, voteText } from "#web/stage/party/party-words.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Face } from "#web/ui/face.tsx";
 
@@ -12,7 +12,7 @@ export const CaughtCard = ({ game }: { game: OutsiderView }) => {
       <Face face={people.find(({ id }) => id === game.outsider)?.face ?? 0} />
       <div>
         <h2 className={styles.title}>{caughtTitle(game, people)}</h2>
-        <p className={styles.detail}>{catchersText(game, people)}</p>
+        <p className={styles.detail}>{voteText(game)}</p>
       </div>
     </div>
   );

@@ -13,7 +13,8 @@ import {
   tellTruth,
 } from "#game/answers.ts";
 import { giveMark, openClosing, showMarks } from "#game/closing.ts";
-import type { Command, HostCommand, PartyCommand, PlayerCommand } from "#game/commands.ts";
+import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
+import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
 import { newGame } from "#game/new-game.ts";
 import { startOutsider } from "#game/outsider.ts";
@@ -22,7 +23,9 @@ import {
   awardByHand,
   chooseFace,
   clearPoints,
+  dismiss,
   leave,
+  letBack,
   personAt,
   personOn,
   sit,
@@ -125,10 +128,12 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
     case "seat":
       return sit(game, { name: command.name, device: null, isReturning: false }, context);
     case "unseat":
-      return leave(game, command.person);
+      return dismiss(game, command.person);
+    case "letBack":
+      return letBack(game, command.person);
     case "newGame":
       // why: the same group plays again, so questions they already saw stay out.
-      return { ...newGame(game.settings, game.hosts), used: game.used };
+      return { ...newGame(game.settings, game.hosts), used: game.used, dismissed: game.dismissed };
     case "promote":
       return promote(game, command.person);
     default:
@@ -214,48 +219,6 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
       return playFromSeat(game, actor, command, context);
   }
 };
-
-const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
-  "join",
-  "leave",
-  "face",
-  "changeTopic",
-  "begin",
-  "finish",
-  "rate",
-  "answer",
-  "tell",
-  "sure",
-  "guess",
-  "letter",
-  "same",
-  "arrange",
-  "recall",
-  "hit",
-  "locate",
-  "trace",
-  "takeOver",
-  "review",
-  "openBox",
-]);
-
-const PARTY_COMMANDS: ReadonlySet<string> = new Set<PartyCommand["type"]>([
-  "openCard",
-  "closeCard",
-  "nextPair",
-  "askMore",
-  "vote",
-  "guessTopic",
-  "describe",
-  "gotWord",
-  "passWord",
-  "banWord",
-  "passSpeaker",
-  "push",
-]);
-
-const isPartyCommand = (command: Command): command is PartyCommand => PARTY_COMMANDS.has(command.type);
-const isPlayerCommand = (command: Command): command is PlayerCommand => PLAYER_COMMANDS.has(command.type);
 
 const playAsHost = (game: Game, actor: Actor, command: HostCommand, context: Context): Outcome =>
   actor.isHost ? (playStage(game, command, context) ?? playTable(game, command, context)) : "notHost";

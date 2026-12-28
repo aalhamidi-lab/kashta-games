@@ -1,11 +1,11 @@
 import type { RoundKind, RoundView } from "#game/index.ts";
-import { quotesVerse } from "#web/copy/mushaf.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { BESIDE } from "#web/stage/beside.ts";
 import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 import { HandAwards } from "#web/stage/hand-awards.tsx";
 import { matesWords } from "#web/stage/mates/mates-words.ts";
+import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { searchVerdict } from "#web/stage/search/search-verdict.ts";
 import { sureWords } from "#web/stage/sure/sure-words.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
@@ -22,9 +22,9 @@ interface VerdictProps {
 }
 
 // why: no clowning beside a verse, nor beside the name of a prophet.
-const calmFor = (segment: RoundKind, texts: string[]) => {
+const calmFor = (segment: RoundKind, ask: AnswerView) => {
   if (segment === "prophet") return "segment-prophet";
-  return segment === "verse" || texts.some(quotesVerse) ? "segment-verse" : null;
+  return isWithoutFaces(ask) ? "segment-verse" : null;
 };
 
 export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictProps) => {
@@ -32,7 +32,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
   const view = useView();
   const { people, me } = view;
   const hasNames = awarding.guests.length > 0;
-  const { text, reference } = "reference" in ask ? ask : { text: "", reference: "" };
+  const reference = "reference" in ask ? ask.reference : "";
   const player = playerOf(ask);
   const wordsFor = () => {
     // why: one phone has nobody of its own to praise, only names to press.
@@ -52,7 +52,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     <VerdictCard
       words={words}
       points={pointsOf(ask, player ?? me)}
-      calm={calmFor(segment, [text, reference])}
+      calm={calmFor(segment, ask)}
       reference={reference}
       isBeside={isBeside}
       names={

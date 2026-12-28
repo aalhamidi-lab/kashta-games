@@ -4,6 +4,7 @@ import type { Game } from "#game/types.ts";
 export const newGame = (settings: Settings, hosts: string[]): Game => ({
   settings,
   hosts,
+  dismissed: [],
   people: [],
   segment: "idle",
   stage: null,

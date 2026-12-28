@@ -49,6 +49,9 @@ export interface Taboo {
   speaker: string;
   judge: string;
   card: TabooCard | null;
+  cardAt: number;
+  // what: the host's phone that is in the hand of whoever describes, when theirs is not here.
+  holder: string | null;
   endsAt: number | null;
   said: Said[];
   gains: Record<string, number>;

@@ -2,7 +2,8 @@ import type { OutsiderView } from "#game/index.ts";
 import { CaughtCard } from "#web/stage/party/caught-card.tsx";
 import { PairCard } from "#web/stage/party/pair-card.tsx";
 import { partyClock, partyNote } from "#web/stage/party/party-clock.ts";
-import { catchersText, caughtTitle, guessText, nameOf } from "#web/stage/party/party-words.ts";
+import { caughtTitle, endText, nameOf } from "#web/stage/party/party-words.ts";
+import { Votes } from "#web/stage/party/votes.tsx";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvGather } from "#web/tv/tv-gather.tsx";
@@ -17,8 +18,13 @@ export const TvOutsider = ({ game }: { game: OutsiderView }) => {
   const { people } = useView();
   const { step, options, outsider } = game;
   if (step === "done") {
-    const details = [guessText(game), catchersText(game, people)];
-    return <TvPartyEnd title={caughtTitle(game, people)} details={details} gains={game.gains} />;
+    return (
+      <TvPartyEnd title={caughtTitle(game, people)} details={endText(game, people)} gains={game.gains}>
+        <div className={styles.sizes}>
+          <Votes game={game} />
+        </div>
+      </TvPartyEnd>
+    );
   }
   const clock = partyClock(game);
   return (
@@ -36,6 +42,7 @@ export const TvOutsider = ({ game }: { game: OutsiderView }) => {
         <Fit>
           <div className={styles.sizes}>
             <CaughtCard game={game} />
+            <Votes game={game} />
           </div>
           <p className={styles.hint}>{`الاختيار عند ${nameOf(people, outsider ?? "")}`}</p>
           <ul className={styles.options} aria-label="الكلمات">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
-import { DESCRIBE_SECONDS, holdsText, SETTLE_MS } from "#game/index.ts";
+import { DESCRIBE_SECONDS, holdsText, LATE_BAN_MS, SETTLE_MS } from "#game/index.ts";
 import { phoneOf, tabooOn } from "#game/test/party.ts";
 import { setTable, type Table } from "#game/test/table.ts";
 
@@ -76,10 +76,58 @@ describe("«قول بس لا تقول»", () => {
     gotWord(table);
     expect(table.act(phoneOf(table, speaker), { type: "banWord", ...tap })).toBe("notYourTurn");
     expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBeNull();
+    table.sleep(LATE_BAN_MS);
     expect(table.act(phoneOf(table, judge), { type: "banWord", ...tapOn(table) })).toBeNull();
     table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
     expect(tabooOn(table).said.map(({ result }) => result)).toEqual(["banned", "banned", "left"]);
     expect(table.points()).toEqual([0, 0, 0]);
+  });
+
+  it("takes a press right after a new word for the word before it", () => {
+    const { table } = begin("أ", "ب", "ج");
+    describeNow(table);
+    const { speaker, judge } = tabooOn(table);
+    gotWord(table);
+    table.sleep(250);
+    const { card } = tabooOn(table);
+    expect(table.act(phoneOf(table, judge), { type: "banWord", ...tapOn(table) })).toBeNull();
+    expect(tabooOn(table)).toMatchObject({ card, said: [{ result: "banned", by: null }] });
+    table.act(phoneOf(table, speaker), { type: "passWord", ...tapOn(table) });
+    expect(table.act(phoneOf(table, judge), { type: "banWord", ...tapOn(table) })).toBe("movedOn");
+  });
+
+  it("lets the judge take back the last word after the time is over, with its points", () => {
+    const { table } = begin("أ", "ب", "ج");
+    describeNow(table);
+    const { judge } = tabooOn(table);
+    const tap = tapOn(table);
+    gotWord(table);
+    table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
+    expect(Math.max(...table.points())).toBe(3);
+    expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBeNull();
+    expect(table.points()).toEqual([0, 0, 0]);
+    expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBe("movedOn");
+  });
+
+  it("shows a host nothing when the describer's phone is lost, before they take the host's", () => {
+    const { table } = begin("أ", "ب", "ج", "د");
+    describeNow(table);
+    const { id: game, no, speaker, card } = tabooOn(table);
+    table.drop(phoneOf(table, speaker));
+    expect(table.view("host-phone").stage).toMatchObject({ card: null, mustHandOver: true, isDescribing: false });
+    expect(gotWord(table)).toBe("notYourTurn");
+    expect(table.host({ type: "takeCard", game, no })).toBeNull();
+    expect(table.view("host-phone").stage).toMatchObject({ card, mustHandOver: false, isDescribing: true });
+    expect(gotWord(table)).toBeNull();
+  });
+
+  it("shows a host nothing when the judge's phone is lost, and whoever describes judges too", () => {
+    const { table } = begin("أ", "ب", "ج", "د");
+    describeNow(table);
+    const { speaker, judge } = tabooOn(table);
+    table.drop(phoneOf(table, judge));
+    expect(table.view("host-phone").stage).toMatchObject({ card: null, mustHandOver: false, isJudging: false });
+    expect(table.view(phoneOf(table, speaker)).stage).toMatchObject({ isDescribing: true, isJudging: true });
   });
 
   it("counts a word that was guessed just before the end, and none after it", () => {

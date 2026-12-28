@@ -1,16 +1,19 @@
 import type { TabooView } from "#game/index.ts";
 import { Guessers } from "#web/stage/party/guessers.tsx";
+import { PassPhone } from "#web/stage/party/pass-phone.tsx";
 import { SaidWords } from "#web/stage/party/said-words.tsx";
 import { TabooCard } from "#web/stage/party/taboo-card.tsx";
 import { TabooWho } from "#web/stage/party/taboo-who.tsx";
+import { TakeBack } from "#web/stage/party/take-back.tsx";
 import { useTaboo } from "#web/stage/party/use-taboo.ts";
 import { Button } from "#web/ui/button.tsx";
 
 import styles from "#web/stage/party/party.module.css";
 
 export const TabooTalk = ({ taboo }: { taboo: TabooView }) => {
-  const { guessers, lastGot, got, pass, banCurrent, ban } = useTaboo(taboo);
-  const { card, isDescribing, isJudging } = taboo;
+  const { guessers, take, got, pass, lastGot, ban, banCurrent } = useTaboo(taboo);
+  const { card, isDescribing, isJudging, mustHandOver, speaker } = taboo;
+  if (mustHandOver) return <PassPhone person={speaker} hint="الوصف يكمل من هذا الجوال" onReady={take} />;
   if (card === null) {
     return (
       <>
@@ -32,12 +35,13 @@ export const TabooTalk = ({ taboo }: { taboo: TabooView }) => {
               انقالت!
             </Button>
           )}
+          {isDescribing && isJudging && (
+            <Button tone="mist" disabled={lastGot === null} onClick={() => lastGot !== null && ban(lastGot.card)}>
+              ألغِ السابقة
+            </Button>
+          )}
         </div>
-        {isJudging && lastGot !== null && (
-          <Button tone="plain" onClick={() => ban(lastGot.card)}>
-            {`ألغِ «${lastGot.word}»، انقالت ممنوعة`}
-          </Button>
-        )}
+        {!isDescribing && <TakeBack taboo={taboo} />}
       </div>
     </div>
   );

@@ -41,6 +41,22 @@ describe("the table", () => {
     expect(table.act("late", { type: "join", name: "د", isReturning: false })).toBeNull();
   });
 
+  it("keeps out whoever the host sent away, until the host lets them back", () => {
+    const table = setTable();
+    table.join("فهد", "نورة");
+    const [fahad] = table.game.people.map(({ id }) => id);
+    table.host({ type: "unseat", person: fahad ?? "" });
+    for (const name of ["فهد", "غيره"]) {
+      expect(table.act("فهد", { type: "join", name, isReturning: false })).toBe("dismissed");
+    }
+    expect(table.view("فهد")).toMatchObject({ isDismissed: true, dismissed: [] });
+    expect(table.view("host-phone").dismissed).toEqual([{ id: fahad, name: "فهد" }]);
+    table.host({ type: "newGame" });
+    expect(table.view("فهد").isDismissed).toBe(true);
+    table.host({ type: "letBack", person: fahad ?? "" });
+    expect(table.act("فهد", { type: "join", name: "فهد", isReturning: false })).toBeNull();
+  });
+
   it("keeps the points of someone who leaves and gives them back when they return", () => {
     const table = setTable();
     table.join("فهد", "نورة");

@@ -70,6 +70,7 @@ const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game
 export const sit = (game: Game, newcomer: Newcomer, context: Context): Outcome => {
   const name = tidyName(newcomer.name).slice(0, MAX_NAME);
   if (name === "") return "nameEmpty";
+  if (newcomer.device !== null && isDismissed(game, newcomer.device)) return "dismissed";
   if (newcomer.device !== null && personOn(game, newcomer.device) !== undefined) return "alreadySeated";
 
   const people = atTable(game);
@@ -89,6 +90,25 @@ export const leave = (game: Game, id: string): Outcome => {
   // why: a round goes on without whoever has left, and someone else is called about the same answer.
   return turn === null ? left : { ...left, stage: turn.round };
 };
+
+const MOST_DISMISSED = 50;
+
+// why: whoever the host sends out has the link in hand, and would be back at the table a second later.
+export const dismiss = (game: Game, id: string): Outcome => {
+  const person = personAt(game, id);
+  const left = leave(game, id);
+  if (typeof left === "string" || person === undefined) return left;
+  const { device, name } = person;
+  if (device === null || game.hosts.includes(device)) return left;
+  return { ...left, dismissed: [...game.dismissed, { id, name, device }].slice(-MOST_DISMISSED) };
+};
+
+export const letBack = (game: Game, id: string): Outcome => ({
+  ...game,
+  dismissed: game.dismissed.filter(person => person.id !== id),
+});
+
+export const isDismissed = (game: Game, device: string) => game.dismissed.some(person => person.device === device);
 
 // why: a person who left keeps their row while they have points, and disappears with the next stage when they do not.
 export const withoutEmptySeats = (game: Game): Game => ({

@@ -2,7 +2,7 @@ import { quizCategories } from "#content/categories.ts";
 import { askView, type AskView } from "#game/ask-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
-import { personOn } from "#game/people.ts";
+import { isDismissed, personOn } from "#game/people.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { ratersOf } from "#game/talk.ts";
@@ -52,10 +52,12 @@ export interface GameView {
   me: string | null;
   isHost: boolean;
   isHostAway: boolean;
+  isDismissed: boolean;
   lastAward: Award | null;
   // what: what only a host needs, to choose from.
   categories: string[];
   removed: Segment[];
+  dismissed: { id: string; name: string }[];
 }
 
 const personView = (game: Game, person: Person, { present }: Context): PersonView => {
@@ -105,8 +107,10 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     me,
     isHost: actor.isHost,
     isHostAway: context.isHostAway,
+    isDismissed: isDismissed(game, actor.device),
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
     removed: actor.isHost ? context.bank.removed : [],
+    dismissed: actor.isHost ? game.dismissed.map(({ id, name }) => ({ id, name })) : [],
   };
 };

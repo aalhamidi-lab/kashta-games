@@ -109,6 +109,7 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("clearPoints") }),
   v.object({ type: v.literal("seat"), name: v.string() }),
   v.object({ type: v.literal("unseat"), person: idSchema }),
+  v.object({ type: v.literal("letBack"), person: idSchema }),
   v.object({ type: v.literal("newGame") }),
   v.object({ type: v.literal("promote"), person: idSchema }),
 ]);
@@ -122,6 +123,7 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("vote"), game: idSchema, person: idSchema, suspect: idSchema }),
   v.object({ type: v.literal("guessTopic"), game: idSchema, option: placeSchema(MOST_OPTIONS) }),
   v.object({ type: v.literal("describe"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
+  v.object({ type: v.literal("takeCard"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
   v.object({ type: v.literal("gotWord"), game: idSchema, card: idSchema, person: idSchema, at: momentSchema }),
   v.object({ type: v.literal("passWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("banWord"), game: idSchema, card: idSchema, at: momentSchema }),

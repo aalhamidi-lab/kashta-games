@@ -276,6 +276,8 @@ export interface Closing {
 export interface Game {
   settings: Settings;
   hosts: string[];
+  // why: whoever a host sends out still has the link, so their phone stays out until a host lets it in.
+  dismissed: { id: string; name: string; device: string }[];
   people: Person[];
   segment: Segment;
   stage: Turn | Round | Closing | Outsider | Taboo | null;

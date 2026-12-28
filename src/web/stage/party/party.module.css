@@ -64,6 +64,10 @@
   gap: 12px;
 }
 
+.row button {
+  padding-inline: 6px;
+}
+
 .row {
   display: grid;
   gap: 12px;
@@ -110,6 +114,7 @@
 
   .controls .row button {
     min-height: 46px;
+    font-size: 16px;
   }
 }
 

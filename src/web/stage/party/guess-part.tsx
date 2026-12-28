@@ -2,6 +2,7 @@ import type { OutsiderView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { CaughtCard } from "#web/stage/party/caught-card.tsx";
 import { nameOf } from "#web/stage/party/party-words.ts";
+import { Votes } from "#web/stage/party/votes.tsx";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
@@ -39,6 +40,7 @@ export const GuessPart = ({ game }: { game: OutsiderView }) => {
           </Button>
         ))}
       </div>
+      <Votes game={game} />
     </>
   );
 };

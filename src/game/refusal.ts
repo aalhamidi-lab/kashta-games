@@ -6,6 +6,7 @@ export type Refusal =
   | "nameTaken"
   | "nameAway"
   | "tableFull"
+  | "dismissed"
   | "unknownPerson"
   | "faceTaken"
   | "noPlayers"

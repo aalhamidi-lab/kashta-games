@@ -128,7 +128,10 @@ export const openCard = (game: Game, stage: Outsider, person: string, device: st
 
 export const closeCard = (game: Game, stage: Outsider, person: string): Outcome => {
   if (stage.step !== "cards" || !stage.order.includes(person) || stage.seen.includes(person)) return "movedOn";
-  return onStage(game, stage, { open: null, seen: [...stage.seen, person] });
+  return onStage(game, stage, {
+    open: stage.open?.person === person ? null : stage.open,
+    seen: [...stage.seen, person],
+  });
 };
 
 export const nextPair = (game: Game, stage: Outsider, pair: number): Outcome =>
@@ -184,8 +187,8 @@ export const stepOutsider = (game: Game, stage: Outsider, context: Context): Gam
   const here = hereIn(game, stage);
   const { step, seen, votes, outsider } = stage;
   if (step === "done") return game;
-  // why: without the one who was out there is nobody left to find.
-  if (!here.includes(outsider)) return { ...game, stage: null };
+  // why: without the one who was out there is nobody left to find, and the others are told who it was.
+  if (!here.includes(outsider)) return finish(game, { ...stage, open: null, votes: {} }, null);
   if (step === "cards") return here.every(id => seen.includes(id)) ? toAsking(game, stage) : game;
   if (step === "asking") return pastBrokenPair(game, stage, here);
   if (step === "voting" && here.every(id => id in votes)) return toGuessing(game, stage, context);
