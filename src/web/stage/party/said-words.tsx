@@ -5,7 +5,7 @@ import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/stage/party/said-words.module.css";
 
-const NOTE = { passed: "تخطّي", banned: "انقالت ممنوعة", left: "خلص الوقت" } as const;
+const NOTE = { passed: "ما انعرفت", banned: "انقالت ممنوعة", left: "خلص الوقت" } as const;
 const LATEST = 3;
 
 interface SaidWordsProps {

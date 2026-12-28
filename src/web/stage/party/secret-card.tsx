@@ -8,7 +8,7 @@ export const SecretCard = ({ card, topic }: { card: Secret; topic: string }) => 
     <p className={styles.topic}>{`السالفة عن: ${topic}`}</p>
     <p className={styles.word}>{card.word ?? "أنت برا السالفة"}</p>
     <p className={styles.hint}>
-      {card.word === null ? "اسمع زين واعرف الكلمة، ولا تبيّن" : "واحد منكم ما يعرفها، فلا تفضحها"}
+      {card.word === null ? "اسمع زين واعرف الكلمة، ولا تبيّن إنك ما تعرفها" : "واحد منكم ما يعرفها، فلا تفضحها"}
     </p>
   </div>
 );

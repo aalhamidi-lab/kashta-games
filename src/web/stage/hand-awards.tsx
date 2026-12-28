@@ -1,10 +1,11 @@
 import { signed } from "#web/stage/awards.ts";
+import { hidesFaces } from "#web/stage/plain-faces.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
-import { useTable } from "#web/table/use-table.ts";
+import { useTable, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { cx } from "#web/ui/cx.ts";
-import { Face } from "#web/ui/face.tsx";
 import { Icon } from "#web/ui/icon.tsx";
+import { PersonMark } from "#web/ui/person-mark.tsx";
 
 import styles from "#web/stage/hand-awards.module.css";
 
@@ -19,6 +20,7 @@ interface HandAwardsProps {
 // why: whoever has no phone answers out loud, so the host gives them the points by hand.
 export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place = "page" }: HandAwardsProps) => {
   const { isSolo } = useTable();
+  const isPlain = hidesFaces(useView().stage);
   const isInCard = place !== "page";
   const tone = isInCard ? "mist" : "salt";
   return (
@@ -49,7 +51,11 @@ export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place 
             onClick={() => give(id)}
           >
             <span className={styles.mark}>
-              {isGiven ? <b className={styles.points}>{signed(FULL)}</b> : <Face face={face} size={32} />}
+              {isGiven ? (
+                <b className={styles.points}>{signed(FULL)}</b>
+              ) : (
+                <PersonMark name={name} face={face} isPlain={isPlain} size={32} />
+              )}
             </span>
             <span className={styles.name}>{name}</span>
           </Button>

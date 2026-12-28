@@ -5,7 +5,7 @@ import { isPassedAround } from "#web/table/one-phone.ts";
 type Around = Pick<GameView, "people" | "me" | "isHost">;
 
 const judgeText = ({ judge }: TabooView, { people, me }: Around) =>
-  judge === me ? "وأنت الحكم: تشوف الكلمات الممنوعة معه" : `والحكم ${nameOf(people, judge)}`;
+  judge === me ? "وأنت الحكم" : `والحكم ${nameOf(people, judge)}`;
 
 export const whoWords = (taboo: TabooView, view: Around) => {
   const { step, speaker, isDescribing } = taboo;
@@ -14,6 +14,6 @@ export const whoWords = (taboo: TabooView, view: Around) => {
   const judge = judgeText(taboo, view);
   if (speaker === view.me && !isPassedAround(view)) return { title: "دورك توصف!", hint: judge };
   return isDescribing
-    ? { title: `عطوا الجوال ${name}`, hint: `${judge}، يشوف الشاشة معه` }
+    ? { title: `عطوا ${name} الجوال`, hint: `${judge}، وتشوفون الشاشة سوا` }
     : { title: `الدور على ${name}`, hint: judge };
 };

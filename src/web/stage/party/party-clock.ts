@@ -10,7 +10,7 @@ const secondsFor = (stage: PartyView) => {
 export const partyClock = (stage: PartyView) =>
   stage.endsAt === null ? null : { startsAt: stage.endsAt - secondsFor(stage) * 1000, endsAt: stage.endsAt };
 
-const NOTE = { cards: "شوفوا كلماتكم", voting: "التصويت", guessing: "الكلمة الأخيرة", done: "النتائج" } as const;
+const NOTE = { cards: "شوفوا كلماتكم", voting: "التصويت", guessing: "اختيار الكلمة", done: "النتائج" } as const;
 
 const outsiderNote = ({ step, pair, total }: OutsiderView) => {
   if (step !== "asking") return NOTE[step];

@@ -32,11 +32,11 @@ export const CardsPart = ({ game }: { game: OutsiderView }) => {
       </>
     );
   }
-  if (isPassedOn) return <PassPhone person={reader} hint="شوف الكلمة لحالك ولا توريها أحد" onReady={open} />;
+  if (isPassedOn) return <PassPhone person={reader} hint="شوف الكلمة لحالك ولا تورّيها أحد" onReady={open} />;
   return (
     <div className={styles.pass}>
       <h2 className={styles.big}>كلمتك جاهزة</h2>
-      <p className={styles.hint}>شوفها لحالك ولا توريها أحد</p>
+      <p className={styles.hint}>شوفها لحالك ولا تورّيها أحد</p>
       <Button tone="ink" size="big" isWide onClick={open}>
         ورّني كلمتي
       </Button>

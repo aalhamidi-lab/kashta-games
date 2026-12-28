@@ -1,6 +1,6 @@
 import { isCode, tidyCode } from "#protocol/codes.ts";
 
-export const CODE_RULE = "الرمز من ٤ إلى ٨، حروف إنجليزية وأرقام";
+export const CODE_RULE = "الرمز من ٤ إلى ٨ خانات، حروف إنجليزية وأرقام";
 
 const ARABIC_LETTER = /[ء-ي]/;
 

@@ -55,7 +55,7 @@ test("a card for someone without a phone opens on the host's only when they hold
   await choose(host, "برا السالفة");
   await press(host, "ابدأ الجولة");
   await Promise.all([host, ...players].map(readCard));
-  await expect(host.getByRole("heading", { name: "عطوا الجوال الجد" })).toBeVisible();
+  await expect(host.getByRole("heading", { name: "عطوا الجد الجوال" })).toBeVisible();
   await expect(host.getByText(/^السالفة عن: /)).toBeHidden();
   await host.waitForTimeout(500);
   await host.getByRole("button", { name: "أنا الجد" }).click();
@@ -79,10 +79,10 @@ test("words are described on one phone, given to a name and taken back by the ju
   const guesser = page.getByRole("group", { name: "مين عرفها أول؟" }).getByRole("button").first();
   await guesser.dblclick();
   await expect.poll(wordOn).not.toBe(first);
-  await expect(page.getByRole("button", { name: `الغ «${first}»، انقالت ممنوعة` })).toBeVisible();
+  await expect(page.getByRole("button", { name: `ألغِ «${first}»، انقالت ممنوعة` })).toBeVisible();
   // why: the page takes no second press for a moment, so that a double tap gives one word alone.
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: /^الغ/ }).click();
+  await page.getByRole("button", { name: /^ألغِ/ }).click();
   await page.waitForTimeout(500);
   await guesser.click();
   await pressAndConfirm(dock(page).getByRole("button", { name: "أنهِ الدور" }));

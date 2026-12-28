@@ -18,7 +18,7 @@ export const GuessPart = ({ game }: { game: OutsiderView }) => {
   const isMine = outsider === me;
   const canGuess = isMine || (outsider !== null && guests.includes(outsider));
   const name = nameOf(people, outsider ?? "");
-  const others = canGuess ? `عطوا الجوال ${name} للاختيار` : `الاختيار عند ${name}`;
+  const others = canGuess ? `عطوا ${name} الجوال للاختيار` : `الاختيار عند ${name}`;
   useVerdictSound(game.isCaught ? "cheer" : "oops");
 
   const pick = (option: number) =>

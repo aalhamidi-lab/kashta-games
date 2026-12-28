@@ -103,7 +103,7 @@ test("the way in explains what went wrong", async ({ page }) => {
   await page.goto("/?g=ABCDE");
   await expect(page.getByText("وين راحت؟")).toBeVisible();
   await page.goto("/?g=12");
-  await expect(page.getByText("الرمز ناقص")).toBeVisible();
+  await expect(page.getByText("الرمز مو مضبوط")).toBeVisible();
   await page.goto("/");
   await page.getByRole("textbox", { name: /رمز/ }).fill("abcde");
   await page.getByRole("button", { name: "ادخل" }).click();

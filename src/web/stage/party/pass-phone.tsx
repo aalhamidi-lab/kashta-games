@@ -18,7 +18,7 @@ export const PassPhone = ({ person, hint, onReady }: PassPhoneProps) => {
   return (
     <div className={styles.pass}>
       <Face face={people.find(({ id }) => id === person)?.face ?? 0} />
-      <h2 className={styles.big}>{`عطوا الجوال ${name}`}</h2>
+      <h2 className={styles.big}>{`عطوا ${name} الجوال`}</h2>
       <p className={styles.hint}>{hint}</p>
       <Button tone="ink" size="big" isWide onClick={onReady}>
         {`أنا ${name}`}

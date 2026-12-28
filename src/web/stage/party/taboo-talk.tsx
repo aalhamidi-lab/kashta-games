@@ -35,7 +35,7 @@ export const TabooTalk = ({ taboo }: { taboo: TabooView }) => {
         </div>
         {isJudging && lastGot !== null && (
           <Button tone="plain" onClick={() => ban(lastGot.card)}>
-            {`الغ «${lastGot.word}»، انقالت ممنوعة`}
+            {`ألغِ «${lastGot.word}»، انقالت ممنوعة`}
           </Button>
         )}
       </div>

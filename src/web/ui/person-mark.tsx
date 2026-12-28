@@ -6,15 +6,16 @@ interface PersonMarkProps {
   name: string;
   face: number;
   isPlain: boolean;
+  isAway?: boolean;
   // what: in pixels, as in Face.
   size?: number | undefined;
 }
 
-export const PersonMark = ({ name, face, isPlain, size }: PersonMarkProps) =>
+export const PersonMark = ({ name, face, isPlain, isAway = false, size }: PersonMarkProps) =>
   isPlain ? (
     <span className={styles.letter} style={{ "--face-size": size === undefined ? undefined : `${size}px` }}>
       {Array.from(name)[0]}
     </span>
   ) : (
-    <Face face={face} size={size} />
+    <Face face={face} size={size} isAway={isAway} />
   );
