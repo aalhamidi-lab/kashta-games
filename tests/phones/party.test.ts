@@ -21,6 +21,19 @@ const readCard = async (page: Page) => {
   return word;
 };
 
+// why: a host who describes or judges sees the card anyway, so the turn passes on until theirs is only to guess.
+const passUntilGuessing = async (host: Page): Promise<string> => {
+  const title = host.getByRole("heading", { name: /دورك توصف!|^الدور على/ });
+  const text = await title.innerText();
+  if (text.startsWith("الدور على") && !(await host.getByText("وأنت الحكم").isVisible())) {
+    return text.replace("الدور على ", "");
+  }
+  await host.waitForTimeout(500);
+  await press(host, "غيّر الواصف");
+  await expect(title).not.toHaveText(text);
+  return passUntilGuessing(host);
+};
+
 test("one of four is out of it, is found by the others and picks the word", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد", "دانة"]);
   const names = ["سعد", "نورة", "فهد", "دانة"];
@@ -44,7 +57,7 @@ test("one of four is out of it, is found by the others and picks the word", asyn
   );
   await expect(host.getByRole("heading", { name: `كشفتوا ${suspect}!` })).toBeVisible();
   await expect(host.getByRole("list", { name: "مين شك في مين" }).getByRole("listitem")).toHaveText(
-    new RegExp(`${suspect}$`)
+    new RegExp(`^الأصوات على ${suspect}:`)
   );
   const word = words.find(one => one !== OUT) ?? "";
   await all[out]?.getByRole("group", { name: "الكلمات" }).getByRole("button", { name: word, exact: true }).click();
@@ -82,10 +95,10 @@ test("words are described on one phone, given to a name and taken back by the ju
   const guesser = page.getByRole("group", { name: "مين عرفها أول؟" }).getByRole("button").first();
   await guesser.dblclick();
   await expect.poll(wordOn).not.toBe(first);
-  await expect(page.getByRole("button", { name: "ألغِ السابقة" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "ألغِ الكلمة السابقة" })).toBeEnabled();
   // why: the page takes no second press for a moment, so that a double tap gives one word alone.
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "ألغِ السابقة" }).click();
+  await page.getByRole("button", { name: "ألغِ الكلمة السابقة" }).click();
   await page.waitForTimeout(500);
   await guesser.click();
   await pressAndConfirm(dock(page).getByRole("button", { name: "أنهِ الدور" }));
@@ -100,11 +113,8 @@ test("a describer whose phone is gone goes on with the host's, and nothing shows
   const { host, players } = await openGame(browser, names);
   await choose(host, "قول بس لا تقول");
   await press(host, "ابدأ الجولة");
-  const own = host.getByRole("heading", { name: "دورك توصف!" });
-  await expect(host.getByRole("heading", { name: /دورك توصف!|الدور على/ })).toBeVisible();
-  if (await own.isVisible()) await press(host, "غيّر الواصف");
-  const title = await host.getByRole("heading", { name: /^الدور على/ }).innerText();
-  const speaker = title.replace("الدور على ", "");
+  const speaker = await passUntilGuessing(host);
+  await host.waitForTimeout(500);
   await press(host, "ابدأ");
   await players[names.indexOf(speaker) - 1]?.close();
   await expect(host.getByRole("heading", { name: `عطوا ${speaker} الجوال` })).toBeVisible({ timeout: 25_000 });

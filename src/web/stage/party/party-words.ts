@@ -35,18 +35,19 @@ export const suspicions = ({ votes, order }: OutsiderView): Suspicion[] =>
     .sort((one, other) => other.voters.length - one.voters.length);
 
 // why: some may have been right and still lost the vote, and without a reason that looks like a mistake.
-export const voteText = (view: OutsiderView) => {
+export const voteText = (view: OutsiderView, people: PersonView[]) => {
   const [first, second] = suspicions(view);
-  if (view.isCaught) return "أكثر الأصوات عليه";
   if (first === undefined) return "ما أحد صوّت";
   if (!Object.values(view.votes).includes(view.outsider ?? "")) return "ما أحد شك صح";
-  return first.voters.length === second?.voters.length ? "الأصوات تعادلت" : "أكثر الأصوات على غيره";
+  return first.voters.length === second?.voters.length
+    ? "الأصوات تعادلت"
+    : `أكثر الأصوات على ${nameOf(people, first.suspect)}`;
 };
 
 export const endText = (view: OutsiderView, people: PersonView[]) =>
   hasLeft(view, people)
-    ? ["انتهت الجولة لأنه طلع من اللعبة", `السالفة كانت «${view.word ?? ""}»`]
-    : [guessText(view), voteText(view)];
+    ? ["اللي برا طلع من اللعبة، وانتهت الجولة بدون نقاط", `السالفة كانت «${view.word ?? ""}»`]
+    : [guessText(view), voteText(view, people)];
 
 const guessText = ({ options, guess, word }: OutsiderView) => {
   const isRight = guess !== null && options[guess] === word;

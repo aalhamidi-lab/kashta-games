@@ -13,10 +13,10 @@ export const Dismissed = () => {
         <li key={id} className={styles.person}>
           <span className={styles.out}>
             {name}
-            <small>ما يدخل من جواله لين تسمح له</small>
+            <small>الدخول موقوف لين تسمح</small>
           </span>
           <Button size="small" onClick={() => void act({ type: "letBack", person: id })}>
-            اسمح له
+            اسمح بالدخول
           </Button>
         </li>
       ))}

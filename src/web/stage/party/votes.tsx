@@ -14,11 +14,8 @@ export const Votes = ({ game }: { game: OutsiderView }) => {
     <ul className={styles.votes} aria-label="مين شك في مين">
       {all.map(({ suspect, voters }) => (
         <li key={suspect} className={cx(styles.one, suspect === game.outsider && styles.right)}>
+          <b>{`الأصوات على ${nameOf(people, suspect)}:`}</b>
           <span>{inWords(namesOf(people, voters))}</span>
-          <span className={styles.arrow} role="img" aria-label="الشك في">
-            ←
-          </span>
-          <b>{nameOf(people, suspect)}</b>
         </li>
       ))}
     </ul>

@@ -12,7 +12,7 @@ export const CaughtCard = ({ game }: { game: OutsiderView }) => {
       <Face face={people.find(({ id }) => id === game.outsider)?.face ?? 0} />
       <div>
         <h2 className={styles.title}>{caughtTitle(game, people)}</h2>
-        <p className={styles.detail}>{voteText(game)}</p>
+        <p className={styles.detail}>{voteText(game, people)}</p>
       </div>
     </div>
   );

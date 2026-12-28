@@ -13,7 +13,11 @@ interface PersonMarkProps {
 
 export const PersonMark = ({ name, face, isPlain, isAway = false, size }: PersonMarkProps) =>
   isPlain ? (
-    <span className={styles.letter} style={{ "--face-size": size === undefined ? undefined : `${size}px` }}>
+    <span
+      aria-hidden="true"
+      className={styles.letter}
+      style={{ "--face-size": size === undefined ? undefined : `${size}px` }}
+    >
       {Array.from(name)[0]}
     </span>
   ) : (
