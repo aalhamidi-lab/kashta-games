@@ -60,6 +60,22 @@
   }
 }
 
+@media (max-height: 740px) and (max-width: 519px) {
+  .many {
+    gap: 6px;
+  }
+
+  .many .one {
+    --face-size: 34px;
+
+    padding: 3px 4px 0;
+  }
+
+  .many .name {
+    font-size: 16px;
+  }
+}
+
 @media (max-height: 620px) {
   .title {
     --display-size: 25px;

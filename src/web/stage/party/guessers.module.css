@@ -54,6 +54,30 @@
   }
 }
 
+@media (max-height: 740px) {
+  .many .title {
+    display: none;
+  }
+
+  .many {
+    gap: 7px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .many .one {
+    --face-size: 0px;
+
+    min-height: 40px;
+    gap: 0;
+    padding: 2px 6px;
+  }
+
+  .many .name {
+    font-size: 17px;
+    text-align: center;
+  }
+}
+
 @media (max-height: 620px) {
   .title {
     display: none;

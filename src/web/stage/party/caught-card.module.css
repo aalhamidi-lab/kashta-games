@@ -30,3 +30,20 @@
     padding: var(--caught-pad, 8px 14px);
   }
 }
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .card {
+    --face-size: var(--caught-face, 44px);
+
+    padding: var(--caught-pad, 4px 14px);
+  }
+
+  .title {
+    --display-size: var(--caught-title, 23px);
+  }
+
+  .detail {
+    font-size: var(--caught-detail, 16px);
+    line-height: 1.3;
+  }
+}

@@ -63,6 +63,7 @@ export const startOutsider = (game: Game, context: Context): Outcome => {
     endsAt: null,
     votes: {},
     guess: null,
+    hasLeft: false,
     gains: {},
   };
   return { ...table, used: { ...table.used, outsiders: drawn.used }, stage };
@@ -188,7 +189,7 @@ export const stepOutsider = (game: Game, stage: Outsider, context: Context): Gam
   const { step, seen, votes, outsider } = stage;
   if (step === "done") return game;
   // why: without the one who was out there is nobody left to find, and the others are told who it was.
-  if (!here.includes(outsider)) return finish(game, { ...stage, open: null, votes: {} }, null);
+  if (!here.includes(outsider)) return finish(game, { ...stage, open: null, votes: {}, hasLeft: true }, null);
   if (step === "cards") return here.every(id => seen.includes(id)) ? toAsking(game, stage) : game;
   if (step === "asking") return pastBrokenPair(game, stage, here);
   if (step === "voting" && here.every(id => id in votes)) return toGuessing(game, stage, context);

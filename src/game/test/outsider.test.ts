@@ -154,6 +154,11 @@ describe("«برا السالفة»", () => {
     table.host({ type: "unseat", person: outsider });
     table.settle();
     expect(outsiderOn(table)).toMatchObject({ step: "done", votes: {}, gains: {} });
+    const { name } = table.game.dismissed[0] ?? { name: "" };
+    const device = table.game.dismissed[0]?.device ?? "";
+    table.host({ type: "letBack", person: outsider });
+    expect(table.act(device, { type: "join", name, isReturning: false })).toBeNull();
+    expect(table.view("host-phone").stage).toMatchObject({ step: "done", hasLeft: true });
   });
 
   it("leaves the card of someone without a phone open while the others hide theirs", () => {

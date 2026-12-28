@@ -11,14 +11,10 @@ const WORDS: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few:
 
 export const nameOf = (people: PersonView[], id: string) => namesOf(people, [id])[0] ?? "";
 
-// what: whether the round ended because the one who was out of it is no longer at the table.
-const hasLeft = ({ outsider, votes, guess }: OutsiderView, people: PersonView[]) =>
-  guess === null && Object.keys(votes).length === 0 && people.every(({ id, isGone }) => id !== outsider || isGone);
-
 export const caughtTitle = (view: OutsiderView, people: PersonView[]) => {
-  const { outsider, isCaught } = view;
+  const { outsider, isCaught, hasLeft } = view;
   const name = nameOf(people, outsider ?? "");
-  if (hasLeft(view, people)) return `اللي برا السالفة: ${name}`;
+  if (hasLeft) return `اللي برا السالفة: ${name}`;
   return isCaught ? `كشفتوا ${name}!` : `ما كشفتوا ${name}!`;
 };
 
@@ -45,7 +41,7 @@ export const voteText = (view: OutsiderView, people: PersonView[]) => {
 };
 
 export const endText = (view: OutsiderView, people: PersonView[]) =>
-  hasLeft(view, people)
+  view.hasLeft
     ? ["اللي برا طلع من اللعبة، وانتهت الجولة بدون نقاط", `السالفة كانت «${view.word ?? ""}»`]
     : [guessText(view), voteText(view, people)];
 

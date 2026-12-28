@@ -29,6 +29,10 @@
   font-weight: 800;
 }
 
+.note {
+  text-align: center;
+}
+
 .right {
   background: var(--mint-light);
   color: var(--mint-shade);

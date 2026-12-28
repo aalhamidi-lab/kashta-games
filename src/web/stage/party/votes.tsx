@@ -18,6 +18,7 @@ export const Votes = ({ game }: { game: OutsiderView }) => {
           <span>{inWords(namesOf(people, voters))}</span>
         </li>
       ))}
+      <li className={styles.note}>صوت اللي برا السالفة ما ينحسب</li>
     </ul>
   );
 };

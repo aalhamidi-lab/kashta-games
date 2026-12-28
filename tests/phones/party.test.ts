@@ -56,7 +56,7 @@ test("one of four is out of it, is found by the others and picks the word", asyn
     })
   );
   await expect(host.getByRole("heading", { name: `كشفتوا ${suspect}!` })).toBeVisible();
-  await expect(host.getByRole("list", { name: "مين شك في مين" }).getByRole("listitem")).toHaveText(
+  await expect(host.getByRole("list", { name: "مين شك في مين" }).getByRole("listitem").first()).toHaveText(
     new RegExp(`^الأصوات على ${suspect}:`)
   );
   const word = words.find(one => one !== OUT) ?? "";

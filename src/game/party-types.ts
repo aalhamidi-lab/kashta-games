@@ -23,6 +23,8 @@ export interface Outsider {
   endsAt: number | null;
   votes: Record<string, string>;
   guess: number | null;
+  // why: they may come back while the result is still up, and it must go on saying why the round ended.
+  hasLeft: boolean;
   gains: Record<string, number>;
 }
 

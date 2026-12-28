@@ -12,7 +12,7 @@ export interface SecretCard {
 
 export interface OutsiderView extends Pick<
   Outsider,
-  "kind" | "id" | "topic" | "step" | "order" | "seen" | "pair" | "endsAt" | "gains"
+  "kind" | "id" | "topic" | "step" | "order" | "seen" | "pair" | "endsAt" | "hasLeft" | "gains"
 > {
   total: number;
   turn: Pair | null;
@@ -49,13 +49,13 @@ const foundIn = (stage: Outsider) => ({
 });
 
 export const outsiderView = (game: Game, stage: Outsider, actor: Actor, context: Context): OutsiderView => {
-  const { kind, id, topic, step, order, seen, pair, endsAt, gains, outsider, word, open } = stage;
+  const { kind, id, topic, step, order, seen, pair, endsAt, hasLeft, gains, outsider, word, open } = stage;
   const me = personOn(game, actor.device)?.id;
   const cardOf = (person: string): SecretCard => ({ person, word: person === outsider ? null : word });
   const isFound = step === "guessing" || step === "done";
   const here = atTable(game).filter(person => order.includes(person.id) && person.id !== me);
   return {
-    ...{ kind, id, topic, step, order, seen, pair, endsAt, gains },
+    ...{ kind, id, topic, step, order, seen, pair, endsAt, hasLeft, gains },
     total: stage.pairs.length,
     turn: step === "asking" ? (stage.pairs[pair] ?? null) : null,
     mine: me !== undefined && order.includes(me) ? cardOf(me) : null,
