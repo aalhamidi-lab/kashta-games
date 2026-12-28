@@ -1,8 +1,11 @@
-import { CODE_LENGTH } from "#protocol/messages.ts";
+import { LONGEST_CODE } from "#protocol/codes.ts";
 import { useCodeForm } from "#web/home/use-code-form.ts";
 import { Button } from "#web/ui/button.tsx";
+import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/home/home.module.css";
+
+const SHORT = 5;
 
 export const CodeForm = () => {
   const { code, setCode, submit, games } = useCodeForm("/");
@@ -11,10 +14,10 @@ export const CodeForm = () => {
       <h2 className={styles.joinTitle}>عندك رمز لعبة؟</h2>
       <form className={styles.joinRow} onSubmit={submit}>
         <input
-          className={styles.code}
+          className={cx(styles.code, code.length > SHORT && styles.long)}
           value={code}
           onChange={({ target }) => setCode(target.value)}
-          maxLength={CODE_LENGTH}
+          maxLength={LONGEST_CODE}
           aria-label="رمز اللعبة"
           placeholder="ABC23"
           autoComplete="off"

@@ -1,6 +1,5 @@
 import * as v from "valibot";
 
-import type { GameView } from "#game/index.ts";
 import { ClientMessageSchema, MAX_MESSAGE, type ServerMessage } from "#protocol/messages.ts";
 
 const SILENT_MS = 40_000;
@@ -9,6 +8,7 @@ const BURST = { most: 80, within: 10_000 } as const;
 
 const PhoneSchema = v.object({ device: v.string(), connectedAt: v.number(), isScreen: v.boolean() });
 type Phone = v.InferOutput<typeof PhoneSchema>;
+type Shown = Omit<Extract<ServerMessage, { type: "view" }>, "type">;
 
 export const parseMessage = (raw: string | ArrayBuffer) => {
   if (typeof raw !== "string" || raw.length > MAX_MESSAGE) return null;
@@ -82,8 +82,8 @@ export class Phones {
   }
 
   // why: most of what one person does changes nothing on the other phones, and those are left in peace.
-  show(socket: WebSocket, view: GameView, isSpeaker: boolean) {
-    const message = JSON.stringify({ type: "view", view, isSpeaker } satisfies ServerMessage);
+  show(socket: WebSocket, shown: Shown) {
+    const message = JSON.stringify({ type: "view", ...shown } satisfies ServerMessage);
     if (socket.readyState !== WebSocket.OPEN || this.shown.get(socket) === message) return;
     this.shown.set(socket, message);
     socket.send(message);

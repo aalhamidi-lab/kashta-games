@@ -50,6 +50,7 @@ const REQUEST_TEXT: Record<string, string> = {
   noPin: "ما انحط رمز للمدير في إعدادات الموقع (ADMIN_PIN)",
   lastSegment: "لازم تبقى فقرة وحدة على الأقل",
   noOldSite: "قاعدة الموقع القديم مو مربوطة",
+  someoneJoined: "دخل لاعب، والرمز ما يتغيّر بعد ما يدخلون",
   oldSiteSilent: "ما قدرنا نقرأ الموقع القديم، جرّب بعد شوي",
 };
 

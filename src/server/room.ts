@@ -1,15 +1,20 @@
 import { DurableObject } from "cloudflare:workers";
 
 import { atTable, tally, viewFor, type Command, type Settings } from "#game/index.ts";
+import { keyOf } from "#protocol/codes.ts";
 import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
 import { BankKeeper } from "#server/bank-keeper.ts";
+import { BorrowedCode, type Standing } from "#server/borrowed-code.ts";
 import { siteOf, type Env } from "#server/env.ts";
+import type { Failure } from "#server/http.ts";
 import { randomHex } from "#server/identity.ts";
 import { deviceOn, parseMessage, Phones, send } from "#server/phones.ts";
 import {
   catchUp,
   contextFor,
   expiresAt,
+  IDLE_MS,
+  isAnyoneIn,
   isReadable,
   newRecord,
   receive,
@@ -20,6 +25,8 @@ import {
 } from "#server/room-record.ts";
 
 export const DEVICE_HEADER = "x-device";
+// why: a chosen code keeps no game, so it answers with the first code of the game it leads to.
+export const LEADS_TO_HEADER = "x-leads-to";
 const ID_BYTES = 6;
 
 const DRAWING: ReadonlySet<string> = new Set<Command["type"]>(["segment", "startRound", "draw"]);
@@ -29,6 +36,7 @@ type MoveMessage = Extract<ClientMessage, { type: "do" }>;
 export class Room extends DurableObject<Env> {
   private readonly phones: Phones;
   private readonly keeper: BankKeeper;
+  private readonly borrowed: BorrowedCode;
   private record: RoomRecord | null;
   private alarmAt = 0;
   private reported = 0;
@@ -40,6 +48,7 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     this.phones = new Phones(ctx);
     this.keeper = new BankKeeper(ctx.storage, env);
+    this.borrowed = new BorrowedCode(ctx.storage, env);
     const saved = ctx.storage.kv.get<RoomRecord>("record");
     this.record = isReadable(saved) ? saved : null;
     this.counted = ctx.storage.kv.get<string | null>("counted") ?? null;
@@ -47,9 +56,52 @@ export class Room extends DurableObject<Env> {
   }
 
   async open(code: string, device: string, settings: Settings) {
-    if (this.record !== null) return false;
+    if (this.record !== null || this.borrowed.leadsTo() !== null) return false;
     await this.save(newRecord(code, settings, device, Date.now()), this.moment());
     return true;
+  }
+
+  standing(device: string): Standing {
+    if (this.record === null) return "gone";
+    return this.record.game.hosts.includes(device) ? "yours" : "theirs";
+  }
+
+  leadsTo() {
+    return this.record === null ? this.borrowed.leadsTo() : this.record.code;
+  }
+
+  // why: links with the first code are out already, so that one goes on leading here too.
+  async takeCode(chosen: string, device: string, isClosingOld: boolean): Promise<Failure | null> {
+    if (this.record === null || this.standing(device) !== "yours") return "notFound";
+    if (isAnyoneIn(this.record)) return "someoneJoined";
+    const { code } = this.record;
+    const lent =
+      keyOf(chosen) === code || (await this.env.ROOM.getByName(keyOf(chosen)).lend(code, device, isClosingOld));
+    if (lent !== true) return lent;
+    const record = this.current();
+    if (record === null) return "notFound";
+    await this.change({ ...record, shownCode: chosen }, this.moment());
+    return null;
+  }
+
+  async lend(code: string, device: string, isClosingOld: boolean): Promise<Failure | true> {
+    const isLent = this.borrowed.leadsTo() === code;
+    const standing = this.record === null ? await this.borrowed.standing(device) : this.standing(device);
+    if (standing === "theirs") return isLent || "codeTaken";
+    if (standing === "yours" && !isLent) {
+      if (!isClosingOld) return "codeOfYours";
+      await (this.record === null ? this.borrowed.closeGame() : this.closeGame());
+    }
+    this.borrowed.lead(code);
+    await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+    return true;
+  }
+
+  async closeGame() {
+    this.record = null;
+    for (const socket of this.phones.all()) socket.close(CLOSE.noRoom);
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
   }
 
   // why: a game that waits with its menu open would go on offering a segment that is gone.
@@ -60,6 +112,8 @@ export class Room extends DurableObject<Env> {
   }
 
   override async fetch(request: Request) {
+    const code = this.record === null ? this.borrowed.leadsTo() : null;
+    if (code !== null) return new Response(null, { headers: { [LEADS_TO_HEADER]: code } });
     // why: an owner who changes something and comes straight to the game sees it in the first view.
     if (this.record !== null) await this.keeper.refresh();
     const { 0: client, 1: server } = new WebSocketPair();
@@ -104,9 +158,12 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
-    this.record = null;
-    for (const socket of this.phones.all()) socket.close(CLOSE.noRoom);
-    await this.ctx.storage.deleteAll();
+    // why: a chosen code lives as long as the game it leads to.
+    if (this.record === null && (await this.borrowed.standing("")) !== "gone") {
+      await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+      return;
+    }
+    await this.closeGame();
   }
 
   private async move(socket: WebSocket, { id, command }: MoveMessage) {
@@ -161,9 +218,15 @@ export class Room extends DurableObject<Env> {
     for (const socket of this.phones.all()) {
       const device = deviceOn(socket);
       const actor = { device, isHost: current.game.hosts.includes(device) };
-      this.phones.show(socket, viewFor(current.game, actor, context), socket === speaker);
+      const view = viewFor(current.game, actor, context);
+      this.phones.show(socket, { view, code: current.shownCode, isSpeaker: socket === speaker });
     }
     this.report(current.code, moment.connected.size);
+  }
+
+  // why: while one room waits for another, its own game may have ended.
+  private current() {
+    return this.record;
   }
 
   private countPlay(before: RoomRecord, after: RoomRecord) {

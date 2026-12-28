@@ -58,6 +58,8 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 - **A phone is told only what it may know.** Whatever a player could cheat with (the right option before the reveal, the
   hidden letters, the order of a line, someone's rating) never enters `viewFor`. `src/game/test/secrets.test.ts` guards it.
 - **Whatever comes from outside is parsed** with its valibot schema before use: messages, requests, storage, old saves.
+- **A room is named by its first code.** A code that the host chose is another room, without a game, that only knows the first one
+  (`src/server/borrowed-code.ts`). Pages show the code in the table's state, never the one in the address.
 - **Time comes from the server.** Draw a clock with the hooks in `src/web/table/use-clock.ts`, never with `Date.now()`.
 - **Small files.** One component in a file, hooks in `.ts` files, 250 lines at most. The linter enforces it.
 - **Comments say why**, start with `// why:` or `// what:`, and are rare.

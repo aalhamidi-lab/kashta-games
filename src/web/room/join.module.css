@@ -25,6 +25,16 @@
   font-weight: 700;
 }
 
+.host {
+  padding: 3px 16px 1px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--salt);
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
 .form {
   display: grid;
   gap: 14px;
@@ -82,6 +92,16 @@
 
   .note {
     font-size: 17px;
+  }
+
+  .host {
+    padding: 3px 16px 1px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--salt);
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
   }
 
   .form {

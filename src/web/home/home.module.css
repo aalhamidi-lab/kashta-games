@@ -95,6 +95,13 @@
   text-transform: uppercase;
 }
 
+/* why: eight wide letters still have to be read whole on the smallest phone. */
+.long {
+  padding-inline: 6px;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+
 .code::placeholder {
   color: #8696aa;
 }

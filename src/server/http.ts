@@ -9,6 +9,9 @@ export type Failure =
   | "lastSegment"
   | "noOldSite"
   | "oldSiteSilent"
+  | "codeTaken"
+  | "codeOfYours"
+  | "someoneJoined"
   | "unknown";
 
 const STATUS: Record<Failure, number> = {
@@ -22,6 +25,9 @@ const STATUS: Record<Failure, number> = {
   lastSegment: 409,
   noOldSite: 503,
   oldSiteSilent: 502,
+  codeTaken: 409,
+  codeOfYours: 409,
+  someoneJoined: 409,
   unknown: 500,
 };
 

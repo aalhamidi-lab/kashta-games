@@ -1,6 +1,6 @@
 import { QrCode } from "#web/room/qr-code.tsx";
 import { linkTo, siteName } from "#web/room/share.ts";
-import { useTable } from "#web/table/use-table.ts";
+import { useTableState } from "#web/table/use-table.ts";
 import { TvStanding } from "#web/tv/tv-standing.tsx";
 import { cx } from "#web/ui/cx.ts";
 
@@ -8,7 +8,7 @@ import styles from "#web/tv/tv-side.module.css";
 
 // what: the label of the pack, with the way in where a pack has its barcode. Before the game it is all way in.
 export const TvSide = ({ isWide }: { isWide: boolean }) => {
-  const { code } = useTable();
+  const { code } = useTableState();
   return (
     <aside className={cx(styles.label, isWide && styles.wide)} aria-label={isWide ? "كيف تدخل" : "اللاعبين والنقاط"}>
       {!isWide && <TvStanding />}
@@ -20,7 +20,7 @@ export const TvSide = ({ isWide }: { isWide: boolean }) => {
             أو افتح <bdi>{siteName()}</bdi> واكتب الرمز
           </p>
         )}
-        <p className={styles.code} aria-label={`رمز اللعبة ${code}`}>
+        <p className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
           {code}
         </p>
       </div>

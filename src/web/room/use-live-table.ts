@@ -6,7 +6,7 @@ import { LiveTable } from "#web/table/live-table.ts";
 
 export const useLiveTable = (code: string, isScreen: boolean) => {
   const [table] = useState(() => new LiveTable(code, isScreen));
-  const { link, view } = useSyncExternalStore(table.subscribe, table.getState);
+  const { link, view, code: shown } = useSyncExternalStore(table.subscribe, table.getState);
   const title = view?.settings.title;
   useEffect(() => {
     void visit(true).catch(() => null);
@@ -15,9 +15,9 @@ export const useLiveTable = (code: string, isScreen: boolean) => {
   }, [table]);
   useEffect(() => {
     if (title === undefined) return;
-    remember(code, title);
+    remember(shown, code, title);
     document.title = title;
-  }, [code, title]);
+  }, [code, shown, title]);
   useEffect(() => {
     if (link === "noRoom") forget(code);
   }, [code, link]);

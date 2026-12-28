@@ -1,2 +1,2 @@
 // why: a version goes up with every release to the live site, so that the owner knows which one a phone has open.
-export const VERSION = "الإصدار ٢٫٠٣";
+export const VERSION = "الإصدار ٢٫٠٤";

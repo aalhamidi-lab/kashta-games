@@ -19,6 +19,12 @@
   gap: 14px;
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .label {
   font-size: 18px;
   font-weight: 800;
@@ -27,18 +33,18 @@
 .code {
   direction: ltr;
   display: flex;
-  gap: 7px;
+  gap: min(7px, calc(12cqi / var(--letters)));
 }
 
 .code span {
   display: grid;
-  width: min(62px, 14.5cqi);
-  height: min(74px, 17.5cqi);
+  width: min(62px, calc(72cqi / var(--letters)));
+  height: min(74px, calc(88cqi / var(--letters)));
   place-items: center;
   border-radius: 14px;
   background: var(--ink);
   color: var(--sun);
-  font-size: min(44px, 9.6cqi);
+  font-size: min(44px, calc(48cqi / var(--letters)));
   font-weight: 800;
   line-height: 1;
 }
@@ -79,9 +85,9 @@
   }
 
   .code span {
-    width: 56px;
-    height: 68px;
-    font-size: 40px;
+    width: min(56px, calc(280px / var(--letters)));
+    height: min(68px, calc(400px / var(--letters)));
+    font-size: min(40px, calc(200px / var(--letters)));
   }
 }
 
@@ -96,6 +102,6 @@
   }
 
   .code span {
-    height: min(60px, 15cqi);
+    height: min(60px, calc(75cqi / var(--letters)));
   }
 }

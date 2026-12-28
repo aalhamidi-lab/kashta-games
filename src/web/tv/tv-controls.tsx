@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { SoundButton } from "#web/room/sound-button.tsx";
 import { goTo } from "#web/route.ts";
 import { isTouched } from "#web/sound/cues.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvHost } from "#web/tv/tv-host.tsx";
 import { useFullScreen } from "#web/tv/use-full-screen.ts";
 import { useHasBars } from "#web/tv/use-has-bars.ts";
@@ -14,7 +14,7 @@ import styles from "#web/tv/tv-controls.module.css";
 
 // what: what a touch brings up over the screen: its own buttons, and the game's for the host who shows it.
 export const TvControls = () => {
-  const { code } = useTable();
+  const { code } = useTableState();
   const { isHost } = useView();
   const isAwake = useIsAwake();
   const { canFill, fill } = useFullScreen();

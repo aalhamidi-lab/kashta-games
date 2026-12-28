@@ -111,7 +111,7 @@
 .code {
   align-self: start;
   direction: ltr;
-  font-size: calc(var(--u) * 40);
+  font-size: calc(var(--u) * 200 / max(5, var(--letters)));
   font-weight: 800;
   grid-area: code;
   letter-spacing: 0.03em;
@@ -161,7 +161,7 @@
   border-radius: calc(var(--u) * 24);
   background: var(--ink);
   color: var(--sun);
-  font-size: calc(var(--u) * 100);
+  font-size: calc(var(--u) * 500 / max(5, var(--letters)));
   letter-spacing: 0.16em;
   line-height: 1.2;
 }
@@ -191,7 +191,7 @@
   }
 
   .wide .code {
-    font-size: calc(var(--u) * 78);
+    font-size: calc(var(--u) * 390 / max(5, var(--letters)));
     letter-spacing: 0.1em;
   }
 }

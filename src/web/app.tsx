@@ -25,7 +25,7 @@ const pageFor = (route: Route) => {
     case "owner":
       return <OwnerPage />;
     case "badCode":
-      return <Message title="الرمز ناقص" text="رمز اللعبة ٥ حروف وأرقام. اطلب من المدير يرسل لك الرابط مرة ثانية." />;
+      return <Message title="الرمز مو مضبوط" text="اطلب من المدير يرسل لك الرابط مرة ثانية." />;
   }
 };
 

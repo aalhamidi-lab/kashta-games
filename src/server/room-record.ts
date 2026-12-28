@@ -11,7 +11,7 @@ import {
   type Settled,
 } from "#game/index.ts";
 
-const RECORD_VERSION = 15;
+const RECORD_VERSION = 16;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -21,6 +21,8 @@ const REMEMBERED_MOVES = 200;
 export interface RoomRecord {
   version: typeof RECORD_VERSION;
   code: string;
+  // why: the host may have chosen another code for people to see.
+  shownCode: string;
   game: Game;
   touchedAt: number;
   hostSeenAt: number;
@@ -42,6 +44,7 @@ export interface Moment {
 export const newRecord = (code: string, settings: Settings, device: string, now: number): RoomRecord => ({
   version: RECORD_VERSION,
   code,
+  shownCode: code,
   game: newGame(settings, [device]),
   touchedAt: now,
   hostSeenAt: now,
@@ -108,6 +111,10 @@ export const receive = (record: RoomRecord, move: Move, moment: Moment, tools: T
 };
 
 export const expiresAt = ({ touchedAt }: RoomRecord) => touchedAt + IDLE_MS;
+
+// why: once somebody holds the first code, changing it would only confuse them. The hosts themselves do not count.
+export const isAnyoneIn = ({ game }: RoomRecord) =>
+  game.people.some(({ device }) => device !== null && !game.hosts.includes(device));
 
 // what: the next moment this room has something to do, even with nobody pressing anything.
 export const wakeAt = (record: RoomRecord, { now, connected }: Moment) => {

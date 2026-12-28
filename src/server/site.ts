@@ -23,6 +23,8 @@ const MOST_ROOMS_TOLD = 40;
 const LIMITS = {
   room: { most: 15, within: 15 * MINUTE_MS },
   roomAddress: { most: 60, within: 15 * MINUTE_MS },
+  code: { most: 20, within: 15 * MINUTE_MS },
+  codeAddress: { most: 60, within: 15 * MINUTE_MS },
   pin: { most: 8, within: 15 * MINUTE_MS },
   pinAnywhere: { most: 100, within: 60 * MINUTE_MS },
   review: { most: 40, within: 15 * MINUTE_MS },

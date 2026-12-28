@@ -1,4 +1,4 @@
-import { CODE_LENGTH } from "#protocol/messages.ts";
+import { LONGEST_CODE } from "#protocol/codes.ts";
 import { LINK_TEXT } from "#web/copy/messages.ts";
 import { useCodeForm } from "#web/home/use-code-form.ts";
 import type { Problem } from "#web/table/table.ts";
@@ -25,7 +25,7 @@ export const TvDoor = ({ problem }: { problem?: Problem }) => {
           className={styles.code}
           value={code}
           onChange={({ target }) => setCode(target.value)}
-          maxLength={CODE_LENGTH}
+          maxLength={LONGEST_CODE}
           aria-label="رمز اللعبة"
           placeholder="ABC23"
           autoComplete="off"

@@ -24,7 +24,6 @@ const savedGame = () => readSaved(SAVED_AS, SavedGameSchema)?.game ?? null;
 // what: the same rules as a room, run by this phone alone and kept on it.
 export class SoloTable implements Table {
   readonly isSolo = true;
-  readonly code = "";
   private readonly bank: Bank;
   private readonly store: Store<TableState>;
   private game: Game;
@@ -98,7 +97,7 @@ export class SoloTable implements Table {
   }
 
   private state(): TableState {
-    return { link: "live", view: viewFor(this.game, HOST, this.context()), isSpeaker: true };
+    return { link: "live", view: viewFor(this.game, HOST, this.context()), code: "", isSpeaker: true };
   }
 
   private context() {

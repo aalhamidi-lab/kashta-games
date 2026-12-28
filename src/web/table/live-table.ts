@@ -31,13 +31,13 @@ const addressOf = (code: string, isScreen: boolean) => {
 
 export class LiveTable implements Table {
   readonly isSolo = false;
-  readonly code: string;
+  private readonly code: string;
   private readonly isScreen: boolean;
-  private readonly store = new Store<TableState>({ link: "connecting", view: null, isSpeaker: false });
+  private readonly store = new Store<TableState>({ link: "connecting", view: null, code: "", isSpeaker: false });
   private readonly clock = new ServerClock();
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
-  private latest: Pick<TableState, "view" | "isSpeaker"> | null = null;
+  private latest: Pick<TableState, "view" | "code" | "isSpeaker"> | null = null;
   private isFresh = true;
   private settledAsk = "";
   private tries = 0;
@@ -137,7 +137,10 @@ export class LiveTable implements Table {
     const message = v.parse(ServerMessageSchema, JSON.parse(text));
 
     if (message.type === "ack") this.outbox.settle(message.id, message.refusal);
-    if (message.type === "view") this.latest = { view: message.view, isSpeaker: message.isSpeaker };
+    if (message.type === "view") {
+      const { view, code, isSpeaker } = message;
+      this.latest = { view, code, isSpeaker };
+    }
     if (message.type === "time") this.clock.hear(message.sentAt, message.now);
     if (message.type !== "ack") this.show();
   }

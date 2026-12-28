@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { isCode } from "#protocol/messages.ts";
+import { isCode, tidyCode } from "#protocol/codes.ts";
 
 export type Route =
   | { page: "home" | "solo" | "owner" | "badCode" }
@@ -10,7 +10,7 @@ export type Route =
 const routeFor = ({ pathname, search, hash }: Location): Route => {
   if (pathname === "/admin" || hash === "#admin") return { page: "owner" };
   if (pathname === "/solo") return { page: "solo" };
-  const code = new URLSearchParams(search).get("g")?.trim().toUpperCase() ?? "";
+  const code = tidyCode(new URLSearchParams(search).get("g") ?? "");
   if (pathname === "/tv") return { page: "tv", code: isCode(code) ? code : null };
   if (code === "") return { page: "home" };
   return isCode(code) ? { page: "room", code } : { page: "badCode" };

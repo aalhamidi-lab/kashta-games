@@ -4,7 +4,7 @@ import { InviteSheet } from "#web/room/invite-sheet.tsx";
 import { MeSheet } from "#web/room/me-sheet.tsx";
 import { ScoreSheet } from "#web/room/score-sheet.tsx";
 import { SoundButton } from "#web/room/sound-button.tsx";
-import { useMe, useTable } from "#web/table/use-table.ts";
+import { useMe, useTable, useTableState } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
@@ -12,13 +12,17 @@ import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/room/top-bar.module.css";
 
+// what: longer codes than this are drawn smaller.
+const SHORT = 5;
+
 interface TopBarProps {
   isJoining: boolean;
   onJoin: () => void;
 }
 
 export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
-  const { code, isSolo } = useTable();
+  const { isSolo } = useTable();
+  const { code } = useTableState();
   const me = useMe();
   const [open, setOpen] = useState<"invite" | "scores" | "me" | null>(null);
   const close = () => setOpen(null);
@@ -36,7 +40,7 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
       {!isSolo && (
         <button
           type="button"
-          className={styles.round}
+          className={cx(styles.round, code.length > SHORT && styles.long)}
           aria-label={`رمز اللعبة ${code}`}
           onClick={() => setOpen("invite")}
         >

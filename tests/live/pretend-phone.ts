@@ -16,6 +16,7 @@ const cookieFrom = (response: Response) =>
 export class Phone {
   cookie = "";
   view: GameView | null = null;
+  code = "";
   isSpeaker = false;
   // why: a slow phone sends a tap late, and what it says after that is late as well.
   isSlow = false;
@@ -53,6 +54,12 @@ export class Phone {
   async openRoom() {
     const { code } = (await (await this.call("POST", "rooms")).json()) as { code: string };
     return code;
+  }
+
+  // what: asks for a code of one's own, and gives back what the server says is wrong with it, or null.
+  async changeCode(from: string, code: string, isClosingOld = false) {
+    const response = await this.call("PUT", `rooms/${from}/code`, { code, isClosingOld });
+    return response.ok ? null : ((await response.json()) as { error: string }).error;
   }
 
   async connect(code: string, { protocol = PROTOCOL, isScreen = false } = {}) {
@@ -127,6 +134,7 @@ export class Phone {
     if (message.type === "ack") this.acks.set(message.id, message.refusal);
     if (message.type === "view") {
       this.view = message.view;
+      this.code = message.code;
       this.isSpeaker = message.isSpeaker;
       this.views += 1;
       if (this.ask?.isClosing && !this.isSlow) this.settle();

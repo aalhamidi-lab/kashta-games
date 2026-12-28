@@ -7,13 +7,16 @@ import { Button } from "#web/ui/button.tsx";
 import styles from "#web/room/join.module.css";
 
 export const Join = ({ onWatch }: { onWatch: () => void }) => {
-  const { settings, isHost } = useView();
+  const { settings, isHost, people } = useView();
+  // why: a code that is easy to guess may lead to other people, and their name says so before anyone goes in.
+  const host = people.find(person => person.isHost);
   const { name, setName, submit, isSending, awayName, sayItIsMe, sayItIsNotMe } = useJoin();
   return (
     <section className={styles.join}>
       <div className={styles.hero}>
         <Art name="mascot-hello" className={styles.mascot} />
         <h1 className={styles.title}>{isHost ? "أنت المدير!" : settings.title}</h1>
+        {!isHost && host !== undefined && <p className={styles.host}>{`سهرة ${host.name}`}</p>}
         <p className={styles.note}>{isHost ? "تبي تلعب معهم؟ اكتب اسمك" : "اكتب اسمك وادخل مع الربع"}</p>
       </div>
       {awayName === null ? (

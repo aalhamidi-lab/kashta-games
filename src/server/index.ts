@@ -1,13 +1,14 @@
 import * as v from "valibot";
 
-import { CLOSE, isCode, newCode, PROTOCOL } from "#protocol/messages.ts";
+import { isCode, keyOf, newCode, tidyCode } from "#protocol/codes.ts";
+import { CLOSE, CodeChangeSchema, PROTOCOL } from "#protocol/messages.ts";
 import { ReviewSchema } from "#protocol/review.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import { fail, readJson, reply } from "#server/http.ts";
 import { callerOf, deviceOf, isFromHere, knownDevice } from "#server/identity.ts";
 import { ownerBank } from "#server/owner-content.ts";
 import { ownerRoutes } from "#server/owner-routes.ts";
-import { DEVICE_HEADER } from "#server/room.ts";
+import { DEVICE_HEADER, LEADS_TO_HEADER } from "#server/room.ts";
 
 export { Room } from "#server/room.ts";
 export { Site } from "#server/site.ts";
@@ -72,7 +73,26 @@ const joinRoom = async (request: Request, code: string, env: Env) => {
   if (device === null) return closedSocket(CLOSE.noDevice);
   const headers = new Headers(request.headers);
   headers.set(DEVICE_HEADER, device);
-  return env.ROOM.getByName(code).fetch(new Request(request.url, { headers }));
+  const enter = async (key: string) => env.ROOM.getByName(key).fetch(new Request(request.url, { headers }));
+  const answer = await enter(keyOf(code));
+  const leadsTo = answer.headers.get(LEADS_TO_HEADER);
+  return leadsTo === null ? answer : enter(leadsTo);
+};
+
+const changeCode = async (request: Request, code: string, env: Env) => {
+  const parsed = v.safeParse(CodeChangeSchema, await readJson(request));
+  const device = await knownDevice(request);
+  if (!parsed.success || device === null || !isCode(code)) return fail("badRequest");
+  const chosen = tidyCode(parsed.output.code);
+  if (!isCode(chosen)) return fail("badRequest");
+  const site = siteOf(env);
+  const isAllowed = (await site.allow("code", device)) && (await site.allow("codeAddress", await callerOf(request)));
+  if (!isAllowed) return fail("tooMany");
+
+  const first = await env.ROOM.getByName(keyOf(code)).leadsTo();
+  if (first === null) return fail("notFound");
+  const failure = await env.ROOM.getByName(first).takeCode(chosen, device, parsed.output.isClosingOld);
+  return failure === null ? reply({ code: chosen }) : fail(failure);
 };
 
 const soloBank = async (env: Env) => {
@@ -106,6 +126,8 @@ const route = async (request: Request, env: Env): Promise<Response> => {
       return openRoom(request, env);
     case "POST reviews/0":
       return review(request, env);
+    case "PUT rooms/2":
+      return second === "code" ? changeCode(request, first, env) : fail("notFound");
     case "GET rooms/2":
       return second === "live" ? joinRoom(request, first, env) : fail("notFound");
     case "GET bank/0":

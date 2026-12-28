@@ -1,0 +1,60 @@
+/* why: it stands in the line of the label, and must not make that line taller. */
+.open {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 5px;
+  margin-block: -11px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--chili);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.input {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 12px 4px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--salt);
+  direction: ltr;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.input::placeholder {
+  color: #8696aa;
+}
+
+/* why: the answer arrives after the button is pressed, so its room is kept and nothing below it moves. */
+.answer {
+  display: grid;
+  min-height: 92px;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.problem {
+  color: var(--chili);
+  font-weight: 800;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 16px;
+  text-align: center;
+}

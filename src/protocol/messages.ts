@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
+import { LONGEST_CODE } from "#protocol/codes.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
 export const PROTOCOL = 16;
@@ -16,15 +17,6 @@ export const CLOSE = {
   tooFast: 4429,
   crowded: 4503,
 } as const;
-
-const ROOM_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const CODE_LENGTH = 5;
-
-export const newCode = (random: () => number) =>
-  Array.from({ length: CODE_LENGTH }, () => ROOM_LETTERS.charAt(Math.floor(random() * ROOM_LETTERS.length))).join("");
-
-export const isCode = (text: string) =>
-  text.length === CODE_LENGTH && Array.from(text).every(letter => ROOM_LETTERS.includes(letter));
 
 export const MAX_MESSAGE = 10_000;
 const LONGEST_ID = 40;
@@ -47,8 +39,8 @@ export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;
 const isObject = (value: unknown) => typeof value === "object" && value !== null;
 
 export const ServerMessageSchema = v.variant("type", [
-  // what: a view, and whether this is the one phone or screen that plays the nasheed for the whole room.
-  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject), isSpeaker: v.boolean() }),
+  // what: a view, the code to show, and whether this one phone or screen plays the nasheed for the whole room.
+  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject), code: v.string(), isSpeaker: v.boolean() }),
   v.object({
     type: v.literal("ack"),
     id: v.string(),
@@ -72,3 +64,9 @@ export const HomeSchema = v.object({
 });
 
 export type Home = v.InferOutput<typeof HomeSchema>;
+
+// why: a code that belongs to an old game of the same host is taken over only after asking them.
+export const CodeChangeSchema = v.object({
+  code: v.pipe(v.string(), v.maxLength(LONGEST_CODE)),
+  isClosingOld: v.boolean(),
+});

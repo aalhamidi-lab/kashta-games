@@ -10,6 +10,8 @@ export const isProblem = (link: Link): link is Problem => PROBLEMS.some(problem 
 export interface TableState {
   link: Link;
   view: GameView | null;
+  // why: it is here, and not in the table, because it changes when the host chooses one.
+  code: string;
   // why: one phone or screen alone plays the nasheed for the whole room, and this says whether it is this one.
   isSpeaker: boolean;
 }
@@ -17,7 +19,6 @@ export interface TableState {
 // what: a game to play, whether a server runs it for many phones or this phone runs it alone.
 export interface Table {
   isSolo: boolean;
-  code: string;
   subscribe: (listener: () => void) => () => void;
   getState: () => TableState;
   act: (command: Command) => Promise<Refusal | null>;

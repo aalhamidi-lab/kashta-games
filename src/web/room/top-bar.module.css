@@ -30,6 +30,11 @@
   white-space: nowrap;
 }
 
+.long {
+  padding: 0 7px;
+  font-size: 13px;
+}
+
 .me {
   padding: 0;
   position: relative;
@@ -68,6 +73,11 @@
     height: 40px;
     padding: 0 8px;
     font-size: 15px;
+  }
+
+  .long {
+    padding: 0 5px;
+    font-size: 12px;
   }
 
   .me {

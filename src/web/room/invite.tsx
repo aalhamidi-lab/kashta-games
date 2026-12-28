@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { QrCode } from "#web/room/qr-code.tsx";
 import { copyLink, inviteTo, linkTo, shareLink } from "#web/room/share.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useTableState, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { IconButton } from "#web/ui/icon-button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
@@ -12,16 +12,25 @@ import styles from "#web/room/invite.module.css";
 const lettersOf = (code: string) => Array.from(code, (letter, place) => ({ letter, key: `${place}${letter}` }));
 
 // what: the ways into the game. The host may have more of them to offer, and they come before the code to scan.
-export const Invite = ({ children }: { children?: ReactNode }) => {
-  const { code } = useTable();
+interface InviteProps {
+  // what: something to do with the code, beside its name.
+  besideCode?: ReactNode;
+  children?: ReactNode;
+}
+
+export const Invite = ({ besideCode, children }: InviteProps) => {
+  const { code } = useTableState();
   const { settings } = useView();
   const invitation = inviteTo(code, settings.title);
   return (
     <section className={styles.invite}>
       <div className={styles.inside}>
         <div className={styles.words}>
-          <h2 className={styles.label}>رمز اللعبة</h2>
-          <p role="img" className={styles.code} aria-label={`رمز اللعبة ${code}`}>
+          <div className={styles.head}>
+            <h2 className={styles.label}>رمز اللعبة</h2>
+            {besideCode}
+          </div>
+          <p role="img" className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
             {lettersOf(code).map(({ letter, key }) => (
               <span key={key}>{letter}</span>
             ))}

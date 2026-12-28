@@ -1,6 +1,6 @@
 import { copyLink, screenOf, shareLink, siteName } from "#web/room/share.ts";
 import { goTo } from "#web/route.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useTableState, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { IconButton } from "#web/ui/icon-button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
@@ -9,7 +9,7 @@ import styles from "#web/host/screen-panel.module.css";
 
 // what: how the host brings the game up on a television. Most will mirror an iPhone, so its steps come first.
 export const ScreenPanel = () => {
-  const { code } = useTable();
+  const { code } = useTableState();
   const { settings } = useView();
   const screen = screenOf(code, settings.title);
   return (
