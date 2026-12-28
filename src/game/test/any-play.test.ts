@@ -13,6 +13,7 @@ import {
   type Command,
   type Segment,
 } from "#game/index.ts";
+import { outsiderMove, tabooMove } from "#game/test/party.ts";
 import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
 import type {
   Ask,
@@ -90,6 +91,10 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "openBox", evening: stage?.id ?? "none", box: random(3) },
     { type: "rate", turn: stage?.id ?? "none", value: 1 + random(10) },
     { type: "review", evening: stage?.id ?? "none", score: 1 + random(10), best: "quiz" },
+    { type: "openCard", game: stage?.id ?? "none", person: "id1" },
+    { type: "vote", game: stage?.id ?? "none", person: "id1", suspect: "id2" },
+    { type: "guessTopic", game: stage?.id ?? "none", option: random(6) },
+    { type: "banWord", game: stage?.id ?? "none", card: "none", at },
     { type: "leave" },
   ];
 };
@@ -192,6 +197,8 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   }
   if (stage.kind === "round") return moveOnAsk(table, stage.ask, { name, random });
   if (stage.kind === "closing") return closingMove(stage.id, name, random);
+  if (stage.kind === "outsider") return outsiderMove(table, stage, random);
+  if (stage.kind === "taboo") return tabooMove(table, stage, random);
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
   const goOn: Command =
     stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id };
@@ -205,6 +212,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
 
 const hasGivenPoints = ({ game: { stage } }: Table) => {
   if (stage?.kind === "round") return stage.ask.awards.length > 0;
+  if (stage?.kind === "outsider" || stage?.kind === "taboo") return Object.keys(stage.gains).length > 0;
   return stage?.kind === "turn" && stage.average !== null;
 };
 

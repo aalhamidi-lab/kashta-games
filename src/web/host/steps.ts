@@ -1,5 +1,6 @@
 import {
   isHuntKind,
+  isPartyKind,
   isPuzzleKind,
   isRoundKind,
   isTalkDeck,
@@ -10,7 +11,6 @@ import {
   SAMES_PER_ROUND,
   SEARCHES_PER_ROUND,
   type ClosingView,
-  type Command,
   type GameView,
   type RoundKind,
   type RoundView,
@@ -18,21 +18,9 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
+import { outsiderSteps, tabooSteps } from "#web/host/party-steps.ts";
+import type { Step, Steps } from "#web/host/step.ts";
 import { isAlone, isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
-
-export interface Step {
-  label: string;
-  command: Command;
-  isOff?: boolean;
-  // why: the letters stand right above the bar, and a finger that misses one must not end the word for everybody.
-  isAsked?: boolean;
-}
-
-interface Steps {
-  main: Step | null;
-  others?: Step[];
-  stop?: Step;
-}
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
 
@@ -188,7 +176,10 @@ export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "closing") return closingSteps(stage);
+  if (stage?.kind === "outsider") return outsiderSteps(stage);
+  if (stage?.kind === "taboo") return tabooSteps(stage);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
+  if (isPartyKind(segment)) return { main: { label: "ابدأ الجولة", command: { type: "startRound" } } };
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
 };

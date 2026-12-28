@@ -1,8 +1,10 @@
 import type { Bank } from "#content/schema.ts";
+import type { Outsider, PartyKind, Taboo } from "#game/party-types.ts";
 import type { ClueAsk, LandAsk, RecallAsk, SearchAsk } from "#game/puzzle-types.ts";
 import type { Settings } from "#game/settings.ts";
 
 export type { ClueAsk, LandAsk, RecallAsk, SearchAsk };
+import type { Settled } from "#game/settled.ts";
 export type { Refusal } from "#game/refusal.ts";
 export type { Pool } from "#game/pool.ts";
 import type { Pool } from "#game/pool.ts";
@@ -23,13 +25,13 @@ export type PuzzleKind =
   | "recall"
   | "search";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
-export type Segment = "idle" | "closing" | TalkDeck | RoundKind;
+export type Segment = "idle" | "closing" | TalkDeck | RoundKind | PartyKind;
 
 // why: in a poll someone is called to say why they chose what they did, and that is a talk like any other.
 export type CalledFor = TalkDeck | "poll";
 
-// what: what falls to one person at a time: a talk, being the friend in the kind deck, and picking a letter.
-export type Part = CalledFor | "friend" | "letter";
+// what: what falls to one person at a time: a talk, being the friend in the kind deck, picking a letter, and so on.
+export type Part = CalledFor | "friend" | "letter" | "describe" | "judge";
 
 export interface Person {
   id: string;
@@ -276,19 +278,13 @@ export interface Game {
   hosts: string[];
   people: Person[];
   segment: Segment;
-  stage: Turn | Round | Closing | null;
+  stage: Turn | Round | Closing | Outsider | Taboo | null;
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   ledger: Award[];
   // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
   played: Partial<Record<Segment, number>>;
   evening: Evening | null;
-}
-
-// why: a phone that says it has sent all it had for this question no longer holds up the answer.
-export interface Settled {
-  ask: string;
-  devices: ReadonlySet<string>;
 }
 
 export interface Context {

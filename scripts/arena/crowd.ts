@@ -31,23 +31,16 @@ import { startOf } from "#web/stage/start-of.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
 import { linesIn } from "./letters.ts";
+import { between, oneOf, outsiderMoves, partyKey, tabooMoves, type Move } from "./party.ts";
 
 const LOOK_EVERY_MS = 300;
 // why: the room takes a phone that stopped its pings for one that left, and shows its player in gray.
 const PING_EVERY_MS = 12_000;
 const SKILLS = [0.9, 0.55, 0.75, 0.35, 0.65];
 
-const between = (least: number, most: number) => least + Math.random() * (most - least);
-const oneOf = (count: number) => Math.floor(Math.random() * count);
-
 interface Player {
   bank: Bank;
   skill: number;
-}
-
-interface Move {
-  after: number;
-  command: (now: number) => Command;
 }
 
 const rightWords = ({ topic, targets }: BalloonsView, bank: Bank) => {
@@ -225,12 +218,16 @@ const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
 };
 
 const keyOf = (stage: StageView) => {
+  if (stage.kind === "outsider" || stage.kind === "taboo") return partyKey(stage);
   if (stage.kind === "round" && stage.ask.kind === "dish") return `${stage.ask.id}-${stage.ask.turnAt}`;
   if (stage.kind === "round") return "step" in stage.ask ? `${stage.ask.id}-${stage.ask.step}` : stage.ask.id;
   return stage.kind === "turn" ? `${stage.id}-${stage.phase}` : stage.id;
 };
 
-const movesOn = (stage: StageView, { me }: GameView, player: Player) => {
+const movesOn = (stage: StageView, view: GameView, player: Player) => {
+  const { me } = view;
+  if (stage.kind === "outsider") return me === null ? [] : outsiderMoves(stage)(me);
+  if (stage.kind === "taboo") return tabooMoves(stage, view);
   if (stage.kind === "closing") return reviewMoves(stage);
   if (stage.kind === "turn") return turnMoves(stage, me);
   return stage.ask.isRevealed ? [] : movesFor(stage.ask, player, me);

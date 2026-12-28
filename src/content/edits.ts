@@ -6,12 +6,14 @@ import {
   HabitSchema,
   HelloSchema,
   LineSchema,
+  OutsiderSchema,
   PlaceSchema,
   PollSchema,
   PromptSchema,
   ProphetSchema,
   SearchSchema,
   SightsSchema,
+  TabooSchema,
   TownSchema,
   QuestionSchema,
   TasteSchema,
@@ -36,6 +38,8 @@ export const DECKS = [
   "prophets",
   "sights",
   "searches",
+  "outsiders",
+  "taboos",
 ] as const;
 export type Deck = (typeof DECKS)[number];
 
@@ -56,6 +60,8 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("prophets"), item: ProphetSchema }),
   v.object({ deck: v.literal("sights"), item: SightsSchema }),
   v.object({ deck: v.literal("searches"), item: SearchSchema }),
+  v.object({ deck: v.literal("outsiders"), item: OutsiderSchema }),
+  v.object({ deck: v.literal("taboos"), item: TabooSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -108,6 +114,8 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     prophets: merged(bank.prophets, put.prophets, removed),
     sights: merged(bank.sights, put.sights, removed),
     searches: merged(bank.searches, put.searches, removed),
+    outsiders: merged(bank.outsiders, put.outsiders, removed),
+    taboos: merged(bank.taboos, put.taboos, removed),
     images: bank.images,
     removed: bank.removed,
   };

@@ -1,0 +1,103 @@
+.title {
+  --display-size: clamp(26px, 7.4vmin, 36px);
+
+  composes: display from "../../styles/type.module.css";
+
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+
+.one {
+  --face-size: 58px;
+
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  padding: 10px 6px 6px;
+  border: 4px solid transparent;
+  border-radius: 20px;
+  background: var(--salt);
+  box-shadow: 0 5px 0 rgb(14 27 44 / 28%);
+  color: var(--ink);
+}
+
+.one[aria-pressed="true"] {
+  border-color: #fff;
+  background: var(--ink);
+  color: #fff;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* why: with many people the list is longer than the page, and the button stays in sight over it. */
+.confirm {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--dock, 0px) + 12px);
+}
+
+@media (max-height: 740px) {
+  .grid {
+    gap: 8px;
+  }
+
+  .one {
+    --face-size: 44px;
+
+    padding: 6px 6px 2px;
+  }
+}
+
+@media (max-height: 620px) {
+  .title {
+    --display-size: 25px;
+  }
+
+  .grid {
+    gap: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+
+  .one {
+    --face-size: 34px;
+
+    padding: 4px 3px 0;
+    border-width: 3px;
+    border-radius: 16px;
+  }
+
+  .name {
+    font-size: 16px;
+  }
+
+  .confirm {
+    min-height: 50px;
+    font-size: 19px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .title {
+    --display-size: 22px;
+  }
+
+  .one {
+    --face-size: 28px;
+  }
+
+  .confirm {
+    min-height: 44px;
+  }
+}

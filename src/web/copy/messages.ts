@@ -12,6 +12,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   unknownPerson: "هذا اللاعب مو موجود",
   faceTaken: "هذي الشخصية مأخوذة، اختر غيرها",
   noPlayers: "ما فيه لاعبين. ضف لاعبين أول",
+  needsThreePlayers: "هذي الفقرة تبي ٣ لاعبين أو أكثر",
   needsTwoPlayers: "هذي الفقرة تحتاج لاعبين اثنين على الأقل",
   nothingLeft: "ما فيه شي يناسب إعداداتك. غيّر الفئات أو المستوى",
   noSegment: "اختر فقرة أول",

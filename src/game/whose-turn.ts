@@ -3,7 +3,7 @@ import { partsAs, withFewest } from "#game/parts.ts";
 import { atTable, withPerson } from "#game/people.ts";
 import type { CalledFor, Game, Part, Person, Turn } from "#game/types.ts";
 
-const allTalks = ({ parts: { friend, letter, ...talks } }: Person) =>
+const allTalks = ({ parts: { friend, letter, describe, judge, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
 
 const orAllOf = (people: Person[], suits: (person: Person) => boolean) => {
@@ -40,7 +40,7 @@ export const nextFriend = (game: Game, speaker: Person, random: Random, instead:
   );
 };
 
-const withPart = (game: Game, id: string, part: Part): Game => ({
+export const withPart = (game: Game, id: string, part: Part): Game => ({
   ...game,
   people: game.people.map(person =>
     person.id === id ? { ...person, parts: { ...person.parts, [part]: person.parts[part] + 1 } } : person

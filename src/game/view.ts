@@ -1,6 +1,7 @@
 import { quizCategories } from "#content/categories.ts";
 import { askView, type AskView } from "#game/ask-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
+import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { personOn } from "#game/people.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
@@ -41,7 +42,7 @@ export interface RoundView {
   ask: AskView;
 }
 
-export type StageView = TurnView | RoundView | ClosingView;
+export type StageView = TurnView | RoundView | ClosingView | OutsiderView | TabooView;
 
 export interface GameView {
   settings: Settings;
@@ -88,6 +89,8 @@ const stageView = (game: Game, actor: Actor, context: Context): StageView | null
   if (stage === null) return null;
   if (stage.kind === "round") return { ...stage, ask: askView(game, stage, actor, context) };
   if (stage.kind === "closing") return closingView(game, stage, actor, context);
+  if (stage.kind === "outsider") return outsiderView(game, stage, actor, context);
+  if (stage.kind === "taboo") return tabooView(game, stage, actor, context);
   return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
 };
 

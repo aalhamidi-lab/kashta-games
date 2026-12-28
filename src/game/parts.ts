@@ -9,6 +9,8 @@ export const NO_PARTS: Record<Part, number> = {
   kind: 0,
   friend: 0,
   letter: 0,
+  describe: 0,
+  judge: 0,
 };
 
 type Count = (person: Person) => number;
@@ -44,5 +46,7 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     kind: level("kind"),
     friend: level("friend"),
     letter: level("letter"),
+    describe: level("describe"),
+    judge: level("judge"),
   };
 };

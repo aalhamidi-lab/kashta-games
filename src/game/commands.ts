@@ -10,6 +10,7 @@ const LONGEST_ID = 40;
 const MOST_OPTIONS = 6;
 const MOST_TARGETS = 60;
 const MOST_CELLS = 100;
+const MOST_PAIRS = 1000;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
@@ -42,6 +43,8 @@ const segmentSchema = v.picklist([
   "prophet",
   "recall",
   "search",
+  "outsider",
+  "taboo",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -110,8 +113,25 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("promote"), person: idSchema }),
 ]);
 
-export const CommandSchema = v.union([PlayerCommandSchema, HostCommandSchema]);
+// why: each names the game it is for, and what was on the stage, so a late press does nothing to what came after.
+const PartyCommandSchema = v.variant("type", [
+  v.object({ type: v.literal("openCard"), game: idSchema, person: idSchema }),
+  v.object({ type: v.literal("closeCard"), game: idSchema, person: idSchema }),
+  v.object({ type: v.literal("nextPair"), game: idSchema, pair: placeSchema(MOST_PAIRS) }),
+  v.object({ type: v.literal("askMore"), game: idSchema }),
+  v.object({ type: v.literal("vote"), game: idSchema, person: idSchema, suspect: idSchema }),
+  v.object({ type: v.literal("guessTopic"), game: idSchema, option: placeSchema(MOST_OPTIONS) }),
+  v.object({ type: v.literal("describe"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
+  v.object({ type: v.literal("gotWord"), game: idSchema, card: idSchema, person: idSchema, at: momentSchema }),
+  v.object({ type: v.literal("passWord"), game: idSchema, card: idSchema, at: momentSchema }),
+  v.object({ type: v.literal("banWord"), game: idSchema, card: idSchema, at: momentSchema }),
+  v.object({ type: v.literal("passSpeaker"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
+  v.object({ type: v.literal("push"), game: idSchema, step: idSchema }),
+]);
+
+export const CommandSchema = v.union([PlayerCommandSchema, HostCommandSchema, PartyCommandSchema]);
 
 export type PlayerCommand = v.InferOutput<typeof PlayerCommandSchema>;
 export type HostCommand = v.InferOutput<typeof HostCommandSchema>;
-export type Command = PlayerCommand | HostCommand;
+export type PartyCommand = v.InferOutput<typeof PartyCommandSchema>;
+export type Command = PlayerCommand | HostCommand | PartyCommand;

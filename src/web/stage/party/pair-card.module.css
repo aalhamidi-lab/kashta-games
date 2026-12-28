@@ -1,0 +1,45 @@
+/* what: these sizes are for a phone, and the television gives its own. */
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--pair-gap, 10px);
+  padding: var(--pair-pad, 22px 18px);
+  border-radius: var(--pair-round, 24px);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.faces {
+  --face-size: var(--pair-face, 84px);
+
+  display: flex;
+  align-items: center;
+  gap: var(--pair-gap, 10px);
+  font-size: var(--pair-icon, 26px);
+}
+
+.title {
+  --display-size: var(--pair-title, clamp(27px, 7.6vmin, 38px));
+
+  composes: display from "../../styles/type.module.css";
+}
+
+.hint {
+  max-width: 25em;
+  font-size: var(--pair-hint, 18px);
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+@media (max-height: 740px) {
+  .card {
+    gap: var(--pair-gap, 6px);
+    padding: var(--pair-pad, 14px);
+  }
+
+  .faces {
+    --face-size: var(--pair-face, 64px);
+  }
+}

@@ -24,6 +24,8 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
     prophets: [],
     sights: [],
     searches: [],
+    outsiders: [],
+    taboos: [],
     signs: [],
   },
   lastSpeaker: null,

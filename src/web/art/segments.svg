@@ -312,6 +312,52 @@
     <path d="M138 108C140 98 148 92 158 92" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
   </symbol>
 
+  <symbol id="segment-outsider" viewBox="0 0 240 180">
+    <path d="M96 16H206C219 16 228 25 228 38V92C228 105 219 114 206 114H172L150 138V114H96C83 114 74 105 74 92V38C74 25 83 16 96 16Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+    <g stroke="#0E1B2C" stroke-width="4.500">
+      <circle cx="114" cy="62" r="20" fill="#7CC8FF" />
+      <circle cx="188" cy="62" r="20" fill="#C6B2FF" />
+      <circle cx="151" cy="70" r="22" fill="#FFC414" />
+    </g>
+    <g fill="#0E1B2C">
+      <circle cx="107" cy="59" r="3" />
+      <circle cx="120" cy="59" r="3" />
+      <circle cx="144" cy="66" r="3" />
+      <circle cx="158" cy="66" r="3" />
+      <circle cx="182" cy="59" r="3" />
+      <circle cx="195" cy="59" r="3" />
+    </g>
+    <g fill="none" stroke="#0E1B2C" stroke-width="4" stroke-linecap="round">
+      <path d="M107 69C111 74 117 74 121 69M144 77C148 83 155 83 159 77M181 69C185 74 191 74 195 69" />
+    </g>
+    <circle cx="44" cy="136" r="31" fill="#C9F2DE" stroke="#0E1B2C" stroke-width="5" />
+    <g fill="#0E1B2C">
+      <circle cx="36" cy="130" r="4" />
+      <circle cx="54" cy="130" r="4" />
+      <circle cx="35" cy="91" r="4.500" />
+    </g>
+    <path d="M38 149H50" stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round" />
+    <path d="M46 60C40 50 24 53 24 65C24 74 35 73 35 82" fill="none" stroke="#0E1B2C" stroke-width="7" stroke-linecap="round" />
+  </symbol>
+
+  <symbol id="segment-taboo" viewBox="0 0 240 180">
+    <path d="M44 14H196C211 14 222 25 222 40V100C222 115 211 126 196 126H112L78 160V126H44C29 126 18 115 18 100V40C18 25 29 14 44 14Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+    <g stroke-linecap="round" stroke-width="13">
+      <path d="M194 42H96" stroke="#0E1B2C" />
+      <path d="M194 70H142M118 70H88M194 98H156M130 98H96" stroke="#B9C7D8" />
+    </g>
+    <g fill="none" stroke="#0E1B2C" stroke-width="5">
+      <circle cx="54" cy="122" r="42" fill="#fff" />
+    </g>
+    <g fill="none" stroke="#E5322D" stroke-width="12">
+      <circle cx="54" cy="122" r="32" />
+      <path d="M32 100L76 144" />
+    </g>
+    <g fill="none" stroke="#E5322D" stroke-width="6" stroke-linecap="round">
+      <path d="M138 62L122 78M122 62L138 78M152 90L136 106M136 90L152 106" />
+    </g>
+  </symbol>
+
   <symbol id="segment-verse" viewBox="0 0 240 180">
     <g fill="none" stroke="#FFE08A" stroke-width="3" stroke-linejoin="round">
       <path d="M120 6L136 22H158V44L174 60L158 76V98H136L120 114L104 98H82V76L66 60L82 44V22H104Z" />

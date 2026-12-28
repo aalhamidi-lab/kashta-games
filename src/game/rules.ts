@@ -1,3 +1,4 @@
+import type { PartyKind } from "#game/party-types.ts";
 import type { CalledFor, ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, TalkDeck } from "#game/types.ts";
 
 export const WARMUPS: readonly Segment[] = ["hello", "same", "mates"];
@@ -18,6 +19,8 @@ export const CONTESTS: readonly Segment[] = [
   "search",
   "word",
   "line",
+  "outsider",
+  "taboo",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
@@ -55,6 +58,8 @@ export const isPuzzleKind = (segment: Segment): segment is PuzzleKind => PUZZLE_
 export const isHuntKind = (segment: Segment): segment is HuntKind => segment === "balloons" || segment === "whack";
 export const isRoundKind = (segment: Segment): segment is RoundKind =>
   isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same" || segment === "mates";
+
+export const isPartyKind = (segment: Segment): segment is PartyKind => segment === "outsider" || segment === "taboo";
 
 export const FACES = 16;
 export const MAX_NAME = 30;
@@ -102,6 +107,17 @@ export const FIND_POINTS = 2;
 export const FOUND_ALL_POINTS = 5;
 // why: when everyone else has found all of the words, they wait this long for the last one and no longer.
 export const LAST_ONE_MS = 20_000;
+
+// why: with two at the table there is nobody to suspect, and nobody to judge.
+export const FEWEST_AT_PARTY = 3;
+export const OUTSIDER_OPTIONS = 6;
+export const VOTE_SECONDS = 45;
+export const GUESS_SECONDS = 25;
+export const CAUGHT_POINTS = 5;
+export const UNCAUGHT_POINTS = 10;
+export const KNOWN_POINTS = 5;
+export const DESCRIBE_SECONDS = 60;
+export const DESCRIBED_POINTS = 3;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

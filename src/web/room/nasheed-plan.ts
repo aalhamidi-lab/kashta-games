@@ -1,4 +1,5 @@
 import type { GameView, Segment, StageView } from "#game/index.ts";
+import { hasEnded } from "#web/table/has-ended.ts";
 
 // why: the winner's applause comes first, and the nasheed rises out of the end of it.
 const APPLAUSE_MS = 2200;
@@ -15,7 +16,7 @@ export interface NasheedPlan {
 // what: a deck to talk about has no results of its own, so it ends when the last one of the lap has had their turn.
 const hasResults = (stage: StageView) => {
   if (stage.kind === "turn") return stage.round === null && stage.phase === "done" && stage.left === 0;
-  return stage.kind === "closing" || stage.isOver;
+  return hasEnded(stage);
 };
 
 type Playing = Pick<GameView, "segment" | "stage"> & { settings: Pick<GameView["settings"], "hasNasheedInPlay"> };

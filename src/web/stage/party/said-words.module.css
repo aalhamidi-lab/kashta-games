@@ -1,0 +1,23 @@
+.words {
+  display: grid;
+  gap: var(--said-gap, 8px);
+  grid-template-columns: repeat(auto-fit, minmax(var(--said-least, 100%), 1fr));
+}
+
+.one {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--said-gap, 12px);
+  padding: var(--said-pad, 9px 16px 6px);
+  border-radius: var(--said-round, 16px);
+  background: var(--mist);
+  color: var(--ink);
+  font-size: var(--said-text, 19px);
+  font-weight: 700;
+}
+
+.got {
+  background: var(--mint-light);
+  color: var(--mint-shade);
+}

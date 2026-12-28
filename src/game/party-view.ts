@@ -1,0 +1,75 @@
+import { countedVotes, isCaught } from "#game/outsider.ts";
+import type { Outsider, Pair, Taboo, TabooCard } from "#game/party-types.ts";
+import { judgesFor, playsFor } from "#game/party.ts";
+import { atTable, personOn } from "#game/people.ts";
+import type { Actor, Context, Game } from "#game/types.ts";
+
+export interface SecretCard {
+  person: string;
+  // why: whoever is out of it gets no word, and that is how they know.
+  word: string | null;
+}
+
+export interface OutsiderView extends Pick<
+  Outsider,
+  "kind" | "id" | "topic" | "step" | "order" | "seen" | "pair" | "endsAt" | "gains"
+> {
+  total: number;
+  turn: Pair | null;
+  mine: SecretCard | null;
+  held: SecretCard | null;
+  // what: the people without a phone of their own who are played for on this one.
+  guests: string[];
+  voted: string[];
+  outsider: string | null;
+  votes: Record<string, string>;
+  isCaught: boolean;
+  options: string[];
+  guess: number | null;
+  word: string | null;
+}
+
+export interface TabooView extends Omit<Taboo, "card" | "queue"> {
+  // why: only whoever describes and the judge may read it, and everyone else is still guessing.
+  card: TabooCard | null;
+  isDescribing: boolean;
+  isJudging: boolean;
+  next: string | null;
+}
+
+const NOT_FOUND = { outsider: null, votes: {}, isCaught: false, options: [] };
+
+const foundIn = (stage: Outsider) => ({
+  outsider: stage.outsider,
+  votes: Object.fromEntries(countedVotes(stage)),
+  isCaught: isCaught(stage),
+  options: stage.options,
+});
+
+export const outsiderView = (game: Game, stage: Outsider, actor: Actor, context: Context): OutsiderView => {
+  const { kind, id, topic, step, order, seen, pair, endsAt, gains, outsider, word, open } = stage;
+  const me = personOn(game, actor.device)?.id;
+  const cardOf = (person: string): SecretCard => ({ person, word: person === outsider ? null : word });
+  const isFound = step === "guessing" || step === "done";
+  const here = atTable(game).filter(person => order.includes(person.id) && person.id !== me);
+  return {
+    ...{ kind, id, topic, step, order, seen, pair, endsAt, gains },
+    total: stage.pairs.length,
+    turn: step === "asking" ? (stage.pairs[pair] ?? null) : null,
+    mine: me !== undefined && order.includes(me) ? cardOf(me) : null,
+    held: open?.device === actor.device ? cardOf(open.person) : null,
+    guests: here.filter(person => playsFor(game, actor, person.id, context)).map(person => person.id),
+    voted: Object.keys(stage.votes),
+    ...(isFound ? foundIn(stage) : NOT_FOUND),
+    guess: stage.guess,
+    word: step === "done" ? word : null,
+  };
+};
+
+export const tabooView = (game: Game, stage: Taboo, actor: Actor, context: Context): TabooView => {
+  const { card, queue, ...shown } = stage;
+  const isDescribing = playsFor(game, actor, stage.speaker, context);
+  const isJudging = judgesFor(game, stage, actor, context);
+  const next = queue.find(id => atTable(game).some(person => person.id === id)) ?? null;
+  return { ...shown, card: isDescribing || isJudging ? card : null, isDescribing, isJudging, next };
+};

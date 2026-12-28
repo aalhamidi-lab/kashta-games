@@ -131,6 +131,30 @@ export const SearchSchema = v.pipe(
   v.check(({ words }) => distinct(words), "repeatedOption")
 );
 
+export const FEWEST_SECRETS = 8;
+export const MOST_SECRETS = 30;
+
+// why: everyone hears the topic, and the word they talk about hides among the others in it.
+export const OutsiderSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    topic: line(MAX_TOPIC),
+    words: v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(FEWEST_SECRETS), v.maxLength(MOST_SECRETS)),
+  }),
+  v.check(({ words }) => distinct(words), "repeatedOption")
+);
+
+export const BANNED_WORDS = 4;
+
+export const TabooSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    word: line(MAX_TOPIC),
+    banned: v.pipe(v.array(line(MAX_TOPIC)), v.length(BANNED_WORDS)),
+  }),
+  v.check(({ word, banned }) => distinct([word, ...banned]), "repeatedOption")
+);
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -154,6 +178,8 @@ export const BankSchema = v.object({
   prophets: v.optional(v.array(ProphetSchema), []),
   sights: v.optional(v.array(SightsSchema), []),
   searches: v.optional(v.array(SearchSchema), []),
+  outsiders: v.optional(v.array(OutsiderSchema), []),
+  taboos: v.optional(v.array(TabooSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),

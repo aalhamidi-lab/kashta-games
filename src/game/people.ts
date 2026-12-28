@@ -116,7 +116,10 @@ const addGain = (gains: Round["gains"], { person, points }: Award) => ({
 const withGains = ({ stage }: Game, awards: Award[]) => {
   const add = (round: Round): Round => ({ ...round, gains: awards.reduce(addGain, round.gains) });
   if (stage?.kind === "turn" && stage.round !== null) return { ...stage, round: add(stage.round) };
-  return stage?.kind === "round" ? add(stage) : stage;
+  if (stage?.kind === "round") return add(stage);
+  if (stage?.kind === "outsider" || stage?.kind === "taboo")
+    return { ...stage, gains: awards.reduce(addGain, stage.gains) };
+  return stage;
 };
 
 export const award = (game: Game, awards: Award[]): Game => ({

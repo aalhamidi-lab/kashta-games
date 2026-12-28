@@ -10,6 +10,7 @@ export type Refusal =
   | "faceTaken"
   | "noPlayers"
   | "needsTwoPlayers"
+  | "needsThreePlayers"
   | "nothingLeft"
   | "noSegment"
   | "segmentRemoved"

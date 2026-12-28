@@ -1,4 +1,5 @@
-import { stepsFor, type Step } from "#web/host/steps.ts";
+import type { Step } from "#web/host/step.ts";
+import { stepsFor } from "#web/host/steps.ts";
 import { startOf } from "#web/stage/start-of.ts";
 import { useHasPassed } from "#web/table/use-clock.ts";
 import { useAct, useView } from "#web/table/use-table.ts";

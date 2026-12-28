@@ -1,0 +1,33 @@
+import type { PartyKind } from "#game/index.ts";
+import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { ScoreLabel } from "#web/stage/results/score-label.tsx";
+import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
+import { Art } from "#web/ui/art.tsx";
+
+import styles from "#web/stage/results/round-results.module.css";
+
+interface PartyEndProps {
+  segment: PartyKind;
+  title: string;
+  details: string[];
+  gains: Record<string, number>;
+}
+
+export const PartyEnd = ({ segment, title, details, gains }: PartyEndProps) => {
+  const isWon = Object.keys(gains).length > 0;
+  useVerdictSound(isWon ? "win" : "hello");
+  return (
+    <section className={styles.results}>
+      <div className={styles.hero}>
+        <Art name={isWon ? "mascot-cheer" : "mascot-hello"} className={styles.mascot} />
+        <h1 className={styles.title}>{title}</h1>
+        {details.map(detail => (
+          <p key={detail} className={styles.detail}>
+            {detail}
+          </p>
+        ))}
+      </div>
+      <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[segment]}»`} gains={gains} />
+    </section>
+  );
+};

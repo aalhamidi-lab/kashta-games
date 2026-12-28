@@ -115,6 +115,14 @@ the server reads the word. Where a word lies enters the view (`spots`) only afte
 `src/web/stage/search/use-search.ts`. The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
 winner's phone or a host.
 
+**Change the two party games.** `outsider` («برا السالفة») and `taboo` («قول بس لا تقول») are stages of their own beside `Round` and `Turn`,
+since most of them is played aloud. Types are in `src/game/party-types.ts`, rules in `outsider.ts` and `taboo.ts`, who may do what in `party.ts`,
+and what each phone may see in `party-view.ts`. **A secret leaves the server only for the phone it belongs to:** `mine` is the card of the
+phone's own person, `held` the card of someone without a phone while a host's phone is in their hand, and `card` is for whoever describes
+and the judge. The television draws none of the three, also when it runs on a host's phone. The screens are in
+`src/web/stage/party/`, the bar in `src/web/host/party-steps.ts`. Whoever is out of it is drawn at random each time, the one exception
+to equal turns. The words are `bank.outsiders` and `bank.taboos`.
+
 **Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three
 steps: `choosing`, `chosen` while the table looks at who said what, and `out`. The view holds the question back until `out`, and nobody
 is told before `chosen` how sure the others are. What is in a hand (`purse`) is what this round has given so far, and the first result brings the

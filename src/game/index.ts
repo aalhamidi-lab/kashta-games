@@ -24,6 +24,9 @@ export { CommandSchema, type Command, type HostCommand, type PlayerCommand } fro
 export { FACE_NAMES } from "#game/face-names.ts";
 export { keyFor, LETTERS, SHAPES } from "#game/letters.ts";
 export { newGame } from "#game/new-game.ts";
+export type { Settled } from "#game/settled.ts";
+export type { Pair, PartyKind, Said, TabooCard } from "#game/party-types.ts";
+export type { OutsiderView, SecretCard, TabooView } from "#game/party-view.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { play } from "#game/play.ts";
 export * from "#game/rules.ts";
@@ -53,7 +56,6 @@ export type {
   Refusal,
   RoundKind,
   Segment,
-  Settled,
   TalkDeck,
   Topic,
 } from "#game/types.ts";

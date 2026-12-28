@@ -1,0 +1,32 @@
+.card {
+  --face-size: var(--caught-face, 84px);
+
+  display: grid;
+  align-items: center;
+  gap: var(--caught-gap, 14px);
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: var(--caught-pad, 14px 16px);
+  border-radius: var(--caught-round, 24px);
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.title {
+  --display-size: var(--caught-title, clamp(26px, 7.4vmin, 36px));
+
+  composes: display from "../../styles/type.module.css";
+}
+
+.detail {
+  font-size: var(--caught-detail, 17px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+@media (max-height: 740px) {
+  .card {
+    --face-size: var(--caught-face, 60px);
+
+    padding: var(--caught-pad, 8px 14px);
+  }
+}

@@ -126,6 +126,16 @@
   --ground-shade: #a995f0;
 }
 
+[data-segment="outsider"] {
+  --ground: #ff7f6b;
+  --ground-shade: #ec6350;
+}
+
+[data-segment="taboo"] {
+  --ground: #ffe27a;
+  --ground-shade: #f2ca3f;
+}
+
 [data-segment="verse"] {
   --ground: #0e7a55;
   --ground-shade: #0a6143;

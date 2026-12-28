@@ -1,0 +1,81 @@
+.card {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+  animation: deal 260ms var(--settle);
+}
+
+.word {
+  --display-size: clamp(36px, 11vmin, 52px);
+
+  composes: display from "../../styles/type.module.css";
+
+  padding: 12px 12px 6px;
+}
+
+.label {
+  background: var(--chili);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
+.banned {
+  display: grid;
+  gap: 2px 10px;
+  grid-template-columns: 1fr 1fr;
+  padding: 10px 14px;
+  background: var(--rose-light);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.banned li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.banned svg {
+  color: var(--chili);
+  font-size: 13px;
+}
+
+@keyframes deal {
+  from {
+    transform: translateY(16px) rotate(2deg);
+    opacity: 0;
+  }
+}
+
+@media (max-height: 740px) {
+  .word {
+    padding: 4px 10px 0;
+  }
+
+  .banned {
+    padding-block: 6px;
+    font-size: 19px;
+  }
+}
+
+@media (max-height: 620px) {
+  .word {
+    --display-size: 34px;
+  }
+
+  .label {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .banned {
+    padding-block: 3px;
+    font-size: 18px;
+  }
+}

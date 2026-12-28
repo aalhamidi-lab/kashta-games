@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import type { StageView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useCueAt } from "#web/sound/use-cue-at.ts";
+import { isPartyView } from "#web/stage/party/party-words.ts";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
 
@@ -18,6 +19,7 @@ const NOTHING: Moments = { id: "", opensAt: null, endsAt: null };
 
 const momentsOf = (stage: StageView | null): Moments => {
   if (stage?.kind === "turn") return { id: `${stage.id}${stage.phase}`, opensAt: null, endsAt: stage.endsAt };
+  if (isPartyView(stage)) return { id: `${stage.id}${stage.step}`, opensAt: null, endsAt: stage.endsAt };
   if (stage?.kind !== "round" || stage.isOver || stage.ask.isRevealed || stage.ask.isClosing) return NOTHING;
   const { ask } = stage;
   if (ask.kind === "sure" && ask.step === "choosing") {
@@ -25,6 +27,9 @@ const momentsOf = (stage: StageView | null): Moments => {
   }
   return { id: ask.id, opensAt: ask.opensAt, endsAt: ask.endsAt };
 };
+
+const isTalking = (stage: StageView | null) =>
+  (stage?.kind === "turn" && stage.phase === "talking") || (stage?.kind === "taboo" && stage.step === "talking");
 
 // what: the sounds everyone hears together: the count in, the start, the last seconds and the end of a talk.
 export const useGameSounds = () => {
@@ -36,7 +41,7 @@ export const useGameSounds = () => {
   const chosen = stage?.kind === "round" && stage.ask.kind === "sure" && stage.ask.step === "chosen" ? id : null;
   const tick = isTicking ? `${id} ${untilOpen} ${untilEnd}` : null;
   useCueAt(opensAt, "go");
-  useCueAt(stage?.kind === "turn" && stage.phase === "talking" ? endsAt : null, "whistle");
+  useCueAt(isTalking(stage) ? endsAt : null, "whistle");
   useEffect(() => {
     if (chosen !== null) playCue("shaker");
   }, [chosen]);
