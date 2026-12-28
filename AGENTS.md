@@ -94,7 +94,8 @@ before hearing that something is ready. He plays in the arena, where each step i
 `crowd` at hand. Give him a copy of the folder when you mean to go on working: `wrangler dev` rebuilds the page at every change.
 
 **Have the words and the answers checked.** Osama (`.claude/agents/osama.md`) reads every word that players see and opens the
-source of every answer. Sheikh Abu Mohammed (`.claude/agents/abu-mohammed.md`) does the same for religious content. Both report
+source of every answer. Sheikh Abu Mohammed (`.claude/agents/abu-mohammed.md`) does the same for religious content. Ibrahim
+(`.claude/agents/ibrahim.md`) checks the grammar, diacritics and metre of verse, such as the words of the nasheed. They report
 and change nothing. Mend what they find, and send it back to them until they are content.
 
 **Add a new kind of question.** `word` is a good example to follow, and `balloons` when one question takes many answers. The
