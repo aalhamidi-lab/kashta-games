@@ -17,6 +17,7 @@ import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { notePlayed } from "#game/closing.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
+import { playersOf } from "#game/players.ts";
 import {
   COUNTDOWN_MS,
   DISHES_PER_ROUND,
@@ -36,6 +37,7 @@ import {
   SEARCHES_PER_ROUND,
   SETTLE_MS,
   SURE_MS,
+  TRAVEL_MS,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
 import { leftInLap } from "#game/whose-turn.ts";
@@ -203,8 +205,11 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.
-export const close = (game: Game, round: Round, closedAt: number, { now }: Context) =>
-  withAsk(game, round, { ...round.ask, closedAt, revealsAt: Math.min(now, round.ask.endsAt) + SETTLE_MS });
+export const close = (game: Game, round: Round, closedAt: number, context: Context) => {
+  const longest = playersOf(game, round.ask, context).length > 0 ? TRAVEL_MS : SETTLE_MS;
+  const revealsAt = Math.min(context.now, round.ask.endsAt) + longest;
+  return withAsk(game, round, { ...round.ask, closedAt, revealsAt });
+};
 
 // what: the host shows what is hidden: the question that everyone is choosing for, or the answer to it.
 export const revealNow = (game: Game, id: string, context: Context): Outcome => {

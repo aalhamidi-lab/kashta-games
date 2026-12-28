@@ -9,6 +9,25 @@ import type { Phone } from "./pretend-phone.ts";
 
 const pointsOf = ({ view }: Phone, name: string) => view?.people.find(person => person.name === name)?.points;
 
+// what: a race that has just opened, with one phone that keeps quiet about what it still has on its way.
+const openRace = async () => {
+  const { host, players } = await setLiveTable("بطيء", "سريع", "ثالث");
+  const [slow, quick] = players;
+  if (slow === undefined || quick === undefined) throw new Error("no phones");
+  slow.isSlow = true;
+  await host.send({ type: "settings", patch: { fastCount: 1, answerSeconds: 20 } });
+  await host.send({ type: "segment", segment: "fast" });
+  await host.send({ type: "startRound" });
+  await slow.until(() => slow.ask !== null);
+  const { ask } = slow;
+  if (ask?.kind !== "choice") throw new Error("no question");
+  const { questions } = await host.bank();
+  const option = ask.options.indexOf(questions.find(question => question.text === ask.text)?.answer ?? "");
+  await sleep(ask.opensAt - Date.now() + 400);
+  const tap = (phone: Phone, at: number) => phone.send({ type: "answer", ask: ask.id, option, at });
+  return { host, slow, quick, tap };
+};
+
 describe.concurrent("a live room", () => {
   it("shows a question to every phone at once and reveals it by itself", async () => {
     const { host, players } = await setLiveTable("سارة", "فهد", "نورة");
@@ -120,24 +139,31 @@ describe.concurrent("a live room", () => {
     expect([pointsOf(host, "أ"), pointsOf(host, "ب")]).toEqual([10, 3]);
   });
 
-  it("gives the race to the earliest tap, not to the best connection", async () => {
-    const { host, players } = await setLiveTable("بطيء", "سريع");
-    const [slow, quick] = players;
-    await host.send({ type: "settings", patch: { fastCount: 1, answerSeconds: 20 } });
-    await host.send({ type: "segment", segment: "fast" });
-    await host.send({ type: "startRound" });
-    await slow?.until(() => slow.ask !== null);
-    const ask = slow?.ask;
-    if (ask?.kind !== "choice") throw new Error("no question");
-    const text = ask.options;
-    const { questions } = await host.bank();
-    const right = text.indexOf(questions.find(question => question.text === ask.text)?.answer ?? "");
-    await sleep(ask.opensAt - Date.now() + 400);
-    const tapped = Date.now() - 200;
-    await quick?.send({ type: "answer", ask: ask.id, option: right, at: Date.now() });
-    await sleep(150);
-    await slow?.send({ type: "answer", ask: ask.id, option: right, at: tapped });
+  it.each([150, 1500])("gives the race to the earliest tap when it arrives %i ms after a later one", async late => {
+    const { host, slow, quick, tap } = await openRace();
+    const pressed = Date.now() - 50;
+    await tap(quick, Date.now());
+    await sleep(late);
+    expect(host.ask?.isRevealed).toBe(false);
+    expect(await tap(slow, pressed)).toBeNull();
+    slow.settle();
     await host.until(() => host.ask?.isRevealed === true);
     expect([pointsOf(host, "بطيء"), pointsOf(host, "سريع")]).toEqual([10, 0]);
+  });
+
+  it("names the winner at once when every phone answers, and after two seconds when one is cut off", async () => {
+    const [good, cut] = await Promise.all([openRace(), openRace()]);
+    good.slow.isSlow = false;
+    const waited = async ({ host, quick, tap }: typeof good) => {
+      const start = Date.now();
+      await tap(quick, start);
+      await host.until(() => host.ask?.isRevealed === true);
+      return Date.now() - start;
+    };
+    const [all, one] = await Promise.all([waited(good), waited(cut)]);
+    expect(all).toBeLessThan(700);
+    expect(one).toBeGreaterThan(1900);
+    expect(one).toBeLessThan(3000);
+    expect([pointsOf(cut.host, "بطيء"), pointsOf(cut.host, "سريع")]).toEqual([0, 10]);
   });
 });

@@ -13,7 +13,7 @@ export const ImportPanel = ({ change }: { change: Change }) => {
         ينقل اللي ضفته أو عدّلته أو حذفته هناك، ومعه الصور والإعدادات. الموقع القديم ما يتغيّر فيه شي. وإذا نقلت مرة ثانية،
         يرجع المنقول مثل ما هو في الموقع القديم.
       </p>
-      <ConfirmButton question="أكيد؟ اضغط ثانية وننقل" tone="ink" isWide disabled={isMoving} onConfirm={start}>
+      <ConfirmButton question="أكيد؟ اضغط مرة ثانية وننقل" tone="ink" isWide disabled={isMoving} onConfirm={start}>
         {isMoving ? "ننقل…" : "انقل المحتوى"}
       </ConfirmButton>
       {report !== "" && <p role="status">{report}</p>}

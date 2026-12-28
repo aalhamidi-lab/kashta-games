@@ -106,7 +106,7 @@ test("a mark that was given without a connection reaches the owner once it is ba
   await choose(page, "التتويج");
   await page.context().setOffline(true);
   await rate(page, "٤");
-  await cardOn(page).getByRole("button", { name: "تخطّى" }).click();
+  await cardOn(page).getByRole("button", { name: "تخطَّ" }).click();
   const remark = `بدون نت ${Date.now()}`;
   await page.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
   await page.getByRole("button", { name: "أرسل" }).click();

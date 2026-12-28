@@ -14,5 +14,5 @@ export const isCountry = (id: string) => COUNTRIES.has(id);
 
 export const countryName = (id: string) => COUNTRIES.get(id)?.name ?? "";
 
-// what: whether two countries share a border, or have only a strait or a stretch of sea between them.
+// why: a guess right beside the country is worth something, so these are close on the globe and need not share a border.
 export const areClose = (one: string, other: string) => COUNTRIES.get(one)?.near.includes(other) === true;

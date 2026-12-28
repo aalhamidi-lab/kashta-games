@@ -14,7 +14,7 @@ export class CrashGuard extends Component<CrashGuardProps, { hasCrashed: boolean
 
   override readonly render = () =>
     this.state.hasCrashed ? (
-      <Message title="تعلّقت الصفحة" text="تأكد من النت وحدّث الصفحة، ومكانك في اللعبة محفوظ." canRetry />
+      <Message title="علّقت الصفحة" text="تأكد من النت وحدّث الصفحة، ومكانك في اللعبة محفوظ." canRetry />
     ) : (
       this.props.children
     );

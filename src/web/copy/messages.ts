@@ -17,7 +17,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   noSegment: "اختر فقرة أول",
   segmentRemoved: "هذي الفقرة انحذفت من اللعبة، اختر غيرها",
   tooEarly: "لحظة، ما بدأ السؤال",
-  late: "اتقفل السؤال، سبقوك",
+  late: "انقفل السؤال، سبقوك",
   alreadyAnswered: "جاوبت من قبل",
   notYourTurn: "ما هو دورك",
   movedOn: "اللعبة مشت لخطوة ثانية",
@@ -32,7 +32,7 @@ export const LINK_TEXT: Record<Problem, { title: string; text: string; canRetry:
     canRetry: false,
   },
   noCookies: {
-    title: "متصفحك مقفّل الذاكرة",
+    title: "الكوكيز مقفلة في متصفحك",
     text: "اللعبة تحتاج «الكوكيز» عشان تعرف جوالك إذا رجعت. فعّلها أو افتح الرابط من متصفح ثاني.",
     canRetry: true,
   },

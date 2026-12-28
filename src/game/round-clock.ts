@@ -5,7 +5,7 @@ import { withChosen, withQuestionOut } from "#game/asks/sure.ts";
 import { firstSolver, nextLetterAt } from "#game/asks/word.ts";
 import { stepDish } from "#game/cooking.ts";
 import { atTable } from "#game/people.ts";
-import { isDone, isEveryoneIn, playersOf, waitingFor } from "#game/players.ts";
+import { isDone, isEveryoneIn, isNothingOnItsWay, playersOf, waitingFor } from "#game/players.ts";
 import { close, dropTurn, isPlayerGone, reveal, withAsk, withEveryTurn } from "#game/round.ts";
 import { LAST_ONE_MS, SETTLE_MS } from "#game/rules.ts";
 import type { Ask, Context, Game, RecallAsk, Round, SureAsk } from "#game/types.ts";
@@ -49,7 +49,8 @@ const stepOpen = (game: Game, round: Round, context: Context): Game => {
 
 const stepClosing = (game: Game, round: Round, context: Context): Game => {
   const { ask } = round;
-  const isSettled = context.now >= (ask.revealsAt ?? 0) || isEveryoneIn(game, ask, context);
+  const isSettled =
+    context.now >= (ask.revealsAt ?? 0) || isNothingOnItsWay(game, ask, context) || isEveryoneIn(game, ask, context);
   // why: with the guesses in, everyone waits for one person to say it, and no clock can do that for them.
   if (isSettled && isUntold(ask))
     return ask.revealsAt === null ? game : withAsk(game, round, { ...ask, revealsAt: null });

@@ -64,7 +64,7 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 - **Styling** takes its colours and sizes from `src/web/styles/tokens.css`.
 - **Arabic**: Saudi dialect, short, direct. Digits go through `arabicNumber`, counted things through `counted`, points
   through `scoreText`. Never put «·» or a tatweel next to a digit: they look like a zero.
-- **Verses** are shown through `Scripture`, in the Mushaf font, with no jokes and no mascot beside them. Never retype a
+- **Verses** are shown through `Scripture`, in the Mushaf font, with no jokes, no mascot and no faces beside them (`isWithoutFaces`, which covers the prophets too). Never retype a
   verse or a hadith: copy it from its source, and record the source in `docs/religious-review.csv`.
 
 ## Recipes

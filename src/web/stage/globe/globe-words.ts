@@ -16,7 +16,7 @@ const MOOD = { right: "cheer", near: "hello", wrong: "oops", missed: "oops", wat
 
 const TITLE: Record<Outcome, string> = {
   right: "كفو عليك!",
-  near: "قريب! هذي جارتها",
+  near: "قريب منها!",
   wrong: "ما صابت",
   missed: "فاتك السؤال",
   watched: "انكشف الجواب",

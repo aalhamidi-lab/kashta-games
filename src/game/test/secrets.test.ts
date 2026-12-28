@@ -157,6 +157,7 @@ describe("what a phone receives before the answer is out", () => {
         bank: table.bank,
         random: () => 0,
         newId: () => "",
+        settled: { ask: "", devices: new Set<string>() },
         present: table.present,
         connected: table.present,
         isHostAway: false,

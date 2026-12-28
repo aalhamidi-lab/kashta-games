@@ -33,7 +33,7 @@ const setRoom = () => {
     record: newRecord("ABCDE", { ...DEFAULT_SETTINGS, quizCount: 2 }, "host", START),
     now: START,
     connected,
-    moment: () => ({ now: room.now, connected: new Set(connected) }),
+    moment: () => ({ now: room.now, connected: new Set(connected), settled: { ask: "", devices: new Set<string>() } }),
     sync: () => {
       room.record = catchUp(room.record, room.moment(), tools);
     },

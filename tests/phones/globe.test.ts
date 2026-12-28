@@ -34,7 +34,7 @@ test("ten for the country, three for the one next door, and the television shows
 
   await expect(resultOn(player)).toContainText("كفو عليك!");
   await expect(resultOn(player)).toContainText("+١٠");
-  await expect(resultOn(host)).toContainText("قريب! هذي جارتها");
+  await expect(resultOn(host)).toContainText("قريب منها!");
   await expect(resultOn(host)).toContainText("+٣");
   await expect(resultOn(screen)).toContainText("منيرة");
   await expect(nameOn(screen, country)).toBeInViewport(WHOLE);
@@ -96,7 +96,7 @@ for (const [width, height] of [
     const send = host.getByRole("button", { name: "هذي هي" });
     expect(await roomAboveBar(host, send)).toBeGreaterThanOrEqual(0);
     await send.click();
-    await expect(resultOn(host)).toContainText("قريب! هذي جارتها");
+    await expect(resultOn(host)).toContainText("قريب منها!");
     await expect.poll(async () => roomAboveBar(host, resultOn(host).getByText("+٣"))).toBeGreaterThanOrEqual(0);
     await expect(nameOn(host, country)).toBeInViewport(WHOLE);
     if (width < height) await expect.poll(async () => sightOf(nameOn(host, country), resultOn(host))).toBe("in sight");

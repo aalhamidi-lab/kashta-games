@@ -4,7 +4,7 @@ import { bundledBank } from "#content/bundled.ts";
 import { EVERY_WAY, lineBetween } from "#game/asks/letter-lines.ts";
 import { rudeLines } from "#game/asks/rude-words.ts";
 import { hideWords, wordBetween } from "#game/asks/search-grid.ts";
-import { LAST_ONE_MS, SETTLE_MS } from "#game/index.ts";
+import { LAST_ONE_MS, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, seededRandom, setTable, type Table } from "#game/test/table.ts";
 
 const HOST = "host-phone";
@@ -85,7 +85,7 @@ describe("وين الكلمة؟", () => {
     traceAll(table, "ب");
     traceAll(table, "أ");
     expect(seenBy(table, HOST).scores).not.toBeNull();
-    table.wait(searchOn(table).endsAt - table.now + SETTLE_MS);
+    table.wait(searchOn(table).endsAt - table.now + TRAVEL_MS);
     expect(table.points()).toEqual([words.length * 2, words.length * 2 + 5, 0]);
   });
 
@@ -95,10 +95,10 @@ describe("وين الكلمة؟", () => {
     openRound(table, "search");
     traceAll(table, "أ");
     expect(trace(table, "أ", 0)).toBe("alreadyAnswered");
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(searchOn(table).isRevealed).toBe(false);
     traceAll(table, "ب");
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(searchOn(table).isRevealed).toBe(true);
   });
 
@@ -114,7 +114,7 @@ describe("وين الكلمة؟", () => {
     table.wait(100);
     expect(searchOn(table).endsAt - table.now).toBeLessThanOrEqual(LAST_ONE_MS);
     expect(trace(table, "ج", 0)).toBeNull();
-    table.wait(LAST_ONE_MS + SETTLE_MS);
+    table.wait(LAST_ONE_MS + TRAVEL_MS);
     expect(searchOn(table).isRevealed).toBe(true);
   });
 
@@ -136,7 +136,7 @@ describe("وين الكلمة؟", () => {
     expect(seenBy(table, "أ").spots).toEqual(spots.map((cells, place) => (place === 1 ? cells : null)));
     expect(seenBy(table, "ب").spots.every(spot => spot === null)).toBe(true);
     expect(seenBy(table, "ب").scores).toBeNull();
-    table.wait(searchOn(table).endsAt - table.now + SETTLE_MS);
+    table.wait(searchOn(table).endsAt - table.now + TRAVEL_MS);
     expect(seenBy(table, "ب").spots).toEqual(spots);
   });
 
@@ -146,7 +146,7 @@ describe("وين الكلمة؟", () => {
     openRound(table, "search");
     const { player } = searchOn(table);
     traceAll(table, HOST);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(searchOn(table).isRevealed).toBe(true);
     expect(searchOn(table).awards).toEqual([{ person: player, points: searchOn(table).words.length * 2 + 5 }]);
   });

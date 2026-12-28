@@ -1,5 +1,5 @@
 import { isHunt } from "#game/asks/hunt.ts";
-import { SETTLE_MS } from "#game/index.ts";
+import { TRAVEL_MS } from "#game/index.ts";
 import { askOn, type Table } from "#game/test/table.ts";
 
 export const huntOn = (table: Table) => {
@@ -33,7 +33,7 @@ export const hitAllRight = (table: Table, ...devices: string[]) => {
 
 export const huntOver = (table: Table) => {
   const { endsAt } = huntOn(table);
-  table.wait(endsAt + SETTLE_MS - table.now);
+  table.wait(endsAt + TRAVEL_MS - table.now);
 };
 
 // what: the points of everyone at the table, as a screen that only watches shows them while they play.

@@ -137,5 +137,8 @@ export const LETTER_MS = 6000;
 export const REVEAL_MS = 6000;
 export const PUZZLE_REVEAL_MS = 8000;
 
-// why: a tap may be on its way over a weak connection when the question closes. It still counts by its own time.
+// why: what one person does in their own turn may still be on its way when the turn ends.
 export const SETTLE_MS = 700;
+
+// why: a slow phone may have been first, so the winner is named only once it had this long to say so.
+export const TRAVEL_MS = 2000;

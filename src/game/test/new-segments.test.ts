@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CLUE_MS, COUNTDOWN_MS, SETTLE_MS } from "#game/index.ts";
+import { CLUE_MS, COUNTDOWN_MS, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, rightLetters, setTable, type Table } from "#game/test/table.ts";
 
 const landOn = (table: Table) => {
@@ -38,7 +38,7 @@ describe("ربوع بلادي", () => {
     table.wait(500);
     expect(table.act("أ", { type: "arrange", ask: ask.id, order, at: table.now })).toBeNull();
     table.act("ج", { type: "arrange", ask: ask.id, order: [...order].reverse(), at: table.now });
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(landOn(table).isRevealed).toBe(true);
     expect(table.points()).toEqual([5, 10, 0]);
   });
@@ -49,7 +49,7 @@ describe("ربوع بلادي", () => {
     openRound(table, "land");
     const { place } = landOn(table);
     expect(JSON.stringify(table.view("أ"))).not.toContain(place);
-    table.wait(landOn(table).endsAt - table.now + SETTLE_MS);
+    table.wait(landOn(table).endsAt - table.now + TRAVEL_MS);
     expect(viewedAsk(table, "أ")).toMatchObject({ kind: "land", place });
   });
 });
@@ -76,7 +76,7 @@ describe("من النبي؟", () => {
     table.wait(CLUE_MS * 2);
     table.act("ب", { type: "answer", ask: ask.id, option: right, at: table.now });
     table.act("ج", { type: "answer", ask: ask.id, option: (right + 1) % ask.options.length, at: table.now });
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(clueOn(table).isRevealed).toBe(true);
     expect(table.points()).toEqual([10, 6, 0]);
   });
@@ -115,7 +115,7 @@ describe("تذكّر", () => {
     expect(recall("أ", ask.seen)).toBeNull();
     recall("ب", [...ask.seen.slice(0, 3), ...wrong.slice(0, 1)]);
     recall("ج", wrong);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(recallOn(table).isRevealed).toBe(true);
     expect(table.points()).toEqual([ask.seen.length * 2, 4, 0]);
   });
@@ -131,7 +131,7 @@ describe("تذكّر", () => {
     const send = (name: string) =>
       table.act(name, { type: "recall", ask: ask.id, options: ask.seen.slice(0, 2), at: table.now });
     expect(send("أ")).toBeNull();
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(recallOn(table).isRevealed).toBe(true);
     expect(send("ب")).toBe("late");
     expect(table.points()).toEqual([4, 0]);

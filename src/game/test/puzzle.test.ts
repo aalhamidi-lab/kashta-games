@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { mostLetters } from "#game/asks/word.ts";
-import { LETTER_MS, PUZZLE_REVEAL_MS, SETTLE_MS } from "#game/index.ts";
+import { LETTER_MS, PUZZLE_REVEAL_MS, TRAVEL_MS } from "#game/index.ts";
 import { isSameAnswer } from "#game/same-text.ts";
 import { askOn, openRound, rightOrder, setTable, type Table } from "#game/test/table.ts";
 
@@ -32,7 +32,7 @@ describe("guess the word", () => {
     table.wait(LETTER_MS);
     expect(wordOn(table).shown).toBe(Math.min(1, mostLetters(word)));
     guess(table, "أ", word);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.points()[0]).toBe(10 - Math.min(1, mostLetters(word)));
   });
 
@@ -44,7 +44,7 @@ describe("guess the word", () => {
     while (table.now < endsAt - 1000) table.wait(1000);
     const hidden = Array.from(word.replaceAll(" ", "")).length - wordOn(table).shown;
     expect(hidden).toBeGreaterThanOrEqual(2);
-    table.wait(1000 + SETTLE_MS);
+    table.wait(1000 + TRAVEL_MS);
     expect(wordOn(table).isRevealed).toBe(true);
     table.wait(PUZZLE_REVEAL_MS);
     expect(wordOn(table).word).not.toBe(word);

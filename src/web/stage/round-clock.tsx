@@ -21,8 +21,8 @@ const talkNote = (isByOneself: boolean) => (isByOneself ? "خذ راحتك" : "�
 
 // what: what stands in place of the clock when nobody runs against it.
 const noteFor = (ask: AskView, segment: RoundKind, isByOneself: boolean) => {
-  if (ask.kind === "mates" && ask.isUntold) return ask.isAloud ? "خذوا راحتكم" : "اتقفلت التوقعات";
-  if (ask.isClosing) return ask.kind === "dish" ? "نذوقها…" : "اتقفل! لحظة…";
+  if (ask.kind === "mates" && ask.isUntold) return ask.isAloud ? "خذوا راحتكم" : "انقفلت التوقعات";
+  if (ask.isClosing) return ask.kind === "dish" ? "نذوقها…" : "انقفل! لحظة…";
   return ask.isRevealed && ask.nextAt === null && TALKED_OVER.has(segment) ? talkNote(isByOneself) : null;
 };
 

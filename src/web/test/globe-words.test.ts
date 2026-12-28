@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { COUNTRIES } from "#content/countries.ts";
-import { HANDOVER_MS, SETTLE_MS } from "#game/index.ts";
+import { HANDOVER_MS, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
 
@@ -26,7 +26,7 @@ const around = (table: Table) => {
 
 const reveal = (table: Table) => {
   table.host({ type: "reveal", ask: globeOn(table).id });
-  table.wait(SETTLE_MS);
+  table.wait(TRAVEL_MS);
 };
 
 const wordsOn = (table: Table, device: string, isAround = false) => {
@@ -46,7 +46,7 @@ describe("the words after a question on the globe", () => {
     press(table, "خالد", far);
     reveal(table);
     const told = ["نورة", "سعد", "خالد", "منيرة"].map(name => wordsOn(table, name));
-    expect(told.map(({ title }) => title)).toEqual(["كفو عليك!", "قريب! هذي جارتها", "ما صابت", "فاتك السؤال"]);
+    expect(told.map(({ title }) => title)).toEqual(["كفو عليك!", "قريب منها!", "ما صابت", "فاتك السؤال"]);
     expect(new Set(told.map(({ detail }) => detail))).toEqual(new Set(["اللي جابها صح: نورة"]));
   });
 

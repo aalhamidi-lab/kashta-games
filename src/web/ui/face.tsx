@@ -7,7 +7,7 @@ import styles from "#web/ui/face.module.css";
 interface FaceProps {
   face: number;
   // what: in pixels. Without it the face takes the size of the place it stands in, --face-size.
-  size?: number;
+  size?: number | undefined;
   isAway?: boolean;
 }
 

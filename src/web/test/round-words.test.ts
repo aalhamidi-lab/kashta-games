@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable } from "#game/test/table.ts";
 import { stepsFor } from "#web/host/steps.ts";
 import { roundWords } from "#web/stage/results/round-words.ts";
@@ -10,7 +11,7 @@ describe("the end of a round", () => {
     table.join("أ", "ب");
     openRound(table, "poll");
     table.host({ type: "reveal", ask: askOn(table).id });
-    table.wait(1000);
+    table.wait(TRAVEL_MS);
     table.host({ type: "stopRound", round: table.game.stage?.id ?? "" });
     const view = table.view("screen");
     const label = stepsFor(view, true).main?.label ?? "";

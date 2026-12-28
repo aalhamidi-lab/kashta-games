@@ -3,6 +3,7 @@ import type { ReviewSummary } from "#protocol/review.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { TopThree } from "#web/owner/top-three.tsx";
+import { isSacred } from "#web/stage/closing/review-steps.ts";
 
 import styles from "#web/owner/stats-panel.module.css";
 
@@ -48,7 +49,7 @@ export const Opinions = ({ segments, mostLiked, leastLiked }: OpinionsProps) => 
                 <th scope="row">{SEGMENT_NAME[segment]}</th>
                 <td>{scoreText(played)}</td>
                 <td>{scoreText(best)}</td>
-                <td>{segment === "verse" ? "—" : scoreText(least)}</td>
+                <td>{isSacred(segment) ? "—" : scoreText(least)}</td>
               </tr>
             ))}
           </tbody>

@@ -12,7 +12,7 @@ import stage from "#web/stage/stage.module.css";
 
 const statusOf = ({ isRevealed, isClosing, worth }: ClueView, picked: number | null, isPlaying: boolean) => {
   if (isRevealed || isClosing || !isPlaying) return "";
-  return picked === null ? `اختر النبي، عليه الحين ${counted(worth, POINTS)}` : "وصل جوابك، ننتظر الباقين";
+  return picked === null ? `اختر النبي عليه السلام، والصح الحين ${counted(worth, POINTS)}` : "وصل جوابك، ننتظر الباقين";
 };
 
 // what: the clues that are out, newest at the bottom, with the options under them as in the quiz.

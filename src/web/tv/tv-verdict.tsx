@@ -3,6 +3,7 @@ import { arabicNumber } from "#web/copy/arabic.ts";
 import { nobodyText } from "#web/stage/awards.ts";
 import { dishWords } from "#web/stage/dish/dish-words.ts";
 import { nobodyGuessedOnTv } from "#web/stage/mates/mates-words.ts";
+import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { useVerdictSound, type Mood } from "#web/stage/use-verdict-sound.ts";
 import { pollText, pollTitle } from "#web/stage/verdict-words.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -61,7 +62,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
     <div role="status" className={styles.strip}>
       <p className={styles.title}>{title}</p>
       {shown.map(person => (
-        <TvWinner key={person.id} person={person} points={person.points} />
+        <TvWinner key={person.id} person={person} points={person.points} isPlain={isWithoutFaces(ask)} />
       ))}
       {rest > 0 && <p className={styles.title}>{`و${arabicNumber(rest)} غيرهم`}</p>}
     </div>

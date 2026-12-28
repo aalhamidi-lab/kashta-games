@@ -32,6 +32,8 @@ export class Room extends DurableObject<Env> {
   private record: RoomRecord | null;
   private alarmAt = 0;
   private reported = 0;
+  // why: this lives for a second or two. If the server restarts in between, the longest wait does the same.
+  private settled = { ask: "", devices: new Set<string>() };
   private counted: string | null;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -83,6 +85,7 @@ export class Room extends DurableObject<Env> {
     const message = parseMessage(raw);
     if (message?.type === "do") await this.move(socket, message);
     if (message?.type === "time") await this.tellTime(socket, message.sentAt);
+    if (message?.type === "settled") await this.settle(deviceOn(socket), message.ask);
   }
 
   override async webSocketClose(socket: WebSocket) {
@@ -122,6 +125,16 @@ export class Room extends DurableObject<Env> {
 
     const isNewPlayer = command.type === "join" && atTable(record.game).length > atTable(before.game).length;
     if (isNewPlayer) this.inBackground(siteOf(this.env).count("players"));
+  }
+
+  // why: what a phone sends arrives in order, so once it says this no earlier tap of its own can follow.
+  private async settle(device: string, ask: string) {
+    if (this.record === null) return;
+    if (this.settled.ask !== ask) this.settled = { ask, devices: new Set() };
+    this.settled.devices.add(device);
+    const moment = this.moment();
+    // why: most of these change nothing, and each save counts against what the host of the site allows in a day.
+    if (catchUp(this.record, moment, this.tools()).game !== this.record.game) await this.change(this.record, moment);
   }
 
   // why: a silent phone leaves no event behind, so each clock check also looks at who is still here.
@@ -171,7 +184,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private moment(): Moment {
-    return { now: Date.now(), connected: this.phones.devices() };
+    return { now: Date.now(), connected: this.phones.devices(), settled: this.settled };
   }
 
   private tools(): Tools {

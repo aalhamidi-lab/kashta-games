@@ -27,7 +27,7 @@ export const SegmentQuestion = ({ question, segments, chosen, onChoose }: Segmen
       }))}
     />
     <Button tone="plain" size="small" onClick={() => onChoose(null)}>
-      تخطّى
+      تخطَّ
     </Button>
   </>
 );

@@ -4,7 +4,7 @@ import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 15;
+export const PROTOCOL = 16;
 
 export const PING = "ping";
 export const PONG = "pong";
@@ -37,6 +37,8 @@ export const ClientMessageSchema = v.variant("type", [
     command: v.fallback(v.nullable(CommandSchema), null),
   }),
   v.object({ type: v.literal("time"), sentAt: v.pipe(v.number(), v.finite()) }),
+  // why: messages arrive in order, so after this one no earlier tap of the same phone can follow for a closing question.
+  v.object({ type: v.literal("settled"), ask: v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID)) }),
 ]);
 
 export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;

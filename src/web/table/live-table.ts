@@ -4,6 +4,7 @@ import type { Command } from "#game/index.ts";
 import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
 import { readSaved, save } from "#web/saved.ts";
+import { closingAsk } from "#web/table/closing-ask.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
@@ -38,6 +39,7 @@ export class LiveTable implements Table {
   private socket: WebSocket | null = null;
   private latest: Pick<TableState, "view" | "isSpeaker"> | null = null;
   private isFresh = true;
+  private settledAsk = "";
   private tries = 0;
   private cookieTries = 0;
   private lostAt: number | null = null;
@@ -114,6 +116,7 @@ export class LiveTable implements Table {
     const socket = new WebSocket(addressOf(this.code, this.isScreen));
     this.socket = socket;
     this.isFresh = true;
+    this.settledAsk = "";
     this.heardAt = Date.now();
     this.lostAt ??= Date.now();
     socket.addEventListener("open", () => {
@@ -147,6 +150,19 @@ export class LiveTable implements Table {
     this.cookieTries = 0;
     this.store.set({ link: "live", ...this.latest });
     if (this.isFresh) this.sendAgain();
+    this.settle(this.latest.view);
+  }
+
+  // why: the winner is named once every phone has said that no earlier tap of its own is still on its way.
+  private settle(view: TableState["view"]) {
+    const closing = view === null || this.isScreen ? null : closingAsk(view);
+    if (closing === null || closing.id === this.settledAsk) return;
+    this.settledAsk = closing.id;
+    const { socket } = this;
+    window.setTimeout(() => {
+      // why: on a new line the moves that got lost go first, and only then is this true again.
+      if (this.socket === socket) this.transmit({ type: "settled", ask: closing.id });
+    }, closing.sentAfter);
   }
 
   // why: a line that was gone for a moment never counted as weak, and what was on its way over it is lost all the same.

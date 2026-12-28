@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { COUNTDOWN_MS, HANDOVER_MS, PUZZLES_PER_ROUND, HUNTS_PER_ROUND } from "#game/index.ts";
+import { COUNTDOWN_MS, HANDOVER_MS, PUZZLES_PER_ROUND, HUNTS_PER_ROUND, TRAVEL_MS } from "#game/index.ts";
 import { balloonsOn, idOf, targetsOf, hit, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -226,7 +226,7 @@ describe("one phone that goes around", () => {
     while (isPlaying(table)) {
       const ask = askOn(table);
       if (ask.kind === "globe") levels.push(ask.level);
-      table.wait(ask.endsAt - table.now + 1000);
+      table.wait(ask.endsAt - table.now + TRAVEL_MS);
       table.host({ type: "next", ask: ask.id });
     }
     expect(levels).toEqual([1, 1, 2, 2, 3]);

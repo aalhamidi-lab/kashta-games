@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { COUNTDOWN_MS, FULL_POINTS, HANDOVER_MS, NEAR_POINTS, PUZZLES_PER_ROUND, SETTLE_MS } from "#game/index.ts";
+import { COUNTDOWN_MS, FULL_POINTS, HANDOVER_MS, NEAR_POINTS, PUZZLES_PER_ROUND, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const HOST = "host-phone";
@@ -31,7 +31,7 @@ const around = (table: Table) => {
 };
 
 const endAsk = (table: Table) => {
-  table.wait(globeOn(table).endsAt + SETTLE_MS - table.now);
+  table.wait(globeOn(table).endsAt + TRAVEL_MS - table.now);
   table.host({ type: "next", ask: globeOn(table).id });
 };
 
@@ -44,7 +44,7 @@ describe("where is the country", () => {
     openRound(table, "globe");
     const { country, near, far } = around(table);
     expect([press(table, "أ", far), press(table, "ب", near), press(table, "ج", country)]).toEqual([null, null, null]);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.points()).toEqual([0, NEAR_POINTS, FULL_POINTS]);
     expect(globeOn(table).awards.map(({ points }) => points)).toEqual([FULL_POINTS, NEAR_POINTS]);
   });
@@ -79,7 +79,7 @@ describe("where is the country", () => {
     table.wait(endsAt + 300 - table.now);
     expect(table.act("أ", { type: "locate", ask: id, country, at: endsAt - 50 })).toBeNull();
     expect(table.act("ب", { type: "locate", ask: id, country, at: endsAt + 200 })).toBe("late");
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.points()).toEqual([FULL_POINTS, 0]);
   });
 
@@ -138,7 +138,7 @@ describe("where is the country", () => {
     expect(seenBy(table, "ب")).toMatchObject({ ...hidden, mine: null });
     expect(JSON.stringify(seenBy(table, "ب"))).not.toMatch(/"country"|"level"/);
     press(table, "ب", country);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     const [first, second] = table.game.people.map(({ id }) => id);
     expect(seenBy(table, "screen")).toMatchObject({
       right: country,
@@ -171,7 +171,7 @@ describe("the globe on one phone", () => {
         table.wait(Math.max(0, opensAt - table.now));
         turns.push({ player, level });
         expect(press(table, HOST, country)).toBeNull();
-        table.wait(SETTLE_MS);
+        table.wait(TRAVEL_MS);
         expect(globeOn(table)).toMatchObject({ isRevealed: true, nextAt: null });
         table.host({ type: "next", ask: globeOn(table).id });
       }

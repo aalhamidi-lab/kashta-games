@@ -12,6 +12,7 @@ export const PrizesPanel = () => {
     <form className={styles.fresh} onSubmit={submit}>
       <p>
         جوائز الصناديق: الفايز يختار صندوق من ثلاثة في الختام. اكتب اللي تبيه فيها، واللي تخليه فاضي نحط فيه شي من عندنا.
+        الجائزة هدية من المدير، ولا تجمعون لها فلوس من اللاعبين.
       </p>
       {prizes.map((prize, place) => (
         <Field

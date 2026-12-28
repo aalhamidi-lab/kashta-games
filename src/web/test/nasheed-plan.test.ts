@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, turnOn, type Table } from "#game/test/table.ts";
 import { nasheedPlan } from "#web/room/nasheed-plan.ts";
 
@@ -34,7 +35,7 @@ describe("when the nasheed plays", () => {
     table.join("أ", "ب");
     openRound(table, "fast");
     table.host({ type: "reveal", ask: askOn(table).id });
-    table.wait(1000);
+    table.wait(TRAVEL_MS);
     expect(askOn(table).isRevealed).toBe(true);
     expect(waitOn(table)).toBeNull();
     table.host({ type: "stopRound", round: table.game.stage?.id ?? "" });

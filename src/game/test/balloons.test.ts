@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LANES, PUZZLE_REVEAL_MS, SETTLE_MS, HUNTS_PER_ROUND } from "#game/index.ts";
+import { LANES, PUZZLE_REVEAL_MS, TRAVEL_MS, HUNTS_PER_ROUND } from "#game/index.ts";
 import { balloonsOn, board, targetsOf, hit, hitAllRight, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -96,9 +96,9 @@ describe("pop the balloon", () => {
     const table = tableOf("أ", "ب");
     const { targets, endsAt } = balloonsOn(table);
     const last = targets.length - 1;
-    table.wait(endsAt + SETTLE_MS / 2 - table.now);
+    table.wait(endsAt + TRAVEL_MS / 2 - table.now);
     expect(table.act("أ", { type: "hit", ask: askOn(table).id, target: last, at: endsAt - 200 })).toBeNull();
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(balloonsOn(table).isRevealed).toBe(true);
     expect(table.points()).toEqual([2, 0]);
     expect(table.act("ب", { type: "hit", ask: askOn(table).id, target: last, at: endsAt - 200 })).toBe("late");

@@ -8,6 +8,7 @@ import {
   type Game,
   type Refusal,
   type Settings,
+  type Settled,
 } from "#game/index.ts";
 
 const RECORD_VERSION = 15;
@@ -35,6 +36,7 @@ export type Tools = Pick<Context, "bank" | "random" | "newId">;
 export interface Moment {
   now: number;
   connected: ReadonlySet<string>;
+  settled: Settled;
 }
 
 export const newRecord = (code: string, settings: Settings, device: string, now: number): RoomRecord => ({
@@ -52,10 +54,11 @@ export const isReadable = (record: RoomRecord | undefined): record is RoomRecord
 
 const isHostAmong = ({ game }: RoomRecord, devices: ReadonlySet<string>) => game.hosts.some(host => devices.has(host));
 
-export const contextFor = (record: RoomRecord, { now, connected }: Moment, tools: Tools): Context => ({
+export const contextFor = (record: RoomRecord, { now, connected, settled }: Moment, tools: Tools): Context => ({
   ...tools,
   now,
   connected,
+  settled,
   present: new Set([...connected, ...Object.keys(record.leftAt)]),
   isHostAway: !isHostAmong(record, connected) && now >= record.hostSeenAt + HOST_AWAY_MS,
 });

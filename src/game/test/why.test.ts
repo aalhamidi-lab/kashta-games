@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { REVEAL_MS, SETTLE_MS } from "#game/index.ts";
+import { REVEAL_MS, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, turnOn, type Table } from "#game/test/table.ts";
 
 const PEOPLE = ["أ", "ب", "ج"];
@@ -13,7 +13,7 @@ const vote = (table: Table, names: string[], option = 1) => {
 
 const toWhy = (table: Table) => {
   table.host({ type: "reveal", ask: askOn(table).id });
-  table.wait(SETTLE_MS + REVEAL_MS);
+  table.wait(TRAVEL_MS + REVEAL_MS);
   return turnOn(table);
 };
 

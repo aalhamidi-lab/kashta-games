@@ -30,6 +30,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
     now: START,
     ids: 0,
     isHostAway: false,
+    settled: { ask: "", devices: new Set<string>() },
   };
 
   const context = () => ({
@@ -43,6 +44,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
     present,
     connected: present,
     isHostAway: table.isHostAway,
+    settled: table.settled,
   });
   const actor = (device: string) => ({ device, isHost: table.game.hosts.includes(device) });
 
@@ -81,6 +83,14 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
         settle();
       }
       table.now = end;
+      settle();
+    },
+    // why: a phone says that nothing it had for this question is still on its way, and the table need not wait for it.
+    nothingMore: (...devices: string[]) => {
+      const { stage } = table.game;
+      const ask = stage?.kind === "round" ? stage.ask.id : "";
+      const before = table.settled.ask === ask ? table.settled.devices : [];
+      table.settled = { ask, devices: new Set([...before, ...devices]) };
       settle();
     },
     sleep: (ms: number) => {

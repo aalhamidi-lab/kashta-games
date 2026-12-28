@@ -53,6 +53,7 @@ export type {
   Refusal,
   RoundKind,
   Segment,
+  Settled,
   TalkDeck,
   Topic,
 } from "#game/types.ts";

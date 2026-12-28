@@ -59,7 +59,7 @@ export const ItemSheet = ({ bank, deck, row, categories, change, onClose }: Item
           {isNew ? "ضيف" : "احفظ"}
         </Button>
         {!isNew && (
-          <ConfirmButton question="أكيد؟ اضغط ثانية وينحذف" disabled={isSending} onConfirm={remove}>
+          <ConfirmButton question="أكيد؟ اضغط مرة ثانية وينحذف" disabled={isSending} onConfirm={remove}>
             احذف
           </ConfirmButton>
         )}

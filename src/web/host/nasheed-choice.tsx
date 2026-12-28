@@ -16,7 +16,7 @@ export const NasheedChoice = ({ settings: { hasNasheed, hasNasheedInPlay }, onCh
     <Chips label="النشيد في البداية وبين الفقرات" chips={onOff(hasNasheed, isOn => onChange({ hasNasheed: isOn }))} />
     {hasNasheed && (
       <Chips
-        label="النشيد وقت اللعب بصوت منخفض، في البالون والجلد والدولة"
+        label="النشيد وقت اللعب بصوت منخفض، في «افقع البالون» و«اجلد ربعك» و«وين الدولة؟»"
         chips={onOff(hasNasheedInPlay, isOn => onChange({ hasNasheedInPlay: isOn }))}
       />
     )}

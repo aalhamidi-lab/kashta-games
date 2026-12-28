@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LEAD_MS, REVEAL_MS, SETTLE_MS } from "#game/index.ts";
+import { LEAD_MS, REVEAL_MS, TRAVEL_MS } from "#game/index.ts";
 import { askOn, choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const answer = (table: Table, name: string, option: number, at = table.now) =>
@@ -18,9 +18,9 @@ describe("the quiz", () => {
     expect(answer(table, "أ", wrong)).toBe("alreadyAnswered");
     expect(askOn(table).closedAt).toBeNull();
     answer(table, "ب", right);
-    table.wait(SETTLE_MS / 2);
+    table.wait(TRAVEL_MS / 2);
     expect(answer(table, "ج", right)).toBe("late");
-    table.wait(SETTLE_MS / 2);
+    table.wait(TRAVEL_MS / 2);
     expect(askOn(table).isRevealed).toBe(true);
     expect(table.points()).toEqual([10, 10, 0]);
   });
@@ -35,7 +35,7 @@ describe("the quiz", () => {
     expect(askOn(table).closedAt).toBeNull();
     expect(answer(table, "ب", right)).toBeNull();
     expect(askOn(table).closedAt).toBe(table.now);
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.points()).toEqual([10, 10]);
   });
 
@@ -44,7 +44,7 @@ describe("the quiz", () => {
     table.join("أ", "ب");
     openRound(table, "quiz");
     answer(table, "أ", choiceOn(table).right);
-    table.wait(20_000 + SETTLE_MS);
+    table.wait(20_000 + TRAVEL_MS);
     expect(askOn(table).isRevealed).toBe(true);
     table.wait(REVEAL_MS + LEAD_MS);
     answer(table, "أ", choiceOn(table).right);
@@ -74,12 +74,12 @@ describe("the quiz", () => {
     table.join("أ", "ب", "ج");
     openRound(table, "quiz");
     const first = choiceOn(table);
-    table.wait(20_000 + SETTLE_MS);
+    table.wait(20_000 + TRAVEL_MS);
     expect(askOn(table).isRevealed).toBe(true);
     table.wait(REVEAL_MS);
     expect(choiceOn(table).id).not.toBe(first.id);
     expect(askOn(table).opensAt).toBe(table.now + LEAD_MS);
-    table.wait(LEAD_MS + 20_000 + SETTLE_MS + REVEAL_MS);
+    table.wait(LEAD_MS + 20_000 + TRAVEL_MS + REVEAL_MS);
     expect(table.game.stage).toMatchObject({ isOver: true, no: 2, total: 2 });
   });
 
@@ -130,7 +130,7 @@ describe("the quiz", () => {
     const ask = askOn(table).id;
     expect(table.host({ type: "next", ask })).toBe("movedOn");
     expect(table.host({ type: "reveal", ask })).toBeNull();
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.host({ type: "next", ask })).toBeNull();
     expect(table.host({ type: "next", ask })).toBe("movedOn");
     const round = table.game.stage?.id ?? "";
@@ -175,7 +175,7 @@ describe("the fastest answer", () => {
     table.wait(300);
     expect(answer(table, "ب", right, slowTap)).toBeNull();
     expect(answer(table, "ج", right)).toBe("late");
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     expect(table.points()).toEqual([0, 10, 0]);
   });
 
@@ -194,6 +194,44 @@ describe("the fastest answer", () => {
     expect(table.points()).toEqual([0, 0, 0]);
   });
 
+  it("names the winner as soon as every phone says it has sent all it had, and not before", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "fast");
+    answer(table, "أ", choiceOn(table).right);
+    table.nothingMore("ب");
+    expect(askOn(table).isRevealed).toBe(false);
+    table.nothingMore("ج");
+    expect(askOn(table).isRevealed).toBe(true);
+    expect(table.points()).toEqual([10, 0, 0]);
+  });
+
+  it("gives the race to a tap that was first and took almost two seconds to arrive", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    openRound(table, "fast");
+    const { right } = choiceOn(table);
+    table.wait(1000);
+    const first = table.now - 5;
+    answer(table, "أ", right);
+    table.nothingMore("ج");
+    table.wait(TRAVEL_MS - 100);
+    expect(answer(table, "ب", right, first)).toBeNull();
+    table.wait(100);
+    expect(table.points()).toEqual([0, 10, 0]);
+  });
+
+  it("waits two seconds and no longer for a phone that says nothing", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "fast");
+    answer(table, "أ", choiceOn(table).right);
+    table.wait(TRAVEL_MS - 1);
+    expect(askOn(table).isRevealed).toBe(false);
+    table.wait(1);
+    expect(askOn(table).isRevealed).toBe(true);
+  });
+
   it("refuses taps before the question opens and does not believe a tap from long ago", () => {
     const table = setTable();
     table.join("أ", "ب");
@@ -202,6 +240,6 @@ describe("the fastest answer", () => {
     expect(answer(table, "أ", 0)).toBe("tooEarly");
     table.wait(8000);
     answer(table, "أ", choiceOn(table).right, 0);
-    expect(choiceOn(table).picks[table.game.people[0]?.id ?? ""]?.at).toBe(table.now - SETTLE_MS);
+    expect(choiceOn(table).picks[table.game.people[0]?.id ?? ""]?.at).toBe(table.now - TRAVEL_MS);
   });
 });

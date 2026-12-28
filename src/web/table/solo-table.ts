@@ -4,11 +4,13 @@ import type { Bank } from "#content/schema.ts";
 import { advance, newGame, nextWake, play, viewFor, type Command, type Game, type Settings } from "#game/index.ts";
 import { newKey } from "#web/new-key.ts";
 import { readSaved, save } from "#web/saved.ts";
+import { closingAsk } from "#web/table/closing-ask.ts";
 import { Store } from "#web/table/store.ts";
 import type { Table, TableState } from "#web/table/table.ts";
 
 const SAVED_AS = "solo-game";
 const SAVED_VERSION = 15;
+const CLOSED_MS = 700;
 const THIS_PHONE = "this-phone";
 const HOST = { device: THIS_PHONE, isHost: true };
 
@@ -27,6 +29,8 @@ export class SoloTable implements Table {
   private readonly store: Store<TableState>;
   private game: Game;
   private alarm: number | undefined;
+  private settling: number | undefined;
+  private settled = { ask: "", devices: new Set([THIS_PHONE]) };
 
   constructor(bank: Bank, settings: Settings) {
     this.bank = bank;
@@ -54,6 +58,7 @@ export class SoloTable implements Table {
   readonly close = () => {
     document.removeEventListener("visibilitychange", this.wake);
     window.clearTimeout(this.alarm);
+    window.clearTimeout(this.settling);
   };
 
   private readonly wake = () => {
@@ -67,6 +72,19 @@ export class SoloTable implements Table {
     window.clearTimeout(this.alarm);
     const wake = nextWake(game);
     if (wake !== null) this.alarm = window.setTimeout(this.wake, Math.max(0, wake - Date.now()));
+    this.settle();
+  }
+
+  // why: nothing travels here, but the word that the time is up is still to be seen for a moment.
+  private settle() {
+    window.clearTimeout(this.settling);
+    const { view } = this.getState();
+    const closing = view === null ? null : closingAsk(view);
+    if (closing === null || closing.id === this.settled.ask) return;
+    this.settling = window.setTimeout(() => {
+      this.settled = { ...this.settled, ask: closing.id };
+      this.wake();
+    }, CLOSED_MS);
   }
 
   // why: a game saved by an older page may no longer fit, and a new one is better than a page that never opens.
@@ -92,6 +110,7 @@ export class SoloTable implements Table {
       present: new Set<string>(),
       connected: new Set<string>(),
       isHostAway: false,
+      settled: this.settled,
     };
   }
 }

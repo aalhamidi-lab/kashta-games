@@ -1,0 +1,15 @@
+/* what: as large as a face, so nothing around it moves. */
+.letter {
+  display: grid;
+  flex: none;
+  width: var(--face-size, 48px);
+  height: var(--face-size, 48px);
+  place-items: center;
+  border: var(--face-edge, 3px) solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--salt);
+  font-size: calc(var(--face-size, 48px) * 0.46);
+  font-weight: 800;
+  line-height: 1;
+}

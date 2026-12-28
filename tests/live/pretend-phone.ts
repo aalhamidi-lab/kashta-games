@@ -17,6 +17,8 @@ export class Phone {
   cookie = "";
   view: GameView | null = null;
   isSpeaker = false;
+  // why: a slow phone sends a tap late, and what it says after that is late as well.
+  isSlow = false;
   closed: number | null = null;
   views = 0;
   private socket: WebSocket | null = null;
@@ -110,6 +112,10 @@ export class Phone {
     return stage?.kind === "round" ? stage.ask : null;
   }
 
+  settle() {
+    this.raw(JSON.stringify({ type: "settled", ask: this.ask?.id ?? "" } satisfies ClientMessage));
+  }
+
   private nextId() {
     this.moves += 1;
     return `m${this.moves}`;
@@ -123,6 +129,7 @@ export class Phone {
       this.view = message.view;
       this.isSpeaker = message.isSpeaker;
       this.views += 1;
+      if (this.ask?.isClosing && !this.isSlow) this.settle();
     }
     this.wake();
   }

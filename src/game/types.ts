@@ -285,6 +285,12 @@ export interface Game {
   evening: Evening | null;
 }
 
+// why: a phone that says it has sent all it had for this question no longer holds up the answer.
+export interface Settled {
+  ask: string;
+  devices: ReadonlySet<string>;
+}
+
 export interface Context {
   now: number;
   bank: Bank;
@@ -295,6 +301,7 @@ export interface Context {
   // why: someone who opens the game again in another browser wants their seat now, not when the wait for the old one ends.
   connected: ReadonlySet<string>;
   isHostAway: boolean;
+  settled: Settled;
 }
 
 export interface Actor {

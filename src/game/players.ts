@@ -53,5 +53,19 @@ export const playersOf = (game: Game, ask: Ask, context: Context) => {
 export const waitingFor = (game: Game, ask: Ask, context: Context) =>
   playersOf(game, ask, context).filter(({ id }) => !isDone(ask, id));
 
+// why: whoever has no phone of their own plays on a host's, so there the hosts' phones are the ones to hear from.
+const phonesOf = ({ hosts }: Game, { device }: Person, { present }: Context) =>
+  device !== null && present.has(device) ? [device] : hosts.filter(host => present.has(host) || hosts.length === 1);
+
+// why: an earlier tap may still be on its way until every phone that could send one has said that it has none.
+export const isNothingOnItsWay = (game: Game, ask: Ask, context: Context) => {
+  const { settled } = context;
+  const players = playersOf(game, ask, context);
+  if (settled.ask !== ask.id || players.length === 0) return false;
+  return waitingFor(game, ask, context).every(person =>
+    phonesOf(game, person, context).every(device => settled.devices.has(device))
+  );
+};
+
 export const isEveryoneIn = (game: Game, ask: Ask, context: Context) =>
   playersOf(game, ask, context).length > 0 && waitingFor(game, ask, context).length === 0;

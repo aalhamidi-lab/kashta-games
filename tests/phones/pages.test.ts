@@ -113,7 +113,7 @@ test("the way in explains what went wrong", async ({ page }) => {
 test("a page part that never arrives does not leave a blank page", async ({ page }) => {
   await page.route(/solo-page/, route => route.abort());
   await page.goto("/solo");
-  await expect(page.getByText("تعلّقت الصفحة")).toBeVisible();
+  await expect(page.getByText("علّقت الصفحة")).toBeVisible();
 });
 
 test("every page ends with the line that the owner wrote, and a question keeps its whole screen", async ({

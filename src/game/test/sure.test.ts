@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CHOSEN_ALONE_MS, CHOSEN_MS, PUZZLES_PER_ROUND, SURE_MS, type RoundView } from "#game/index.ts";
+import { CHOSEN_ALONE_MS, CHOSEN_MS, PUZZLES_PER_ROUND, SURE_MS, type RoundView, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const sureOn = (table: Table) => {
@@ -72,7 +72,7 @@ describe("how sure are you, and then the question", () => {
     answer(table, "أ", true);
     answer(table, "ب", false);
     expect(sureOn(table).isRevealed).toBe(false);
-    table.wait(31_000);
+    table.wait(32_000);
     expect(sureOn(table).awards.map(({ points }) => points)).toEqual([10, -10, -10]);
     expect(roundSeenBy(table, "أ").gains).toEqual(
       Object.fromEntries(table.game.people.map(({ id }, i) => [id, [30, 10, 10][i]]))
@@ -132,7 +132,7 @@ describe("how sure are you, and then the question", () => {
     table.join("ج", "د");
     expect(say(table, "ج", 20)).toBe("movedOn");
     for (const name of ["أ", "ب", "ج"]) answer(table, name, true);
-    table.wait(31_000);
+    table.wait(32_000);
     expect(table.points()).toEqual([30, 30, 25, 0]);
   });
 
@@ -144,7 +144,7 @@ describe("how sure are you, and then the question", () => {
     expect(reveal()).toBe("tooEarly");
     table.wait(CHOSEN_MS);
     expect(reveal()).toBeNull();
-    table.wait(1000);
+    table.wait(TRAVEL_MS);
     expect(sureOn(table).isRevealed).toBe(true);
   });
 
@@ -169,7 +169,7 @@ describe("how sure are you, and then the question", () => {
     table.host({ type: "clearPoints" });
     nextQuestion(table);
     say(table, "أ", 20);
-    table.wait(SURE_MS + CHOSEN_MS + 31_000);
+    table.wait(SURE_MS + CHOSEN_MS + 32_000);
     expect(table.points()).toEqual([0, 0]);
   });
 });
@@ -231,7 +231,7 @@ describe("each on their own phone", () => {
 
   // what: lets the question run out, with nobody saying anything, and goes to the next one.
   const letPass = (table: Table) => {
-    table.wait(SURE_MS + CHOSEN_MS + 31_000);
+    table.wait(SURE_MS + CHOSEN_MS + 32_000);
     nextQuestion(table);
   };
 

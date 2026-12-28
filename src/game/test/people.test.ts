@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FACES, SETTLE_MS } from "#game/index.ts";
+import { FACES, TRAVEL_MS } from "#game/index.ts";
 import { choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
 const names = (count: number) => Array.from({ length: count }, (_, place) => `لاعب ${place + 1}`);
@@ -107,7 +107,7 @@ describe("points for an answer given out loud", () => {
     const [first, , grandpa] = table.game.people.map(person => person.id);
     table.act("أ", { type: "answer", ask: id, option: right, at: table.now });
     table.host({ type: "reveal", ask: id });
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     table.host({ type: "award", person: grandpa ?? "", ask: id });
     const both = [
       [first, 10],
@@ -126,7 +126,7 @@ describe("points for an answer given out loud", () => {
     openRound(table, "quiz");
     const { id } = choiceOn(table);
     table.host({ type: "reveal", ask: id });
-    table.wait(SETTLE_MS);
+    table.wait(TRAVEL_MS);
     table.host({ type: "award", person });
     expect(winnersSeenBy(table, "screen")).toEqual([]);
     table.host({ type: "award", person, ask: id });

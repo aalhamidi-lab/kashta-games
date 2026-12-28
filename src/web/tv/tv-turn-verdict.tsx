@@ -1,6 +1,7 @@
 import type { GlobeView, SearchView, SureView } from "#game/index.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { globeWords } from "#web/stage/globe/globe-words.ts";
+import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { searchVerdict } from "#web/stage/search/search-verdict.ts";
 import { sureWords } from "#web/stage/sure/sure-words.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
@@ -29,7 +30,9 @@ export const TvTurnVerdict = ({ ask, next }: TvTurnVerdictProps) => {
   useVerdictSound(mood);
   return (
     <div role="status" className={styles.strip}>
-      {player !== undefined && points !== 0 && <TvWinner person={player} points={points} />}
+      {player !== undefined && points !== 0 && (
+        <TvWinner person={player} points={points} isPlain={isWithoutFaces(ask)} />
+      )}
       <div className={styles.turn}>
         <p className={styles.title}>{title}</p>
         {detail !== "" && <p className={styles.next}>{detail}</p>}

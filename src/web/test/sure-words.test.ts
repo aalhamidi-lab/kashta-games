@@ -64,12 +64,12 @@ describe("the words after a question that people were more or less sure of", () 
     answer(table, "نورة", true);
     answer(table, "سعد", false);
     answer(table, "خالد", false);
-    table.wait(31_000);
+    table.wait(32_000);
     const told = ["نورة", "سعد", "خالد", "منيرة", HOST].map(device => wordsOn(table, device));
     expect(told.map(({ title }) => title)).toEqual(["كفو عليك!", "ما صابت", "ما صابت", "فاتك السؤال", "انكشف الجواب"]);
     expect(told.map(({ detail }) => detail)).toEqual([
       "معك ٤٠ نقطة. اللي جابها صح: نورة",
-      "خلصت نقاطك في الجولة، والخمس من عندنا. اللي جابها صح: نورة",
+      "خلصت نقاطك في الجولة، وتقدر تلعب بخمس من عندنا. اللي جابها صح: نورة",
       "معك ١٠ نقاط. اللي جابها صح: نورة",
       "معك ١٥ نقطة. اللي جابها صح: نورة",
       "اللي جابها صح: نورة",
