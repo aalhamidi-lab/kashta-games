@@ -10,6 +10,28 @@ const RISE_SECONDS = 0.4;
 const SINK_SECONDS = 0.7;
 const SUNK_SECONDS = 3;
 
+const DUCKED = 0.25;
+const DUCK_SECONDS = 0.12;
+
+const bed: { volume: GainNode | null } = { volume: null };
+
+const bedIn = (context: AudioContext) => {
+  if (bed.volume === null) {
+    bed.volume = new GainNode(context);
+    bed.volume.connect(context.destination);
+  }
+  return bed.volume;
+};
+
+// what: holds the nasheed down while somebody speaks over it.
+export const duckNasheed = (context: AudioContext, seconds: number) => {
+  const { gain } = bedIn(context);
+  const now = context.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(DUCKED, now, DUCK_SECONDS);
+  gain.setTargetAtTime(1, now + seconds, RISE_SECONDS);
+};
+
 const nasheed: { sound: Promise<AudioBuffer> | null; place: number } = { sound: null, place: 0 };
 
 const load = async (context: AudioContext) => {
@@ -34,7 +56,7 @@ const start = (context: AudioContext, buffer: AudioBuffer, loudness: number) => 
   const from = nasheed.place;
   const volume = new GainNode(context, { gain: 0 });
   const player = new AudioBufferSourceNode(context, { buffer, loop: true });
-  player.connect(volume).connect(context.destination);
+  player.connect(volume).connect(bedIn(context));
   volume.gain.setTargetAtTime(loudness, startedAt, RISE_SECONDS);
   player.start(0, from);
   return () => {

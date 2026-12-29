@@ -70,6 +70,7 @@ describe("bringing the owner's content from the old site", () => {
       categories: ["تاريخ"],
       hasNasheed: true,
       hasNasheedInPlay: false,
+      hasNarrator: true,
       prizes: [],
     });
   });

@@ -41,10 +41,10 @@ describe("the quiz categories", () => {
 });
 
 describe("the nasheed", () => {
-  const { hasNasheed, hasNasheedInPlay, ...older } = DEFAULT_SETTINGS;
+  const { hasNasheed, hasNasheedInPlay, hasNarrator, ...older } = DEFAULT_SETTINGS;
 
   it("is on for an owner whose settings are older than it, and stays off when only something else changes", () => {
-    expect([hasNasheed, hasNasheedInPlay]).toEqual([true, false]);
+    expect([hasNasheed, hasNasheedInPlay, hasNarrator]).toEqual([true, false, true]);
     expect(v.parse(SettingsSchema, older)).toEqual(DEFAULT_SETTINGS);
     expect(v.parse(SettingsPatchSchema, { seats: 5 })).toEqual({ seats: 5 });
   });

@@ -125,6 +125,10 @@ and the judge. A host's phone that has to stand in for a lost one first gets `mu
 to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs` and `bank.bluffs`. When the bomb goes off (`explodesAt`) is never
 in a view, and neither is which answer of a bluff is the true one before `shown`: not even for the host who checks them, since the host plays too.
 
+**Change the narrator.** What he says is in `src/web/sound/narrator-script.ts`, when he says it in `narration.ts`, and `voices.ts` plays
+`src/web/sound/voice/<moment>-<number>.mp3`. A line without a recording is silent, and with no recordings at all the setting for him is not shown.
+Only the device that speaks for the room says anything, and never beside a verse, a prophet or a religious question.
+
 **Change the evening's mix.** `Game.plan` holds the segments that are left and those that were played. `src/game/plan.ts` mixes them and guesses how
 long each takes, so a new segment needs a line in `SECONDS` there and a place in `CALM` or `LIVELY`. The host edits it in `src/web/mix/`, and
 `src/web/host/planned-step.ts` puts the next one on the big button.
