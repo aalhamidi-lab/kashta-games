@@ -56,7 +56,15 @@ export const addPeople = async (page: Page, names: string[]) => {
 };
 
 export const dock = (page: Page) => page.getByRole("navigation");
-export const press = (page: Page, name: string | RegExp) => dock(page).getByRole("button", { name }).click();
+const pressedAt = new WeakMap<Page, number>();
+
+// why: the bar takes two presses within 400 ms for one finger that landed twice, and a test is faster than that.
+export const press = async (page: Page, name: string | RegExp) => {
+  const since = Date.now() - (pressedAt.get(page) ?? 0);
+  if (since < 500) await page.waitForTimeout(500 - since);
+  await dock(page).getByRole("button", { name }).click();
+  pressedAt.set(page, Date.now());
+};
 
 const fillGuests = async (sheet: Locator, names: string[]) => {
   const [name, ...rest] = names;
