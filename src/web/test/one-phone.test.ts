@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { balloonsOn, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
-import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
 import { stepsFor } from "#web/host/steps.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { turnsToCome } from "#web/table/one-phone.ts";

@@ -1,5 +1,5 @@
 import type { Command } from "#game/index.ts";
-import type { Outsider, Taboo } from "#game/party-types.ts";
+import type { Bluff, Bomb, Outsider, PartyStage, Taboo } from "#game/party-types.ts";
 import type { Table } from "#game/test/table.ts";
 
 type Move = [device: string, command: Command];
@@ -48,7 +48,7 @@ export const outsiderMove = (table: Table, stage: Outsider, random: (count: numb
   }
 };
 
-export const tabooMove = (table: Table, stage: Taboo, random: (count: number) => number): Move => {
+const tabooMove = (table: Table, stage: Taboo, random: (count: number) => number): Move => {
   const { id: game, step, no, speaker, judge, card } = stage;
   const guessers = table.game.people.filter(({ id, isGone }) => !isGone && id !== speaker && id !== judge);
   const person = guessers[random(guessers.length || 1)]?.id ?? speaker;
@@ -60,4 +60,52 @@ export const tabooMove = (table: Table, stage: Taboo, random: (count: number) =>
   return random(3) === 0
     ? [phoneOf(table, speaker), { type: "passWord", ...tap }]
     : [phoneOf(table, speaker), { type: "gotWord", ...tap, person }];
+};
+
+export const bombOn = (table: Table): Bomb => {
+  const { stage } = table.game;
+  if (stage?.kind !== "bomb") throw new Error("no bomb on stage");
+  return stage;
+};
+
+export const bluffOn = (table: Table): Bluff => {
+  const { stage } = table.game;
+  if (stage?.kind !== "bluff") throw new Error("nobody bluffs on stage");
+  return stage;
+};
+
+const bombMove = (table: Table, stage: Bomb, random: (count: number) => number): Move => {
+  const { id: game, step, no, holder, turn } = stage;
+  if (step === "over") return [HOST, { type: "startRound" }];
+  if (step !== "burning") return [HOST, { type: "push", game, step: `${step}${no}` }];
+  if (random(8) === 0) return [HOST, { type: "passBomb", game, turn }];
+  return [phoneOf(table, holder), { type: "answerBomb", game, turn, option: random(4), at: table.now }];
+};
+
+const bluffMove = (table: Table, stage: Bluff, random: (count: number) => number): Move => {
+  const { id: game, step, no, order, lies, votes, answers } = stage;
+  const push: Move = [HOST, { type: "push", game, step: `${step}${no}` }];
+  const writer = nextOf(order, id => id in lies);
+  const voter = nextOf(order, id => id in votes);
+  const answer = answers[random(answers.length || 1)]?.id ?? "none";
+  if (step === "over") return [HOST, { type: "startRound" }];
+  if (random(9) === 0) return [HOST, { type: "dropAnswer", game, answer }];
+  if (step === "writing" && writer !== undefined) {
+    return [phoneOf(table, writer), { type: "writeLie", game, no, person: writer, text: `كذبة ${random(4)}` }];
+  }
+  if (step !== "choosing" || voter === undefined) return push;
+  return [phoneOf(table, voter), { type: "pickAnswer", game, person: voter, answer }];
+};
+
+export const partyMove = (table: Table, stage: PartyStage, random: (count: number) => number): Move => {
+  switch (stage.kind) {
+    case "outsider":
+      return outsiderMove(table, stage, random);
+    case "taboo":
+      return tabooMove(table, stage, random);
+    case "bomb":
+      return bombMove(table, stage, random);
+    case "bluff":
+      return bluffMove(table, stage, random);
+  }
 };

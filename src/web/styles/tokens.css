@@ -136,6 +136,16 @@
   --ground-shade: #f2ca3f;
 }
 
+[data-segment="bomb"] {
+  --ground: #ff9d5c;
+  --ground-shade: #ef7f36;
+}
+
+[data-segment="bluff"] {
+  --ground: #9fe0d2;
+  --ground-shade: #72c8b6;
+}
+
 [data-segment="verse"] {
   --ground: #0e7a55;
   --ground-shade: #0a6143;

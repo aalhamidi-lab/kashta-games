@@ -11,7 +11,7 @@ import {
   type Settled,
 } from "#game/index.ts";
 
-const RECORD_VERSION = 16;
+const RECORD_VERSION = 17;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;

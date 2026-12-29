@@ -1,6 +1,6 @@
 import type { TabooView } from "#game/index.ts";
 import { partyClock, partyNote } from "#web/stage/party/party-clock.ts";
-import { gotText, nameOf, tabooTitle } from "#web/stage/party/party-words.ts";
+import { gotText, nameOf, wonTitle } from "#web/stage/party/party-words.ts";
 import { SaidWords } from "#web/stage/party/said-words.tsx";
 import { whoWords } from "#web/stage/party/who-words.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -16,7 +16,7 @@ import styles from "#web/tv/tv-party.module.css";
 export const TvTaboo = ({ taboo }: { taboo: TabooView }) => {
   const { people } = useView();
   const { step, speaker, said, next, gains } = taboo;
-  if (step === "over") return <TvPartyEnd title={tabooTitle(taboo, people)} details={[]} gains={gains} />;
+  if (step === "over") return <TvPartyEnd title={wonTitle(taboo, people)} details={[]} gains={gains} />;
   const clock = partyClock(taboo);
   const { title, hint } = whoWords({ ...taboo, isDescribing: false }, { people, me: null, isHost: false });
   const nextText = next === null ? "خلصت الأدوار، باقي النتائج" : `الدور الجاي: ${nameOf(people, next)}`;

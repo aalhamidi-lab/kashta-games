@@ -17,7 +17,7 @@ import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
 import { newGame } from "#game/new-game.ts";
-import { startOutsider } from "#game/outsider.ts";
+import { isPartyOver, isPartyStage, startParty, stopParty } from "#game/party-stage.ts";
 import { playParty } from "#game/party.ts";
 import {
   awardByHand,
@@ -32,12 +32,12 @@ import {
   undoAward,
   withoutEmptySeats,
 } from "#game/people.ts";
+import { withStep } from "#game/plan.ts";
 import { playersOf } from "#game/players.ts";
 import { openBox, withPrizesIn } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { isPartyKind } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
-import { startTaboo, stopTaboo } from "#game/taboo.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
 import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
@@ -45,7 +45,7 @@ import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
 const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
   if (context.bank.removed.includes(segment)) return "segmentRemoved";
-  const table = withoutEmptySeats(game);
+  const table = withStep(withoutEmptySeats(game), segment);
   return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
 };
 
@@ -74,18 +74,16 @@ const promote = (game: Game, person: string): Outcome => {
 };
 
 const start = (game: Game, context: Context): Outcome => {
-  if (!isPartyKind(game.segment)) return startRound(game, context);
-  const { stage } = game;
-  const isOver = stage === null || ("step" in stage && (stage.step === "done" || stage.step === "over"));
-  if (!isOver) return "movedOn";
-  return game.segment === "outsider" ? startOutsider(game, context) : startTaboo(game, context);
+  const { stage, segment } = game;
+  if (!isPartyKind(segment)) return startRound(game, context);
+  const isOver = stage === null || (isPartyStage(stage) && isPartyOver(stage));
+  return isOver ? startParty(game, segment, context) : "movedOn";
 };
 
 const stop = (game: Game, id: string): Outcome => {
   const { stage } = game;
-  if (stage?.kind === "outsider") return stage.id === id ? { ...game, stage: null } : "movedOn";
-  if (stage?.kind === "taboo") return stage.id === id ? stopTaboo(game, stage) : "movedOn";
-  return stopRound(game, id);
+  if (!isPartyStage(stage)) return stopRound(game, id);
+  return stage.id === id ? stopParty(game, stage) : "movedOn";
 };
 
 const playStage = (game: Game, command: HostCommand, context: Context): Outcome | null => {
@@ -119,6 +117,8 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
   switch (command.type) {
     case "settings":
       return withPrizesIn({ ...game, settings: withPatch(game.settings, command.patch) }, command.patch, context);
+    case "plan":
+      return { ...game, plan: { done: command.rest.length === 0 ? [] : game.plan.done, rest: command.rest } };
     case "award":
       return awardByHand(game, command.person, command.ask);
     case "undo":

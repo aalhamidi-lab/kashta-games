@@ -155,6 +155,33 @@ export const TabooSchema = v.pipe(
   v.check(({ word, banned }) => distinct([word, ...banned]), "repeatedOption")
 );
 
+export const BOMB_WRONG = 3;
+
+// why: whoever holds the bomb reads this in a second, so the question and its answers are short.
+export const BombSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    text: line(MAX_SHORT),
+    answer: line(MAX_ON_BALLOON),
+    wrong: v.pipe(v.array(line(MAX_ON_BALLOON)), v.length(BOMB_WRONG)),
+  }),
+  v.check(({ answer, wrong }) => distinct([answer, ...wrong]), "repeatedOption")
+);
+
+export const FEWEST_DECOYS = 3;
+export const MOST_DECOYS = 6;
+
+export const BluffSchema = v.pipe(
+  v.object({
+    id: ItemIdSchema,
+    text: line(MAX_TEXT),
+    answer: line(MAX_TOPIC),
+    decoys: v.pipe(v.array(line(MAX_TOPIC)), v.minLength(FEWEST_DECOYS), v.maxLength(MOST_DECOYS)),
+    reference: v.pipe(v.string(), v.trim(), v.maxLength(MAX_TEXT)),
+  }),
+  v.check(({ answer, decoys }) => distinct([answer, ...decoys]), "repeatedOption")
+);
+
 // why: a name from another release is passed over, so that it does not stop the rest from being read.
 export const SegmentsSchema = v.pipe(
   v.array(v.string()),
@@ -180,6 +207,8 @@ export const BankSchema = v.object({
   searches: v.optional(v.array(SearchSchema), []),
   outsiders: v.optional(v.array(OutsiderSchema), []),
   taboos: v.optional(v.array(TabooSchema), []),
+  bombs: v.optional(v.array(BombSchema), []),
+  bluffs: v.optional(v.array(BluffSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),

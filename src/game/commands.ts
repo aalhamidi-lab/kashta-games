@@ -1,7 +1,8 @@
 import * as v from "valibot";
 
-import { MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS } from "#content/schema.ts";
+import { MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS, MAX_TOPIC } from "#content/schema.ts";
 import { LETTERS } from "#game/letters.ts";
+import { LONGEST_PLAN } from "#game/plan.ts";
 import { BOXES } from "#game/prize.ts";
 import { FACES, MAX_RATING, SURE_POINTS } from "#game/rules.ts";
 import { SettingsPatchSchema } from "#game/settings.ts";
@@ -14,6 +15,8 @@ const MOST_PAIRS = 1000;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
+const turnSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
+const lieSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_TOPIC));
 const momentSchema = v.pipe(v.number(), v.finite());
 const ratingSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING));
 const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(count - 1));
@@ -45,6 +48,8 @@ const segmentSchema = v.picklist([
   "search",
   "outsider",
   "taboo",
+  "bomb",
+  "bluff",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -94,6 +99,7 @@ const PlayerCommandSchema = v.variant("type", [
 
 const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("segment"), segment: segmentSchema }),
+  v.object({ type: v.literal("plan"), rest: v.pipe(v.array(segmentSchema), v.maxLength(LONGEST_PLAN)) }),
   v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
   v.object({ type: v.literal("judge"), turn: idSchema, value: v.nullable(ratingSchema) }),
   v.object({ type: v.literal("startRound") }),
@@ -128,6 +134,17 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("passWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("banWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("passSpeaker"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
+  v.object({
+    type: v.literal("answerBomb"),
+    game: idSchema,
+    turn: turnSchema,
+    option: placeSchema(MOST_OPTIONS),
+    at: momentSchema,
+  }),
+  v.object({ type: v.literal("passBomb"), game: idSchema, turn: turnSchema }),
+  v.object({ type: v.literal("writeLie"), game: idSchema, no: turnSchema, person: idSchema, text: lieSchema }),
+  v.object({ type: v.literal("pickAnswer"), game: idSchema, person: idSchema, answer: idSchema }),
+  v.object({ type: v.literal("dropAnswer"), game: idSchema, answer: idSchema }),
   v.object({ type: v.literal("push"), game: idSchema, step: idSchema }),
 ]);
 

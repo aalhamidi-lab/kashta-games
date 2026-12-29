@@ -51,8 +51,9 @@ describe("what is new", () => {
   it("names what came since the last visit and nothing older, with the segments first", async () => {
     const { headline } = await visit();
     expect(headline("٢٫٠٣", [])).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
-    expect(headline("٢٫٠٣", ["outsider", "taboo"])).not.toContain("اللعبة بين تطبيقاتك");
-    expect(headline("٢٫٠٣", ["outsider", "taboo"])).toContain("أصوات جديدة");
+    const played: Segment[] = ["outsider", "taboo", "bomb", "bluff"];
+    expect(headline("٢٫٠٣", played)).not.toContain("اللعبة بين تطبيقاتك");
+    expect(headline("٢٫٠٣", played)).toContain("خلطة اللمّة");
     expect(headline(null, ["outsider"])).not.toContain("برا السالفة");
   });
 

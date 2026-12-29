@@ -1,0 +1,30 @@
+.sizes {
+  --found-gap: calc(var(--u) * 20);
+  --found-least: calc(var(--u) * 620);
+  --found-pad: calc(var(--u) * 24) calc(var(--u) * 36) calc(var(--u) * 16);
+  --found-round: calc(var(--u) * 34);
+  --found-tick: calc(var(--u) * 84);
+  --found-text: calc(var(--u) * 48);
+  --found-truth: calc(var(--u) * 68);
+  --found-who: calc(var(--u) * 38);
+}
+
+.answers {
+  display: grid;
+  gap: calc(var(--u) * 20);
+  grid-template-columns: 1fr 1fr;
+}
+
+.answers li {
+  padding: calc(var(--u) * 26) calc(var(--u) * 34) calc(var(--u) * 18);
+  border-radius: calc(var(--u) * 34);
+  background: var(--salt);
+  color: var(--ink);
+  font-size: calc(var(--u) * 48);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.answers > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}

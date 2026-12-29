@@ -312,6 +312,51 @@
     <path d="M138 108C140 98 148 92 158 92" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
   </symbol>
 
+  <symbol id="segment-bomb" viewBox="0 0 240 180">
+    <ellipse cx="112" cy="166" rx="66" ry="9" fill="#0E1B2C" opacity=".18" />
+    <path d="M132 40L150 20C158 10 172 12 178 22C184 32 196 34 204 26" fill="none" stroke="#0E1B2C" stroke-width="12" stroke-linecap="round" />
+    <path d="M132 40L150 20C158 10 172 12 178 22C184 32 196 34 204 26" fill="none" stroke="#F2D6A0" stroke-width="5" stroke-linecap="round" />
+    <path d="M208 2L213 17L228 14L218 26L230 36L214 36L212 52L203 39L189 45L195 30L183 20L199 18Z" fill="#FFC414" stroke="#E5322D" stroke-width="4.500" stroke-linejoin="round" />
+    <circle cx="104" cy="100" r="66" fill="#0E1B2C" />
+    <path d="M110 34L142 45L134 66L103 55Z" fill="#33475F" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+    <path d="M58 78C64 62 76 52 90 48" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+    <g fill="#fff">
+      <circle cx="82" cy="100" r="15" />
+      <circle cx="126" cy="100" r="15" />
+      <path d="M84 138C92 126 116 126 124 138" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+    </g>
+    <g fill="#0E1B2C">
+      <circle cx="87" cy="97" r="6.500" />
+      <circle cx="131" cy="97" r="6.500" />
+    </g>
+    <path d="M66 76L92 84M142 76L116 84" stroke="#E5322D" stroke-width="7" stroke-linecap="round" />
+  </symbol>
+  <symbol id="boom" viewBox="0 0 240 180">
+    <path d="M120 4L142 40L184 14L180 58L230 58L196 90L234 122L184 124L188 168L146 144L120 178L96 144L52 168L58 124L6 124L46 90L8 58L60 58L56 14L98 40Z" fill="#E5322D" stroke="#fff" stroke-width="5" stroke-linejoin="round" />
+    <path d="M120 38L134 62L162 48L158 76L190 78L168 94L188 114L158 114L160 140L134 126L120 148L106 126L80 140L82 114L52 114L72 94L50 78L82 76L78 48L106 62Z" fill="#FFC414" />
+    <path d="M120 66L128 82L146 78L140 94L152 106L134 108L120 126L106 108L88 106L100 94L94 78L112 82Z" fill="#fff" />
+  </symbol>
+  <symbol id="segment-bluff" viewBox="0 0 240 180">
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round">
+      <path d="M16 46L112 22L134 110L38 134Z" fill="#fff" />
+      <path d="M128 26L222 50L200 138L106 114Z" fill="#FFC414" />
+    </g>
+    <g fill="none" stroke="#B9C7D8" stroke-width="10" stroke-linecap="round">
+      <path d="M96 48L40 62M102 72L46 86M80 101L52 108" />
+    </g>
+    <g fill="none" stroke="#0E1B2C" stroke-width="10" stroke-linecap="round">
+      <path d="M206 68L150 54M200 92L144 78M180 111L138 100" />
+    </g>
+    <path d="M56 126C56 108 184 108 184 126C184 158 160 172 142 164C130 158 126 148 120 148C114 148 110 158 98 164C80 172 56 158 56 126Z" fill="#E5322D" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+    <g fill="#fff" stroke="#0E1B2C" stroke-width="4">
+      <ellipse cx="90" cy="138" rx="16" ry="11" />
+      <ellipse cx="150" cy="138" rx="16" ry="11" />
+    </g>
+    <g fill="#0E1B2C">
+      <circle cx="95" cy="138" r="5.500" />
+      <circle cx="155" cy="138" r="5.500" />
+    </g>
+  </symbol>
   <symbol id="segment-outsider" viewBox="0 0 240 180">
     <path d="M96 16H206C219 16 228 25 228 38V92C228 105 219 114 206 114H172L150 138V114H96C83 114 74 105 74 92V38C74 25 83 16 96 16Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
     <g stroke="#0E1B2C" stroke-width="4.500">

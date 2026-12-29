@@ -1,4 +1,5 @@
-import type { Command, GameView, OutsiderView, TabooView } from "#game/index.ts";
+import type { BluffView, BombView, Command, GameView, OutsiderView, TabooView } from "#game/index.ts";
+import type { PartyView } from "#web/table/party-view.ts";
 
 export interface Move {
   after: number;
@@ -8,13 +9,21 @@ export interface Move {
 export const between = (least: number, most: number) => least + Math.random() * (most - least);
 export const oneOf = (count: number) => Math.floor(Math.random() * count);
 
-export const partyKey = (stage: OutsiderView | TabooView) =>
-  stage.kind === "outsider"
-    ? `${stage.id}-${stage.step}-${stage.pair}`
-    : `${stage.id}-${stage.step}-${stage.no}-${stage.card?.id ?? ""}`;
+export const partyKey = (stage: PartyView) => {
+  switch (stage.kind) {
+    case "outsider":
+      return `${stage.id}-${stage.step}-${stage.pair}`;
+    case "taboo":
+      return `${stage.id}-${stage.step}-${stage.no}-${stage.card?.id ?? ""}`;
+    case "bomb":
+      return `${stage.id}-${stage.step}-${stage.turn}`;
+    case "bluff":
+      return `${stage.id}-${stage.step}-${stage.no}-${stage.text}`;
+  }
+};
 
 // what: plays for its own person alone, reads its card, answers when it is asked, and votes as it likes.
-export const outsiderMoves = ({ id: game, step, order, turn, pair, outsider, seen, voted, options }: OutsiderView) => {
+const outsiderMoves = ({ id: game, step, order, turn, pair, outsider, seen, voted, options }: OutsiderView) => {
   const movesOf = (me: string): Move[] => {
     if (step === "cards" && !seen.includes(me)) {
       return [{ after: between(2000, 5000), command: () => ({ type: "closeCard", game, person: me }) }];
@@ -34,10 +43,7 @@ export const outsiderMoves = ({ id: game, step, order, turn, pair, outsider, see
   return movesOf;
 };
 
-export const tabooMoves = (
-  { id: game, step, no, speaker, judge, card }: TabooView,
-  { people, me }: GameView
-): Move[] => {
+const tabooMoves = ({ id: game, step, no, speaker, judge, card }: TabooView, { people, me }: GameView): Move[] => {
   if (speaker !== me) return [];
   if (step === "ready") return [{ after: between(3000, 6000), command: () => ({ type: "describe", game, no }) }];
   if (step !== "talking" || card === null) return [];
@@ -51,4 +57,39 @@ export const tabooMoves = (
         isPassed ? { type: "passWord", game, card: card.id, at } : { type: "gotWord", game, card: card.id, person, at },
     },
   ];
+};
+
+// why: a player on a real phone reads for a few seconds, and is wrong now and then.
+const bombMoves = ({ id: game, step, holder, turn }: BombView, me: string | null): Move[] =>
+  step !== "burning" || holder !== me
+    ? []
+    : [{ after: between(2500, 6000), command: at => ({ type: "answerBomb", game, turn, option: oneOf(4), at }) }];
+
+const LIES = ["ثلاث نخلات", "صابون أزرق", "ريش حمام", "كرسي مكسور", "قهوة باردة", "جزمة جدي", "طبق طائر"];
+
+const bluffMoves = (bluff: BluffView, me: string | null): Move[] => {
+  const { id: game, step, no, written, voted, answers, own } = bluff;
+  if (me === null) return [];
+  if (step === "writing" && !written.includes(me)) {
+    const text = LIES[oneOf(LIES.length)] ?? "شي ثاني";
+    return [{ after: between(4000, 14_000), command: () => ({ type: "writeLie", game, no, person: me, text }) }];
+  }
+  if (step !== "choosing" || voted.includes(me)) return [];
+  const others = answers.filter(({ id }) => id !== own[me]);
+  const answer = others[oneOf(others.length)]?.id ?? "none";
+  return [{ after: between(3000, 9000), command: () => ({ type: "pickAnswer", game, person: me, answer }) }];
+};
+
+export const partyMoves = (stage: PartyView, view: GameView): Move[] => {
+  const { me } = view;
+  switch (stage.kind) {
+    case "outsider":
+      return me === null ? [] : outsiderMoves(stage)(me);
+    case "taboo":
+      return tabooMoves(stage, view);
+    case "bomb":
+      return bombMoves(stage, me);
+    case "bluff":
+      return bluffMoves(stage, me);
+  }
 };

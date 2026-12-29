@@ -19,6 +19,8 @@ export type {
 } from "#game/ask-view.ts";
 export { lineBetween } from "#game/asks/letter-lines.ts";
 export { wordBetween } from "#game/asks/search-grid.ts";
+export type { BluffFound, BluffView } from "#game/bluff-view.ts";
+export type { BombView } from "#game/bomb-view.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";
 export { FACE_NAMES } from "#game/face-names.ts";
@@ -27,7 +29,9 @@ export { newGame } from "#game/new-game.ts";
 export type { Settled } from "#game/settled.ts";
 export type { Pair, PartyKind, Said, TabooCard } from "#game/party-types.ts";
 export type { OutsiderView, SecretCard, TabooView } from "#game/party-view.ts";
+export { isPartyOver, isPartyStage } from "#game/party-stage.ts";
 export { atTable, personOn } from "#game/people.ts";
+export { LONGEST_PLAN, minutesOf, mixEvening, planMinutes, swapFor, type Mood, type Plan } from "#game/plan.ts";
 export { play } from "#game/play.ts";
 export * from "#game/rules.ts";
 export { lastGiven } from "#game/taboo.ts";

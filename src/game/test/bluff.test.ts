@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+
+import { bundledBank } from "#content/bundled.ts";
+import { BLUFF_ANSWERS, SETTLE_MS, WRITE_SECONDS } from "#game/index.ts";
+import { bluffOn, phoneOf } from "#game/test/party.ts";
+import { setTable, type Table } from "#game/test/table.ts";
+
+const begin = (...names: string[]) => {
+  const table = setTable();
+  table.join(...names);
+  table.host({ type: "segment", segment: "bluff" });
+  const refusal = table.host({ type: "startRound" });
+  return { table, refusal };
+};
+
+const idOf = (table: Table, name: string) => table.game.people.find(person => person.name === name)?.id ?? "";
+
+const write = (table: Table, name: string, text: string) => {
+  const { id: game, no } = bluffOn(table);
+  const person = idOf(table, name);
+  return table.act(phoneOf(table, person), { type: "writeLie", game, no, person, text });
+};
+
+const push = (table: Table) => {
+  const { id: game, step, no } = bluffOn(table);
+  return table.host({ type: "push", game, step: `${step}${no}` });
+};
+
+const answerWith = (table: Table, text: string) => bluffOn(table).answers.find(one => one.text === text)?.id ?? "";
+const truthOn = (table: Table) => answerWith(table, bluffOn(table).question.answer);
+
+const choose = (table: Table, name: string, answer: string) => {
+  const person = idOf(table, name);
+  return table.act(phoneOf(table, person), { type: "pickAnswer", game: bluffOn(table).id, person, answer });
+};
+
+const written = () => {
+  const { table } = begin("أ", "ب", "ج");
+  write(table, "أ", "كذبة أولى");
+  write(table, "ب", "كذبة ثانية");
+  write(table, "ج", "كذبة ثالثة");
+  return table;
+};
+
+describe("«مشّها عليهم!»", () => {
+  it("needs three people", () => {
+    expect(begin("أ", "ب").refusal).toBe("needsThreePlayers");
+  });
+
+  it("refuses the truth, rude words, and somebody else's phone", () => {
+    const { table } = begin("أ", "ب", "ج");
+    const { id: game, no, question } = bluffOn(table);
+    expect(write(table, "أ", question.answer)).toBe("sameAsTruth");
+    expect(write(table, "أ", "يا قحبة")).toBe("notNice");
+    expect(table.act("أ", { type: "writeLie", game, no, person: idOf(table, "ب"), text: "شي" })).toBe("notYourTurn");
+    expect(write(table, "أ", "شي ثاني")).toBeNull();
+  });
+
+  it("shows the answers to a host first, and to everyone once the host has read them", () => {
+    const table = written();
+    expect(bluffOn(table).step).toBe("checking");
+    expect(table.view("host-phone").stage).toMatchObject({ answers: { length: BLUFF_ANSWERS } });
+    expect(table.view("أ").stage).toMatchObject({ answers: [] });
+    push(table);
+    expect(table.view("أ").stage).toMatchObject({ step: "choosing", answers: { length: BLUFF_ANSWERS } });
+  });
+
+  it("tells no phone who wrote what, nor what is true, before everyone has chosen", () => {
+    const table = written();
+    push(table);
+    const { question } = bluffOn(table);
+    for (const device of ["أ", "host-phone", "stranger"]) {
+      const view = table.view(device).stage;
+      expect(view).toMatchObject({ found: [], reference: "" });
+      expect(JSON.stringify(view)).not.toMatch(/authors|"true"|"ours"/);
+      expect(JSON.stringify(view)).not.toContain(question.reference);
+    }
+    expect(table.view("أ").stage).toMatchObject({ own: { [idOf(table, "أ")]: answerWith(table, "كذبة أولى") } });
+  });
+
+  it("pays for the truth, and for everyone who was fooled", () => {
+    const table = written();
+    push(table);
+    const lie = answerWith(table, "كذبة أولى");
+    expect(choose(table, "أ", lie)).toBe("ownAnswer");
+    choose(table, "أ", truthOn(table));
+    choose(table, "ب", lie);
+    expect(choose(table, "ب", truthOn(table))).toBe("alreadyAnswered");
+    choose(table, "ج", lie);
+    expect(bluffOn(table).step).toBe("shown");
+    expect(table.points()).toEqual([11, 0, 0]);
+  });
+
+  it("puts two of the same up once, and both are paid for it", () => {
+    const { table } = begin("أ", "ب", "ج");
+    write(table, "أ", "الكذبة");
+    write(table, "ب", "كذبه");
+    write(table, "ج", "غيرها");
+    expect(bluffOn(table).answers.filter(({ kind }) => kind === "lie")).toHaveLength(2);
+    push(table);
+    choose(table, "ج", answerWith(table, "الكذبة"));
+    choose(table, "أ", answerWith(table, "غيرها"));
+    choose(table, "ب", answerWith(table, "غيرها"));
+    expect(table.points()).toEqual([3, 3, 6]);
+  });
+
+  it("fills up with answers of its own when few have written", () => {
+    const { table } = begin("أ", "ب", "ج");
+    write(table, "أ", "كذبة");
+    table.wait(WRITE_SECONDS * 1000 + SETTLE_MS);
+    const kinds = bluffOn(table).answers.map(({ kind }) => kind);
+    expect([...kinds].sort()).toEqual(["lie", "ours", "ours", "true"]);
+  });
+
+  it("lets a host take an answer away, and whoever chose it chooses again", () => {
+    const table = written();
+    const { id: game } = bluffOn(table);
+    const drop = (answer: string) => table.host({ type: "dropAnswer", game, answer });
+    drop(answerWith(table, "كذبة ثانية"));
+    expect(bluffOn(table).answers).toHaveLength(BLUFF_ANSWERS);
+    push(table);
+    const lie = answerWith(table, "كذبة أولى");
+    choose(table, "ج", lie);
+    drop(lie);
+    expect(bluffOn(table)).toMatchObject({ votes: {}, answers: { length: BLUFF_ANSWERS - 1 } });
+    expect(table.act("أ", { type: "dropAnswer", game, answer: truthOn(table) })).toBe("notHost");
+  });
+
+  it("asks something else when the host takes the truth away, so that nobody learns it from that", () => {
+    const table = written();
+    const { id: game, question } = bluffOn(table);
+    table.host({ type: "dropAnswer", game, answer: truthOn(table) });
+    expect(bluffOn(table)).toMatchObject({ step: "writing", no: 1, isSwapped: true, lies: {} });
+    expect(bluffOn(table).question.id).not.toBe(question.id);
+  });
+
+  it("goes on for three questions, and waits for nobody who has left", () => {
+    const table = written();
+    push(table);
+    choose(table, "أ", truthOn(table));
+    choose(table, "ب", truthOn(table));
+    table.act("ج", { type: "leave" });
+    expect(bluffOn(table).step).toBe("shown");
+    push(table);
+    expect(bluffOn(table).step).toBe("over");
+  });
+
+  it("has a clock only where everybody has a phone", () => {
+    const { table } = begin("أ", "ب", "ج");
+    expect(bluffOn(table).endsAt).not.toBeNull();
+    table.host({ type: "stopRound", round: bluffOn(table).id });
+    table.host({ type: "seat", name: "جدتي" });
+    table.host({ type: "startRound" });
+    expect(bluffOn(table).endsAt).toBeNull();
+    expect(write(table, "جدتي", "كذبة الجدة")).toBeNull();
+  });
+
+  it("has a source for every fact", () => {
+    expect(bundledBank.bluffs.length).toBeGreaterThan(35);
+    for (const { reference } of bundledBank.bluffs) expect(reference).not.toBe("");
+  });
+});

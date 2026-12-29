@@ -1,7 +1,8 @@
-import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
 import { AddGuest } from "#web/host/add-guest.tsx";
 import { ChangeCode } from "#web/host/change-code.tsx";
 import { HostWays } from "#web/host/host-ways.tsx";
+import { MixCard } from "#web/mix/mix-card.tsx";
 import { NewsStrip } from "#web/news/news-strip.tsx";
 import { Invite } from "#web/room/invite.tsx";
 import { MyCharacter } from "#web/room/my-character.tsx";
@@ -24,12 +25,16 @@ export const Lobby = () => {
         <p className={styles.note}>{(isHost ? hostGuide : PLAYER_GUIDE).idle}</p>
       </div>
       {isSolo ? (
-        <AddGuest />
+        <>
+          <AddGuest />
+          <MixCard />
+        </>
       ) : (
         <div className={styles.cards}>
           <MyCharacter />
           {!isHost && news}
           <Invite besideCode={isHost && <ChangeCode />}>{isHost && <HostWays />}</Invite>
+          <MixCard />
           {isHost && news}
         </div>
       )}

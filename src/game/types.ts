@@ -1,14 +1,13 @@
 import type { Bank } from "#content/schema.ts";
-import type { Outsider, PartyKind, Taboo } from "#game/party-types.ts";
-import type { ClueAsk, LandAsk, RecallAsk, SearchAsk } from "#game/puzzle-types.ts";
-import type { Settings } from "#game/settings.ts";
-
-export type { ClueAsk, LandAsk, RecallAsk, SearchAsk };
-import type { Settled } from "#game/settled.ts";
-export type { Refusal } from "#game/refusal.ts";
-export type { Pool } from "#game/pool.ts";
+import type { PartyKind, PartyStage } from "#game/party-types.ts";
+import type { Plan } from "#game/plan.ts";
 import type { Pool } from "#game/pool.ts";
+import type { ClueAsk, LandAsk, RecallAsk, SearchAsk } from "#game/puzzle-types.ts";
 import type { Refusal } from "#game/refusal.ts";
+import type { Settings } from "#game/settings.ts";
+import type { Settled } from "#game/settled.ts";
+
+export type { ClueAsk, LandAsk, Pool, RecallAsk, Refusal, SearchAsk };
 
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
@@ -280,13 +279,14 @@ export interface Game {
   dismissed: { id: string; name: string; device: string }[];
   people: Person[];
   segment: Segment;
-  stage: Turn | Round | Closing | Outsider | Taboo | null;
+  stage: Turn | Round | Closing | PartyStage | null;
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   ledger: Award[];
   // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
   played: Partial<Record<Segment, number>>;
   evening: Evening | null;
+  plan: Plan;
 }
 
 export interface Context {

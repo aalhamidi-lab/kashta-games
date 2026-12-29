@@ -10,6 +10,7 @@ export type ArtName =
   | "logo-line"
   | "badge"
   | "balloon"
+  | "boom"
   | "box-body"
   | "box-lid"
   | "cloud"

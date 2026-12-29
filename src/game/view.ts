@@ -1,8 +1,11 @@
 import { quizCategories } from "#content/categories.ts";
 import { askView, type AskView } from "#game/ask-view.ts";
+import { bluffView, type BluffView } from "#game/bluff-view.ts";
+import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
+import type { Plan } from "#game/plan.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { ratersOf } from "#game/talk.ts";
@@ -42,7 +45,7 @@ export interface RoundView {
   ask: AskView;
 }
 
-export type StageView = TurnView | RoundView | ClosingView | OutsiderView | TabooView;
+export type StageView = TurnView | RoundView | ClosingView | OutsiderView | TabooView | BombView | BluffView;
 
 export interface GameView {
   settings: Settings;
@@ -53,6 +56,7 @@ export interface GameView {
   isHost: boolean;
   isHostAway: boolean;
   isDismissed: boolean;
+  plan: Plan;
   lastAward: Award | null;
   // what: what only a host needs, to choose from.
   categories: string[];
@@ -93,6 +97,8 @@ const stageView = (game: Game, actor: Actor, context: Context): StageView | null
   if (stage.kind === "closing") return closingView(game, stage, actor, context);
   if (stage.kind === "outsider") return outsiderView(game, stage, actor, context);
   if (stage.kind === "taboo") return tabooView(game, stage, actor, context);
+  if (stage.kind === "bomb") return bombView(game, stage, actor, context);
+  if (stage.kind === "bluff") return bluffView(game, stage, actor, context);
   return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
 };
 
@@ -108,6 +114,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isHost: actor.isHost,
     isHostAway: context.isHostAway,
     isDismissed: isDismissed(game, actor.device),
+    plan: game.plan,
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
     removed: actor.isHost ? context.bank.removed : [],

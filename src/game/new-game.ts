@@ -1,3 +1,4 @@
+import { NO_PLAN } from "#game/plan.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Game } from "#game/types.ts";
 
@@ -27,10 +28,13 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
     searches: [],
     outsiders: [],
     taboos: [],
+    bombs: [],
+    bluffs: [],
     signs: [],
   },
   lastSpeaker: null,
   ledger: [],
   played: {},
   evening: null,
+  plan: NO_PLAN,
 });

@@ -1,9 +1,10 @@
+import { isPartyStage } from "#game/party-stage.ts";
 import { PLAYABLE } from "#game/rules.ts";
 import type { Game, Segment } from "#game/types.ts";
 
 // what: one play is a whole round, or all the turns that people take until the host chooses again.
 const playOn = ({ stage, segment }: Game) => {
-  if (stage?.kind === "round" || stage?.kind === "outsider" || stage?.kind === "taboo") return stage.id;
+  if (stage?.kind === "round" || isPartyStage(stage)) return stage.id;
   return stage?.kind === "turn" ? (stage.round?.id ?? segment) : null;
 };
 

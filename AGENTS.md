@@ -116,13 +116,18 @@ the server reads the word. Where a word lies enters the view (`spots`) only afte
 `src/web/stage/search/use-search.ts`. The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
 winner's phone or a host.
 
-**Change the two party games.** `outsider` («برا السالفة») and `taboo` («قول بس لا تقول») are stages of their own beside `Round` and `Turn`,
-since most of them is played aloud. Types are in `src/game/party-types.ts`, rules in `outsider.ts` and `taboo.ts`, who may do what in `party.ts`,
+**Change the party games.** `outsider` («برا السالفة»), `taboo` («قول بس لا تقول»), `bomb` («القنبلة») and `bluff` («مشّها عليهم!») are stages of their own beside `Round` and `Turn`,
+since most of them is played aloud. Types are in `src/game/party-types.ts`, rules in a file named after each, who may do what in `party.ts`,
 and what each phone may see in `party-view.ts`. **A secret leaves the server only for the phone it belongs to:** `mine` is the card of the
 phone's own person, `held` the card of someone without a phone while a host's phone is in their hand, and `card` is for whoever describes
 and the judge. A host's phone that has to stand in for a lost one first gets `mustHandOver`, and the card only after `takeCard`. The television draws none of the three, also when it runs on a host's phone. The screens are in
 `src/web/stage/party/`, the bar in `src/web/host/party-steps.ts`. Whoever is out of it is drawn at random each time, the one exception
-to equal turns. The words are `bank.outsiders` and `bank.taboos`.
+to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs` and `bank.bluffs`. When the bomb goes off (`explodesAt`) is never
+in a view, and neither is which answer of a bluff is the true one before `shown`: not even for the host who checks them, since the host plays too.
+
+**Change the evening's mix.** `Game.plan` holds the segments that are left and those that were played. `src/game/plan.ts` mixes them and guesses how
+long each takes, so a new segment needs a line in `SECONDS` there and a place in `CALM` or `LIVELY`. The host edits it in `src/web/mix/`, and
+`src/web/host/planned-step.ts` puts the next one on the big button.
 
 **Change what somebody plays for.** `sure` asks the questions of the quiz, but first how sure everyone is. An ask of it goes through three
 steps: `choosing`, `chosen` while the table looks at who said what, and `out`. The view holds the question back until `out`, and nobody

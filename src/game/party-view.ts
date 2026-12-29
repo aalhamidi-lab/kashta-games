@@ -1,6 +1,7 @@
 import { countedVotes, isCaught } from "#game/outsider.ts";
+import { playsFor } from "#game/party-rights.ts";
 import type { Outsider, Pair, Taboo, TabooCard } from "#game/party-types.ts";
-import { describesOn, judgesFor, mustHandOver, playsFor } from "#game/party.ts";
+import { describesOn, judgesFor, mustHandOver } from "#game/party.ts";
 import { atTable, personOn } from "#game/people.ts";
 import type { Actor, Context, Game } from "#game/types.ts";
 

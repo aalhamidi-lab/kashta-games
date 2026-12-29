@@ -37,6 +37,11 @@ const PARTY_COMMANDS: ReadonlySet<string> = new Set<PartyCommand["type"]>([
   "passWord",
   "banWord",
   "passSpeaker",
+  "answerBomb",
+  "passBomb",
+  "writeLie",
+  "pickAnswer",
+  "dropAnswer",
   "push",
 ]);
 

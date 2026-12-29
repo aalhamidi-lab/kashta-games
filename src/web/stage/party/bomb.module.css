@@ -1,0 +1,194 @@
+/* what: these sizes are for a phone, and the television gives its own. */
+.holder {
+  --face-size: var(--bomb-face, 84px);
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--bomb-pad, 18px 16px 14px);
+  border-radius: var(--bomb-round, var(--round));
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.bomb {
+  display: block;
+  width: var(--bomb-size, 190px);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.holder[data-step="burning"] .bomb {
+  animation: tremble 520ms ease-in-out infinite;
+}
+
+.boomed {
+  background: var(--ink);
+  color: #fff;
+}
+
+.boomed .bomb {
+  animation: boom 700ms var(--settle) both;
+}
+
+.face {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--bomb-lift, -34px);
+  animation: catch 320ms var(--bounce);
+}
+
+.title {
+  --display-size: var(--bomb-title, clamp(28px, 8vmin, 40px));
+
+  composes: display from "../../styles/type.module.css";
+}
+
+.hint {
+  font-size: var(--bomb-hint, 18px);
+  font-weight: 700;
+}
+
+.small {
+  --face-size: 46px;
+  --bomb-size: 64px;
+
+  align-items: center;
+  column-gap: 10px;
+  grid-template-columns: auto auto 1fr;
+  justify-items: start;
+  padding: 8px 14px 6px;
+  row-gap: 0;
+  text-align: start;
+}
+
+.small .face {
+  margin-top: 0;
+}
+
+.small .title {
+  --display-size: 24px;
+}
+
+.small .hint {
+  display: none;
+}
+
+.question {
+  padding: 14px 18px 11px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  font-size: clamp(22px, 6.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+}
+
+@keyframes tremble {
+  25% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+
+  75% {
+    transform: rotate(4deg) scale(1.03);
+  }
+}
+
+@keyframes catch {
+  from {
+    transform: scale(0.4) translateY(-20px);
+  }
+}
+
+@keyframes boom {
+  20% {
+    transform: scale(1.7) rotate(12deg);
+    filter: brightness(2.4);
+  }
+
+  45% {
+    transform: scale(0.8) rotate(-8deg);
+  }
+}
+
+@media (max-height: 740px) {
+  .holder {
+    --bomb-size: 150px;
+    --bomb-face: 66px;
+    --bomb-lift: -28px;
+  }
+
+  .small {
+    --face-size: 38px;
+    --bomb-size: 50px;
+
+    padding: 4px 12px 2px;
+  }
+
+  .question {
+    padding: 9px 14px 6px;
+    font-size: 21px;
+  }
+
+  .options {
+    gap: 8px;
+  }
+}
+
+@media (max-height: 600px) {
+  .holder {
+    --bomb-size: 112px;
+  }
+
+  .small {
+    --bomb-size: 44px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .holder {
+    --bomb-size: 84px;
+    --bomb-face: 48px;
+    --bomb-lift: 0;
+
+    align-items: center;
+    column-gap: 14px;
+    grid-template-columns: auto auto 1fr;
+    justify-items: start;
+    padding: 4px 16px 2px;
+    row-gap: 0;
+    text-align: start;
+  }
+
+  .hint {
+    grid-column: 3;
+  }
+
+  .bomb,
+  .face {
+    grid-row: 1 / span 2;
+  }
+
+  .small .title {
+    --display-size: 20px;
+  }
+
+  .options {
+    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -24,7 +24,10 @@ export type IconName =
   | "tv"
   | "install"
   | "more"
-  | "stop";
+  | "stop"
+  | "swap"
+  | "up"
+  | "mix";
 
 export const Icon = ({ name }: { name: IconName }) => (
   <svg aria-hidden="true" className={styles.icon}>

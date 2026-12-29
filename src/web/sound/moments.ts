@@ -1,7 +1,9 @@
-import type { GameView, OutsiderView, TurnView } from "#game/index.ts";
+import type { GameView, TurnView } from "#game/index.ts";
 import type { Cue } from "#web/sound/effects.ts";
+import { partyCue, partyDone, partyTurn } from "#web/sound/party-moments.ts";
 import { callFor, playerOf } from "#web/stage/turn/turn-call.ts";
 import { isOnOnePhone } from "#web/table/one-phone.ts";
+import { isPartyView } from "#web/table/party-view.ts";
 
 const atTable = ({ people }: GameView) => people.filter(({ isGone }) => !isGone).length;
 
@@ -20,27 +22,22 @@ const talkTurn = ({ id, phase, speaker, raters, myRating }: TurnView, me: string
   return phase === "ready" && speaker === me ? id : null;
 };
 
-const outsiderTurn = ({ id, step, turn, pair, order, voted }: OutsiderView, me: string) => {
-  if (step === "voting") return order.includes(me) && !voted.includes(me) ? `${id} voting` : null;
-  return turn !== null && [turn.from, turn.to].includes(me) ? `${id} ${pair}` : null;
-};
-
 // what: names what waits for whoever holds this phone, or nothing when it waits for somebody else.
 const turnHere = (view: GameView) => {
   const { stage, me } = view;
   if (stage?.kind === "round") return askTurn(view);
   if (stage === null || me === null) return null;
   if (stage.kind === "turn") return talkTurn(stage, me);
-  if (stage.kind === "outsider") return outsiderTurn(stage, me);
-  return stage.kind === "taboo" && stage.step === "ready" && stage.speaker === me ? `${stage.id} ${stage.no}` : null;
+  return isPartyView(stage) ? partyTurn(stage, me) : null;
 };
 
 const others = (people: string[], { me }: GameView) => people.filter(person => person !== me).length;
 
 const answers = (view: GameView) => {
   const { stage } = view;
-  if (stage?.kind === "outsider") {
-    return { of: `${stage.id} ${stage.step}`, count: others(stage.step === "voting" ? stage.voted : stage.seen, view) };
+  if (isPartyView(stage)) {
+    const { of, people } = partyDone(stage);
+    return { of, count: others(people, view) };
   }
   if (stage?.kind === "turn") return { of: `${stage.id} rating`, count: others(stage.rated, view) };
   // why: the hands that go up in "same" have a sound of their own on the television.
@@ -82,4 +79,4 @@ const cueForRoom = (before: GameView, after: GameView): Cue | null => {
 
 // what: the sound of what has just changed at the table, or nothing. One device alone speaks for the whole room.
 export const cueBetween = (before: GameView, after: GameView, isSpeaker: boolean): Cue | null =>
-  cueForAll(before, after) ?? (isSpeaker ? cueForRoom(before, after) : null);
+  partyCue(before, after, isSpeaker) ?? cueForAll(before, after) ?? (isSpeaker ? cueForRoom(before, after) : null);

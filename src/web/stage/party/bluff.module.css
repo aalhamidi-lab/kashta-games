@@ -1,0 +1,170 @@
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 20px 20px 16px;
+  border-radius: var(--round);
+  background: var(--salt);
+  color: var(--ink);
+  text-align: center;
+}
+
+.question {
+  font-size: clamp(21px, 5.8vw, 28px);
+  font-weight: 800;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.swapped {
+  color: var(--ink-soft);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reference {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.note,
+.mine {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mine {
+  justify-self: center;
+  align-self: center;
+  padding: 6px 20px 3px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.form,
+.answers {
+  display: grid;
+  gap: 10px;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 18px 4px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.answer,
+.checked {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 16px 4px;
+  border: 4px solid transparent;
+  border-radius: 18px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.answer {
+  box-shadow: 0 5px 0 rgb(14 27 44 / 28%);
+}
+
+.answer[aria-pressed="true"] {
+  border-color: #fff;
+  background: var(--ink);
+  color: #fff;
+}
+
+.answer:disabled {
+  background: var(--mist);
+  box-shadow: none;
+  cursor: default;
+}
+
+.tag {
+  flex: none;
+  padding: 3px 12px 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+}
+
+.checked {
+  padding: 4px 16px 4px 8px;
+}
+
+/* why: with many people the list is longer than the page, and the button stays in sight over it. */
+.confirm {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(var(--dock, 0px) + 12px);
+}
+
+@media (min-width: 640px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-height: 740px) {
+  .card {
+    gap: 4px;
+    padding: 12px 16px 9px;
+  }
+
+  .question {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .answers {
+    gap: 7px;
+  }
+
+  .answer,
+  .checked {
+    min-height: 48px;
+    font-size: 17.5px;
+  }
+
+  .input {
+    min-height: 54px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form {
+    grid-template-columns: 1fr auto;
+  }
+
+  .input,
+  .form button {
+    min-height: 48px;
+  }
+
+  .answer {
+    min-height: 44px;
+  }
+}

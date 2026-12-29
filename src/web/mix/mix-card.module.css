@@ -1,0 +1,26 @@
+.card {
+  display: grid;
+  gap: 10px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.one {
+  padding: 6px 14px 3px;
+  border-radius: 999px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.done {
+  background: var(--ground-shade);
+  color: var(--on-ground);
+  text-decoration: line-through;
+}

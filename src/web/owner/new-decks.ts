@@ -1,5 +1,8 @@
 import {
   BANNED_WORDS,
+  BOMB_WRONG,
+  FEWEST_DECOYS,
+  MOST_DECOYS,
   FEWEST_SEARCHED,
   FEWEST_SECRETS,
   MOST_SECRETS,
@@ -25,7 +28,9 @@ const splitBy = (separator: RegExp, text = "") =>
 // why: a clue may hold a comma of its own, so the clues are one to a line.
 const lines = (text = "") => splitBy(/\n/, text);
 
-export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "searches" | "outsiders" | "taboos", DeckForm> = {
+type NewDeck = "towns" | "prophets" | "sights" | "searches" | "outsiders" | "taboos" | "bombs" | "bluffs";
+
+export const NEW_DECK_FORMS: Record<NewDeck, DeckForm> = {
   towns: {
     title: "أماكن «ربوع بلادي»",
     one: "مكان",
@@ -128,6 +133,54 @@ export const NEW_DECK_FORMS: Record<"towns" | "prophets" | "sights" | "searches"
         draft: { word, banned: banned.join("، ") },
       })),
     item: ({ word, banned }) => ({ word, banned: splitBy(/[\n،,]/, banned) }),
+  },
+  bombs: {
+    title: "أسئلة «القنبلة»",
+    one: "سؤال",
+    letter: "j",
+    fields: [
+      { name: "text", label: "السؤال", max: MAX_SHORT, hint: "قصير ينقري في ثانية" },
+      { name: "answer", label: "الجواب الصحيح", max: MAX_ON_BALLOON },
+      {
+        name: "wrong",
+        label: "الأجوبة الغلط",
+        max: BOMB_WRONG * (MAX_ON_BALLOON + 2),
+        hint: `${arabicNumber(BOMB_WRONG)} أجوبة، وبين كل واحد فاصلة`,
+      },
+    ],
+    rows: ({ bombs }) =>
+      bombs.map(({ id, text, answer, wrong }) => ({
+        id,
+        title: text,
+        note: answer,
+        draft: { text, answer, wrong: wrong.join("، ") },
+      })),
+    item: ({ text, answer, wrong }) => ({ text, answer, wrong: splitBy(/[\n،,]/, wrong) }),
+  },
+  bluffs: {
+    title: "أسئلة «مشّها عليهم!»",
+    one: "سؤال",
+    letter: "f",
+    fields: [
+      { name: "text", label: "السؤال", max: MAX_TEXT, isLong: true },
+      { name: "answer", label: "الجواب الصحيح", max: MAX_TOPIC },
+      {
+        name: "decoys",
+        label: "أجوبة من عندنا",
+        max: MOST_DECOYS * (MAX_TOPIC + 2),
+        hint: `من ${arabicNumber(FEWEST_DECOYS)} إلى ${arabicNumber(MOST_DECOYS)}، كل واحد في سطر. تطلع إذا كان اللاعبين قليلين`,
+        isLong: true,
+      },
+      { name: "reference", label: "المرجع", max: MAX_TEXT, isOptional: true },
+    ],
+    rows: ({ bluffs }) =>
+      bluffs.map(({ id, text, answer, decoys, reference }) => ({
+        id,
+        title: text,
+        note: answer,
+        draft: { text, answer, decoys: decoys.join("\n"), reference },
+      })),
+    item: ({ text, answer, decoys, reference = "" }) => ({ text, answer, decoys: lines(decoys), reference }),
   },
   sights: {
     title: "صور «تذكّر»",

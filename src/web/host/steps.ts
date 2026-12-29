@@ -18,9 +18,11 @@ import {
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
-import { outsiderSteps, tabooSteps } from "#web/host/party-steps.ts";
+import { partySteps } from "#web/host/party-steps.ts";
+import { withPlan } from "#web/host/planned-step.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import { isAlone, isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
+import { isPartyView } from "#web/table/party-view.ts";
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
 
@@ -171,15 +173,16 @@ const closingSteps = ({ id, count, isRevealed }: ClosingView): Steps =>
     ? { main: null }
     : { main: { label: "اعرض التقييم", command: { type: "showMarks", evening: id }, isOff: count === 0 } };
 
-// what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
-export const stepsFor = (view: GameView, isOpen: boolean): Steps => {
+const stepsOf = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "closing") return closingSteps(stage);
-  if (stage?.kind === "outsider") return outsiderSteps(stage);
-  if (stage?.kind === "taboo") return tabooSteps(stage);
+  if (isPartyView(stage)) return partySteps(stage);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   if (isPartyKind(segment)) return { main: { label: "ابدأ الجولة", command: { type: "startRound" } } };
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
 };
+
+// what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
+export const stepsFor = (view: GameView, isOpen: boolean): Steps => withPlan(stepsOf(view, isOpen), view);

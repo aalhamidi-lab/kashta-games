@@ -1,15 +1,13 @@
+import { dropAnswer, pickAnswer, pushBluff, writeLie } from "#game/bluff.ts";
+import { answerBomb, passBomb, pushBomb } from "#game/bomb.ts";
 import type { PartyCommand } from "#game/commands.ts";
 import { askMore, closeCard, guessTopic, nextPair, openCard, pushOutsider, vote } from "#game/outsider.ts";
-import type { Outsider, Taboo } from "#game/party-types.ts";
+import { allowed, byHost, onTime, playsFor, type Move } from "#game/party-rights.ts";
+import { isPartyStage } from "#game/party-stage.ts";
+import type { Bluff, Bomb, Outsider, Taboo } from "#game/party-types.ts";
 import { personAt, personOn, phonesHere } from "#game/people.ts";
 import { banWord, closeWord, describe, passSpeaker, pushTaboo, takeCard } from "#game/taboo.ts";
 import type { Actor, Context, Game, Outcome } from "#game/types.ts";
-
-// what: whether this phone plays for that person: it is their own, or a host's while theirs is not here.
-export const playsFor = (game: Game, { device, isHost }: Actor, person: string, context: Context) => {
-  if (personOn(game, device)?.id === person) return true;
-  return isHost && !phonesHere(game, context).some(({ id }) => id === person);
-};
 
 // why: a host may be guessing, so when a describer's phone is lost, theirs shows nothing before it is handed over.
 export const describesOn = (game: Game, stage: Taboo, actor: Actor, context: Context) => {
@@ -28,15 +26,6 @@ export const mustHandOver = (game: Game, stage: Taboo, actor: Actor, context: Co
   if (stage.step !== "talking" || isHeld) return false;
   return playsFor(game, actor, stage.speaker, context) && !describesOn(game, stage, actor, context);
 };
-
-interface Move {
-  actor: Actor;
-  command: PartyCommand;
-}
-
-const allowed = (isAllowed: boolean, move: () => Outcome): Outcome => (isAllowed ? move() : "notYourTurn");
-const byHost = ({ actor }: Move, move: () => Outcome): Outcome => (actor.isHost ? move() : "notHost");
-const onTime = (isOnTime: boolean, move: () => Outcome): Outcome => (isOnTime ? move() : "movedOn");
 
 const playOutsider = (game: Game, stage: Outsider, move: Move, context: Context): Outcome => {
   const { actor, command } = move;
@@ -96,9 +85,56 @@ const playTaboo = (game: Game, stage: Taboo, move: Move, context: Context): Outc
   }
 };
 
+const playBomb = (game: Game, stage: Bomb, move: Move, context: Context): Outcome => {
+  const { actor, command } = move;
+  switch (command.type) {
+    case "answerBomb":
+      return allowed(playsFor(game, actor, stage.holder, context), () => answerBomb(game, stage, command, context));
+    case "passBomb":
+      return byHost(move, () => passBomb(game, stage, command.turn, context));
+    case "push":
+      return byHost(move, () =>
+        onTime(command.step === `${stage.step}${stage.no}`, () => pushBomb(game, stage, context))
+      );
+    default:
+      return "movedOn";
+  }
+};
+
+const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outcome => {
+  const { actor, command } = move;
+  switch (command.type) {
+    case "writeLie":
+      return allowed(playsFor(game, actor, command.person, context), () =>
+        onTime(command.no === stage.no, () => writeLie(game, stage, command.person, command.text))
+      );
+    case "pickAnswer":
+      return allowed(playsFor(game, actor, command.person, context), () =>
+        pickAnswer(game, stage, command.person, command.answer)
+      );
+    case "dropAnswer":
+      return byHost(move, () => dropAnswer(game, stage, command.answer, context));
+    case "push":
+      return byHost(move, () =>
+        onTime(command.step === `${stage.step}${stage.no}`, () => pushBluff(game, stage, context))
+      );
+    default:
+      return "movedOn";
+  }
+};
+
 export const playParty = (game: Game, actor: Actor, command: PartyCommand, context: Context): Outcome => {
   const { stage } = game;
-  if (stage?.id !== command.game) return "movedOn";
-  if (stage.kind === "outsider") return playOutsider(game, stage, { actor, command }, context);
-  return stage.kind === "taboo" ? playTaboo(game, stage, { actor, command }, context) : "movedOn";
+  if (!isPartyStage(stage) || stage.id !== command.game) return "movedOn";
+  const move = { actor, command };
+  switch (stage.kind) {
+    case "outsider":
+      return playOutsider(game, stage, move, context);
+    case "taboo":
+      return playTaboo(game, stage, move, context);
+    case "bomb":
+      return playBomb(game, stage, move, context);
+    case "bluff":
+      return playBluff(game, stage, move, context);
+  }
 };

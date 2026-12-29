@@ -1,7 +1,6 @@
 import { stepClosing } from "#game/closing.ts";
-import { outsiderWake, stepOutsider } from "#game/outsider.ts";
+import { isPartyStage, partyWake, stepParty } from "#game/party-stage.ts";
 import { roundWake, stepRound } from "#game/round-clock.ts";
-import { stepTaboo, tabooWake } from "#game/taboo.ts";
 import { stepTurn, turnWake } from "#game/talk.ts";
 import type { Context, Game } from "#game/types.ts";
 
@@ -9,6 +8,7 @@ const MOST_STEPS = 20;
 
 const step = (game: Game, context: Context): Game => {
   const { stage } = game;
+  if (isPartyStage(stage)) return stepParty(game, stage, context);
   switch (stage?.kind) {
     case "turn":
       return stepTurn(game, stage, context);
@@ -16,10 +16,6 @@ const step = (game: Game, context: Context): Game => {
       return stepRound(game, stage, context);
     case "closing":
       return stepClosing(game, stage, context);
-    case "outsider":
-      return stepOutsider(game, stage, context);
-    case "taboo":
-      return stepTaboo(game, stage, context);
     default:
       return game;
   }
@@ -33,15 +29,12 @@ export const advance = (game: Game, context: Context, left = MOST_STEPS): Game =
 
 // what: the next moment at which something happens by itself.
 export const nextWake = ({ stage }: Game) => {
+  if (isPartyStage(stage)) return partyWake(stage);
   switch (stage?.kind) {
     case "turn":
       return turnWake(stage);
     case "round":
       return roundWake(stage);
-    case "outsider":
-      return outsiderWake(stage);
-    case "taboo":
-      return tabooWake(stage);
     default:
       return null;
   }

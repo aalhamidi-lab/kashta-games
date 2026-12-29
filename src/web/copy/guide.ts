@@ -1,5 +1,5 @@
 import type { GameView, Segment } from "#game/index.ts";
-import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/segments.ts";
+import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
 import { isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
 
 const KEEPS_PHONE = new Set<Segment>(["dish", "sure", "balloons", "whack", "globe", "search"]);

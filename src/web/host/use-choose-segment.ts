@@ -2,10 +2,11 @@ import { useState } from "react";
 
 import type { Segment, StageView } from "#game/index.ts";
 import { hasEnded } from "#web/table/has-ended.ts";
+import { isPartyView } from "#web/table/party-view.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
 export const isBusy = (stage: StageView | null) => {
-  if (stage?.kind === "outsider" || stage?.kind === "taboo") return !hasEnded(stage);
+  if (isPartyView(stage)) return !hasEnded(stage);
   if (stage?.kind === "round") return !stage.isOver;
   return stage?.kind === "turn" && (stage.phase === "talking" || stage.phase === "rating");
 };

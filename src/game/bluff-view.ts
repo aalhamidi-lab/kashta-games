@@ -1,0 +1,55 @@
+import { playsFor } from "#game/party-rights.ts";
+import type { Bluff, BluffAnswer } from "#game/party-types.ts";
+import { atTable, personOn } from "#game/people.ts";
+import type { Actor, Context, Game } from "#game/types.ts";
+
+export interface BluffFound extends BluffAnswer {
+  voters: string[];
+}
+
+export interface BluffView extends Pick<
+  Bluff,
+  "kind" | "id" | "step" | "no" | "total" | "order" | "isSwapped" | "endsAt" | "gains"
+> {
+  text: string;
+  written: string[];
+  voted: string[];
+  mine: string | null;
+  // what: the people without a phone of their own who are played for on this one.
+  guests: string[];
+  answers: { id: string; text: string }[];
+  // what: for everyone who is played for here, the answer that is theirs, since nobody votes for their own.
+  own: Record<string, string>;
+  // why: who wrote what, and which one is true, leaves the server only when everyone has chosen.
+  found: BluffFound[];
+  reference: string;
+}
+
+const foundIn = ({ answers, votes }: Bluff): BluffFound[] =>
+  answers.map(answer => ({ ...answer, voters: Object.keys(votes).filter(person => votes[person] === answer.id) }));
+
+export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Context): BluffView => {
+  const { kind, id, step, no, total, order, isSwapped, endsAt, gains, question, lies, answers, votes } = stage;
+  const me = personOn(game, actor.device)?.id;
+  const guests = atTable(game)
+    .filter(person => order.includes(person.id) && person.id !== me && playsFor(game, actor, person.id, context))
+    .map(person => person.id);
+  const here = me === undefined ? guests : [me, ...guests];
+  const own = answers.flatMap(answer =>
+    answer.authors.filter(author => here.includes(author)).map(author => [author, answer.id] as const)
+  );
+  const isShown = step === "shown" || step === "over";
+  const mayRead = step === "choosing" || (step === "checking" && actor.isHost);
+  return {
+    ...{ kind, id, step, no, total, order, isSwapped, endsAt, gains },
+    text: question.text,
+    written: Object.keys(lies),
+    voted: Object.keys(votes),
+    mine: me === undefined ? null : (lies[me] ?? null),
+    guests,
+    answers: mayRead ? answers.map(answer => ({ id: answer.id, text: answer.text })) : [],
+    own: mayRead ? Object.fromEntries(own) : {},
+    found: isShown ? foundIn(stage) : [],
+    reference: isShown ? question.reference : "",
+  };
+};

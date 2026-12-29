@@ -41,6 +41,7 @@ export const HOSTS: CountedNoun = { one: "مدير واحد", two: "مديرين
 export const PICTURE_NOUN: CountedNoun = { one: "صورة وحدة", two: "صورتين", few: "صور", many: "صورة" };
 export const LETTER_NOUN: CountedNoun = { one: "حرف واحد", two: "حرفين", few: "حروف", many: "حرف" };
 export const WORD_NOUN: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few: "كلمات", many: "كلمة" };
+export const MINUTES: CountedNoun = { one: "دقيقة", two: "دقيقتين", few: "دقايق", many: "دقيقة" };
 export const SECONDS: CountedNoun = { one: "ثانية", two: "ثانيتين", few: "ثواني", many: "ثانية" };
 
 export const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"] as const;

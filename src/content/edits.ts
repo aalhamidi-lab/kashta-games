@@ -3,6 +3,8 @@ import * as v from "valibot";
 import {
   BalloonsSchema,
   BankSchema,
+  BluffSchema,
+  BombSchema,
   HabitSchema,
   HelloSchema,
   LineSchema,
@@ -40,6 +42,8 @@ export const DECKS = [
   "searches",
   "outsiders",
   "taboos",
+  "bombs",
+  "bluffs",
 ] as const;
 export type Deck = (typeof DECKS)[number];
 
@@ -62,6 +66,8 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("searches"), item: SearchSchema }),
   v.object({ deck: v.literal("outsiders"), item: OutsiderSchema }),
   v.object({ deck: v.literal("taboos"), item: TabooSchema }),
+  v.object({ deck: v.literal("bombs"), item: BombSchema }),
+  v.object({ deck: v.literal("bluffs"), item: BluffSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -116,6 +122,8 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     searches: merged(bank.searches, put.searches, removed),
     outsiders: merged(bank.outsiders, put.outsiders, removed),
     taboos: merged(bank.taboos, put.taboos, removed),
+    bombs: merged(bank.bombs, put.bombs, removed),
+    bluffs: merged(bank.bluffs, put.bluffs, removed),
     images: bank.images,
     removed: bank.removed,
   };

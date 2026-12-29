@@ -114,6 +114,37 @@ const EFFECTS = {
     { wave: "tone", at: 0.24, lasts: 0.55, volume: 0.7, from: 2700, rise: 0.02, flutter: 34 },
     { wave: "noise", at: 0.24, lasts: 0.5, volume: 0.3, from: 3000, rise: 0.02 },
   ],
+  toss: () => [
+    { wave: "noise", at: 0, lasts: 0.2, volume: 0.7, from: 500, to: 3000, rise: 0.11 },
+    { wave: "tone", at: 0.17, lasts: 0.09, volume: 0.8, from: 190, to: 90 },
+  ],
+  hot: () => [
+    { wave: "noise", at: 0, lasts: 0.1, volume: 0.5, from: 700, to: 3200, rise: 0.06 },
+    { wave: "buzz", at: 0.08, lasts: 0.09, volume: 0.7, from: 420, to: 560 },
+    { wave: "buzz", at: 0.21, lasts: 0.13, volume: 0.8, from: 460, to: 640 },
+  ],
+  fuse: () => [
+    { wave: "tone", at: 0, lasts: 0.09, volume: 1, from: 92, to: 58 },
+    { wave: "noise", at: 0.01, lasts: 0.05, volume: 0.25, from: 5200 },
+  ],
+  boom: random => [
+    { wave: "noise", at: 0, lasts: 0.05, volume: 1, from: 2600, to: 900, rise: 0.001 },
+    { wave: "tone", at: 0, lasts: 0.75, volume: 1, from: 150, to: 34 },
+    { wave: "noise", at: 0.01, lasts: 1.3, volume: 0.95, from: 620, to: 90 },
+    ...Array.from({ length: 14 }, (): Layer => {
+      const at = 0.25 + random() * 0.9;
+      return { wave: "noise", at, lasts: 0.03, volume: 0.35 * (1.3 - at), from: 1200 + random() * 2600 };
+    }),
+  ],
+  drum: random => [
+    ...Array.from({ length: 22 }, (_, beat) => ({
+      ...({ wave: "noise", at: beat * 0.042, lasts: 0.05 } as const),
+      volume: 0.2 + beat * 0.028,
+      from: 300 + random() * 90,
+    })),
+    ...knock(0.98, 1.2),
+    { wave: "noise", at: 0.98, lasts: 0.5, volume: 0.7, from: 5200, to: 3000 },
+  ],
   win: random => [{ wave: "tone", at: 0, lasts: 0.12, volume: 0.6, from: 260, to: 1200 }, ...applause(random)],
 } as const satisfies Record<string, (random: () => number) => Layer[]>;
 
@@ -131,6 +162,8 @@ const SOFTER: Partial<Record<Cue, number>> = {
   knock: 0.9,
   done: 0.45,
   nudge: 0.6,
+  toss: 0.7,
+  fuse: 0.55,
 };
 
 export const loudnessOf = (cue: Cue) => SOFTER[cue] ?? 1;

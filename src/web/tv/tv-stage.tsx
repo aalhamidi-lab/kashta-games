@@ -1,4 +1,6 @@
 import { useView } from "#web/table/use-table.ts";
+import { TvBluff } from "#web/tv/tv-bluff.tsx";
+import { TvBomb } from "#web/tv/tv-bomb.tsx";
 import { TvClosing } from "#web/tv/tv-closing.tsx";
 import { TvIntro } from "#web/tv/tv-intro.tsx";
 import { TvOutsider } from "#web/tv/tv-outsider.tsx";
@@ -14,5 +16,7 @@ export const TvStage = () => {
   if (stage.kind === "closing") return <TvClosing key={stage.id} closing={stage} />;
   if (stage.kind === "outsider") return <TvOutsider key={stage.id} game={stage} />;
   if (stage.kind === "taboo") return <TvTaboo key={stage.id} taboo={stage} />;
+  if (stage.kind === "bomb") return <TvBomb key={stage.id} bomb={stage} />;
+  if (stage.kind === "bluff") return <TvBluff key={stage.id} bluff={stage} />;
   return stage.isOver ? <TvResults key={stage.id} round={stage} /> : <TvRound key={stage.id} round={stage} />;
 };

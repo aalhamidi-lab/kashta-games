@@ -1,5 +1,6 @@
-import type { OutsiderView, TabooView } from "#game/index.ts";
+import type { BluffView, BombView, OutsiderView, TabooView } from "#game/index.ts";
 import type { Step, Steps } from "#web/host/step.ts";
+import type { PartyView } from "#web/table/party-view.ts";
 
 const again: Steps = { main: { label: "جولة ثانية", command: { type: "startRound" } } };
 
@@ -20,7 +21,7 @@ const askingSteps = ({ id: game, turn, pair }: OutsiderView): Steps => {
 
 const PUSH = { cards: "ابدأ الأسئلة", voting: "اقفل التصويت", guessing: "اكشف الكلمة" } as const;
 
-export const outsiderSteps = (view: OutsiderView): Steps => {
+const outsiderSteps = (view: OutsiderView): Steps => {
   const { id: game, step } = view;
   if (step === "done") return again;
   const stop = stopOf(game);
@@ -29,7 +30,7 @@ export const outsiderSteps = (view: OutsiderView): Steps => {
   return { main: { label: PUSH[step], command: { type: "push", game, step }, isAsked: true }, stop };
 };
 
-export const tabooSteps = ({ id: game, step, no, next }: TabooView): Steps => {
+const tabooSteps = ({ id: game, step, no, next }: TabooView): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
@@ -43,5 +44,50 @@ export const tabooSteps = ({ id: game, step, no, next }: TabooView): Steps => {
       return { main: { label: next === null ? "النتائج" : "اللي بعده", command: push }, stop };
     case "over":
       return again;
+  }
+};
+
+const bombSteps = ({ id: game, step, no, total, turn }: BombView): Steps => {
+  const stop = stopOf(game);
+  const push = { type: "push", game, step: `${step}${no}` } as const;
+  switch (step) {
+    case "ready":
+      return { main: { label: "ولّعها", command: push }, stop };
+    case "burning":
+      return { main: { label: "مرّرها للي بعده", command: { type: "passBomb", game, turn }, isAsked: true }, stop };
+    case "boom":
+      return { main: { label: no < total ? "القنبلة الجاية" : "النتائج", command: push }, stop };
+    case "over":
+      return again;
+  }
+};
+
+const bluffSteps = ({ id: game, step, no, total }: BluffView): Steps => {
+  const stop = stopOf(game);
+  const push = { type: "push", game, step: `${step}${no}` } as const;
+  switch (step) {
+    case "writing":
+      return { main: { label: "اقفل الكتابة", command: push, isAsked: true }, stop };
+    case "checking":
+      return { main: { label: "اعرضها للكل", command: push }, stop };
+    case "choosing":
+      return { main: { label: "اقفل الاختيار", command: push, isAsked: true }, stop };
+    case "shown":
+      return { main: { label: no < total ? "السؤال الجاي" : "النتائج", command: push }, stop };
+    case "over":
+      return again;
+  }
+};
+
+export const partySteps = (view: PartyView): Steps => {
+  switch (view.kind) {
+    case "outsider":
+      return outsiderSteps(view);
+    case "taboo":
+      return tabooSteps(view);
+    case "bomb":
+      return bombSteps(view);
+    case "bluff":
+      return bluffSteps(view);
   }
 };

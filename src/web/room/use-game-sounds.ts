@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import type { StageView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useCueAt } from "#web/sound/use-cue-at.ts";
-import { isPartyView } from "#web/stage/party/party-words.ts";
+import { isPartyView, partOfParty } from "#web/table/party-view.ts";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
 
@@ -20,7 +20,9 @@ const NOTHING: Moments = { id: "", opensAt: null, endsAt: null };
 
 const momentsOf = (stage: StageView | null): Moments => {
   if (stage?.kind === "turn") return { id: `${stage.id}${stage.phase}`, opensAt: null, endsAt: stage.endsAt };
-  if (isPartyView(stage)) return { id: `${stage.id}${stage.step}`, opensAt: null, endsAt: stage.endsAt };
+  // why: nobody knows when the bomb goes off, so it has a fuse in the place of a clock.
+  if (stage?.kind === "bomb") return NOTHING;
+  if (isPartyView(stage)) return { id: partOfParty(stage), opensAt: null, endsAt: stage.endsAt };
   if (stage?.kind !== "round" || stage.isOver || stage.ask.isRevealed || stage.ask.isClosing) return NOTHING;
   const { ask } = stage;
   if (ask.kind === "sure" && ask.step === "choosing") {

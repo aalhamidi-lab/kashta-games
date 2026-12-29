@@ -52,6 +52,20 @@
   <symbol id="icon-talk" viewBox="0 0 24 24">
     <path d="M7 4.500H17C19.200 4.500 20.500 5.800 20.500 8V12.500C20.500 14.700 19.200 16 17 16H12.500L8 20V16H7C4.800 16 3.500 14.700 3.500 12.500V8C3.500 5.800 4.800 4.500 7 4.500ZM8.500 10.300H15.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>
+  <symbol id="icon-swap" viewBox="0 0 24 24">
+    <path d="M4 8H19M15 4L19 8L15 12M20 16H5M9 12L5 16L9 20" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24">
+    <path d="M12 20V5M5.500 11.500L12 5L18.500 11.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-mix" viewBox="0 0 24 24">
+    <path d="M3 11H21C21 16.500 17.500 20 12 20S3 16.500 3 11Z" fill="currentColor" />
+    <path d="M13 9L18 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    <g fill="currentColor">
+      <circle cx="6.500" cy="7" r="1.700" />
+      <circle cx="10" cy="4.200" r="1.700" />
+    </g>
+  </symbol>
   <symbol id="icon-undo" viewBox="0 0 24 24">
     <path d="M8 4L4 8L8 12M4 8H14C18 8 20 10.500 20 14C20 17.500 18 20 14 20H8" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>

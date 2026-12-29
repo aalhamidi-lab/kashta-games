@@ -28,10 +28,11 @@ import {
 import { PING } from "#protocol/messages.ts";
 import type { Review } from "#protocol/review.ts";
 import { startOf } from "#web/stage/start-of.ts";
+import { isPartyView } from "#web/table/party-view.ts";
 
 import { Phone } from "../../tests/live/pretend-phone.ts";
 import { linesIn } from "./letters.ts";
-import { between, oneOf, outsiderMoves, partyKey, tabooMoves, type Move } from "./party.ts";
+import { between, oneOf, partyKey, partyMoves, type Move } from "./party.ts";
 
 const LOOK_EVERY_MS = 300;
 // why: the room takes a phone that stopped its pings for one that left, and shows its player in gray.
@@ -218,7 +219,7 @@ const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
 };
 
 const keyOf = (stage: StageView) => {
-  if (stage.kind === "outsider" || stage.kind === "taboo") return partyKey(stage);
+  if (isPartyView(stage)) return partyKey(stage);
   if (stage.kind === "round" && stage.ask.kind === "dish") return `${stage.ask.id}-${stage.ask.turnAt}`;
   if (stage.kind === "round") return "step" in stage.ask ? `${stage.ask.id}-${stage.ask.step}` : stage.ask.id;
   return stage.kind === "turn" ? `${stage.id}-${stage.phase}` : stage.id;
@@ -226,8 +227,7 @@ const keyOf = (stage: StageView) => {
 
 const movesOn = (stage: StageView, view: GameView, player: Player) => {
   const { me } = view;
-  if (stage.kind === "outsider") return me === null ? [] : outsiderMoves(stage)(me);
-  if (stage.kind === "taboo") return tabooMoves(stage, view);
+  if (isPartyView(stage)) return partyMoves(stage, view);
   if (stage.kind === "closing") return reviewMoves(stage);
   if (stage.kind === "turn") return turnMoves(stage, me);
   return stage.ask.isRevealed ? [] : movesFor(stage.ask, player, me);

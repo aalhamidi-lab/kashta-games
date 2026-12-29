@@ -1,0 +1,46 @@
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { MOODS, TIMES } from "#web/mix/moods.ts";
+import type { Mixing } from "#web/mix/use-mix.ts";
+import { Button } from "#web/ui/button.tsx";
+import { Chips } from "#web/ui/chips.tsx";
+import { IconButton } from "#web/ui/icon-button.tsx";
+
+import stepper from "#web/host/stepper.module.css";
+import styles from "#web/mix/mix.module.css";
+
+export const MixForm = ({ mixing }: { mixing: Mixing }) => {
+  const { wish, setMinutes, setMood, addPeople, mix } = mixing;
+  return (
+    <div className={styles.form}>
+      <Chips
+        label="كم وقتكم؟"
+        chips={TIMES.map(({ minutes, label }) => ({
+          key: label,
+          label,
+          isOn: minutes === wish.minutes,
+          onPress: () => setMinutes(minutes),
+        }))}
+      />
+      <Chips
+        label="كيف مزاجكم؟"
+        chips={MOODS.map(({ mood, label }) => ({
+          key: mood,
+          label,
+          isOn: mood === wish.mood,
+          onPress: () => setMood(mood),
+        }))}
+      />
+      <div role="group" aria-label="كم شخص" className={stepper.stepper}>
+        <span className={stepper.label}>كم شخص؟</span>
+        <span className={stepper.control}>
+          <IconButton icon="minus" label="نقّص" tone="mist" onClick={() => addPeople(-1)} />
+          <output className={stepper.value}>{arabicNumber(wish.count)}</output>
+          <IconButton icon="plus" label="زوّد" tone="mist" onClick={() => addPeople(1)} />
+        </span>
+      </div>
+      <Button tone="sun" size="big" isWide onClick={mix}>
+        اخلطها
+      </Button>
+    </div>
+  );
+};

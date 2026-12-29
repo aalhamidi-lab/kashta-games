@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isHandedAround } from "#game/asks/in-turn.ts";
 import { isUntold } from "#game/asks/mates.ts";
 import {
+  isPartyStage,
   isScored,
   keyFor,
   LEAST_SURE,
@@ -13,7 +14,7 @@ import {
   type Command,
   type Segment,
 } from "#game/index.ts";
-import { outsiderMove, tabooMove } from "#game/test/party.ts";
+import { partyMove } from "#game/test/party.ts";
 import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
 import type {
   Ask,
@@ -197,8 +198,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   }
   if (stage.kind === "round") return moveOnAsk(table, stage.ask, { name, random });
   if (stage.kind === "closing") return closingMove(stage.id, name, random);
-  if (stage.kind === "outsider") return outsiderMove(table, stage, random);
-  if (stage.kind === "taboo") return tabooMove(table, stage, random);
+  if (isPartyStage(stage)) return partyMove(table, stage, random);
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
   const goOn: Command =
     stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id };
@@ -212,7 +212,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
 
 const hasGivenPoints = ({ game: { stage } }: Table) => {
   if (stage?.kind === "round") return stage.ask.awards.length > 0;
-  if (stage?.kind === "outsider" || stage?.kind === "taboo") return Object.keys(stage.gains).length > 0;
+  if (isPartyStage(stage)) return Object.keys(stage.gains).length > 0;
   return stage?.kind === "turn" && stage.average !== null;
 };
 

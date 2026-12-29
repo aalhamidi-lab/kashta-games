@@ -1,0 +1,33 @@
+import type { BluffFound, BluffView, PersonView } from "#game/index.ts";
+import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { inWords, namesOf } from "#web/stage/awards.ts";
+
+const FRIENDS: CountedNoun = { one: "واحد", two: "اثنين", few: "أشخاص", many: "شخص" };
+
+export const truthIn = ({ found }: BluffView) => found.find(({ kind }) => kind === "true");
+
+// what: what was made up, starting with what fooled the most.
+export const liesIn = ({ found }: BluffView) =>
+  found.filter(({ kind }) => kind !== "true").sort((one, other) => other.voters.length - one.voters.length);
+
+export const authorText = ({ authors, kind }: BluffFound, people: PersonView[]) =>
+  kind === "ours" ? "من عندنا" : `من ${inWords(namesOf(people, authors)) || "لاعب طلع"}`;
+
+export const knewText = (view: BluffView, people: PersonView[]) => {
+  const knew = truthIn(view)?.voters ?? [];
+  return knew.length === 0 ? "ما أحد اختاره!" : `اختيار ${inWords(namesOf(people, knew))}`;
+};
+
+export const fooledText = ({ voters }: BluffFound, people: PersonView[]) =>
+  voters.length === 0 ? "ما مشت على أحد" : `مشت على ${inWords(namesOf(people, voters))}`;
+
+export const mineText = (view: BluffView, me: string | null) => {
+  if (me === null || !view.order.includes(me)) return null;
+  const isRight = truthIn(view)?.voters.includes(me) ?? false;
+  const fooled = liesIn(view)
+    .filter(({ authors }) => authors.includes(me))
+    .reduce((total, { voters }) => total + voters.length, 0);
+  const own = fooled === 0 ? null : `كذبتك مشت على ${counted(fooled, FRIENDS)}`;
+  if (isRight) return own === null ? "جوابك صح!" : `جوابك صح، و${own}!`;
+  return own === null ? null : `${own}!`;
+};

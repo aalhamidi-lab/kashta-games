@@ -1,0 +1,9 @@
+.sizes {
+  --bomb-face: calc(var(--u) * 190);
+  --bomb-size: calc(var(--u) * 460);
+  --bomb-lift: calc(var(--u) * -90);
+  --bomb-pad: calc(var(--u) * 34) calc(var(--u) * 60) calc(var(--u) * 26);
+  --bomb-round: calc(var(--u) * 48);
+  --bomb-title: calc(var(--u) * 96);
+  --bomb-hint: calc(var(--u) * 48);
+}

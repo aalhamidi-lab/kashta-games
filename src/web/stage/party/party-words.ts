@@ -1,11 +1,6 @@
-import type { OutsiderView, PersonView, StageView, TabooView } from "#game/index.ts";
+import type { OutsiderView, PersonView, TabooView } from "#game/index.ts";
 import { counted, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
-
-export type PartyView = OutsiderView | TabooView;
-
-export const isPartyView = (stage: StageView | null): stage is PartyView =>
-  stage?.kind === "outsider" || stage?.kind === "taboo";
 
 const WORDS: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few: "كلمات", many: "كلمة" };
 
@@ -57,7 +52,7 @@ export const gotText = (taboo: TabooView) => {
   return got === 0 ? "ما انعرفت ولا كلمة" : `انعرفت ${counted(got, WORDS)}`;
 };
 
-export const tabooTitle = ({ gains }: TabooView, people: PersonView[]) => {
+export const wonTitle = ({ gains }: { gains: Record<string, number> }, people: PersonView[]) => {
   const most = Math.max(0, ...Object.values(gains));
   if (most === 0) return "ما أحد أخذ نقاط";
   const winners = people.filter(({ id }) => gains[id] === most).map(({ name }) => name);

@@ -20,5 +20,8 @@ export type Refusal =
   | "alreadyAnswered"
   | "notYourTurn"
   | "movedOn"
+  | "sameAsTruth"
+  | "ownAnswer"
+  | "notNice"
   | "hostIsHere"
   | "unreadable";

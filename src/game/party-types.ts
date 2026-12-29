@@ -1,4 +1,4 @@
-export type PartyKind = "outsider" | "taboo";
+export type PartyKind = "outsider" | "taboo" | "bomb" | "bluff";
 
 export interface Pair {
   from: string;
@@ -58,3 +58,64 @@ export interface Taboo {
   said: Said[];
   gains: Record<string, number>;
 }
+
+export interface BombQuestion {
+  id: string;
+  text: string;
+  options: string[];
+  right: number;
+}
+
+export interface Bomb {
+  kind: "bomb";
+  id: string;
+  step: "ready" | "burning" | "boom" | "over";
+  no: number;
+  total: number;
+  order: string[];
+  holder: string;
+  // why: a question may come back after a lap, so each time one comes out it is a turn of its own.
+  turn: number;
+  question: BombQuestion | null;
+  picked: number | null;
+  thawsAt: number | null;
+  // why: when it goes off is the whole game, so this never leaves the server.
+  explodesAt: number | null;
+  passes: Record<string, number>;
+  lost: string[];
+  gains: Record<string, number>;
+}
+
+export interface BluffQuestion {
+  id: string;
+  text: string;
+  answer: string;
+  decoys: string[];
+  reference: string;
+}
+
+export interface BluffAnswer {
+  id: string;
+  text: string;
+  kind: "true" | "lie" | "ours";
+  authors: string[];
+}
+
+export interface Bluff {
+  kind: "bluff";
+  id: string;
+  step: "writing" | "checking" | "choosing" | "shown" | "over";
+  no: number;
+  total: number;
+  order: string[];
+  question: BluffQuestion;
+  // what: the host took the true answer away, and this question came in its place.
+  isSwapped: boolean;
+  lies: Record<string, string>;
+  answers: BluffAnswer[];
+  votes: Record<string, string>;
+  endsAt: number | null;
+  gains: Record<string, number>;
+}
+
+export type PartyStage = Outsider | Taboo | Bomb | Bluff;

@@ -1,7 +1,7 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "sound" | "trophy" | "edit" | "install";
+type Sign = "mix" | "sound" | "trophy" | "edit" | "install";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -16,6 +16,9 @@ const NEWEST: Release = {
   news: [
     { segment: "outsider", text: "كلكم تعرفون السالفة إلا واحد. اسألوا بعض واكشفوه." },
     { segment: "taboo", text: "وصّلوا الكلمة للربع بدون الكلمات الممنوعة." },
+    { segment: "bomb", text: "جاوب صح ومرّرها للي بعدك، قبل ما تنفجر عندك." },
+    { segment: "bluff", text: "اكتب جواب من راسك، وشف مين يصدّقه." },
+    { title: "خلطة اللمّة", icon: "mix", text: "المدير يقول كم وقتكم وكيف مزاجكم، وتطلع له الفقرات مرتّبة." },
     {
       title: "أصوات جديدة في كل اللعبة",
       icon: "sound",

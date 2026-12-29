@@ -1,13 +1,25 @@
-import { DESCRIBE_SECONDS, GUESS_SECONDS, VOTE_SECONDS, type OutsiderView } from "#game/index.ts";
+import {
+  CHOOSE_SECONDS,
+  DESCRIBE_SECONDS,
+  GUESS_SECONDS,
+  VOTE_SECONDS,
+  WRITE_SECONDS,
+  type BluffView,
+  type BombView,
+  type OutsiderView,
+  type TabooView,
+} from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import type { PartyView } from "#web/stage/party/party-words.ts";
 
-const secondsFor = (stage: PartyView) => {
+type Clocked = OutsiderView | TabooView | BluffView;
+
+const secondsFor = (stage: Clocked) => {
   if (stage.kind === "taboo") return DESCRIBE_SECONDS;
+  if (stage.kind === "bluff") return stage.step === "writing" ? WRITE_SECONDS : CHOOSE_SECONDS;
   return stage.step === "voting" ? VOTE_SECONDS : GUESS_SECONDS;
 };
 
-export const partyClock = (stage: PartyView) =>
+export const partyClock = (stage: Clocked) =>
   stage.endsAt === null ? null : { startsAt: stage.endsAt - secondsFor(stage) * 1000, endsAt: stage.endsAt };
 
 const NOTE = { cards: "شوفوا كلماتكم", voting: "التصويت", guessing: "اختيار الكلمة", done: "النتائج" } as const;
@@ -17,5 +29,5 @@ const outsiderNote = ({ step, pair, total }: OutsiderView) => {
   return pair < total ? `سؤال ${arabicNumber(pair + 1)} من ${arabicNumber(total)}` : "خلصت الأسئلة";
 };
 
-export const partyNote = (stage: PartyView) =>
+export const partyNote = (stage: Clocked | BombView) =>
   stage.kind === "outsider" ? outsiderNote(stage) : `${arabicNumber(stage.no)} من ${arabicNumber(stage.total)}`;

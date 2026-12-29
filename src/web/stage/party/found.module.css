@@ -1,0 +1,72 @@
+/* what: these sizes are for a phone, and the television gives its own. */
+.found,
+.lies {
+  display: grid;
+  gap: var(--found-gap, 10px);
+}
+
+.lies {
+  grid-template-columns: repeat(auto-fit, minmax(var(--found-least, 100%), 1fr));
+}
+
+.truth,
+.lie {
+  display: grid;
+  align-items: center;
+  padding: var(--found-pad, 11px 16px 8px);
+  border-radius: var(--found-round, 18px);
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.truth {
+  column-gap: var(--found-gap, 10px);
+  background: var(--mint);
+  color: #fff;
+  grid-template-columns: auto 1fr;
+}
+
+.truth .who {
+  grid-column: 1 / -1;
+}
+
+.tick {
+  display: flex;
+  width: var(--found-tick, 36px);
+  height: var(--found-tick, 36px);
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mint);
+}
+
+.text {
+  font-size: var(--found-text, 21px);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.truth .text {
+  font-size: var(--found-truth, 25px);
+}
+
+.author,
+.who {
+  font-size: var(--found-who, 16px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.author {
+  color: var(--ink-soft);
+}
+
+.worked {
+  background: var(--salt);
+}
+
+.worked .who {
+  color: var(--chili);
+  font-weight: 800;
+}

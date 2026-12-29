@@ -18,4 +18,6 @@ export type Pool =
   | "searches"
   | "outsiders"
   | "taboos"
+  | "bombs"
+  | "bluffs"
   | "signs";
