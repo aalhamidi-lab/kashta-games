@@ -57,7 +57,7 @@ export const TvVerdict = ({ ask, segment }: { ask: AskView; segment: RoundKind }
   const rest = winners.length - shown.length;
   const gains = winners.map(({ points }) => points);
   const { mood, title } = ask.kind === "dish" ? dishWords(ask, people) : endFor(ask, segment, gains, people);
-  useVerdictSound(mood);
+  useVerdictSound(mood, isWithoutFaces(ask));
   return (
     <div role="status" className={styles.strip}>
       <p className={styles.title}>{title}</p>

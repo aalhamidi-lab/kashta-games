@@ -1,10 +1,11 @@
-// what: runs in a page before its own code, and writes there where the nasheed plays from, and how many effects it played.
+// what: runs before the page and notes there where the nasheed plays from, and how long each effect is.
 Object.assign(window, {
   AudioBufferSourceNode: class extends AudioBufferSourceNode {
     // why: the effects play once, and only the nasheed goes around.
     start(when = 0, offset = 0) {
       if (this.loop) document.documentElement.dataset.nasheed = String(offset);
-      else document.documentElement.dataset.effects = String(Number(document.documentElement.dataset.effects ?? 0) + 1);
+      else
+        document.documentElement.dataset.effects = `${document.documentElement.dataset.effects ?? ""} ${this.buffer.duration.toFixed(2)}`;
       super.start(when, offset);
     }
 

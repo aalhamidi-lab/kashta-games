@@ -36,7 +36,7 @@ export const headline = (seen: string | null, removed: readonly Segment[]) => {
     .flatMap(release => release.news);
   const segments = news.filter(item => "segment" in item);
   const others = news.filter(item => !("segment" in item));
-  const names = [...segments, ...others].map(titleOf);
+  const names = [...segments.map(item => `«${titleOf(item)}»`), ...others.map(titleOf)];
   const more = names.length > NAMED ? "، وغيرها" : "";
   return names.slice(0, NAMED).join("، و") + more;
 };

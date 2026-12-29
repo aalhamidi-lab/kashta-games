@@ -15,6 +15,7 @@ import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { WeakLink } from "#web/room/weak-link.tsx";
 import { useMoments } from "#web/sound/use-moments.ts";
 import { StageSwitch } from "#web/stage/stage-switch.tsx";
+import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
 
@@ -30,6 +31,7 @@ export const GameScreen = () => {
   useGround(isJoining ? "idle" : segment);
   useGameSounds();
   useMoments();
+  useLiveStage(!isJoining);
   useNasheed(!isJoining);
   useTopOfStage(isJoining);
   useWakeLock();

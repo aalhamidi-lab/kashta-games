@@ -4,6 +4,7 @@ import { useGround } from "#web/room/use-ground.ts";
 import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { useMoments } from "#web/sound/use-moments.ts";
+import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvControls } from "#web/tv/tv-controls.tsx";
 import { TvLobby } from "#web/tv/tv-lobby.tsx";
@@ -23,6 +24,7 @@ export const TvScreen = () => {
   useGround(segment);
   useGameSounds();
   useMoments();
+  useLiveStage(true);
   useNasheed(true);
   useWakeLock();
   useLoudSound();

@@ -6,12 +6,16 @@ import { Store } from "#web/table/store.ts";
 
 export const muted = new Store(readSaved("muted", v.boolean()) ?? false);
 
+export const audio: { context: AudioContext | null } = { context: null };
+const effects: { volume: GainNode | null } = { volume: null };
+
 export const toggleSound = () => {
   muted.set(!muted.get());
+  // why: whoever silences the game means the applause that is sounding, too.
+  if (effects.volume !== null) effects.volume.gain.value = muted.get() ? 0 : 1;
   save("muted", muted.get());
 };
 
-export const audio: { context: AudioContext | null } = { context: null };
 export const isTouched = new Store(false);
 
 // why: phones keep a page silent until the first touch, so the sound is opened by that touch.
@@ -37,6 +41,14 @@ const soundOf = (cue: Cue, context: AudioContext) => {
   return buffer;
 };
 
+const outOf = (context: AudioContext) => {
+  if (effects.volume === null) {
+    effects.volume = new GainNode(context);
+    effects.volume.connect(context.destination);
+  }
+  return effects.volume;
+};
+
 const count = { cues: 0 };
 
 export const playCue = (cue: Cue) => {
@@ -44,7 +56,7 @@ export const playCue = (cue: Cue) => {
   const { context } = audio;
   if (context?.state !== "running" || muted.get()) return;
   const player = new AudioBufferSourceNode(context, { buffer: soundOf(cue, context) });
-  player.connect(new GainNode(context, { gain: loudnessOf(cue) })).connect(context.destination);
+  player.connect(new GainNode(context, { gain: loudnessOf(cue) })).connect(outOf(context));
   player.start();
 };
 

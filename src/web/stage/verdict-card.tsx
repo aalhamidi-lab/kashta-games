@@ -25,7 +25,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
   const { words, points, calm = null, reference = "", names = null, isBeside = false } = props;
   const cardRef = useAnswerInView();
   const mood = words?.mood ?? "hello";
-  useVerdictSound(mood);
+  useVerdictSound(mood, calm !== null);
   return (
     <div
       ref={cardRef}

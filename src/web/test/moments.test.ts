@@ -57,6 +57,31 @@ describe("the sound of what others do", () => {
     const cues = heard(table, devices, () => table.host({ type: "draw", after: null }));
     const speaker = devices.findIndex(device => table.view(device).me === speakerIn(table.view(device)));
     expect(speaker).toBeGreaterThan(-1);
-    expect(cues.map(cue => cue === "knock")).toEqual(devices.map((_, place) => place === speaker));
+    expect(cues).toEqual(devices.map((_, place) => (place === speaker ? "knock" : "flip")));
+  });
+
+  it("calls everyone who has to rate, once the speaker is done, and not the speaker", () => {
+    const table = crowd();
+    const devices = [HOST, "نورة", "فهد"];
+    table.host({ type: "segment", segment: "talk" });
+    table.host({ type: "draw", after: null });
+    const { stage } = table.view(HOST);
+    if (stage?.kind !== "turn") throw new Error("nobody was called");
+    table.host({ type: "begin", turn: stage.id });
+    const cues = heard(table, devices, () => table.host({ type: "finish", turn: stage.id }));
+    expect(cues).toEqual(devices.map(device => (table.view(device).me === stage.speaker ? null : "knock")));
+  });
+
+  it("turns over each clue for everyone", () => {
+    const table = crowd();
+    openRound(table, "prophet");
+    const cluesOn = () => {
+      const { stage } = table.view(HOST);
+      return stage?.kind === "round" && stage.ask.kind === "clue" ? stage.ask.clues.length : 0;
+    };
+    const first = cluesOn();
+    const cues = heard(table, [HOST, "نورة"], () => table.untilNext());
+    expect(cluesOn()).toBe(first + 1);
+    expect(cues).toEqual(["flip", "flip"]);
   });
 });

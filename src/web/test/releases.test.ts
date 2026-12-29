@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PLAYABLE } from "#game/index.ts";
-import { RELEASES, releasesWithout, titleOf, VERSION } from "#web/copy/releases.ts";
+import { PLAYABLE, type Segment } from "#game/index.ts";
+import { isNewSegment, RELEASES, releasesWithout, titleOf, VERSION } from "#web/copy/releases.ts";
 
 const drawer = new Map<string, string>();
 
@@ -53,7 +53,7 @@ describe("what is new", () => {
     const newest = RELEASES[0]?.news.map(titleOf) ?? [];
     expect(newest.every(title => headline("٢٫٠٤", []).includes(title))).toBe(true);
     expect(headline("٢٫٠٤", [])).not.toContain("برا السالفة");
-    expect(headline("٢٫٠٣", [])).toBe("برا السالفة، وقول بس لا تقول، وغيرها");
+    expect(headline("٢٫٠٣", [])).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
     expect(headline(null, ["outsider"])).not.toContain("برا السالفة");
   });
 
@@ -61,5 +61,14 @@ describe("what is new", () => {
     const shown = releasesWithout(PLAYABLE).flatMap(({ news }) => news);
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.some(item => "segment" in item)).toBe(false);
+  });
+
+  it("marks the segments of the last releases in the menu, and no old one", () => {
+    expect(["outsider", "taboo", "quiz", "idle"].map(name => isNewSegment(name as Segment))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
   });
 });

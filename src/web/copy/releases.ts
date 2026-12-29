@@ -1,7 +1,7 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "sound" | "trophy" | "edit" | "install" | "talk";
+type Sign = "sound" | "trophy" | "edit" | "install";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -15,9 +15,9 @@ const NEWEST: Release = {
   no: "٢٫٠٥",
   news: [
     {
-      title: "أصوات في كل اللعبة",
+      title: "أصوات جديدة في كل اللعبة",
       icon: "sound",
-      text: "لكل ضغطة وبطاقة صوتها، وإذا جاء دورك يدق لك الجوال. وتنقفل من زر الصوت.",
+      text: "لكل ضغطة صوت خفيف، وإذا جا دورك يدق جوالك. وتنقفل كلها من زر الصوت داخل اللعبة.",
     },
   ],
 };
@@ -29,23 +29,31 @@ export const RELEASES: Release[] = [
     no: "٢٫٠٤",
     news: [
       { segment: "outsider", text: "كلكم تعرفون السالفة إلا واحد. اسألوا بعض واكشفوه." },
-      { segment: "taboo", text: "وصّل الكلمة لربعك بدون الكلمات الممنوعة." },
-      { title: "السباق صار أعدل", icon: "trophy", text: "الفوز للي ضغط أول، حتى لو كان النت عنده بطيء." },
+      { segment: "taboo", text: "وصّلوا الكلمة للربع بدون الكلمات الممنوعة." },
+      { title: "«أسرع إجابة» صارت أعدل", icon: "trophy", text: "الفوز لأول ضغطة صح، والنت البطيء ننتظره لين ثانيتين." },
       { title: "رمز على كيفكم", icon: "edit", text: "المدير يقدر يغيّر رمز اللعبة قبل ما يدخل أحد." },
     ],
   },
   {
     no: "٢٫٠٣",
-    news: [
-      { title: "اللعبة بين تطبيقاتك", icon: "install", text: "من «ضيفها لجوالك» في الصفحة الرئيسية، بدون متجر." },
-      { title: "رأيك في السهرة", icon: "talk", text: "مع التتويج تقييم من ١٠، وأكثر فقرة أعجبتك وأقلها." },
-    ],
+    news: [{ title: "اللعبة بين تطبيقاتك", icon: "install", text: "من «ضيفها لجوالك» في الصفحة الرئيسية، بدون متجر." }],
   },
 ];
 
 export const VERSION = `الإصدار ${NEWEST.no}`;
 
 export const titleOf = (item: NewsItem) => ("segment" in item ? SEGMENT_NAME[item.segment] : item.title);
+
+const FRESH_RELEASES = 2;
+
+const FRESH = new Set(
+  RELEASES.slice(0, FRESH_RELEASES).flatMap(({ news }) =>
+    news.flatMap(item => ("segment" in item ? [item.segment] : []))
+  )
+);
+
+// why: the host chooses what is played, and has no time to read what is new while people wait.
+export const isNewSegment = (segment: Segment) => FRESH.has(segment);
 
 // what: the releases without the segments that the owner has taken away, since nobody could play them.
 export const releasesWithout = (removed: readonly Segment[]) =>

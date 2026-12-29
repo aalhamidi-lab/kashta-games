@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import type { StageView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
@@ -8,6 +8,7 @@ import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
 
 const LAST_SECONDS = 5;
+const BEAT_MS = 600;
 
 interface Moments {
   id: string;
@@ -39,13 +40,18 @@ export const useGameSounds = () => {
   const untilEnd = useSecondsLeft(endsAt);
   const isTicking = untilOpen > 0 || (untilEnd > 0 && untilEnd <= LAST_SECONDS);
   const chosen = stage?.kind === "round" && stage.ask.kind === "sure" && stage.ask.step === "chosen" ? id : null;
-  const tick = isTicking ? `${id} ${untilOpen} ${untilEnd}` : null;
+  // why: both clocks run at once, and each ticks a little apart from the other.
+  const tick = isTicking ? `${id} ${untilOpen > 0 ? untilOpen : -untilEnd}` : null;
+  const tickedAt = useRef(0);
   useCueAt(opensAt, "go");
   useCueAt(isTalking(stage) ? endsAt : null, "whistle");
   useEffect(() => {
     if (chosen !== null) playCue("shaker");
   }, [chosen]);
   useEffect(() => {
-    if (tick !== null) playCue("clock");
+    // why: a count that starts between two seconds shows its next number at once, and that is still one beat.
+    if (tick === null || performance.now() - tickedAt.current < BEAT_MS) return;
+    tickedAt.current = performance.now();
+    playCue("clock");
   }, [tick]);
 };
