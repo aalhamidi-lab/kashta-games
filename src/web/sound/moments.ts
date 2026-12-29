@@ -53,7 +53,7 @@ const hasMoreAnswers = (before: GameView, after: GameView) => {
   return first.of === next.of && next.count > first.count;
 };
 
-const cardOn = ({ stage }: GameView) => (stage?.kind === "turn" ? stage.id : null);
+const cardOn = ({ stage }: GameView) => (stage?.kind === "turn" ? `${stage.id} ${JSON.stringify(stage.topic)}` : null);
 
 const cluesOn = ({ stage }: GameView) =>
   stage?.kind === "round" && stage.ask.kind === "clue" && !stage.ask.isRevealed

@@ -4,6 +4,7 @@ import { isScored, type AskView, type GameView, type PersonView } from "#game/in
 import { playCue } from "#web/sound/cues.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
+import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
 import { useAct, useTable, useView } from "#web/table/use-table.ts";
 
@@ -48,7 +49,7 @@ export const useHandAwards = () => {
     .map(({ id, name, face }) => ({ id, name, face, isGiven: isGiven(id) }));
 
   const give = (person: string) => {
-    playCue("right");
+    playCue(ask !== null && isWithoutFaces(ask) ? "done" : "right");
     setGiven({ ask: ask?.id ?? "", people: [...named, person] });
     void act({ type: "award", person, ask: ask?.id });
   };
