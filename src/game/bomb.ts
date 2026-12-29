@@ -7,6 +7,7 @@ import {
   FROZEN_MS,
   FUSE_SECONDS,
   LEAST_HOLD_MS,
+  MOST_EXTRA_MS,
   PASS_POINTS,
   SAFE_POINTS,
   SETTLE_MS,
@@ -54,6 +55,7 @@ export const startBomb = (game: Game, context: Context): Outcome => {
     picked: null,
     thawsAt: null,
     explodesAt: null,
+    latestAt: null,
     passes: {},
     lost: [],
     gains: {},
@@ -78,13 +80,15 @@ const withQuestion = (game: Game, stage: Bomb, { bank, random }: Context): Game 
 const light = (game: Game, stage: Bomb, context: Context): Game => {
   const [least, most] = FUSE_SECONDS;
   const seconds = least + context.random() * (most - least);
-  const lit: Bomb = { ...stage, step: "burning", explodesAt: context.now + Math.round(seconds * 1000), passes: {} };
+  const explodesAt = context.now + Math.round(seconds * 1000);
+  const lit: Bomb = { ...stage, step: "burning", explodesAt, latestAt: explodesAt + MOST_EXTRA_MS, passes: {} };
   return withQuestion(notePlayed(game, "bomb", context), lit, context);
 };
 
 const passTo = (game: Game, stage: Bomb, holder: string, context: Context): Game => {
   // why: nobody loses to a bomb that reached them a moment ago.
-  const explodesAt = Math.max(stage.explodesAt ?? 0, context.now + LEAST_HOLD_MS);
+  const wanted = Math.max(stage.explodesAt ?? 0, context.now + LEAST_HOLD_MS);
+  const explodesAt = Math.min(wanted, stage.latestAt ?? wanted);
   return withQuestion(game, { ...stage, holder, explodesAt }, context);
 };
 
@@ -110,16 +114,18 @@ export const answerBomb = (game: Game, stage: Bomb, { turn, option, at }: Answer
 export const passBomb = (game: Game, stage: Bomb, turn: number, context: Context): Outcome => {
   const next = nextAfter(game, stage, stage.holder);
   if (next === null || turn !== stage.turn) return "movedOn";
+  // why: whoever was wrong has to wait it out, also where the host's button is within reach.
+  if (stage.thawsAt !== null) return "movedOn";
   if (stage.step === "ready") return onStage(game, stage, { holder: next });
   return stage.step === "burning" ? passTo(game, stage, next, context) : "movedOn";
 };
 
-const awardsOf = (game: Game, { order, holder, passes }: Bomb): Award[] =>
-  hereIn(game, order)
-    .map(person => ({
-      person,
-      points: (passes[person] ?? 0) * PASS_POINTS + (person === holder ? 0 : SAFE_POINTS),
-    }))
+export const bombPoints = ({ holder, passes }: Pick<Bomb, "holder" | "passes">, person: string) =>
+  (passes[person] ?? 0) * PASS_POINTS + (person === holder ? 0 : SAFE_POINTS);
+
+const awardsOf = (game: Game, stage: Bomb): Award[] =>
+  hereIn(game, stage.order)
+    .map(person => ({ person, points: bombPoints(stage, person) }))
     .filter(({ points }) => points > 0);
 
 const explode = (game: Game, stage: Bomb): Game => {

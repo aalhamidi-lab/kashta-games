@@ -33,6 +33,7 @@ export { isPartyOver, isPartyStage } from "#game/party-stage.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { LONGEST_PLAN, minutesOf, mixEvening, planMinutes, swapFor, type Mood, type Plan } from "#game/plan.ts";
 export { play } from "#game/play.ts";
+export { bombPoints } from "#game/bomb.ts";
 export * from "#game/rules.ts";
 export { lastGiven } from "#game/taboo.ts";
 export { holdsText, isSameText } from "#game/same-text.ts";

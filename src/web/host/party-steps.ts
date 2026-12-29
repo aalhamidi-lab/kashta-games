@@ -1,4 +1,4 @@
-import type { BluffView, BombView, OutsiderView, TabooView } from "#game/index.ts";
+import type { BluffView, BombView, GameView, OutsiderView, TabooView } from "#game/index.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
 
@@ -47,14 +47,23 @@ const tabooSteps = ({ id: game, step, no, next }: TabooView): Steps => {
   }
 };
 
-const bombSteps = ({ id: game, step, no, total, turn }: BombView): Steps => {
+const bombSteps = ({ id: game, step, no, total, turn, holder, right }: BombView, me: string | null): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "ready":
       return { main: { label: "ولّعها", command: push }, stop };
     case "burning":
-      return { main: { label: "مرّرها للي بعده", command: { type: "passBomb", game, turn }, isAsked: true }, stop };
+      return {
+        main: {
+          label: "مرّرها للي بعده",
+          command: { type: "passBomb", game, turn },
+          isAsked: true,
+          // why: a host who holds it, and whoever was just wrong, cannot get rid of it this way.
+          isOff: holder === me || right !== null,
+        },
+        stop,
+      };
     case "boom":
       return { main: { label: no < total ? "القنبلة الجاية" : "النتائج", command: push }, stop };
     case "over":
@@ -79,14 +88,14 @@ const bluffSteps = ({ id: game, step, no, total }: BluffView): Steps => {
   }
 };
 
-export const partySteps = (view: PartyView): Steps => {
+export const partySteps = (view: PartyView, { me }: Pick<GameView, "me">): Steps => {
   switch (view.kind) {
     case "outsider":
       return outsiderSteps(view);
     case "taboo":
       return tabooSteps(view);
     case "bomb":
-      return bombSteps(view);
+      return bombSteps(view, me);
     case "bluff":
       return bluffSteps(view);
   }

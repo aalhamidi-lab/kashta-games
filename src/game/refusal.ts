@@ -21,6 +21,7 @@ export type Refusal =
   | "notYourTurn"
   | "movedOn"
   | "sameAsTruth"
+  | "nearTruth"
   | "ownAnswer"
   | "notNice"
   | "hostIsHere"

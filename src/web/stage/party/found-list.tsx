@@ -9,9 +9,10 @@ import styles from "#web/stage/party/found.module.css";
 // what: the truth, and under it every lie with whoever wrote it and whoever fell for it.
 export const FoundList = ({ bluff }: { bluff: BluffView }) => {
   const { people } = useView();
+  const lies = liesIn(bluff);
   return (
     <div className={styles.found}>
-      <div className={styles.truth}>
+      <div className={styles.truth} style={{ "--turn": lies.length }}>
         <span className={styles.tick}>
           <Icon name="check" />
         </span>
@@ -19,8 +20,12 @@ export const FoundList = ({ bluff }: { bluff: BluffView }) => {
         <span className={styles.who}>{knewText(bluff, people)}</span>
       </div>
       <ul className={styles.lies} aria-label="الأجوبة المخترعة">
-        {liesIn(bluff).map(lie => (
-          <li key={lie.id} className={cx(styles.lie, lie.voters.length > 0 && styles.worked)}>
+        {lies.map((lie, place) => (
+          <li
+            key={lie.id}
+            className={cx(styles.lie, lie.voters.length > 0 && styles.worked)}
+            style={{ "--turn": lies.length - 1 - place }}
+          >
             <b className={styles.text}>{lie.text}</b>
             <span className={styles.author}>{authorText(lie, people)}</span>
             <span className={styles.who}>{fooledText(lie, people)}</span>

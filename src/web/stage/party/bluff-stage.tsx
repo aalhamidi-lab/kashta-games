@@ -17,7 +17,7 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
   const { people, me } = useView();
   const { step, text, isSwapped, gains, reference } = bluff;
   const clock = partyClock(bluff);
-  const mine = step === "shown" ? mineText(bluff, me) : null;
+  const mine = step === "shown" ? mineText(bluff, me, people) : null;
   if (step === "over") return <PartyEnd segment="bluff" title={wonTitle(bluff, people)} details={[]} gains={gains} />;
   return (
     <section className={stage.round}>
@@ -30,7 +30,7 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
         {reference !== "" && <p className={styles.reference}>{reference}</p>}
       </div>
       {mine !== null && (
-        <p className={styles.mine} role="status">
+        <p className={styles.mine} style={{ "--turn": bluff.found.length }} role="status">
           {mine}
         </p>
       )}

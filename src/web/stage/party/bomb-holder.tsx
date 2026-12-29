@@ -18,9 +18,19 @@ interface BombHolderProps {
 export const BombHolder = ({ bomb, isSmall = false, isRoom = false }: BombHolderProps) => {
   const { people, me } = useView();
   const seen = { people, me: isRoom ? null : me };
-  const { step, holder } = bomb;
+  const { step, holder, right } = bomb;
+  // why: whoever holds it knows, but where one phone goes around somebody has to look for its owner.
+  const isForAnother = isSmall && holder !== seen.me;
   return (
-    <div className={cx(styles.holder, isSmall && styles.small, step === "boom" && styles.boomed)} data-step={step}>
+    <div
+      className={cx(
+        styles.holder,
+        isSmall && styles.small,
+        step === "boom" && styles.boomed,
+        isForAnother && styles.passed
+      )}
+      data-step={right === null ? step : "wrong"}
+    >
       <span className={styles.bomb}>
         <Art name={step === "boom" ? "boom" : "segment-bomb"} className={styles.art} />
       </span>

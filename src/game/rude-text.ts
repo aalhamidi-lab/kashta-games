@@ -3,6 +3,7 @@ const RUDE = new Set(
   [
     "كس كسم كسي زب زبي زبر طيز طيزي تيز نيك نيج انيك نايك منيوك منيك ينيك خرا خره خري شخ شخه",
     "قحبه قحاب قحب شرموطه شرموط شرمطه عاهره عاهر داعر دعاره سكس لوطي سحاق مخنث خنيث خنيثه قضيب خصي",
+    "زق زقك زقه زقي عير ايري كسمك طيزك زبك بعبوص مص مصه جلق فسوه فسا fuck fucking fucker shit bitch sex porn dick ass asshole",
     "لبوه بزاز ديوث عرص معرص ضراط ضرطه ظرطه نهود زنا زاني زانيه",
   ].flatMap(line => line.split(" "))
 );
@@ -12,7 +13,7 @@ const PREFIXES = ["", "ال", "يا", "و", "ب", "وال", "بال"];
 const plain = (word: string) => word.replaceAll(/[\u064B-\u065F\u0670\u0640]/g, "").replaceAll(/[أإآ]/g, "ا");
 
 const isRude = (word: string) => {
-  const bare = plain(word).replace(/ة$/, "ه");
+  const bare = plain(word).toLowerCase().replace(/ة$/, "ه");
   return PREFIXES.some(prefix => bare.startsWith(prefix) && RUDE.has(bare.slice(prefix.length)));
 };
 

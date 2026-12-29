@@ -37,6 +37,7 @@
 }
 
 .mine {
+  animation: late 300ms calc(var(--turn, 0) * 800ms + 700ms) backwards;
   justify-self: center;
   align-self: center;
   padding: 6px 20px 3px;
@@ -111,6 +112,11 @@
   padding: 4px 16px 4px 8px;
 }
 
+.dropped {
+  background: var(--mist);
+  color: var(--ink-soft);
+}
+
 /* why: with many people the list is longer than the page, and the button stays in sight over it. */
 .confirm {
   position: sticky;
@@ -121,6 +127,12 @@
 /* why: before anything is chosen it has nothing to do, and would only lie over the last answers. */
 .confirm:disabled {
   position: static;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (min-width: 640px) {

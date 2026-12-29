@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
+import { isNearTruth } from "#game/bluff.ts";
 import { BLUFF_ANSWERS, SETTLE_MS, WRITE_SECONDS } from "#game/index.ts";
 import { bluffOn, phoneOf } from "#game/test/party.ts";
 import { setTable, type Table } from "#game/test/table.ts";
@@ -51,7 +52,7 @@ describe("«مشّها عليهم!»", () => {
     const { table } = begin("أ", "ب", "ج");
     const { id: game, no, question } = bluffOn(table);
     expect(write(table, "أ", question.answer)).toBe("sameAsTruth");
-    expect(write(table, "أ", "يا قحبة")).toBe("notNice");
+    for (const text of ["يا قحبة", "زق", "Fuck"]) expect(write(table, "أ", text)).toBe("notNice");
     expect(table.act("أ", { type: "writeLie", game, no, person: idOf(table, "ب"), text: "شي" })).toBe("notYourTurn");
     expect(write(table, "أ", "شي ثاني")).toBeNull();
   });
@@ -112,26 +113,58 @@ describe("«مشّها عليهم!»", () => {
     expect([...kinds].sort()).toEqual(["lie", "ours", "ours", "true"]);
   });
 
-  it("lets a host take an answer away, and whoever chose it chooses again", () => {
+  it("lets a host take an answer away, and put it back, until everyone sees them", () => {
     const table = written();
     const { id: game } = bluffOn(table);
-    const drop = (answer: string) => table.host({ type: "dropAnswer", game, answer });
-    drop(answerWith(table, "كذبة ثانية"));
-    expect(bluffOn(table).answers).toHaveLength(BLUFF_ANSWERS);
-    push(table);
-    const lie = answerWith(table, "كذبة أولى");
-    choose(table, "ج", lie);
-    drop(lie);
-    expect(bluffOn(table)).toMatchObject({ votes: {}, answers: { length: BLUFF_ANSWERS - 1 } });
+    const [first, second] = ["كذبة أولى", "كذبة ثانية"].map(text => answerWith(table, text));
+    const drop = (answer = "") => table.host({ type: "dropAnswer", game, answer });
+    drop(first);
+    drop(second);
+    drop(first);
+    expect(table.view("host-phone").stage).toMatchObject({ dropped: [second] });
+    expect(table.view("أ").stage).toMatchObject({ dropped: [] });
     expect(table.act("أ", { type: "dropAnswer", game, answer: truthOn(table) })).toBe("notHost");
+    push(table);
+    const texts = bluffOn(table).answers.map(({ text }) => text);
+    expect(texts).toHaveLength(BLUFF_ANSWERS);
+    expect(texts).toContain("كذبة أولى");
+    expect(texts).not.toContain("كذبة ثانية");
+    expect(drop(first)).toBe("movedOn");
   });
 
   it("asks something else when the host takes the truth away, so that nobody learns it from that", () => {
     const table = written();
     const { id: game, question } = bluffOn(table);
     table.host({ type: "dropAnswer", game, answer: truthOn(table) });
-    expect(bluffOn(table)).toMatchObject({ step: "writing", no: 1, isSwapped: true, lies: {} });
+    push(table);
+    expect(bluffOn(table)).toMatchObject({ step: "writing", no: 1, isSwapped: true, lies: {}, dropped: [] });
     expect(bluffOn(table).question.id).not.toBe(question.id);
+  });
+
+  it.each([
+    ["f-d42c6580", "38 دقيقة"],
+    ["f-d42c6580", "٣٨"],
+    ["f-1317b10d", "مكعب"],
+    ["f-2c0ced2b", "البصمات"],
+    ["f-78beb8db", "جوال"],
+    ["f-587025a9", "درب التبانة"],
+    ["f-eb769ae7", "الخبز"],
+    ["f-a9067b92", "جبنة"],
+    ["f-7568be31", "دكتور أسنان"],
+    ["f-9508ee51", "الإشارات"],
+    ["f-0ffeb86b", "البرتقال الأحمر"],
+  ])("knows that in %s «%s» says the truth", (id, text) => {
+    const question = bundledBank.bluffs.find(one => one.id === id);
+    expect(question && isNearTruth(text, question)).toBe(true);
+  });
+
+  it("lets a lie be only a little like the truth, and never adds a true one of its own", () => {
+    const dolphin = bundledBank.bluffs.find(one => one.id === "f-c42076b4");
+    expect(dolphin && isNearTruth("صوت ضحكة", dolphin)).toBe(false);
+    for (const question of bundledBank.bluffs) {
+      const near = question.decoys.filter(text => isNearTruth(text, question));
+      expect(near, question.text).toEqual([]);
+    }
   });
 
   it("goes on for three questions, and waits for nobody who has left", () => {

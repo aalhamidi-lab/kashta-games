@@ -1,5 +1,6 @@
 import type { BombView } from "#game/index.ts";
 import { useFuse } from "#web/sound/use-fuse.ts";
+import { BombGains } from "#web/stage/party/bomb-gains.tsx";
 import { BombHolder } from "#web/stage/party/bomb-holder.tsx";
 import { BombOptions } from "#web/stage/party/bomb-options.tsx";
 import { lostText } from "#web/stage/party/bomb-words.ts";
@@ -25,6 +26,7 @@ export const BombStage = ({ bomb }: { bomb: BombView }) => {
     <section className={stage.round}>
       <PartyHead segment="bomb" note={partyNote(bomb)} isBrief={isPlaying} />
       <BombHolder bomb={bomb} isSmall={isPlaying} />
+      {step === "boom" && <BombGains bomb={bomb} />}
       {step === "burning" && question !== null && (
         <>
           <h2 className={styles.question}>{question.text}</h2>

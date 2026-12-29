@@ -1,6 +1,6 @@
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import type { Bluff, BluffAnswer } from "#game/party-types.ts";
+import type { Bluff, BluffAnswer, BluffQuestion } from "#game/party-types.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
 import {
@@ -13,7 +13,7 @@ import {
   TRUTH_POINTS,
   WRITE_SECONDS,
 } from "#game/rules.ts";
-import { isSameAnswer } from "#game/same-text.ts";
+import { isSameAnswer, isWithin } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
 
 const onStage = (game: Game, stage: Bluff, change: Partial<Bluff>): Game => ({
@@ -40,6 +40,7 @@ const withQuestion = (game: Game, stage: Omit<Bluff, "question">, context: Conte
     question: drawn.item,
     lies: {},
     answers: [],
+    dropped: [],
     votes: {},
     endsAt: endOf(game, order, WRITE_SECONDS, context),
   };
@@ -59,6 +60,7 @@ export const startBluff = (game: Game, context: Context): Outcome => {
     isSwapped: false,
     lies: {},
     answers: [],
+    dropped: [],
     votes: {},
     endsAt: null,
     gains: {},
@@ -66,11 +68,16 @@ export const startBluff = (game: Game, context: Context): Outcome => {
   return withQuestion(table, stage, context) ?? "nothingLeft";
 };
 
+// why: «البرتقال الأحمر» still says the truth, but a lie may well hold a word that is only like it.
+export const isNearTruth = (text: string, { answer, alike }: Pick<BluffQuestion, "answer" | "alike">) =>
+  isWithin(answer, text) || [answer, ...alike].some(truth => isWithin(text, truth));
+
 export const writeLie = (game: Game, stage: Bluff, person: string, text: string): Outcome => {
   const { step, lies, order, question } = stage;
   if (step !== "writing") return "late";
   if (!order.includes(person)) return "movedOn";
   if (isSameAnswer(text, question.answer)) return "sameAsTruth";
+  if (isNearTruth(text, question)) return "nearTruth";
   if (hasRudeWord(text)) return "notNice";
   return onStage(game, stage, { lies: { ...lies, [person]: text } });
 };
@@ -103,11 +110,28 @@ const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   return onStage(game, stage, { step: "checking", answers, endsAt: null });
 };
 
-const toChoosing = (game: Game, stage: Bluff, context: Context): Game =>
-  onStage(notePlayed(game, "bluff", context), stage, {
+const toChoosing = (game: Game, stage: Bluff, context: Context): Outcome => {
+  const { answers, dropped } = stage;
+  const gone = answers.filter(({ id }) => dropped.includes(id));
+  // why: a host who plays would learn the truth from what cannot go, so without it there is another question.
+  if (gone.some(({ kind }) => kind === "true")) {
+    return withQuestion(game, { ...stage, isSwapped: true }, context) ?? "nothingLeft";
+  }
+  const left = answers.filter(({ id }) => !dropped.includes(id));
+  const refilled = filled(
+    left,
+    stage,
+    gone.map(({ text }) => text),
+    context
+  );
+  return onStage(notePlayed(game, "bluff", context), stage, {
     step: "choosing",
+    // why: whatever came in for what was taken away would otherwise stand at the end, where it shows.
+    answers: gone.length === 0 ? answers : shuffle(refilled, context.random),
+    dropped: [],
     endsAt: endOf(game, hereIn(game, stage), CHOOSE_SECONDS, context),
   });
+};
 
 export const pickAnswer = (game: Game, stage: Bluff, person: string, id: string): Outcome => {
   if (stage.step !== "choosing") return "late";
@@ -118,18 +142,13 @@ export const pickAnswer = (game: Game, stage: Bluff, person: string, id: string)
   return onStage(game, stage, { votes: { ...stage.votes, [person]: id } });
 };
 
-// what: the host takes away what does not suit the people in the room, before they see it or after.
-export const dropAnswer = (game: Game, stage: Bluff, id: string, context: Context): Outcome => {
-  const { step, answers, votes } = stage;
-  const dropped = answers.find(one => one.id === id);
-  if (dropped === undefined || (step !== "checking" && step !== "choosing")) return "movedOn";
-  // why: a host who plays would learn the truth from what cannot go, so without it there is another question.
-  if (dropped.kind === "true") return withQuestion(game, { ...stage, isSwapped: true }, context) ?? "nothingLeft";
-  const left = answers.filter(one => one.id !== id);
-  const kept = Object.fromEntries(Object.entries(votes).filter(([, answer]) => answer !== id));
-  // why: a new answer may not come in under a finger that is already choosing.
-  const next = step === "checking" ? filled(left, stage, [dropped.text], context) : left;
-  return onStage(game, stage, { answers: next, votes: kept });
+// what: the host takes away what does not suit the people in the room, and a second press puts it back.
+export const dropAnswer = (game: Game, stage: Bluff, id: string): Outcome => {
+  const { step, answers, dropped } = stage;
+  if (step !== "checking" || !answers.some(one => one.id === id)) return "movedOn";
+  return onStage(game, stage, {
+    dropped: dropped.includes(id) ? dropped.filter(one => one !== id) : [...dropped, id],
+  });
 };
 
 const awardsOf = (game: Game, { answers, votes }: Bluff): Award[] => {

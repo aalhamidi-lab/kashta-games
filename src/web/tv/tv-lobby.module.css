@@ -32,6 +32,14 @@
   font-weight: 800;
 }
 
+.plan {
+  max-width: calc(var(--u) * 1100);
+  font-size: calc(var(--u) * 34);
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 .count {
   padding: calc(var(--u) * 8) calc(var(--u) * 34) calc(var(--u) * 2);
   border-radius: 999px;

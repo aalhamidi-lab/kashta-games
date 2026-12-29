@@ -9,6 +9,13 @@
   text-align: center;
 }
 
+.short {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .rows {
   display: grid;
   gap: 8px;

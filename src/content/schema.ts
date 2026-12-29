@@ -170,12 +170,14 @@ export const BombSchema = v.pipe(
 
 export const FEWEST_DECOYS = 3;
 export const MOST_DECOYS = 6;
+export const MOST_ALIKE = 12;
 
 export const BluffSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
     text: line(MAX_TEXT),
     answer: line(MAX_TOPIC),
+    alike: v.optional(v.pipe(v.array(line(MAX_TOPIC)), v.maxLength(MOST_ALIKE)), []),
     decoys: v.pipe(v.array(line(MAX_TOPIC)), v.minLength(FEWEST_DECOYS), v.maxLength(MOST_DECOYS)),
     reference: v.pipe(v.string(), v.trim(), v.maxLength(MAX_TEXT)),
   }),

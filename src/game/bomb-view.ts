@@ -13,7 +13,7 @@ export interface BombView extends Pick<
 }
 
 export const bombView = (game: Game, stage: Bomb, actor: Actor, context: Context): BombView => {
-  const { question, explodesAt: _, thawsAt, ...shown } = stage;
+  const { question, explodesAt: _, latestAt: _latest, thawsAt, ...shown } = stage;
   const isOut = thawsAt !== null || stage.step === "boom";
   return {
     ...shown,

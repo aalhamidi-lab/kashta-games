@@ -21,13 +21,18 @@ export const knewText = (view: BluffView, people: PersonView[]) => {
 export const fooledText = ({ voters }: BluffFound, people: PersonView[]) =>
   voters.length === 0 ? "ما مشت على أحد" : `مشت على ${inWords(namesOf(people, voters))}`;
 
-export const mineText = (view: BluffView, me: string | null) => {
+const trickedText = ({ kind, authors }: BluffFound, people: PersonView[]) =>
+  kind === "ours" ? "مشت عليك كذبتنا!" : `مشت عليك كذبة ${inWords(namesOf(people, authors)) || "لاعب طلع"}!`;
+
+export const mineText = (view: BluffView, me: string | null, people: PersonView[]) => {
   if (me === null || !view.order.includes(me)) return null;
   const isRight = truthIn(view)?.voters.includes(me) ?? false;
   const fooled = liesIn(view)
     .filter(({ authors }) => authors.includes(me))
     .reduce((total, { voters }) => total + voters.length, 0);
   const own = fooled === 0 ? null : `كذبتك مشت على ${counted(fooled, FRIENDS)}`;
+  const believed = liesIn(view).find(({ voters }) => voters.includes(me));
   if (isRight) return own === null ? "جوابك صح!" : `جوابك صح، و${own}!`;
-  return own === null ? null : `${own}!`;
+  if (own !== null) return `${own}!`;
+  return believed === undefined ? null : trickedText(believed, people);
 };

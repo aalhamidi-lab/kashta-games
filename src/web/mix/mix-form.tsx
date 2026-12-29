@@ -9,7 +9,7 @@ import stepper from "#web/host/stepper.module.css";
 import styles from "#web/mix/mix.module.css";
 
 export const MixForm = ({ mixing }: { mixing: Mixing }) => {
-  const { wish, setMinutes, setMood, addPeople, mix } = mixing;
+  const { wish, setMinutes, setMood, addPeople, canHaveFewer, canHaveMore, mix } = mixing;
   return (
     <div className={styles.form}>
       <Chips
@@ -33,9 +33,9 @@ export const MixForm = ({ mixing }: { mixing: Mixing }) => {
       <div role="group" aria-label="كم شخص" className={stepper.stepper}>
         <span className={stepper.label}>كم شخص؟</span>
         <span className={stepper.control}>
-          <IconButton icon="minus" label="نقّص" tone="mist" onClick={() => addPeople(-1)} />
+          <IconButton icon="minus" label="نقّص" tone="mist" disabled={!canHaveFewer} onClick={() => addPeople(-1)} />
           <output className={stepper.value}>{arabicNumber(wish.count)}</output>
-          <IconButton icon="plus" label="زوّد" tone="mist" onClick={() => addPeople(1)} />
+          <IconButton icon="plus" label="زوّد" tone="mist" disabled={!canHaveMore} onClick={() => addPeople(1)} />
         </span>
       </div>
       <Button tone="sun" size="big" isWide onClick={mix}>

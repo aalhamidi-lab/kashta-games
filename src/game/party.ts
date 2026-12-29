@@ -91,7 +91,10 @@ const playBomb = (game: Game, stage: Bomb, move: Move, context: Context): Outcom
     case "answerBomb":
       return allowed(playsFor(game, actor, stage.holder, context), () => answerBomb(game, stage, command, context));
     case "passBomb":
-      return byHost(move, () => passBomb(game, stage, command.turn, context));
+      return byHost(move, () =>
+        // why: a host who holds it has to get rid of it like everyone else.
+        personOn(game, actor.device)?.id === stage.holder ? "movedOn" : passBomb(game, stage, command.turn, context)
+      );
     case "push":
       return byHost(move, () =>
         onTime(command.step === `${stage.step}${stage.no}`, () => pushBomb(game, stage, context))
@@ -113,7 +116,7 @@ const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outc
         pickAnswer(game, stage, command.person, command.answer)
       );
     case "dropAnswer":
-      return byHost(move, () => dropAnswer(game, stage, command.answer, context));
+      return byHost(move, () => dropAnswer(game, stage, command.answer));
     case "push":
       return byHost(move, () =>
         onTime(command.step === `${stage.step}${stage.no}`, () => pushBluff(game, stage, context))

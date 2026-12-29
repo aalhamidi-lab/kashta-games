@@ -128,6 +128,8 @@ export const BOMBS_PER_ROUND = 3;
 export const FUSE_SECONDS = [25, 50] as const;
 export const FROZEN_MS = 2000;
 export const LEAST_HOLD_MS = 5000;
+// why: with quick answers everyone would get that moment again and again, and it would never go off.
+export const MOST_EXTRA_MS = 6000;
 export const PASS_POINTS = 2;
 export const SAFE_POINTS = 5;
 

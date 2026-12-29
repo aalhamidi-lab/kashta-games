@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { choose, dock, openGame, press } from "./game.ts";
+import { addPeople, choose, dock, openGame, press } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 test("the host mixes an evening, changes it, and goes through it with one button", async ({ browser }) => {
@@ -30,6 +30,27 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await expect(noura.getByRole("list", { name: "فقرات لمّتكم" }).getByRole("listitem")).toHaveCount(count - 1);
   await press(host, `الجاي: ${start}`);
   await expect(noura.getByRole("heading", { level: 1, name: start })).toBeVisible();
+  await expect(dock(host).getByRole("button", { name: `الجاي: ${next}` })).toBeVisible();
   await choose(host, "استراحة");
   await expect(dock(host).getByRole("button", { name: `الجاي: ${next}` })).toBeVisible();
+  await host.waitForTimeout(500);
+  await press(host, `تخطّ «${next}»`);
+  await expect(dock(host).getByRole("button", { name: `الجاي: ${next}` })).toBeHidden();
+  await expect(dock(host).getByRole("button", { name: /^الجاي:/ })).toBeVisible();
+});
+
+test("two people are given only what two can play, and are told when it is short", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة"]);
+  await page.getByRole("button", { name: /^خلطة اللمّة/ }).click();
+  const sheet = page.getByRole("dialog", { name: "خلطة اللمّة" });
+  await expect(sheet.getByRole("group", { name: "كم شخص" }).getByRole("status")).toHaveText("٢");
+  await expect(sheet.getByRole("button", { name: "نقّص" })).toBeDisabled();
+  await sheet.getByRole("button", { name: "ساعتين" }).click();
+  await sheet.getByRole("button", { name: "رايقين" }).click();
+  await sheet.getByRole("button", { name: "اخلطها" }).click();
+  await expect(sheet.getByText("هذا كل اللي يناسب مزاجكم وعددكم")).toBeVisible();
+  const rows = sheet.getByRole("list", { name: "ترتيب الفقرات" });
+  await expect(rows).not.toContainText(/برا السالفة|مشّها عليهم|قول بس لا تقول/);
+  await expect(sheet.getByRole("button", { name: "قدّم «التتويج»" })).toBeDisabled();
 });

@@ -4,7 +4,10 @@ import { LIMITS, mixEvening, planMinutes, swapFor, type Mood, type Segment } fro
 import { USUAL_MINUTES } from "#web/mix/moods.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
-const [FEWEST, MOST] = LIMITS.seats;
+const FEWEST = 2;
+const [, MOST] = LIMITS.seats;
+// what: an evening this much shorter than what was asked for is said to be all there is.
+const NEARLY = 0.8;
 // why: people are still on their way when the evening is planned, so it starts from a usual gathering.
 const USUAL_PEOPLE = 6;
 
@@ -21,8 +24,10 @@ export const useMix = (onDone: () => void) => {
   const seated = people.filter(({ isGone }) => !isGone).length;
   const [minutes, setMinutes] = useState(USUAL_MINUTES);
   const [mood, setMood] = useState<Mood>("mixed");
-  const [count, setCount] = useState(Math.max(FEWEST, seated > 1 ? seated : USUAL_PEOPLE));
+  const [count, setCount] = useState(seated > 1 ? seated : USUAL_PEOPLE);
   const [draft, setDraft] = useState<Segment[] | null>(plan.rest.length > 0 ? plan.rest : null);
+  const [isShort, setIsShort] = useState(false);
+  const table = { people: count, settings };
   const wish = { mood, people: count, settings, removed, random: Math.random };
 
   const change = (edit: (segments: Segment[]) => Segment[]) => setDraft(now => now && edit(now));
@@ -30,15 +35,23 @@ export const useMix = (onDone: () => void) => {
     void act({ type: "plan", rest });
     onDone();
   };
+  const mix = () => {
+    const evening = mixEvening({ ...wish, minutes });
+    setIsShort(planMinutes(evening, table) < minutes * NEARLY);
+    setDraft(evening);
+  };
   return {
     wish: { minutes, mood, count },
     setMinutes,
     setMood,
+    canHaveFewer: count > FEWEST,
+    canHaveMore: count < MOST,
     addPeople: (more: number) => setCount(now => Math.min(MOST, Math.max(FEWEST, now + more))),
     draft,
-    table: { people: count, settings },
-    total: planMinutes(draft ?? [], { people: count, settings }),
-    mix: () => setDraft(mixEvening({ ...wish, minutes })),
+    table,
+    total: planMinutes(draft ?? [], table),
+    isShort,
+    mix,
     startOver: () => setDraft(null),
     moveUp: (place: number) => change(segments => moved(segments, place)),
     remove: (segment: Segment) => change(segments => segments.filter(one => one !== segment)),

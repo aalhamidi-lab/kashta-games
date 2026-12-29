@@ -2,6 +2,7 @@ import {
   BANNED_WORDS,
   BOMB_WRONG,
   FEWEST_DECOYS,
+  MOST_ALIKE,
   MOST_DECOYS,
   FEWEST_SEARCHED,
   FEWEST_SECRETS,
@@ -165,6 +166,14 @@ export const NEW_DECK_FORMS: Record<NewDeck, DeckForm> = {
       { name: "text", label: "السؤال", max: MAX_TEXT, isLong: true },
       { name: "answer", label: "الجواب الصحيح", max: MAX_TOPIC },
       {
+        name: "alike",
+        label: "أجوبة بنفس المعنى",
+        max: MOST_ALIKE * (MAX_TOPIC + 2),
+        hint: "كل واحد في سطر. اللي يكتبها يقول له الموقع يكتب غيرها",
+        isLong: true,
+        isOptional: true,
+      },
+      {
         name: "decoys",
         label: "أجوبة من عندنا",
         max: MOST_DECOYS * (MAX_TOPIC + 2),
@@ -174,13 +183,17 @@ export const NEW_DECK_FORMS: Record<NewDeck, DeckForm> = {
       { name: "reference", label: "المرجع", max: MAX_TEXT, isOptional: true },
     ],
     rows: ({ bluffs }) =>
-      bluffs.map(({ id, text, answer, decoys, reference }) => ({
+      bluffs.map(({ id, text, answer, alike, decoys, reference }) => ({
         id,
         title: text,
         note: answer,
-        draft: { text, answer, decoys: decoys.join("\n"), reference },
+        draft: { text, answer, alike: alike.join("\n"), decoys: decoys.join("\n"), reference },
       })),
-    item: ({ text, answer, decoys, reference = "" }) => ({ text, answer, decoys: lines(decoys), reference }),
+    item: ({ text, answer, alike = "", decoys, reference = "" }) => ({
+      ...{ text, answer, reference },
+      alike: lines(alike),
+      decoys: lines(decoys),
+    }),
   },
   sights: {
     title: "صور «تذكّر»",

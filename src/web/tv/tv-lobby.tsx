@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { isTouched, muted } from "#web/sound/cues.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -25,7 +26,7 @@ const evenRow = (count: number) => Math.ceil(count / Math.ceil(count / mostInRow
 
 // what: the break between segments, and the wait before the first one. Whoever comes in shows at once.
 export const TvLobby = () => {
-  const { people, settings } = useView();
+  const { people, settings, plan } = useView();
   const crowd = standings(people.filter(({ isGone }) => !isGone));
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   // why: a browser keeps a page silent until it is touched, and whoever brought the screen up may not know.
@@ -44,6 +45,9 @@ export const TvLobby = () => {
             ? "ننتظر أول واحد يدخل…"
             : `دخل ${arabicNumber(crowd.length)} من ${arabicNumber(settings.seats)}`}
         </p>
+        {plan.rest.length > 0 && (
+          <p className={styles.plan}>{`خلطتنا: ${plan.rest.map(segment => SEGMENT_NAME[segment]).join("، ")}`}</p>
+        )}
         <ul className={styles.crowd} style={{ "--columns": evenRow(crowd.length) }} aria-label="اللاعبين">
           {crowd.map(({ person: { id, name, face, points, hasPhone, isHere } }) => (
             <li key={id} className={styles.one}>

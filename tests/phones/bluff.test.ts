@@ -25,6 +25,7 @@ test("three write lies, the host takes one away, and each is paid for who believ
   const [noura = host, fahd = host] = players;
   await choose(host, "مشّها عليهم!");
   await press(host, "ابدأ الجولة");
+  await expect(host.getByRole("textbox", { name: "جوابك اللي تخدعهم فيه" })).toBeVisible();
   const truth = await truthFor(host);
   await write(noura, truth);
   await expect(noura.getByText("هذا هو الجواب الصحيح!")).toBeVisible();
@@ -38,12 +39,12 @@ test("three write lies, the host takes one away, and each is paid for who believ
   await expect(noura.getByText("كذبة فهد")).toBeHidden();
   const drop = checked.getByRole("listitem").filter({ hasText: "كذبة فهد" }).getByRole("button");
   await drop.click();
+  await expect(drop).toHaveText("رجّعه");
   await host.waitForTimeout(500);
-  await drop.click();
-  await expect(checked.getByText("كذبة فهد")).toBeHidden();
   await press(host, "اعرضها للكل");
 
   await expect(answers(noura).getByRole("button", { name: "كذبة نورة" })).toBeDisabled();
+  await expect(answers(noura).getByText("كذبة فهد")).toBeHidden();
   await pick(noura, truth);
   await pick(host, "كذبة نورة");
   await pick(fahd, "كذبة نورة");

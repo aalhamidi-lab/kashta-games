@@ -16,7 +16,7 @@ interface MixEditorProps {
 
 export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
   const { removed } = useView();
-  const { total, add, keep, startOver, isKept } = mixing;
+  const { total, isShort, add, keep, startOver, isKept } = mixing;
   const free = [...PLAYABLE, "closing" as const].filter(one => !segments.includes(one) && !removed.includes(one));
   const pick = (value: string) => {
     const segment = free.find(one => one === value);
@@ -25,6 +25,7 @@ export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
   return (
     <div className={styles.form}>
       <p className={styles.total}>{`${counted(total, MINUTES)} تقريبًا`}</p>
+      {isShort && <p className={styles.short}>هذا كل اللي يناسب مزاجكم وعددكم. تقدر تزيد من «أضف فقرة»</p>}
       <ol className={styles.rows} aria-label="ترتيب الفقرات">
         {segments.map((segment, place) => (
           <MixRow key={segment} mixing={mixing} segment={segment} place={place} />

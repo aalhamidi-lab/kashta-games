@@ -1,7 +1,7 @@
 import type { BombView, PersonView } from "#game/index.ts";
-import { SAFE_POINTS } from "#game/index.ts";
-import { arabicNumber } from "#web/copy/arabic.ts";
-import { inWords, namesOf } from "#web/stage/awards.ts";
+import { bombPoints, SAFE_POINTS } from "#game/index.ts";
+import { arabicNumber, counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { inWords, namesOf, signed } from "#web/stage/awards.ts";
 import { nameOf } from "#web/stage/party/party-words.ts";
 
 interface Seen {
@@ -27,9 +27,30 @@ export const bombHint = (bomb: BombView, { people, me }: Seen) => {
   const { step } = bomb;
   if (step === "ready") return "جواب صح يمرّرها، والغلط يوقفك لحظة";
   if (step === "boom") return `والباقين لكل واحد ${arabicNumber(SAFE_POINTS)} نقاط`;
+  const at = people.find(({ id }) => id === bomb.holder);
+  if (at?.hasPhone === true && !at.isHere) return `النت قاطع عند ${at.name}، والمدير يمرّرها`;
   const next = nextOf(bomb, people);
   return next === me ? "أنت الجاي، استعد!" : `الجاي: ${nameOf(people, next)}`;
 };
 
 export const lostText = ({ lost }: BombView, people: PersonView[]) =>
   lost.length === 0 ? [] : [`انفجرت عند ${inWords(namesOf(people, [...new Set(lost)]))}`];
+
+const PASSES: CountedNoun = { one: "تمريرة", two: "تمريرتين", few: "تمريرات", many: "تمريرة" };
+
+// what: what this bomb brought each of them, with the most first.
+export const bombGains = (bomb: BombView, people: PersonView[]) =>
+  bomb.order
+    .flatMap(id => {
+      const person = people.find(one => one.id === id && !one.isGone);
+      if (person === undefined) return [];
+      const passes = bomb.passes[id] ?? 0;
+      const points = bombPoints(bomb, id);
+      return {
+        person,
+        points,
+        text: passes === 0 ? "بدون تمرير" : counted(passes, PASSES),
+        gain: points === 0 ? "صفر" : signed(points),
+      };
+    })
+    .sort((one, other) => other.points - one.points);

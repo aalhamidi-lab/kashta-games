@@ -177,7 +177,7 @@ const stepsOf = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "closing") return closingSteps(stage);
-  if (isPartyView(stage)) return partySteps(stage);
+  if (isPartyView(stage)) return partySteps(stage, view);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   if (isPartyKind(segment)) return { main: { label: "ابدأ الجولة", command: { type: "startRound" } } };

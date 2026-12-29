@@ -18,6 +18,8 @@ export interface BluffView extends Pick<
   // what: the people without a phone of their own who are played for on this one.
   guests: string[];
   answers: { id: string; text: string }[];
+  // why: only a host is told, and only while it can still be put back.
+  dropped: string[];
   // what: for everyone who is played for here, the answer that is theirs, since nobody votes for their own.
   own: Record<string, string>;
   // why: who wrote what, and which one is true, leaves the server only when everyone has chosen.
@@ -39,7 +41,8 @@ export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Conte
     answer.authors.filter(author => here.includes(author)).map(author => [author, answer.id] as const)
   );
   const isShown = step === "shown" || step === "over";
-  const mayRead = step === "choosing" || (step === "checking" && actor.isHost);
+  const isReading = step === "checking" && actor.isHost;
+  const mayRead = isReading || step === "choosing";
   return {
     ...{ kind, id, step, no, total, order, isSwapped, endsAt, gains },
     text: question.text,
@@ -48,6 +51,7 @@ export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Conte
     mine: me === undefined ? null : (lies[me] ?? null),
     guests,
     answers: mayRead ? answers.map(answer => ({ id: answer.id, text: answer.text })) : [],
+    dropped: isReading ? stage.dropped : [],
     own: mayRead ? Object.fromEntries(own) : {},
     found: isShown ? foundIn(stage) : [],
     reference: isShown ? question.reference : "",

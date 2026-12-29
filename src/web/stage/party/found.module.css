@@ -19,6 +19,12 @@
   color: var(--ink);
 }
 
+/* why: the lies come out one by one, from the least believed, and the truth is what everyone waits for. */
+.truth,
+.lie {
+  animation: turn-up 380ms calc(var(--turn) * 800ms + 250ms) var(--bounce) backwards;
+}
+
 .truth {
   column-gap: var(--found-gap, 10px);
   background: var(--mint);
@@ -69,4 +75,11 @@
 .worked .who {
   color: var(--chili);
   font-weight: 800;
+}
+
+@keyframes turn-up {
+  from {
+    opacity: 0;
+    transform: scale(0.86) rotate(-1.5deg);
+  }
 }

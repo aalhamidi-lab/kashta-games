@@ -42,9 +42,17 @@ test("a right answer passes the bomb on, and a wrong one keeps it for two second
   expect(second).not.toBe(first);
 
   await host.waitForTimeout(500);
-  await pressAndConfirm(dock(host).getByRole("button", { name: "مرّرها للي بعده" }));
+  const pass = dock(host).getByRole("button", { name: "مرّرها للي بعده" });
+  // why: a host who holds it has to answer like everyone else.
+  if (second === host) {
+    await expect(pass).toBeDisabled();
+    await answer(second, true);
+  } else {
+    await pressAndConfirm(pass);
+  }
   await expect(second.getByText("القنبلة عندك!")).toBeHidden();
   await expect(host.getByText(/^انفجرت عند/)).toBeVisible({ timeout: 60_000 });
+  await expect(host.getByRole("list", { name: "نقاط هذي القنبلة" }).getByRole("listitem")).toHaveCount(3);
   await expect(dock(host).getByRole("button", { name: "القنبلة الجاية" })).toBeVisible();
 });
 

@@ -14,13 +14,33 @@ const sameLetters = (text: string) =>
     .split(/\s+/)
     .filter(Boolean);
 
+const WESTERN = "0123456789";
+const sameDigits = (text: string) => text.replaceAll(/[٠-٩]/g, digit => WESTERN["٠١٢٣٤٥٦٧٨٩".indexOf(digit)] ?? digit);
+
 const withoutArticle = (word: string) =>
   word.length > LONGEST_BARE_WORD && word.startsWith(ARTICLE) ? word.slice(ARTICLE.length) : word;
 
 // why: people type hamzas, the final ta and «ال» in different ways, and all of them know the word.
 export const isSameAnswer = (a: string, b: string) => {
-  const plain = (text: string) => sameLetters(text).map(withoutArticle).join(" ").toLowerCase();
+  const plain = (text: string) => sameLetters(sameDigits(text)).map(withoutArticle).join(" ").toLowerCase();
   return plain(a) !== "" && plain(a) === plain(b);
+};
+
+const ENDING = /(?:ات|ين|ون|ه)$/;
+const SHORTEST_STEM = 3;
+
+const stemOf = (word: string) => {
+  const bare = withoutArticle(word).toLowerCase();
+  const stem = bare.replace(ENDING, "");
+  return stem.length >= SHORTEST_STEM ? stem : bare;
+};
+
+const stemsOf = (text: string) => new Set(sameLetters(sameDigits(text)).map(stemOf));
+
+// what: every word of the one is in the other, such as «مكعب» for «مكعبات», or «خبز» for «لب خبز».
+export const isWithin = (text: string, whole: string) => {
+  const [stems, all] = [stemsOf(text), stemsOf(whole)];
+  return stems.size > 0 && [...stems].every(stem => all.has(stem));
 };
 
 export const isSameText = (a: string, b: string) => {

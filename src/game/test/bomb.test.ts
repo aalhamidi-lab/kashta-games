@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
-import { FROZEN_MS, FUSE_SECONDS, LEAST_HOLD_MS, SETTLE_MS } from "#game/index.ts";
+import { FROZEN_MS, FUSE_SECONDS, LEAST_HOLD_MS, MOST_EXTRA_MS, SETTLE_MS } from "#game/index.ts";
 import { bombOn, phoneOf } from "#game/test/party.ts";
 import { setTable, type Table } from "#game/test/table.ts";
 
@@ -98,6 +98,38 @@ describe("the bomb", () => {
     table.wait(seconds * 1000 - 100);
     answer(table, true);
     expect(bombOn(table).explodesAt).toBe(table.now + LEAST_HOLD_MS);
+  });
+
+  it("goes off in the end, however fast it goes around", () => {
+    const { table } = begin("أ", "ب");
+    push(table);
+    const { explodesAt } = bombOn(table);
+    const lit = table.now;
+    for (let turn = 0; turn < 90 && bombOn(table).step === "burning"; turn += 1) {
+      table.wait(1000);
+      if (bombOn(table).step === "burning") answer(table, true);
+    }
+    expect(bombOn(table).step).toBe("boom");
+    expect(table.now).toBeLessThanOrEqual((explodesAt ?? 0) + MOST_EXTRA_MS + SETTLE_MS + 1000);
+    expect(table.now - lit).toBeLessThan(60_000);
+  });
+
+  it("cannot be sent on by the host who holds it, nor by anyone while they wait out a wrong answer", () => {
+    const { table } = begin("أ", "ب");
+    table.host({ type: "stopRound", round: bombOn(table).id });
+    table.join("host-phone");
+    table.host({ type: "startRound" });
+    push(table);
+    const isHosts = () => phoneOf(table, bombOn(table).holder) === "host-phone";
+    while (!isHosts()) answer(table, true);
+    const mine = bombOn(table);
+    expect(table.host({ type: "passBomb", game: mine.id, turn: mine.turn })).toBe("movedOn");
+    answer(table, true);
+    const { id: game, turn } = bombOn(table);
+    answer(table, false);
+    expect(table.host({ type: "passBomb", game, turn })).toBe("movedOn");
+    table.wait(FROZEN_MS);
+    expect(table.host({ type: "passBomb", game, turn: turn + 1 })).toBeNull();
   });
 
   it("is over after three, and starts each time with somebody else", () => {

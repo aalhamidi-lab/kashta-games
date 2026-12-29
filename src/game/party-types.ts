@@ -81,6 +81,8 @@ export interface Bomb {
   thawsAt: number | null;
   // why: when it goes off is the whole game, so this never leaves the server.
   explodesAt: number | null;
+  // why: however fast it goes around, it has to go off in the end.
+  latestAt: number | null;
   passes: Record<string, number>;
   lost: string[];
   gains: Record<string, number>;
@@ -90,6 +92,8 @@ export interface BluffQuestion {
   id: string;
   text: string;
   answer: string;
+  // why: whoever puts up the truth in other words would fool those who know it.
+  alike: string[];
   decoys: string[];
   reference: string;
 }
@@ -113,6 +117,8 @@ export interface Bluff {
   isSwapped: boolean;
   lies: Record<string, string>;
   answers: BluffAnswer[];
+  // why: the host may still change their mind until everyone sees the answers.
+  dropped: string[];
   votes: Record<string, string>;
   endsAt: number | null;
   gains: Record<string, number>;
