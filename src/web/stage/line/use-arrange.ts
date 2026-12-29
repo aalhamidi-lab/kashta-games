@@ -22,6 +22,7 @@ export const useArrange = ({ id, tiles }: Pick<LineView, "id" | "tiles">) => {
   const takeBack = (tile: number) => setOrder(before => before.filter(placed => placed !== tile));
   const confirm = async () => {
     setIsSending(true);
+    playCue("send");
     await act({ type: "arrange", ask: id, order, at: now() });
     setIsSending(false);
   };

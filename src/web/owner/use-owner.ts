@@ -61,7 +61,7 @@ export const useOwner = () => {
   const change: Change = async (work, done) => {
     try {
       setPage({ door: "open", overview: await work() });
-      if (done !== "") say(done);
+      if (done !== "") say(done, "done");
       return true;
     } catch (error) {
       complain(error);

@@ -17,6 +17,7 @@ export const useRecall = ({ id, mine, isClosing }: Pick<RecallView, "id" | "mine
   };
   const confirm = async () => {
     setIsSending(true);
+    playCue("send");
     await act({ type: "recall", ask: id, options: chosen, at: now() });
     setIsSending(false);
   };

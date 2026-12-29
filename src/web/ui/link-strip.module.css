@@ -12,6 +12,16 @@
   text-decoration: none;
 }
 
+.news {
+  width: 100%;
+  background: var(--salt);
+  color: var(--ink);
+}
+
+.news svg {
+  color: var(--chili);
+}
+
 .strip svg {
   width: 34px;
   height: 34px;

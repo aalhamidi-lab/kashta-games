@@ -47,6 +47,7 @@ export const FlyingBalloon = ({ balloon, flight, outcome, onPop }: FlyingBalloon
         <button
           type="button"
           className={styles.balloon}
+          data-quiet
           onPointerDown={onPop}
           onClick={({ detail }) => {
             // why: a finger has popped it on its way down, and only a keyboard clicks without one.

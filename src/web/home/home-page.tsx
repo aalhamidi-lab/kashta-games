@@ -5,6 +5,8 @@ import { Ingredients } from "#web/home/ingredients.tsx";
 import { StartButton } from "#web/home/start-button.tsx";
 import { useHome } from "#web/home/use-home.ts";
 import { InstallStrip } from "#web/install/install-strip.tsx";
+import { NewsStrip } from "#web/news/news-strip.tsx";
+import { VersionButton } from "#web/news/version-button.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Credit } from "#web/ui/credit.tsx";
 import { LinkStrip } from "#web/ui/link-strip.tsx";
@@ -34,6 +36,7 @@ export const HomePage = () => {
         <p className={styles.under}>تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
       </section>
       <CodeForm />
+      <NewsStrip removed={removed} />
       <LinkStrip
         href="/solo"
         icon="phone"
@@ -43,7 +46,7 @@ export const HomePage = () => {
       <InstallStrip />
       <Directions />
       <Ingredients removed={removed} />
-      <Credit hasVersion />
+      <Credit version={<VersionButton removed={removed} />} />
     </main>
   );
 };

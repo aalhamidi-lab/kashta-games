@@ -13,6 +13,7 @@ import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useTopOfStage } from "#web/room/use-top-of-stage.ts";
 import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { WeakLink } from "#web/room/weak-link.tsx";
+import { useMoments } from "#web/sound/use-moments.ts";
 import { StageSwitch } from "#web/stage/stage-switch.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
@@ -28,6 +29,7 @@ export const GameScreen = () => {
   const isHostless = isHostAway && !isHost;
   useGround(isJoining ? "idle" : segment);
   useGameSounds();
+  useMoments();
   useNasheed(!isJoining);
   useTopOfStage(isJoining);
   useWakeLock();

@@ -6,7 +6,6 @@ import { isTouched, muted } from "#web/sound/cues.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
-import { useArrivalSound } from "#web/tv/use-arrival-sound.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
@@ -28,7 +27,6 @@ const evenRow = (count: number) => Math.ceil(count / Math.ceil(count / mostInRow
 export const TvLobby = () => {
   const { people, settings } = useView();
   const crowd = standings(people.filter(({ isGone }) => !isGone));
-  useArrivalSound();
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   // why: a browser keeps a page silent until it is touched, and whoever brought the screen up may not know.
   const isWaitingForTouch = !hasSound && !muted.get();

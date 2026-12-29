@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { DEFAULT_SETTINGS } from "#game/index.ts";
-import { VERSION } from "#web/copy/credit.ts";
+import { VERSION } from "#web/copy/releases.ts";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press } from "./game.ts";
 import { contrastsOf } from "./measure.ts";
@@ -148,7 +148,7 @@ test("every page ends with the line that the owner wrote, and a question keeps i
 test("without a line from the owner, no page has one", async ({ browser }) => {
   const visitor = await newPhone(browser);
   await visitor.goto("/");
-  await expect(visitor.locator("footer")).toHaveText(VERSION);
+  await expect(visitor.locator("footer")).toContainText(VERSION);
   await visitor.goto("/admin");
   await expect(visitor.getByLabel("الرمز السري")).toBeVisible();
   await expect(visitor.locator("footer")).toHaveCount(0);

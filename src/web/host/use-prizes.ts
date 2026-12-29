@@ -20,7 +20,7 @@ export const usePrizes = () => {
 
   const save = async () => {
     const refusal = await act({ type: "settings", patch: { prizes: filled(prizes) } });
-    if (refusal === null) say(isTooLate ? "انحفظ للتتويج الجاي" : "انحفظ");
+    if (refusal === null) say(isTooLate ? "انحفظ للتتويج الجاي" : "انحفظ", "done");
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

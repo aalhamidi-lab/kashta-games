@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import { readSaved, save } from "#web/saved.ts";
-import { samplesOf, type Cue } from "#web/sound/effects.ts";
+import { loudnessOf, samplesOf, type Cue } from "#web/sound/effects.ts";
 import { Store } from "#web/table/store.ts";
 
 export const muted = new Store(readSaved("muted", v.boolean()) ?? false);
@@ -37,10 +37,31 @@ const soundOf = (cue: Cue, context: AudioContext) => {
   return buffer;
 };
 
+const count = { cues: 0 };
+
 export const playCue = (cue: Cue) => {
+  count.cues += 1;
   const { context } = audio;
   if (context?.state !== "running" || muted.get()) return;
   const player = new AudioBufferSourceNode(context, { buffer: soundOf(cue, context) });
-  player.connect(context.destination);
+  player.connect(new GainNode(context, { gain: loudnessOf(cue) })).connect(context.destination);
   player.start();
+};
+
+const PRESSED = 'button, summary, a[href], select, input[type="checkbox"], input[type="radio"]';
+
+// why: whatever has a sound of its own plays it within the same press, and only a silent press gets the common one.
+export const soundPresses = () => {
+  document.addEventListener(
+    "click",
+    ({ target }) => {
+      const pressed = target instanceof Element ? target.closest(PRESSED) : null;
+      if (pressed === null || pressed.closest('[data-quiet], [aria-disabled="true"]') !== null) return;
+      const before = count.cues;
+      window.setTimeout(() => {
+        if (count.cues === before) playCue("press");
+      });
+    },
+    { capture: true }
+  );
 };

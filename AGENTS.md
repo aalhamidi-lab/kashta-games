@@ -193,7 +193,11 @@ pages then reload by themselves.
   goes missing, `"state": "deleted"` wipes what it stored, and a new name needs `"state": "renamed"`.
 - A push to `main` publishes the live site. A push to any other branch publishes a trial copy at an address of its own
   (DOCS.md, «النشر»). A binding that the trial copy needs goes in `previews` too.
-- Raise `VERSION` in `src/web/copy/credit.ts` with every release to `main`.
+- Every release to `main` starts a new entry at the top of `src/web/copy/releases.ts`. The number on the page (`VERSION`) and
+  the sheet «وش الجديد؟» both come from it. Write what a player notices, in their words, and leave out what only a builder sees.
+- A press that has a sound of its own calls `playCue` before the click is over, and every other button gets the common
+  `press` by itself (`soundPresses`). Whatever acts on the way down carries `data-quiet`, or it would sound twice. What the
+  others do is in `src/web/sound/moments.ts`, and one device (`isSpeaker`) plays it for the room.
 - `/tv` also runs in the browser of a television, which may be as old as Chrome 85. There `inset`, `aspect-ratio`, container
   queries and `:has` do nothing, and the build turns `top`, `right`, `bottom` and `left` of zero back into `inset`, so give a
   width and a height. Text that stands bare in a centred grid falls outside of it, so centre it with flex.

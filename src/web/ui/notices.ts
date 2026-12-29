@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { playCue } from "#web/sound/cues.ts";
+import type { Cue } from "#web/sound/effects.ts";
 import { Store } from "#web/table/store.ts";
 
 const SHOWN_MS = 3800;
@@ -12,7 +14,9 @@ interface Notice {
 const notices = new Store<Notice | null>(null);
 const last = { id: 0 };
 
-export const say = (text: string) => {
+// what: most of what is said here is a refusal, and good news brings a sound of its own.
+export const say = (text: string, cue: Cue = "nudge") => {
+  playCue(cue);
   last.id += 1;
   const { id } = last;
   notices.set({ id, text });

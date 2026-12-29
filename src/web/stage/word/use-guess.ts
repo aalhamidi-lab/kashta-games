@@ -17,6 +17,7 @@ export const useGuess = ({ id }: WordView) => {
 
   const send = async () => {
     setIsSending(true);
+    playCue("send");
     // why: the next word may be on its way into the box before the answer to this one is here.
     setText("");
     const refusal = await act({ type: "guess", ask: id, text: text.trim(), at: now() });
@@ -29,8 +30,8 @@ export const useGuess = ({ id }: WordView) => {
     const ask = stage?.kind === "round" ? stage.ask : null;
     const isWrong = ask?.kind === "word" && ask.id === id && !ask.isMineRight;
     if (!isWrong) return;
-    playCue("wrong");
-    if (ask.triesLeft > 0) say(TRY_AGAIN);
+    if (ask.triesLeft > 0) say(TRY_AGAIN, "wrong");
+    else playCue("wrong");
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

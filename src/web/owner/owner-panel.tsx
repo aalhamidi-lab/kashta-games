@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { quizCategories } from "#content/categories.ts";
 import type { Overview } from "#protocol/owner.ts";
+import { VERSION } from "#web/copy/releases.ts";
 import { ContentPanel } from "#web/owner/content-panel.tsx";
 import { CreditPanel } from "#web/owner/credit-panel.tsx";
 import { DefaultsPanel } from "#web/owner/defaults-panel.tsx";
@@ -66,7 +67,7 @@ export const OwnerPanel = ({ overview, change, onExit }: OwnerPanelProps) => {
       )}
       {tab === "settings" && <CreditPanel key={credit} credit={credit} change={change} />}
       {tab === "settings" && canImport && <ImportPanel change={change} />}
-      <Credit hasVersion />
+      <Credit version={<span>{VERSION}</span>} />
     </main>
   );
 };

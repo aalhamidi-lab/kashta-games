@@ -52,6 +52,7 @@ export const Pot = ({ no, popup, lasts, outcome, onHit }: PotProps) => {
       type="button"
       className={cx(styles.place, isHit && styles.struck)}
       aria-label={popup === null || isHit ? `قدر ${arabicNumber(no + 1)} فاضي` : nameOf(popup.who)}
+      data-quiet
       onPointerDown={press}
       onClick={({ detail }) => {
         // why: a finger has hit it on its way down, and only a keyboard clicks without one.

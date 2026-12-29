@@ -1,24 +1,24 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
-import { VERSION } from "#web/copy/credit.ts";
 import { credit } from "#web/credit.ts";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/ui/credit.module.css";
 
 interface CreditProps {
-  hasVersion?: boolean;
+  // what: the number of the version, on the pages that show it.
+  version?: ReactNode;
   className?: string | undefined;
 }
 
 // what: the last line of every page, which the owner writes in the settings of the site.
-export const Credit = ({ hasVersion = false, className }: CreditProps) => {
+export const Credit = ({ version = null, className }: CreditProps) => {
   const line = useSyncExternalStore(credit.subscribe, credit.get);
-  if (line === "" && !hasVersion) return null;
+  if (line === "" && version === null) return null;
   return (
     <footer className={cx(styles.credit, className)}>
       {line !== "" && <span>{line}</span>}
-      {hasVersion && <span>{VERSION}</span>}
+      {version}
     </footer>
   );
 };

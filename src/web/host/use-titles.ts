@@ -11,7 +11,7 @@ export const useTitles = () => {
 
   const saveBoth = async () => {
     const refusal = await act({ type: "settings", patch: { title: title.trim(), tagline: tagline.trim() } });
-    if (refusal === null) say("انحفظ");
+    if (refusal === null) say("انحفظ", "done");
   };
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();

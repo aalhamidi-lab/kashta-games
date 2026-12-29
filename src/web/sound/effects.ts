@@ -37,6 +37,11 @@ const shake = (at: number, volume: number): Layer => ({
   rise: 0.03,
 });
 
+const knock = (at: number, volume: number): Layer[] => [
+  { wave: "noise", at, lasts: 0.02, volume, from: 1100 },
+  { wave: "tone", at, lasts: 0.1, volume, from: 210, to: 120 },
+];
+
 // what: every sound of the game, made of noise and of slides. None of them is a tune, by the owner's wish.
 const EFFECTS = {
   tap: () => [
@@ -46,6 +51,34 @@ const EFFECTS = {
   clock: () => [
     { wave: "noise", at: 0, lasts: 0.012, volume: 0.9, from: 4600 },
     { wave: "noise", at: 0.004, lasts: 0.035, volume: 0.5, from: 2100 },
+  ],
+  press: () => [
+    { wave: "noise", at: 0, lasts: 0.012, volume: 0.7, from: 1900 },
+    { wave: "tone", at: 0, lasts: 0.035, volume: 0.5, from: 250, to: 130 },
+  ],
+  open: () => [{ wave: "noise", at: 0, lasts: 0.15, volume: 0.8, from: 900, to: 3600, rise: 0.09 }],
+  page: () => [
+    { wave: "noise", at: 0, lasts: 0.24, volume: 0.8, from: 3800, to: 900, rise: 0.13 },
+    { wave: "noise", at: 0.2, lasts: 0.05, volume: 0.6, from: 700 },
+  ],
+  flip: () => [
+    { wave: "noise", at: 0, lasts: 0.075, volume: 0.8, from: 2600, to: 5200, rise: 0.05 },
+    { wave: "noise", at: 0.085, lasts: 0.03, volume: 1, from: 1700 },
+  ],
+  send: () => [
+    { wave: "noise", at: 0, lasts: 0.17, volume: 0.7, from: 700, to: 5200, rise: 0.12 },
+    { wave: "tone", at: 0.02, lasts: 0.13, volume: 0.25, from: 260, to: 720, rise: 0.05 },
+  ],
+  arrive: () => [{ wave: "tone", at: 0, lasts: 0.085, volume: 0.7, from: 260, to: 920 }, shake(0.1, 0.7)],
+  drop: () => [
+    { wave: "noise", at: 0, lasts: 0.014, volume: 1, from: 6400 },
+    { wave: "noise", at: 0.028, lasts: 0.01, volume: 0.5, from: 7400 },
+  ],
+  knock: () => [...knock(0, 0.85), ...knock(0.17, 1)],
+  done: () => clap(0, 1, 1900),
+  nudge: () => [
+    { wave: "tone", at: 0, lasts: 0.09, volume: 0.8, from: 230, to: 130 },
+    { wave: "tone", at: 0.11, lasts: 0.12, volume: 0.8, from: 200, to: 95 },
   ],
   pop: () => [{ wave: "tone", at: 0, lasts: 0.085, volume: 0.7, from: 260, to: 920 }],
   burst: () => [
@@ -85,6 +118,23 @@ const EFFECTS = {
 } as const satisfies Record<string, (random: () => number) => Layer[]>;
 
 export type Cue = keyof typeof EFFECTS;
+
+// why: what is heard at every press has to stay far behind what is heard once in a question.
+const SOFTER: Partial<Record<Cue, number>> = {
+  press: 0.3,
+  open: 0.35,
+  page: 0.5,
+  flip: 0.5,
+  send: 0.5,
+  arrive: 0.75,
+  drop: 0.35,
+  knock: 0.9,
+  done: 0.45,
+  nudge: 0.6,
+};
+
+export const loudnessOf = (cue: Cue) => SOFTER[cue] ?? 1;
+
 export const CUES = Object.keys(EFFECTS);
 
 const FLUTTER_DEPTH = 0.05;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { OutsiderView } from "#game/index.ts";
+import { playCue } from "#web/sound/cues.ts";
 import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useAct } from "#web/table/use-table.ts";
 import { useSinglePress } from "#web/ui/use-single-press.ts";
@@ -22,12 +23,14 @@ export const useSecret = (game: OutsiderView) => {
   const open = () =>
     pressOnce(() => {
       if (reader === null) return;
+      playCue("flip");
       if (isMine) setOpened(reader);
       else void act({ type: "openCard", game: id, person: reader });
     });
   const close = () =>
     pressOnce(() => {
       if (reader === null) return;
+      playCue("flip");
       setOpened(null);
       void act({ type: "closeCard", game: id, person: reader });
     });

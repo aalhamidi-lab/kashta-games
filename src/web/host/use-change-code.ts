@@ -46,7 +46,7 @@ export const useChangeCode = (onDone: () => void) => {
     setIsSending(true);
     try {
       await changeCode(current, code, isClosingOld);
-      say(`صار الرمز ${code}`);
+      say(`صار الرمز ${code}`, "done");
       onDone();
     } catch (error) {
       setAnswer(answerFor(error instanceof RequestError ? error.reason : "unknown", code));

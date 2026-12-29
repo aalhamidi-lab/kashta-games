@@ -26,7 +26,7 @@ export const screenOf = (code: string, title: string): Shared => ({
 export const copyLink = async ({ url }: Shared) => {
   try {
     await navigator.clipboard.writeText(url);
-    say("انتسخ الرابط");
+    say("انتسخ الرابط", "done");
   } catch {
     say(url);
   }

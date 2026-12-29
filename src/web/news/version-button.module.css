@@ -1,0 +1,16 @@
+.version {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  gap: 8px;
+}
+
+.more {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
