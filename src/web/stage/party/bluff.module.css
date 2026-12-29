@@ -22,6 +22,7 @@
 }
 
 .reference {
+  animation: late 300ms calc(var(--turn, 0) * 800ms + 300ms) backwards;
   color: var(--ink-soft);
   font-size: 15px;
   font-weight: 600;

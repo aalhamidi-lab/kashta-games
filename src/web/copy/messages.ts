@@ -23,6 +23,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   alreadyAnswered: "جاوبت من قبل",
   notYourTurn: "ما هو دورك",
   movedOn: "اللعبة مشت لخطوة ثانية",
+  boomed: "انفجرت قبل جوابك!",
   nearTruth: "هذا قريب مرة من الجواب الصحيح! اكتب جواب بعيد عنه",
   sameAsTruth: "هذا هو الجواب الصحيح! اكتب جواب غيره تخدعهم فيه",
   ownAnswer: "هذا جوابك أنت، اختر غيره",

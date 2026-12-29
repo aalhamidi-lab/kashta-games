@@ -13,6 +13,9 @@ export const FoundList = ({ bluff }: { bluff: BluffView }) => {
   return (
     <div className={styles.found}>
       <div className={styles.truth} style={{ "--turn": lies.length }}>
+        <span className={styles.wait} aria-hidden>
+          والصحيح…
+        </span>
         <span className={styles.tick}>
           <Icon name="check" />
         </span>
@@ -24,7 +27,7 @@ export const FoundList = ({ bluff }: { bluff: BluffView }) => {
           <li
             key={lie.id}
             className={cx(styles.lie, lie.voters.length > 0 && styles.worked)}
-            style={{ "--turn": lies.length - 1 - place }}
+            style={{ "--turn": place }}
           >
             <b className={styles.text}>{lie.text}</b>
             <span className={styles.author}>{authorText(lie, people)}</span>

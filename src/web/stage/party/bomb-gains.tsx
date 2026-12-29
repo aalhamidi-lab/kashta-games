@@ -6,10 +6,10 @@ import { Face } from "#web/ui/face.tsx";
 import styles from "#web/stage/party/bomb.module.css";
 
 export const BombGains = ({ bomb }: { bomb: BombView }) => {
-  const { people } = useView();
+  const { people, me } = useView();
   return (
     <ul className={styles.gains} aria-label="نقاط هذي القنبلة">
-      {bombGains(bomb, people).map(({ person: { id, name, face }, text, gain }) => (
+      {bombGains(bomb, { people, me }).map(({ person: { id, name, face }, text, gain }) => (
         <li key={id} className={styles.gain}>
           <Face face={face} />
           <b>{name}</b>

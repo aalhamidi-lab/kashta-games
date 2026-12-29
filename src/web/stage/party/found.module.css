@@ -19,10 +19,28 @@
   color: var(--ink);
 }
 
-/* why: the lies come out one by one, from the least believed, and the truth is what everyone waits for. */
-.truth,
+/* why: the lies come out one by one, from the top where they are in sight, and everyone waits for the truth. */
 .lie {
-  animation: turn-up 380ms calc(var(--turn) * 800ms + 250ms) var(--bounce) backwards;
+  animation: turn-up 380ms calc(var(--turn) * 800ms + 150ms) var(--bounce) backwards;
+}
+
+.truth {
+  position: relative;
+  animation: turn-true 420ms calc(var(--turn) * 800ms + 250ms) var(--bounce) backwards;
+}
+
+.truth > * {
+  animation: late 200ms calc(var(--turn) * 800ms + 250ms) backwards;
+}
+
+.truth > .wait {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  animation: gone 200ms calc(var(--turn) * 800ms + 250ms) forwards;
+  font-size: var(--found-truth, 25px);
+  font-weight: 800;
+  inset: var(--found-pad, 11px 16px 8px);
 }
 
 .truth {
@@ -75,6 +93,25 @@
 .worked .who {
   color: var(--chili);
   font-weight: 800;
+}
+
+@keyframes turn-true {
+  from {
+    background: var(--ink);
+    transform: scale(0.94);
+  }
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gone {
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes turn-up {

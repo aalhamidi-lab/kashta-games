@@ -90,3 +90,14 @@
     padding-inline-start: 12px;
   }
 }
+
+/* why: on a phone turned sideways a button that stays would leave room for one segment only. */
+@media (max-height: 480px) {
+  .keep {
+    position: static;
+  }
+
+  .form {
+    gap: 10px;
+  }
+}

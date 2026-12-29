@@ -18,4 +18,8 @@ const isRude = (word: string) => {
 };
 
 // what: catches the plainest rude words as they are typed. Whatever gets past it, the host can take away.
-export const hasRudeWord = (text: string) => text.split(/[^\p{L}\p{M}]+/u).some(isRude);
+export const hasRudeWord = (text: string) => {
+  const words = text.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const isSpelled = words.every(word => plain(word).length === 1);
+  return words.some(isRude) || (isSpelled && isRude(words.join("")));
+};

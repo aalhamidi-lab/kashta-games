@@ -85,7 +85,7 @@ describe("the bomb", () => {
     burnOut(table);
     expect(bombOn(table)).toMatchObject({ step: "boom", lost: [second] });
     expect([first, second, third].map(id => pointsOf(table, id))).toEqual([7, 0, 5]);
-    expect(answer(table, true)).toBe("movedOn");
+    expect(answer(table, true)).toBe("boomed");
   });
 
   it("lasts between the two times, and gives whoever has just got it a moment", () => {

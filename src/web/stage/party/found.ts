@@ -1,4 +1,4 @@
-import type { BluffFound, BluffView, PersonView } from "#game/index.ts";
+import { FOOLED_POINTS, TRUTH_POINTS, type BluffFound, type BluffView, type PersonView } from "#game/index.ts";
 import { counted, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
@@ -9,6 +9,17 @@ export const truthIn = ({ found }: BluffView) => found.find(({ kind }) => kind =
 // what: what was made up, starting with what fooled the most.
 export const liesIn = ({ found }: BluffView) =>
   found.filter(({ kind }) => kind !== "true").sort((one, other) => other.voters.length - one.voters.length);
+
+// why: the styles bring the answers out at this pace, and nothing else may tell the truth before they do.
+const UNVEIL_STEP_MS = 800;
+export const unveilMs = ({ found }: BluffView) => (found.length + 0.5) * UNVEIL_STEP_MS;
+
+// what: what this one question brought somebody.
+export const paidIn = ({ found }: BluffView, person: string) =>
+  found.reduce((total, { kind, authors, voters }) => {
+    if (kind === "true") return voters.includes(person) ? total + TRUTH_POINTS : total;
+    return authors.includes(person) ? total + voters.length * FOOLED_POINTS : total;
+  }, 0);
 
 export const authorText = ({ authors, kind }: BluffFound, people: PersonView[]) =>
   kind === "ours" ? "من عندنا" : `من ${inWords(namesOf(people, authors)) || "لاعب طلع"}`;

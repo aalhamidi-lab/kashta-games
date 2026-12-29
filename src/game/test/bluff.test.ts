@@ -52,7 +52,7 @@ describe("«مشّها عليهم!»", () => {
     const { table } = begin("أ", "ب", "ج");
     const { id: game, no, question } = bluffOn(table);
     expect(write(table, "أ", question.answer)).toBe("sameAsTruth");
-    for (const text of ["يا قحبة", "زق", "Fuck"]) expect(write(table, "أ", text)).toBe("notNice");
+    for (const text of ["يا قحبة", "زق", "Fuck", "f u c k"]) expect(write(table, "أ", text)).toBe("notNice");
     expect(table.act("أ", { type: "writeLie", game, no, person: idOf(table, "ب"), text: "شي" })).toBe("notYourTurn");
     expect(write(table, "أ", "شي ثاني")).toBeNull();
   });

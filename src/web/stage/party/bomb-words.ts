@@ -38,8 +38,8 @@ export const lostText = ({ lost }: BombView, people: PersonView[]) =>
 
 const PASSES: CountedNoun = { one: "تمريرة", two: "تمريرتين", few: "تمريرات", many: "تمريرة" };
 
-// what: what this bomb brought each of them, with the most first.
-export const bombGains = (bomb: BombView, people: PersonView[]) =>
+// why: at a full table the list is longer than a phone, and everyone looks for themselves first.
+export const bombGains = (bomb: BombView, { people, me }: Seen) =>
   bomb.order
     .flatMap(id => {
       const person = people.find(one => one.id === id && !one.isGone);
@@ -53,4 +53,4 @@ export const bombGains = (bomb: BombView, people: PersonView[]) =>
         gain: points === 0 ? "صفر" : signed(points),
       };
     })
-    .sort((one, other) => other.points - one.points);
+    .sort((one, other) => Number(other.person.id === me) - Number(one.person.id === me) || other.points - one.points);

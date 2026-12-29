@@ -100,9 +100,10 @@ interface Answer {
 
 export const answerBomb = (game: Game, stage: Bomb, { turn, option, at }: Answer, context: Context): Outcome => {
   const { step, question, holder, explodesAt, passes } = stage;
+  if (step === "boom") return "boomed";
   if (step !== "burning" || question === null || turn !== stage.turn) return "movedOn";
   if (stage.thawsAt !== null || option >= question.options.length) return "movedOn";
-  if (explodesAt !== null && tapTime(at, context.now) > explodesAt) return "late";
+  if (explodesAt !== null && tapTime(at, context.now) > explodesAt) return "boomed";
   // why: a wrong press costs time and brings another question, so pressing at random never gets rid of the bomb.
   if (option !== question.right) return onStage(game, stage, { picked: option, thawsAt: context.now + FROZEN_MS });
   const next = nextAfter(game, stage, holder);

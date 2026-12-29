@@ -1,4 +1,5 @@
 import { arabicNumber, counted, PLAYERS, scoreText } from "#web/copy/arabic.ts";
+import { useUnveiledPeople } from "#web/stage/party/use-unveiled.ts";
 import { hidesFaces } from "#web/stage/plain-faces.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -11,7 +12,9 @@ import styles from "#web/tv/tv-side.module.css";
 const MOST_ROWS = 8;
 
 export const TvStanding = () => {
-  const { people, stage } = useView();
+  const view = useView();
+  const { stage } = view;
+  const people = useUnveiledPeople(view);
   const isPlain = hidesFaces(stage);
   const all = standings(people.filter(({ isGone }) => !isGone));
   const hasPoints = all.some(({ person }) => person.points > 0);

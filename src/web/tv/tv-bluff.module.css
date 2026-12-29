@@ -28,3 +28,13 @@
 .answers > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+
+.source {
+  animation: late 300ms calc(var(--turn) * 800ms + 300ms) backwards;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}

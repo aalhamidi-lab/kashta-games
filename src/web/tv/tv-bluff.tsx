@@ -7,6 +7,7 @@ import { Fit } from "#web/tv/fit.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvPartyEnd } from "#web/tv/tv-party-end.tsx";
+import { cx } from "#web/ui/cx.ts";
 import { SaltTimer } from "#web/ui/salt-timer.tsx";
 
 import styles from "#web/tv/tv-bluff.module.css";
@@ -33,7 +34,9 @@ export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
         <div className={round.card}>
           <h2 className={round.question}>{text}</h2>
           {step === "shown" ? (
-            <p className={round.reference}>{reference}</p>
+            <p className={cx(round.reference, styles.source)} style={{ "--turn": bluff.found.length }}>
+              {reference}
+            </p>
           ) : (
             <p className={round.category}>{HINT[step]}</p>
           )}

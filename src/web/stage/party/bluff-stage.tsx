@@ -27,7 +27,11 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
       <div className={styles.card}>
         {isSwapped && step === "writing" && <p className={styles.swapped}>المدير غيّر السؤال، وهذا بداله</p>}
         <h2 className={styles.question}>{text}</h2>
-        {reference !== "" && <p className={styles.reference}>{reference}</p>}
+        {reference !== "" && (
+          <p className={styles.reference} style={{ "--turn": bluff.found.length }}>
+            {reference}
+          </p>
+        )}
       </div>
       {mine !== null && (
         <p className={styles.mine} style={{ "--turn": bluff.found.length }} role="status">

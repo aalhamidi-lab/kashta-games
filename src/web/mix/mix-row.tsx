@@ -31,7 +31,13 @@ export const MixRow = ({ mixing, segment, place }: MixRowProps) => {
           disabled={place === 0 || segment === "closing"}
           onClick={() => moveUp(place)}
         />
-        <IconButton icon="swap" label={`بدّل «${name}»`} tone="mist" onClick={() => swap(segment)} />
+        <IconButton
+          icon="swap"
+          label={`بدّل «${name}»`}
+          tone="mist"
+          disabled={segment === "closing"}
+          onClick={() => swap(segment)}
+        />
         <IconButton icon="close" label={`شيل «${name}»`} tone="mist" onClick={() => remove(segment)} />
       </span>
     </li>

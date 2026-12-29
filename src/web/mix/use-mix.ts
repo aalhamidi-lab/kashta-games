@@ -6,8 +6,8 @@ import { useAct, useView } from "#web/table/use-table.ts";
 
 const FEWEST = 2;
 const [, MOST] = LIMITS.seats;
-// what: an evening this much shorter than what was asked for is said to be all there is.
-const NEARLY = 0.8;
+// why: an evening that ends much sooner than was asked for would look like a mistake.
+const SHORT_BY = 10;
 // why: people are still on their way when the evening is planned, so it starts from a usual gathering.
 const USUAL_PEOPLE = 6;
 
@@ -37,7 +37,7 @@ export const useMix = (onDone: () => void) => {
   };
   const mix = () => {
     const evening = mixEvening({ ...wish, minutes });
-    setIsShort(planMinutes(evening, table) < minutes * NEARLY);
+    setIsShort(planMinutes(evening, table) < minutes - SHORT_BY);
     setDraft(evening);
   };
   return {
