@@ -23,6 +23,8 @@ const holderAmong = async (pages: Page[]) => {
 };
 
 test("a right answer passes the bomb on, and a wrong one keeps it for two seconds", async ({ browser }) => {
+  // why: a bomb keeps its secret for most of a minute.
+  test.slow();
   const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
   const all = [host, ...players];
   await choose(host, "القنبلة");

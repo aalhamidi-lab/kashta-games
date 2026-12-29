@@ -35,13 +35,13 @@ const listener = async (browser: Browser, path: string) => {
 
 test("every press makes one sound, a sheet makes its own, and a silenced phone makes none", async ({ browser }) => {
   const phone = await listener(browser, "/solo");
-  await phone.getByRole("button", { name: "الفقرات" }).click();
+  await phone.getByRole("button", { name: "الفقرات", exact: true }).click();
   await phone.getByRole("button", { name: "إغلاق" }).click();
   await phone.waitForTimeout(600);
 
   const before = await heard(phone);
   const sheet = phone.getByRole("dialog");
-  await phone.getByRole("button", { name: "الفقرات" }).click();
+  await phone.getByRole("button", { name: "الفقرات", exact: true }).click();
   await expect(sheet).toBeVisible();
   await expect.poll(async () => heard(phone)).toBe(before + 1);
   await phone.waitForTimeout(600);
@@ -50,7 +50,7 @@ test("every press makes one sound, a sheet makes its own, and a silenced phone m
 
   await phone.getByRole("button", { name: "الأصوات" }).click();
   await phone.waitForTimeout(600);
-  await phone.getByRole("button", { name: "الفقرات" }).click();
+  await phone.getByRole("button", { name: "الفقرات", exact: true }).click();
   await expect(sheet).toBeVisible();
   await phone.waitForTimeout(300);
   expect(await heard(phone)).toBe(before + 2);
