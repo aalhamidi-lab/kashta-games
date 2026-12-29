@@ -118,6 +118,11 @@
   bottom: calc(var(--dock, 0px) + 12px);
 }
 
+/* why: before anything is chosen it has nothing to do, and would only lie over the last answers. */
+.confirm:disabled {
+  position: static;
+}
+
 @media (min-width: 640px) {
   .answers {
     grid-template-columns: 1fr 1fr;
@@ -151,6 +156,25 @@
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
+  .card {
+    padding: 6px 14px 3px;
+  }
+
+  .question {
+    font-size: 17.5px;
+    text-wrap: wrap;
+  }
+
+  .reference {
+    font-size: 14px;
+  }
+
+  .confirm {
+    min-height: 46px;
+    padding-block: 4px;
+    font-size: 18px;
+  }
+
   .answers {
     grid-template-columns: 1fr 1fr;
   }

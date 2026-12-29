@@ -6,10 +6,12 @@ import {
   answersOn,
   bank,
   choose,
+  dock,
   openGame,
   optionsOf,
   OWNERS_TOPIC,
   press,
+  pressAndConfirm,
   questionOn,
   stopRound,
 } from "./game.ts";
@@ -172,4 +174,32 @@ test("a host who plays sees the right answer above their own result and the name
   await last.click();
   await expect(last).toContainText("+١٠");
   await expectAboveBar(host, [last]);
+});
+
+test("whoever holds the bomb sees the question with all its answers", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
+  await choose(page, "القنبلة");
+  await press(page, "ابدأ الجولة");
+  await page.waitForTimeout(500);
+  await press(page, "ولّعها");
+  await expect(optionsOf(page)).toHaveCount(4);
+  await expectAboveBar(page, [page.getByText(/^القنبلة عند/), optionsOf(page).last()]);
+});
+
+test("whoever looks for the true answer sees them all, and the button once one is chosen", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
+  const [noura = host] = players;
+  await choose(host, "مشّها عليهم!");
+  await press(host, "ابدأ الجولة");
+  await host.waitForTimeout(500);
+  await pressAndConfirm(dock(host).getByRole("button", { name: "اقفل الكتابة" }));
+  await host.waitForTimeout(500);
+  await press(host, "اعرضها للكل");
+  const answers = noura.getByRole("group", { name: "الأجوبة" }).getByRole("button");
+  await expect(answers).toHaveCount(4);
+  await expect(answers.last()).toBeInViewport({ ratio: 1 });
+  await answers.last().click();
+  await expect(noura.getByRole("button", { name: "هذا هو الصحيح" })).toBeInViewport({ ratio: 1 });
+  await expect(answers.last()).toBeInViewport({ ratio: 1 });
 });

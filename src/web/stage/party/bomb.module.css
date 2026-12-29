@@ -183,8 +183,15 @@
     grid-row: 1 / span 2;
   }
 
+  .small {
+    --bomb-size: 44px;
+    --bomb-face: 32px;
+  }
+
   .small .title {
     --display-size: 20px;
+
+    grid-row: 1 / span 2;
   }
 
   .options {
