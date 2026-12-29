@@ -30,10 +30,10 @@ export const knewText = (view: BluffView, people: PersonView[]) => {
 };
 
 export const fooledText = ({ voters }: BluffFound, people: PersonView[]) =>
-  voters.length === 0 ? "ما مشت على أحد" : `مشت على ${inWords(namesOf(people, voters))}`;
+  voters.length === 0 ? "ما مشى على أحد" : `مشى على ${inWords(namesOf(people, voters))}`;
 
 const trickedText = ({ kind, authors }: BluffFound, people: PersonView[]) =>
-  kind === "ours" ? "مشت عليك كذبتنا!" : `مشت عليك كذبة ${inWords(namesOf(people, authors)) || "لاعب طلع"}!`;
+  kind === "ours" ? "مشى عليك جوابنا!" : `مشى عليك جواب ${inWords(namesOf(people, authors)) || "لاعب طلع"}!`;
 
 export const mineText = (view: BluffView, me: string | null, people: PersonView[]) => {
   if (me === null || !view.order.includes(me)) return null;
@@ -41,7 +41,7 @@ export const mineText = (view: BluffView, me: string | null, people: PersonView[
   const fooled = liesIn(view)
     .filter(({ authors }) => authors.includes(me))
     .reduce((total, { voters }) => total + voters.length, 0);
-  const own = fooled === 0 ? null : `كذبتك مشت على ${counted(fooled, FRIENDS)}`;
+  const own = fooled === 0 ? null : `جوابك المخترع مشى على ${counted(fooled, FRIENDS)}`;
   const believed = liesIn(view).find(({ voters }) => voters.includes(me));
   if (isRight) return own === null ? "جوابك صح!" : `جوابك صح، و${own}!`;
   if (own !== null) return `${own}!`;

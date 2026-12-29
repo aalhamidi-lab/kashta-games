@@ -170,7 +170,7 @@ export const BombSchema = v.pipe(
 
 export const FEWEST_DECOYS = 3;
 export const MOST_DECOYS = 6;
-export const MOST_ALIKE = 12;
+export const MOST_ALIKE = 20;
 
 export const BluffSchema = v.pipe(
   v.object({

@@ -19,7 +19,7 @@ export const LieForm = ({ bluff, person }: LieFormProps) => {
         value={text}
         onChange={({ target }) => setText(target.value)}
         maxLength={MAX_TOPIC}
-        aria-label="جوابك اللي تخدعهم فيه"
+        aria-label="جوابك المخترع"
         placeholder="اكتب جواب يصدّقونه"
         autoComplete="off"
         autoCorrect="off"

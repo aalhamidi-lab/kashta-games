@@ -9,7 +9,7 @@ const truthFor = async (page: Page) => {
 };
 
 const write = async (page: Page, text: string) => {
-  await page.getByRole("textbox", { name: "جوابك اللي تخدعهم فيه" }).fill(text);
+  await page.getByRole("textbox", { name: "جوابك المخترع" }).fill(text);
   await page.getByRole("button", { name: "أرسل" }).click();
 };
 
@@ -25,36 +25,36 @@ test("three write lies, the host takes one away, and each is paid for who believ
   const [noura = host, fahd = host] = players;
   await choose(host, "مشّها عليهم!");
   await press(host, "ابدأ الجولة");
-  await expect(host.getByRole("textbox", { name: "جوابك اللي تخدعهم فيه" })).toBeVisible();
+  await expect(host.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
   const truth = await truthFor(host);
   await write(noura, truth);
   await expect(noura.getByText("هذا هو الجواب الصحيح!")).toBeVisible();
-  await write(noura, "كذبة نورة");
+  await write(noura, "جواب نورة");
   await expect(noura.getByText("وصل جوابك! ننتظر الباقين")).toBeVisible();
-  await write(host, "كذبة سعد");
-  await write(fahd, "كذبة فهد");
+  await write(host, "جواب سعد");
+  await write(fahd, "جواب فهد");
 
   const checked = host.getByRole("list", { name: "الأجوبة قبل ما تطلع" });
   await expect(checked.getByRole("listitem")).toHaveCount(4);
-  await expect(noura.getByText("كذبة فهد")).toBeHidden();
-  const drop = checked.getByRole("listitem").filter({ hasText: "كذبة فهد" }).getByRole("button");
+  await expect(noura.getByText("جواب فهد")).toBeHidden();
+  const drop = checked.getByRole("listitem").filter({ hasText: "جواب فهد" }).getByRole("button");
   await drop.click();
   await expect(drop).toHaveText("رجّعه");
   await host.waitForTimeout(500);
   await press(host, "اعرضها للكل");
 
-  await expect(answers(noura).getByRole("button", { name: "كذبة نورة" })).toBeDisabled();
-  await expect(answers(noura).getByText("كذبة فهد")).toBeHidden();
+  await expect(answers(noura).getByRole("button", { name: "جواب نورة" })).toBeDisabled();
+  await expect(answers(noura).getByText("جواب فهد")).toBeHidden();
   await pick(noura, truth);
-  await pick(host, "كذبة نورة");
-  await pick(fahd, "كذبة نورة");
-  await expect(noura.getByText("جوابك صح، وكذبتك مشت على اثنين!")).toBeVisible();
+  await pick(host, "جواب نورة");
+  await pick(fahd, "جواب نورة");
+  await expect(noura.getByText("جوابك صح، وجوابك المخترع مشى على اثنين!")).toBeVisible();
   const lie = host.getByRole("list", { name: "الأجوبة المخترعة" }).getByRole("listitem").first();
-  await expect(lie).toContainText("كذبة نورة");
+  await expect(lie).toContainText("جواب نورة");
   await expect(lie).toContainText("من نورة");
   await host.waitForTimeout(500);
   await press(host, "السؤال الجاي");
-  await expect(noura.getByRole("textbox", { name: "جوابك اللي تخدعهم فيه" })).toBeVisible();
+  await expect(noura.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
 });
 
 test("one phone goes around, and covers what was written before it is handed on", async ({ page }) => {
@@ -66,8 +66,8 @@ test("one phone goes around, and covers what was written before it is handed on"
   const writeAll = async ([name, ...rest]: string[]): Promise<void> => {
     if (name === undefined) return;
     await page.getByRole("button", { name: `أنا ${name}` }).click();
-    await write(page, `كذبة ${name}`);
-    if (rest.length > 0) await expect(page.getByText(`كذبة ${name}`, { exact: true })).toBeHidden();
+    await write(page, `جواب ${name}`);
+    if (rest.length > 0) await expect(page.getByText(`جواب ${name}`, { exact: true })).toBeHidden();
     await page.waitForTimeout(500);
     await writeAll(rest);
   };
