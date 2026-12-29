@@ -12,28 +12,23 @@ export interface Release {
 
 // why: the number on the page comes from here, so no release can go out without saying what is new in it.
 const NEWEST: Release = {
-  no: "٢٫٠٥",
+  no: "٢٫٠٤",
   news: [
+    { segment: "outsider", text: "كلكم تعرفون السالفة إلا واحد. اسألوا بعض واكشفوه." },
+    { segment: "taboo", text: "وصّلوا الكلمة للربع بدون الكلمات الممنوعة." },
     {
       title: "أصوات جديدة في كل اللعبة",
       icon: "sound",
       text: "لكل ضغطة صوت خفيف، وإذا جا دورك يدق جوالك. وتنقفل كلها من زر الصوت داخل اللعبة.",
     },
+    { title: "«أسرع إجابة» صارت أعدل", icon: "trophy", text: "الفوز لأول ضغطة صح، والنت البطيء ننتظره لين ثانيتين." },
+    { title: "رمز على كيفكم", icon: "edit", text: "المدير يقدر يغيّر رمز اللعبة قبل ما يدخل أحد." },
   ],
 };
 
 // what: what players find new, newest first. Each line is for whoever plays, and not for whoever builds.
 export const RELEASES: Release[] = [
   NEWEST,
-  {
-    no: "٢٫٠٤",
-    news: [
-      { segment: "outsider", text: "كلكم تعرفون السالفة إلا واحد. اسألوا بعض واكشفوه." },
-      { segment: "taboo", text: "وصّلوا الكلمة للربع بدون الكلمات الممنوعة." },
-      { title: "«أسرع إجابة» صارت أعدل", icon: "trophy", text: "الفوز لأول ضغطة صح، والنت البطيء ننتظره لين ثانيتين." },
-      { title: "رمز على كيفكم", icon: "edit", text: "المدير يقدر يغيّر رمز اللعبة قبل ما يدخل أحد." },
-    ],
-  },
   {
     no: "٢٫٠٣",
     news: [{ title: "اللعبة بين تطبيقاتك", icon: "install", text: "من «ضيفها لجوالك» في الصفحة الرئيسية، بدون متجر." }],

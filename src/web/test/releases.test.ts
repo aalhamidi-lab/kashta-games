@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PLAYABLE, type Segment } from "#game/index.ts";
-import { isNewSegment, RELEASES, releasesWithout, titleOf, VERSION } from "#web/copy/releases.ts";
+import { isNewSegment, RELEASES, releasesWithout, VERSION } from "#web/copy/releases.ts";
 
 const drawer = new Map<string, string>();
 
@@ -44,16 +44,15 @@ describe("what is new", () => {
   it("leaves a newcomer alone until the next release", async () => {
     const news = await visit();
     expect(news.isFresh(news.seenNews.get())).toBe(false);
-    const older = await visit({ "seen-news": "٢٫٠٤" });
+    const older = await visit({ "seen-news": "٢٫٠٣" });
     expect(older.isFresh(older.seenNews.get())).toBe(true);
   });
 
   it("names what came since the last visit and nothing older, with the segments first", async () => {
     const { headline } = await visit();
-    const newest = RELEASES[0]?.news.map(titleOf) ?? [];
-    expect(newest.every(title => headline("٢٫٠٤", []).includes(title))).toBe(true);
-    expect(headline("٢٫٠٤", [])).not.toContain("برا السالفة");
     expect(headline("٢٫٠٣", [])).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
+    expect(headline("٢٫٠٣", ["outsider", "taboo"])).not.toContain("اللعبة بين تطبيقاتك");
+    expect(headline("٢٫٠٣", ["outsider", "taboo"])).toContain("أصوات جديدة");
     expect(headline(null, ["outsider"])).not.toContain("برا السالفة");
   });
 
