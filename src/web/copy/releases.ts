@@ -1,7 +1,7 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "mix" | "sound" | "trophy" | "edit" | "install";
+type Sign = "mix" | "sound" | "trophy" | "edit" | "install" | "grow";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -25,6 +25,7 @@ const NEWEST: Release = {
       text: "لكل ضغطة صوت خفيف، وإذا جا دورك يدق جوالك. وتنقفل كلها من زر الصوت داخل اللعبة.",
     },
     { title: "«أسرع إجابة» صارت أعدل", icon: "trophy", text: "الفوز لأول ضغطة صح، والنت البطيء ننتظره لين ثانيتين." },
+    { title: "شاشة كاملة بضغطة", icon: "grow", text: "الأيقونة الشفافة في الزاوية، على التلفزيون والكمبيوتر." },
     { title: "رمز على كيفكم", icon: "edit", text: "المدير يقدر يغيّر رمز اللعبة قبل ما يدخل أحد." },
   ],
 };

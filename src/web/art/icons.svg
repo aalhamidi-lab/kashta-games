@@ -52,6 +52,12 @@
   <symbol id="icon-talk" viewBox="0 0 24 24">
     <path d="M7 4.500H17C19.200 4.500 20.500 5.800 20.500 8V12.500C20.500 14.700 19.200 16 17 16H12.500L8 20V16H7C4.800 16 3.500 14.700 3.500 12.500V8C3.500 5.800 4.800 4.500 7 4.500ZM8.500 10.300H15.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>
+  <symbol id="icon-grow" viewBox="0 0 24 24">
+    <path d="M4 9.5V4h5.5M20 9.5V4h-5.5M4 14.5V20h5.5M20 14.5V20h-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-shrink" viewBox="0 0 24 24">
+    <path d="M9.5 4v5.5H4M14.5 4v5.5H20M9.5 20v-5.5H4M14.5 20v-5.5H20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
   <symbol id="icon-swap" viewBox="0 0 24 24">
     <path d="M4 8H19M15 4L19 8L15 12M20 16H5M9 12L5 16L9 20" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>

@@ -7,18 +7,22 @@ const subscribe = (listener: () => void) => {
 
 const isFull = () => document.fullscreenElement !== null;
 
-// why: an Android phone then turns by itself, and any other screen refuses and stays as it is.
-const fill = async () => {
+const fill = async (isSideways: boolean) => {
   try {
     await document.documentElement.requestFullscreen();
-    await window.screen.orientation.lock("landscape");
+    // why: an Android phone then turns by itself, and any other screen refuses and stays as it is.
+    if (isSideways) await window.screen.orientation.lock("landscape");
   } catch {
     // what: the page is useful at any size.
   }
 };
 
 // why: an iPhone cannot fill its screen with a page, so it is not offered there.
-export const useFullScreen = () => {
+export const useFullScreen = ({ isSideways }: { isSideways: boolean }) => {
   const isFilled = useSyncExternalStore(subscribe, isFull);
-  return { canFill: document.fullscreenEnabled && !isFilled, fill: () => void fill() };
+  return {
+    canFill: document.fullscreenEnabled,
+    isFilled,
+    toggle: () => void (isFilled ? document.exitFullscreen() : fill(isSideways)),
+  };
 };

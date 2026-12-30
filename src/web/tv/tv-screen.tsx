@@ -12,15 +12,18 @@ import { TvLobby } from "#web/tv/tv-lobby.tsx";
 import { TvSide } from "#web/tv/tv-side.tsx";
 import { TvStage } from "#web/tv/tv-stage.tsx";
 import { TvTurn } from "#web/tv/tv-turn.tsx";
+import { useIsAwake } from "#web/tv/use-is-awake.ts";
 import { useLoudSound } from "#web/tv/use-loud-sound.ts";
 import { Credit } from "#web/ui/credit.tsx";
 import { cx } from "#web/ui/cx.ts";
+import { FullScreenIcon } from "#web/ui/full-screen-icon.tsx";
 
 import styles from "#web/tv/tv.module.css";
 
 export const TvScreen = () => {
   const { link } = useTableState();
   const { segment, stage } = useView();
+  const isAwake = useIsAwake();
   const isWaiting = stage === null && segment === "idle";
   useGround(segment);
   useGameSounds();
@@ -45,6 +48,7 @@ export const TvScreen = () => {
         <Credit className={styles.credit} />
         <TvTurn />
         <TvControls />
+        <FullScreenIcon board={isWaiting ? "way-in" : "names"} isResting={!isAwake} />
       </div>
     </>
   );

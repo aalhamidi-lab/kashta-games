@@ -5,10 +5,10 @@ import { goTo } from "#web/route.ts";
 import { isTouched } from "#web/sound/cues.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvHost } from "#web/tv/tv-host.tsx";
-import { useFullScreen } from "#web/tv/use-full-screen.ts";
 import { useHasBars } from "#web/tv/use-has-bars.ts";
 import { useIsAwake } from "#web/tv/use-is-awake.ts";
 import { cx } from "#web/ui/cx.ts";
+import { useFullScreen } from "#web/ui/use-full-screen.ts";
 
 import styles from "#web/tv/tv-controls.module.css";
 
@@ -17,7 +17,7 @@ export const TvControls = () => {
   const { code } = useTableState();
   const { isHost } = useView();
   const isAwake = useIsAwake();
-  const { canFill, fill } = useFullScreen();
+  const { canFill, isFilled, toggle } = useFullScreen({ isSideways: true });
   const hasBars = useHasBars();
   const hasSound = useSyncExternalStore(isTouched.subscribe, isTouched.get);
   return (
@@ -27,8 +27,8 @@ export const TvControls = () => {
         <button type="button" className={styles.button} onClick={() => goTo(`/?g=${code}`)}>
           ارجع للعبة
         </button>
-        {canFill && (
-          <button type="button" className={cx(styles.button, styles.first)} onClick={fill}>
+        {canFill && !isFilled && (
+          <button type="button" className={cx(styles.button, styles.first)} onClick={toggle}>
             كبّر الشاشة
           </button>
         )}

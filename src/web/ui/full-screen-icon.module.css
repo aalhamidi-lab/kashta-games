@@ -1,0 +1,53 @@
+/* what: it stays in the corner beside the page, see-through until a pointer or the keyboard comes to it. */
+.button {
+  position: fixed;
+  z-index: 1;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: calc(12px + env(safe-area-inset-left));
+  display: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(14 27 44 / 55%);
+  color: #fff;
+  font-size: 24px;
+  opacity: 0.5;
+  place-items: center;
+  transition: opacity 200ms;
+}
+
+.button:hover,
+.button:focus-visible {
+  opacity: 1;
+}
+
+/* what: on the television it has the empty corner of the board with the names, beside its title. */
+.screen {
+  position: absolute;
+  top: calc(var(--u) * 58);
+  bottom: auto;
+  left: calc(var(--u) * 82);
+  display: grid;
+  width: max(30px, calc(var(--u) * 62));
+  height: max(30px, calc(var(--u) * 62));
+  border-radius: max(11px, calc(var(--u) * 18));
+  font-size: max(18px, calc(var(--u) * 34));
+}
+
+.low {
+  top: calc(var(--u) * 86);
+}
+
+/* why: once the screen is full nobody needs it, until someone touches the screen again. */
+.button.away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* why: a narrower page has no empty corner, and the icon would lie over its own buttons. */
+@media (min-width: 880px) and (min-height: 481px) {
+  .button {
+    display: grid;
+  }
+}
