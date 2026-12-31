@@ -32,6 +32,7 @@ import {
   sit,
   undoAward,
   withoutEmptySeats,
+  withPerson,
 } from "#game/people.ts";
 import { withStep } from "#game/plan.ts";
 import { playersOf } from "#game/players.ts";
@@ -52,15 +53,14 @@ const leaveStage = (game: Game): Game => {
   return isPartyStage(stage) ? stopParty(game, stage) : game;
 };
 
+// why: whoever was put off in one segment may be back for the next.
+const withNobodyPutOff = (game: Game): Game =>
+  game.people.reduce((now, { id, isPassed }) => (isPassed ? withPerson(now, id, { isPassed: false }) : now), game);
+
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
 const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
   if (context.bank.removed.includes(segment)) return "segmentRemoved";
-  const left = withStep(withoutEmptySeats(leaveStage(game)), segment);
-  // why: whoever was put off in one segment may be back for the next.
-  const table = {
-    ...left,
-    people: left.people.map(person => (person.isPassed ? { ...person, isPassed: false } : person)),
-  };
+  const table = withNobodyPutOff(withStep(withoutEmptySeats(leaveStage(game)), segment));
   return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
 };
 
