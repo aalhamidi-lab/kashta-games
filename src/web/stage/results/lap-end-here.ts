@@ -6,6 +6,8 @@ import { isInLap } from "#web/stage/talk/turn-parts.ts";
 export const lapEndHere = (view: GameView) => {
   const { lapEnd, segment, stage } = view;
   if (lapEnd?.segment === segment) {
+    // why: results that say nobody earned anything have nothing to settle, and need no tick under them.
+    if (stage?.kind !== "turn" && !lapEnd.hasPoints && lapEnd.late.length === 0) return null;
     return {
       title: endTitle(lapEnd),
       late: lateText(view, lapEnd.late, stage?.kind === "turn" && stage.round === null),

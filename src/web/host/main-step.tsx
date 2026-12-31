@@ -1,5 +1,6 @@
+import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
-import { StepButton } from "#web/ui/step-button.tsx";
+import { useSettled } from "#web/ui/use-settled.ts";
 
 interface MainStepProps {
   children: string;
@@ -11,13 +12,24 @@ interface MainStepProps {
   onPress: () => void;
 }
 
-export const MainStep = ({ children, className, meaning, target, isOff, isAsked, onPress }: MainStepProps) =>
-  isAsked ? (
+export const MainStep = ({ children, className, meaning, target, isOff, isAsked, onPress }: MainStepProps) => {
+  // why: it is kept here, because a button that takes the place of another one would not know that it is new.
+  const isSettled = useSettled(meaning);
+  return isAsked ? (
     <ConfirmButton key={target} tone="sun" className={className} disabled={isOff} question="أكيد؟" onConfirm={onPress}>
       {children}
     </ConfirmButton>
   ) : (
-    <StepButton tone="sun" className={className} disabled={isOff} meaning={meaning} onPress={onPress}>
+    <Button
+      tone="sun"
+      className={className}
+      disabled={isOff}
+      aria-disabled={!isSettled}
+      onClick={() => {
+        if (isSettled) onPress();
+      }}
+    >
       {children}
-    </StepButton>
+    </Button>
   );
+};

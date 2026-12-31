@@ -69,6 +69,7 @@ describe("what everyone is told when a lap ends", () => {
     expect(barOn(table)).toMatchObject({ main: null, others: [again] });
     table.join("عمتي");
     expect(endOn(table)?.late).toBe("باقي دور عمتي");
+    expect(lapEndHere(table.view("عمتي"))?.late).toBe("باقي دورك");
     expect(barOn(table).main?.label).toBe("اللي بعده");
     const before = table.points();
     const speaker = talk(table, 9);
@@ -83,7 +84,6 @@ describe("what everyone is told when a lap ends", () => {
     openRound(table, "mates");
     guess(table);
     guess(table);
-    expect(endOn(table)?.title).toMatch(/^كملت اللفّة!/);
     table.join("عمتي");
     expect(endOn(table)?.late).toBe("دور عمتي في اللفّة الجاية");
   });

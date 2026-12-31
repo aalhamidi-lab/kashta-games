@@ -1,4 +1,4 @@
-const DOUBLE_PRESS_MS = 500;
+const DOUBLE_PRESS_MS = 600;
 const SAME_PLACE_PX = 30;
 
 interface Press {
@@ -34,6 +34,8 @@ export const ignoreDoublePresses = () => {
         last = press;
         return;
       }
+      // why: whoever keeps tapping has not looked yet, so the wait begins again with every tap.
+      last = { ...press, sheet: last?.sheet ?? null };
       event.preventDefault();
       event.stopPropagation();
     },

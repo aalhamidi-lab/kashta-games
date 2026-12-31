@@ -41,10 +41,16 @@ export const endTitle = ({ hasPoints }: Pick<LapEnd, "hasPoints">) =>
   hasPoints ? "كملت اللفّة! وثبتت النقاط" : "كملت اللفّة!";
 
 // why: whoever came too late reads when their turn is, and does not wonder why everyone else has points.
-export const lateText = ({ people }: GameView, late: string[], isCalledNext: boolean) => {
-  if (late.length === 0) return null;
-  const names = shortNames(namesOf(people, late));
-  return isCalledNext ? `باقي دور ${names}` : `دور ${names} في اللفّة الجاية`;
+export const lateText = ({ people, me }: GameView, late: string[], isCalledNext: boolean) => {
+  const others = namesOf(
+    people,
+    late.filter(id => id !== me)
+  );
+  const isMine = me !== null && late.includes(me);
+  const turns = [...(isMine ? ["دورك"] : []), ...(others.length > 0 ? [`دور ${shortNames(others)}`] : [])];
+  if (turns.length === 0) return null;
+  const whose = turns.join(" و");
+  return isCalledNext ? `باقي ${whose}` : `${whose} في اللفّة الجاية`;
 };
 
 // why: a lap can end while something else is being played, and nobody would know why the points have changed.

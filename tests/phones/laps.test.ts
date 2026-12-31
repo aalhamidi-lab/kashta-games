@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, addPeople, choose, openGame, press, pressAndConfirm } from "./game.ts";
+import { addGuests, addPeople, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const talkOn = async (page: Page, mark: string) => {
@@ -141,4 +141,29 @@ test("the end of a lap is said out loud, and one press never opens another", asy
   await page.waitForTimeout(500);
   await page.getByRole("navigation").getByRole("button", { name: "لفّة جديدة للكل؟" }).click();
   await expect(page.getByText("الدور على")).toBeVisible();
+});
+
+test("tapping on and on after the last turn takes nobody anywhere", async ({ page }) => {
+  // why: at this size a segment stands right where the big button was, so a tap too many would choose it.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة"]);
+  await choose(page, "اسحب وسولف");
+  await press(page, "اسحب");
+  await talkOn(page, "٨");
+  await press(page, "اللي بعده");
+  await press(page, /^ابدأ/);
+  await press(page, "انتهى الكلام");
+  await page.getByRole("group", { name: "التقييم" }).getByRole("button", { name: "٨", exact: true }).click();
+  const box = await dock(page).getByRole("button", { name: "اختر فقرة" }).boundingBox();
+  if (box === null) throw new Error("the big button is gone");
+  const tapOn = async (left: number): Promise<void> => {
+    if (left === 0) return;
+    await page.touchscreen.tap(box.x + box.width * 0.2, box.y + box.height / 2);
+    await page.waitForTimeout(250);
+    await tapOn(left - 1);
+  };
+  await tapOn(10);
+  await expect(page.getByRole("dialog", { name: "اختر الفقرة" })).toBeVisible();
+  await expect(page.getByText("كملت اللفّة! وثبتت النقاط")).toHaveCount(1);
 });
