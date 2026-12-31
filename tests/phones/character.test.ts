@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { choose, newPhone, openGame, sitDown } from "./game.ts";
+import { addGuests, choose, newPhone, openGame, press, sitDown } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -22,7 +22,7 @@ test("a player who waits for the game is offered another character", async ({ br
   // why: the host of a small phone still has to see the button that calls everybody.
   await host.setViewportSize({ width: 375, height: 667 });
   expect(await roomAboveBar(host, host.getByRole("button", { name: "أرسل الرابط للربع" }))).toBeGreaterThan(0);
-  await noura.getByRole("button", { name: "غيّرها" }).click();
+  await noura.getByRole("button", { name: "عدّلهم" }).click();
   await noura.setViewportSize({ width: 320, height: 568 });
   const sides = await characters(noura)
     .getByRole("button")
@@ -31,8 +31,34 @@ test("a player who waits for the game is offered another character", async ({ br
   expect(Math.max(...sides)).toBeLessThanOrEqual(320);
   const taken = await takeAnother(noura);
 
-  await host.getByRole("button", { name: "غيّرها" }).click();
+  await host.getByRole("button", { name: "عدّلهم" }).click();
   await expect(characters(host).getByRole("button", { name: taken, exact: true })).toBeDisabled();
+});
+
+test("a wrong name is put right by its owner, and by the host for whoever has no phone", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نوره"]);
+  const [noura = host] = players;
+  await addGuests(host, ["جدي"]);
+  const screen = await newPhone(browser, link.replace("?g=", "tv?g="));
+  const names = screen.getByRole("list", { name: "اللاعبين", exact: true });
+  await expect(names).toContainText("نوره");
+
+  const rename = async (page: Page, name: string) => {
+    await page.getByRole("dialog").getByRole("textbox", { name: "الاسم الجديد" }).fill(name);
+    await page.getByRole("dialog").getByRole("button", { name: "احفظ" }).click();
+  };
+  await noura.getByRole("button", { name: "عدّلهم" }).click();
+  await noura.getByRole("button", { name: "عدّل اسمك" }).click();
+  await rename(noura, "سعد");
+  await expect(noura.getByText("الاسم «سعد» موجود، اكتب اسم ثاني")).toBeVisible();
+  await rename(noura, "أم فهد");
+  await expect(names).toContainText("أم فهد");
+
+  await press(host, "الإدارة");
+  const grandpa = host.getByRole("dialog").getByRole("listitem").filter({ hasText: "جدي" });
+  await grandpa.getByRole("button", { name: "عدّل الاسم" }).click();
+  await rename(host, "جدي صالح");
+  await expect(names).toContainText("جدي صالح");
 });
 
 test("a player who comes in the middle of a segment finds the characters behind their own face", async ({

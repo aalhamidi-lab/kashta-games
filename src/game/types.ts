@@ -143,6 +143,8 @@ export interface DishAsk extends Timed {
   kind: "dish";
   hint: string;
   word: string;
+  // why: a word starts with some letters open, and nobody has points for those.
+  given: string[];
   tries: LetterTry[];
   cook: string | null;
   next: string | null;

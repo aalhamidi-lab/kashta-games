@@ -6,7 +6,7 @@ import { readSaved, save } from "#web/saved.ts";
 import { useTable } from "#web/table/use-table.ts";
 import { say } from "#web/ui/notices.ts";
 
-const SAVED_NAME = "my-name";
+export const SAVED_NAME = "my-name";
 
 export const useJoin = () => {
   const table = useTable();

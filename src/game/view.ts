@@ -85,9 +85,10 @@ export interface GameView {
   lapEnd: LapEnd | null;
   excused: ExcusedIn[];
   lastAward: Award | null;
+  // why: everyone who waits sees what there is to play, and nothing that the owner has taken out.
+  removed: Segment[];
   // what: what only a host needs, to choose from.
   categories: string[];
-  removed: Segment[];
   dismissed: { id: string; name: string }[];
 }
 
@@ -163,7 +164,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     excused: excusedIn(game),
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
-    removed: actor.isHost ? context.bank.removed : [],
+    removed: context.bank.removed,
     dismissed: actor.isHost ? game.dismissed.map(({ id, name }) => ({ id, name })) : [],
   };
 };

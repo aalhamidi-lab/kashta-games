@@ -37,8 +37,8 @@ export const TvDish = ({ ask, note, clock }: TvDishProps) => {
           <Cells cells={ask.cells} />
           {!ask.isRevealed && (
             <>
-              <DishStatus ask={ask} order="قولوا رأيكم، والاختيار لصاحب الدور" className={styles.status} />
-              <Keys tries={ask.tries} onPick={null} />
+              <DishStatus ask={ask} order="وش الحرف الناقص؟ والاختيار لصاحب الدور" className={styles.status} />
+              <Keys ask={ask} onPick={null} />
             </>
           )}
         </div>

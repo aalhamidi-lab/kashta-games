@@ -171,12 +171,12 @@
 
 @media (max-height: 600px) and (max-width: 519px) {
   .withLevel .art {
-    width: 78px;
+    display: none;
   }
 
   .withLevel .guide {
-    font-size: 15.5px;
-    line-height: 1.5;
+    font-size: 14.5px;
+    line-height: 1.4;
   }
 
   .withLevel .level {

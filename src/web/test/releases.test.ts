@@ -34,7 +34,7 @@ describe("what is new", () => {
 
   it("tells whoever played before, once", async () => {
     const news = await visit({ "my-name": "سعد" });
-    expect(missedBy(news)).toEqual(["٢٫٠٤", "٢٫٠٣"]);
+    expect(missedBy(news)).toEqual(["٢٫٠٥", "٢٫٠٤", "٢٫٠٣"]);
     news.markNewsSeen();
     expect(missedBy(news)).toEqual([]);
   });
@@ -45,18 +45,18 @@ describe("what is new", () => {
 
   it("leaves a newcomer alone until the next release", async () => {
     expect(missedBy(await visit())).toEqual([]);
-    expect(missedBy(await visit({ "seen-news": "٢٫٠٣" }))).toEqual(["٢٫٠٤"]);
+    expect(missedBy(await visit({ "seen-news": "٢٫٠٤" }))).toEqual(["٢٫٠٥"]);
   });
 
   it("tells a phone that knows a number which is gone about the newest release alone", async () => {
-    expect(missedBy(await visit({ "seen-news": "٩٫٩٩" }))).toEqual(["٢٫٠٤"]);
+    expect(missedBy(await visit({ "seen-news": "٩٫٩٩" }))).toEqual(["٢٫٠٥"]);
   });
 
   it("names what came since the last visit and nothing older, with the segments first", async () => {
     const { headline, missedReleases } = await visit();
     expect(headline(missedReleases("٢٫٠٣", []))).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
     const played: Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"];
-    expect(headline(missedReleases("٢٫٠٣", played))).toContain("خلطة اللمّة");
+    expect(headline(missedReleases("٢٫٠٣", played))).toContain("عدّل اسمك");
     expect(headline(missedReleases(null, ["outsider"]))).not.toContain("برا السالفة");
   });
 

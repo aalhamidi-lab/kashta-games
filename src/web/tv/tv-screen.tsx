@@ -25,7 +25,7 @@ import styles from "#web/tv/tv.module.css";
 
 export const TvScreen = () => {
   const { link } = useTableState();
-  const { segment, stage } = useView();
+  const { segment, stage, people } = useView();
   const isAwake = useIsAwake();
   const isWaiting = stage === null && segment === "idle";
   useGround(segment);
@@ -44,7 +44,7 @@ export const TvScreen = () => {
       <div className={styles.slack} />
       <div className={cx(styles.units, styles.sizes, styles.screen)}>
         <main className={styles.main}>{isWaiting ? <TvLobby /> : <TvStage />}</main>
-        <TvSide isWide={isWaiting} />
+        <TvSide isWide={isWaiting} isSlim={isWaiting && people.some(({ isGone }) => !isGone)} />
         {link === "weak" && (
           <p role="status" className={styles.weak}>
             الاتصال ضعيف، نحاول نرجّعه…

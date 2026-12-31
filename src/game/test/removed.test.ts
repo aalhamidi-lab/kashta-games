@@ -33,10 +33,10 @@ describe("a segment that the owner took out", () => {
     expect(withRemoved(["story"], "story")).toEqual(["story"]);
   });
 
-  it("is named to the host only, who is the one to choose", () => {
+  it("is named to everyone, so nobody asks for what the owner has taken out", () => {
     const table = setTable({ removed: ["poll"] });
     table.join("أ");
     expect(table.view("host-phone").removed).toEqual(["poll"]);
-    expect(table.view("أ").removed).toEqual([]);
+    expect(table.view("أ").removed).toEqual(["poll"]);
   });
 });

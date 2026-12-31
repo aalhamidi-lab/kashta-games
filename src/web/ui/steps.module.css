@@ -1,0 +1,29 @@
+.steps {
+  display: grid;
+  gap: 0.42em;
+  counter-reset: step;
+  text-align: start;
+}
+
+.steps li {
+  display: grid;
+  align-items: start;
+  gap: 0.55em;
+  counter-increment: step;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.steps li::before {
+  display: grid;
+  width: 1.55em;
+  height: 1.55em;
+  margin-top: 0.06em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  content: counter(step, arabic-indic);
+  font-size: 0.86em;
+  font-weight: 800;
+  line-height: 1.75;
+  place-content: center;
+}

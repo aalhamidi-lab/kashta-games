@@ -12,15 +12,23 @@ const lettersOn = (page: Page) => page.getByRole("group", { name: "الحروف"
 const key = (page: Page, letter: string) => lettersOn(page).getByRole("button", { name: letter, exact: true });
 const statusOn = (page: Page) => page.getByRole("main").getByRole("status");
 
-// what: the letters of the word on stage, found by its hint and its length, and those that are not in it.
+// what: the letters that are open before anyone has guessed.
+const givenOn = async (page: Page) =>
+  lettersOn(page)
+    .getByRole("button", { name: /، صح$/ })
+    .evaluateAll(keys => keys.map(one => one.getAttribute("aria-label")?.split("،")[0]));
+
+// what: the hidden letters of the word on stage, found by its hint and its length, and those that are not in it.
 const dishOn = async (page: Page) => {
   const hint = await questionOn(page);
   const cells = await page.getByRole("img", { name: /^الكلمة: / }).getAttribute("aria-label");
   const { length } = (cells ?? "").replace("الكلمة: ", "").split(" ");
   const word = bank.words.find(one => one.hint === hint && Array.from(one.word).length === length)?.word;
   if (word === undefined) throw new Error(`the bank has no word of ${length} letters like «${hint}»`);
-  const good = LETTERS.filter(letter => Array.from(word, keyFor).includes(letter));
-  return { word, good, bad: LETTERS.filter(letter => !good.includes(letter)) };
+  const given = await givenOn(page);
+  const inWord = LETTERS.filter(letter => Array.from(word, keyFor).includes(letter));
+  const good = inWord.filter(letter => !given.includes(letter));
+  return { word, good, bad: LETTERS.filter(letter => !inWord.includes(letter)) };
 };
 
 const cookAmong = async (pages: Page[]) =>

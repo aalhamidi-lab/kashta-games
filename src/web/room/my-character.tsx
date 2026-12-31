@@ -14,9 +14,12 @@ export const MyCharacter = () => {
   return me === null ? null : (
     <section className={styles.card}>
       <Face face={me.face} size={48} />
-      <p className={styles.words}>هذي شخصيتك</p>
+      <p className={styles.words}>
+        {me.name}
+        <small>اسمك وشخصيتك</small>
+      </p>
       <Button tone="sun" size="small" onClick={() => setIsOpen(true)}>
-        غيّرها
+        عدّلهم
       </Button>
       {isOpen && <MeSheet me={me} onClose={() => setIsOpen(false)} />}
     </section>

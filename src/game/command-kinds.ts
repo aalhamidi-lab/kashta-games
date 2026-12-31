@@ -4,6 +4,7 @@ const PLAYER_COMMANDS: ReadonlySet<string> = new Set<PlayerCommand["type"]>([
   "join",
   "leave",
   "face",
+  "name",
   "changeTopic",
   "begin",
   "finish",

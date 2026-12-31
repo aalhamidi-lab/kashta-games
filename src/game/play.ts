@@ -29,6 +29,7 @@ import {
   letBack,
   personAt,
   personOn,
+  rename,
   sit,
   undoAward,
   withoutEmptySeats,
@@ -156,6 +157,8 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
       return clearPoints(game);
     case "seat":
       return sit(game, { name: command.name, device: null, isReturning: false }, context);
+    case "rename":
+      return rename(game, command.person, command.name);
     case "unseat":
       return dismiss(game, command.person);
     case "letBack":
@@ -179,6 +182,8 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
       return leave(game, person.id);
     case "face":
       return chooseFace(game, person.id, command.face);
+    case "name":
+      return rename(game, person.id, command.name);
     case "rate":
       return rate(game, command.turn, { rater: person.id, value: command.value });
     case "guess":

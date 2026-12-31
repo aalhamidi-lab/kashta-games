@@ -5,6 +5,7 @@ import { Dock } from "#web/host/dock.tsx";
 import { AwayHost } from "#web/room/away-host.tsx";
 import { Join } from "#web/room/join.tsx";
 import { LastLine } from "#web/room/last-line.tsx";
+import { SegmentsToSee } from "#web/room/segments-to-see.tsx";
 import { Standing } from "#web/room/standing.tsx";
 import { TopBar } from "#web/room/top-bar.tsx";
 import { useGameSounds } from "#web/room/use-game-sounds.ts";
@@ -50,7 +51,12 @@ export const GameScreen = () => {
       <Curtain segment={shown} />
       <TopBar isJoining={isJoining} onJoin={() => setIsWatching(false)} />
       <main className={styles.stage}>{isJoining ? <Join onWatch={() => setIsWatching(true)} /> : <StageSwitch />}</main>
-      {!isJoining && <Standing />}
+      {!isJoining && (
+        <>
+          <Standing />
+          <SegmentsToSee />
+        </>
+      )}
       <LastLine isJoining={isJoining} />
       {hasDock && <Dock />}
       {isHostless && <AwayHost />}

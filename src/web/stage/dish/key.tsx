@@ -5,14 +5,15 @@ import styles from "#web/stage/dish/keys.module.css";
 
 interface KeyProps {
   letter: string;
-  tries: DishView["tries"];
+  ask: Pick<DishView, "given" | "tries">;
   isPicked: boolean;
   onPick: (() => void) | null;
 }
 
 const RARE = "ٱ";
 
-const lookOf = (tries: DishView["tries"], letter: string) => {
+const lookOf = ({ given, tries }: KeyProps["ask"], letter: string) => {
+  if (given.includes(letter)) return "right";
   const found = tries.find(one => one.letter === letter);
   if (found === undefined) return null;
   return found.isRight ? "right" : "wrong";
@@ -20,8 +21,8 @@ const lookOf = (tries: DishView["tries"], letter: string) => {
 
 const SPOKEN = { right: "صح", wrong: "مو فيها" };
 
-export const Key = ({ letter, tries, isPicked, onPick }: KeyProps) => {
-  const look = lookOf(tries, letter);
+export const Key = ({ letter, ask, isPicked, onPick }: KeyProps) => {
+  const look = lookOf(ask, letter);
   // why: whoever looks for a hamza or a final ta has to see which key opens it.
   const shapes = (SHAPES.get(letter) ?? []).filter(shape => shape !== RARE).join(" ");
   return (

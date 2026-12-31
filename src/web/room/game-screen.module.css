@@ -125,7 +125,7 @@
     display: grid;
     width: min(100%, 1120px);
     column-gap: 40px;
-    grid-template: auto 1fr auto auto / minmax(0, 1fr) 350px;
+    grid-template: auto 1fr auto auto auto / minmax(0, 1fr) 350px;
   }
 
   .screen:has(> aside) > header,

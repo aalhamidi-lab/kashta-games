@@ -1,3 +1,10 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* why: all sixteen have to show at once, on the narrowest phone too, or nobody looks for the ones that do not. */
 .faces {
   --face-size: clamp(44px, 15vw, 58px);

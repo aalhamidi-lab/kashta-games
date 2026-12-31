@@ -61,6 +61,7 @@ export interface DishView extends AskViewBase {
   kind: "dish";
   hint: string;
   cells: (string | null)[];
+  given: string[];
   tries: LetterTry[];
   pinches: number;
   isCooked: boolean;
@@ -152,6 +153,7 @@ const dishView = (ask: DishAsk, isCook: boolean, base: AskViewBase): DishView =>
   kind: "dish",
   hint: ask.hint,
   cells: dishCells(ask),
+  given: ask.given,
   tries: ask.tries,
   pinches: pinchesIn(ask),
   isCooked: isCooked(ask),

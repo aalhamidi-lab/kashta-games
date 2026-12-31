@@ -83,7 +83,9 @@ export const DISHES_PER_ROUND = 3;
 export const MOST_PINCHES = 7;
 export const LETTER_POINTS = 2;
 export const LAST_LETTER_POINTS = 5;
-export const COOK_SECONDS = 10;
+export const COOK_SECONDS = 20;
+// why: with nothing open the first letters are blind guesses, and salt is all they bring.
+export const OPEN_SHARE = 1 / 3;
 // why: everyone looks at what a letter did before the next one is asked for theirs.
 export const TASTE_MS = 1300;
 

@@ -232,3 +232,32 @@
     letter-spacing: 0.1em;
   }
 }
+
+/* why: the segments need the width now, and this code is still large enough to scan from a sofa. */
+.wide.slim {
+  width: calc(var(--u) * 500);
+  padding: calc(var(--u) * 28) calc(var(--u) * 34) calc(var(--u) * 32);
+}
+
+.slim .join {
+  gap: calc(var(--u) * 16);
+  grid-template: "call" "qr" "or" "code" / 1fr;
+}
+
+.slim .call {
+  font-size: calc(var(--u) * 44);
+}
+
+.slim .qr {
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 400);
+}
+
+.slim .or {
+  font-size: calc(var(--u) * 28);
+}
+
+.slim .code {
+  font-size: calc(var(--u) * 370 / max(5, var(--letters)));
+  letter-spacing: 0.12em;
+}

@@ -1,8 +1,8 @@
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
-import { drawFresh } from "#game/chance.ts";
+import { drawFresh, shuffle } from "#game/chance.ts";
 import { keyFor } from "#game/letters.ts";
 import { personAt } from "#game/people.ts";
-import { COOK_SECONDS, LAST_LETTER_POINTS, LETTER_POINTS, MOST_PINCHES } from "#game/rules.ts";
+import { COOK_SECONDS, LAST_LETTER_POINTS, LETTER_POINTS, MOST_PINCHES, OPEN_SHARE } from "#game/rules.ts";
 import type { Award, Context, DishAsk, Game } from "#game/types.ts";
 import { canTakeLetter, nextForLetter, takeLetterTurn } from "#game/whose-letter.ts";
 
@@ -30,10 +30,12 @@ export const newDish = (game: Game, context: Context): NewAsk | null => {
   if (drawn === null) return null;
 
   const { hint, word } = drawn.item;
+  const keys = [...keysOf(word)];
+  const given = shuffle(keys, random).slice(0, Math.round(keys.length * OPEN_SHARE));
   const cooks = cooksAfter(game, lastCook(game), null, context);
   return {
     used: { ...game.used, words: drawn.used },
-    ask: { ...UNTIMED, kind: "dish", id: newId(), hint, word, tries: [], turnAt: 0, ...cooks },
+    ask: { ...UNTIMED, kind: "dish", id: newId(), hint, word, given, tries: [], turnAt: 0, ...cooks },
     seconds: COOK_SECONDS,
   };
 };
@@ -42,7 +44,7 @@ export const turnStart = ({ opensAt, turnAt }: DishAsk) => Math.max(opensAt, tur
 
 export const pinchesIn = ({ tries }: DishAsk) => tries.filter(({ isRight }) => !isRight).length;
 
-const openedIn = ({ tries }: DishAsk) => new Set(tries.map(({ letter }) => letter));
+const openedIn = ({ given, tries }: DishAsk) => new Set([...given, ...tries.map(({ letter }) => letter)]);
 
 export const isCooked = (ask: DishAsk) => {
   const opened = openedIn(ask);

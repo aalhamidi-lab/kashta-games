@@ -6,14 +6,23 @@ import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/tv/tv-side.module.css";
 
+interface TvSideProps {
+  isWide: boolean;
+  // what: beside the list of segments, once someone is in.
+  isSlim: boolean;
+}
+
 // what: the label of the pack, with the way in where a pack has its barcode. Before the game it is all way in.
-export const TvSide = ({ isWide }: { isWide: boolean }) => {
+export const TvSide = ({ isWide, isSlim }: TvSideProps) => {
   const { code } = useTableState();
   return (
-    <aside className={cx(styles.label, isWide && styles.wide)} aria-label={isWide ? "كيف تدخل" : "اللاعبين والنقاط"}>
+    <aside
+      className={cx(styles.label, isWide && styles.wide, isSlim && styles.slim)}
+      aria-label={isWide ? "كيف تدخل" : "اللاعبين والنقاط"}
+    >
       {!isWide && <TvStanding />}
       <div className={styles.join}>
-        <p className={styles.call}>{isWide ? "صوّر الباركود وادخل" : "ادخل معنا"}</p>
+        <p className={styles.call}>{isWide && !isSlim ? "صوّر الباركود وادخل" : "ادخل معنا"}</p>
         <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />
         {isWide && (
           <p className={styles.or}>

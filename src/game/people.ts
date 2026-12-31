@@ -133,6 +133,15 @@ export const chooseFace = (game: Game, id: string, face: number): Outcome => {
   return isTaken ? "faceTaken" : withPerson(game, id, { face });
 };
 
+// why: a name is typed in a hurry, and a wrong one would stay on the big screen the whole evening.
+export const rename = (game: Game, id: string, wanted: string): Outcome => {
+  const name = tidyName(wanted).slice(0, MAX_NAME);
+  if (name === "") return "nameEmpty";
+  if (personAt(game, id) === undefined) return "unknownPerson";
+  const isTaken = atTable(game).some(person => person.id !== id && isSameText(person.name, name));
+  return isTaken ? "nameTaken" : withPerson(game, id, { name });
+};
+
 // why: only the latest awards can be taken back, and a room that lives for weeks must not grow without end.
 const LEDGER_LENGTH = 500;
 

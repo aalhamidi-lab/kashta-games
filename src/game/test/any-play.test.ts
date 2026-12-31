@@ -75,6 +75,8 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "raise", ask, person, isUp: random(2) === 0 },
     { type: "undo" },
     { type: "unseat", person },
+    { type: "rename", person, name: "اسم جديد" },
+    { type: "name", name: "اسمي" },
     { type: "seat", name: `ضيف ${random(6)}` },
     { type: "changeTopic", turn },
     { type: "showMarks", evening: turn },

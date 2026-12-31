@@ -15,6 +15,21 @@ describe("the table", () => {
     expect(table.act("second", { type: "join", name: "أحمد سالم", isReturning: false })).toBeNull();
   });
 
+  it("puts another name to someone and keeps their points, and never the name of another", () => {
+    const table = setTable();
+    table.join("سعد", "نورة");
+    table.host({ type: "seat", name: "جدتي" });
+    const [saad = "", , grandma = ""] = table.game.people.map(({ id }) => id);
+    table.host({ type: "award", person: saad });
+    expect(table.act("سعد", { type: "name", name: " أبو  سعود " })).toBeNull();
+    expect(table.act("سعد", { type: "name", name: "نوره" })).toBe("nameTaken");
+    expect(table.act("سعد", { type: "name", name: "  " })).toBe("nameEmpty");
+    expect(table.act("نورة", { type: "rename", person: saad, name: "غيره" })).toBe("notHost");
+    table.host({ type: "rename", person: grandma, name: "جدتي موضي" });
+    expect(table.game.people.map(({ name }) => name)).toEqual(["أبو سعود", "نورة", "جدتي موضي"]);
+    expect(table.points()).toEqual([10, 0, 0]);
+  });
+
   it("gives a seat back to someone who returns on another phone", () => {
     const table = setTable();
     table.join("سارة");

@@ -1,5 +1,5 @@
 import { hasBoards, type GameView, type Segment } from "#game/index.ts";
-import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
+import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE, stepsIn } from "#web/copy/guides.ts";
 import { hasGuests, isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
 
 type Table = Pick<GameView, "people">;
@@ -25,9 +25,17 @@ const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
   return `${guide} ${answer}، ${isHost ? "وإذا صح تضغط اسمه" : "وإذا صح يضغط المدير اسمه"} وياخذ ١٠.`;
 };
 
+const FOR_GUESTS = "اللي بدون جوال";
+
+// why: a step about people without a phone is one more to read, and only a table that has some needs it.
+const withoutGuests = (guide: string) => {
+  const steps = stepsIn(guide).filter(step => !step.startsWith(FOR_GUESTS));
+  return `${steps.join(". ")}.`;
+};
+
 const guideAmongPhones = (segment: Segment, view: Table, isHost: boolean) => {
   const guide = (isHost ? HOST_GUIDE : PLAYER_GUIDE)[segment];
-  return hasGuests(view) ? forGuests(segment, guide, isHost) : guide;
+  return hasGuests(view) ? forGuests(segment, guide, isHost) : withoutGuests(guide);
 };
 
 // what: how a segment is played, in the words of whoever holds this phone.
@@ -39,7 +47,10 @@ export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHo
 };
 
 // why: an evening is planned before anyone has arrived, and its host asks how it goes with everyone there.
-export const eveningGuideFor = (segment: Segment, isSolo: boolean) => (isSolo ? SOLO_GUIDE : HOST_GUIDE)[segment];
+export const eveningGuideFor = (segment: Segment, isSolo: boolean, isHost: boolean) => {
+  if (isSolo) return SOLO_GUIDE[segment];
+  return (isHost ? HOST_GUIDE : PLAYER_GUIDE)[segment];
+};
 
 // why: a television speaks to the whole room, and when there is one phone the room plays around it.
 export const roomGuideFor = (segment: Segment, view: Table) => {

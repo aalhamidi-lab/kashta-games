@@ -13,14 +13,28 @@
   height: calc(var(--u) * 416);
 }
 
-/* why: many people leave less room for the name of the game, and it has been read by then. */
-.packed .logo {
-  width: calc(var(--u) * 380);
-  height: calc(var(--u) * 255);
+.top {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: calc(var(--u) * 14);
 }
 
-.packed .tagline:not(.hint) {
-  display: none;
+/* why: once people are in, the names and the segments need the room, and the logo has been read. */
+.choosing .top {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 26);
+}
+
+.choosing .logo {
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 126);
+  flex: none;
+}
+
+.choosing .count {
+  margin-inline-start: auto;
 }
 
 .title {
@@ -49,23 +63,23 @@
 }
 
 .crowd {
+  --face-size: calc(var(--u) * 92);
+  --one: calc(var(--u) * 144);
+
   display: flex;
   width: 100%;
-  max-width: calc(var(--columns) * calc(var(--u) * 174));
   flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--u) * 20) 0;
-  padding-top: calc(var(--u) * 14);
+  gap: calc(var(--u) * 6);
 }
 
-/* why: a phone on its side leaves this side so narrow that five or six in a row would stand on each other. */
-.one {
-  --face-size: calc(var(--u) * 118);
+.packed {
+  --face-size: calc(var(--u) * 66);
+  --one: calc(var(--u) * 116);
+}
 
+.one {
   display: grid;
-  width: calc(99.9% / var(--columns));
-  min-width: calc(var(--u) * 130);
-  padding: 0 calc(var(--u) * 7);
+  width: var(--one);
   justify-items: center;
   animation: arrive 520ms var(--bounce);
 }
@@ -73,7 +87,7 @@
 .name {
   width: 100%;
   overflow: hidden;
-  font-size: calc(var(--u) * 34);
+  font-size: calc(var(--u) * 28);
   font-weight: 800;
   line-height: 1.5;
   text-overflow: ellipsis;
@@ -81,11 +95,11 @@
 }
 
 .points {
-  padding: calc(var(--u) * 4) calc(var(--u) * 22) 0;
+  padding: calc(var(--u) * 3) calc(var(--u) * 16) 0;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  font-size: calc(var(--u) * 32);
+  font-size: calc(var(--u) * 26);
   font-weight: 800;
   line-height: 1.4;
 }

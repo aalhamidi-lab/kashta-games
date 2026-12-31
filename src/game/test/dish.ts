@@ -11,9 +11,11 @@ const keysIn = (word: string) => new Set(Array.from(word).flatMap(letter => keyF
 
 // what: the letters nobody has tried yet, those of the word or the others.
 export const lettersLeft = (table: Table, isRight: boolean) => {
-  const { word, tries } = dishOn(table);
+  const { word, given, tries } = dishOn(table);
   const keys = keysIn(word);
-  return LETTERS.filter(letter => keys.has(letter) === isRight && !tries.some(one => one.letter === letter));
+  return LETTERS.filter(
+    letter => keys.has(letter) === isRight && !given.includes(letter) && !tries.some(one => one.letter === letter)
+  );
 };
 
 export const cookOn = (table: Table) => {

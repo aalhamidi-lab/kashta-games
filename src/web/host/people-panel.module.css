@@ -46,3 +46,7 @@
   color: var(--ink-soft);
   text-align: center;
 }
+
+.naming {
+  grid-column: 1 / -1;
+}

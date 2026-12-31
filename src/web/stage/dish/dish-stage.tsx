@@ -13,10 +13,10 @@ import stage from "#web/stage/stage.module.css";
 export const DishStage = ({ ask }: { ask: DishView }) => {
   const view = useView();
   const { picked, canPick, pick } = useCook(ask);
-  const { hint, cells, tries, pinches, isRevealed } = ask;
+  const { hint, cells, pinches, isRevealed } = ask;
   const call = cookCall(ask, view);
   const isSpokenFor = call?.isPassedOn ?? false;
-  const order = isSpokenFor ? "اسمع الحرف واضغطه" : "اختر حرف";
+  const order = isSpokenFor ? "اسمع الحرف واضغطه" : "وش الحرف الناقص؟ اضغطه";
   return (
     <div className={styles.dish}>
       <div className={styles.table}>
@@ -29,7 +29,7 @@ export const DishStage = ({ ask }: { ask: DishView }) => {
       {!isRevealed && (
         <>
           <DishStatus ask={ask} order={ask.canCook ? order : ""} className={styles.status} call={call?.title ?? ""} />
-          <Keys tries={tries} picked={picked} onPick={canPick ? letter => void pick(letter) : null} />
+          <Keys ask={ask} picked={picked} onPick={canPick ? letter => void pick(letter) : null} />
         </>
       )}
     </div>

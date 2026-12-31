@@ -2,7 +2,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 
 import { countryName } from "#content/countries.ts";
 
-import { addGuests, answersOn, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { addGuests, answersOn, bank, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
 import { answerWith, askedOn, globeOn } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
 
@@ -67,6 +67,16 @@ test("the screen shows the way in, then the question, then who got it right", as
   const verdict = screen.getByRole("main").getByRole("status");
   await expect(verdict).toContainText("نورة");
   await expect(verdict).not.toContainText("خالد");
+  const asked = await questionOn(screen);
+  const { reference = "" } = bank.questions.find(({ text }) => text === asked) ?? {};
+  const source = screen.getByRole("main").getByText(reference);
+  await expect(source).toBeVisible();
+  // why: it was there before in small grey letters, and nobody on the sofa could read it.
+  const sizes = [source, screen.getByRole("main").getByRole("heading").last()].map(async one =>
+    one.evaluate(text => Number.parseFloat(getComputedStyle(text).fontSize))
+  );
+  const [small = 0, large = 1] = await Promise.all(sizes);
+  expect(small / large).toBeGreaterThan(0.6);
   await expect(screen.getByRole("complementary")).toContainText("١٠");
 });
 
@@ -82,6 +92,26 @@ const crowdedOn = (screen: Page) =>
       other.top < one.bottom;
     return faces.filter(one => faces.some(other => isOn(one, other))).length;
   });
+
+test("whoever waits sees every segment, on the television and on a player's phone", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
+  const contests = screen.getByRole("list", { name: "مسابقات" });
+  await expect(contests.getByRole("listitem")).toHaveCount(18);
+  await expect(screen.getByRole("list", { name: "سوالف" })).toContainText("ضحّكنا!");
+
+  await noura.getByRole("button", { name: /^لا تملّحها!/ }).click();
+  const about = noura.getByRole("dialog", { name: "لا تملّحها!" });
+  await expect(about.getByRole("listitem").first()).toContainText("كلمة مخفية");
+  await about.getByRole("button", { name: "إغلاق" }).click();
+  await expect(host.getByRole("heading", { name: "وش نلعب؟" })).toHaveCount(0);
+
+  await choose(host, "لا تملّحها!");
+  await expect(noura.getByRole("heading", { name: "وش نلعب؟" })).toHaveCount(0);
+  await expect(contests).toHaveCount(0);
+  await expect(screen.getByRole("main").getByRole("listitem")).toHaveCount(3);
+});
 
 test("twelve people have room on the smallest phone held sideways", async ({ browser }) => {
   const { host, link } = await openGame(browser, ["سعد"]);

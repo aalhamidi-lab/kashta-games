@@ -1,5 +1,8 @@
+import { useState } from "react";
+
 import type { PersonView } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
+import { NameForm } from "#web/room/name-form.tsx";
 import { useAct, useTable } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
@@ -19,6 +22,7 @@ export const PersonRow = ({ person }: { person: PersonView }) => {
   const act = useAct();
   const { id, name, face, points, hasPhone, isHere, isHost } = person;
   const note = noteFor(person, isSolo);
+  const [isNaming, setIsNaming] = useState(false);
   return (
     <li className={styles.person}>
       <Face face={face} size={46} isAway={hasPhone && !isHere} />
@@ -30,6 +34,9 @@ export const PersonRow = ({ person }: { person: PersonView }) => {
       <span className={styles.actions}>
         <Button size="small" tone="sun" onClick={() => void act({ type: "award", person: id })}>
           {`+${arabicNumber(10)}`}
+        </Button>
+        <Button size="small" tone="mist" onClick={() => setIsNaming(!isNaming)}>
+          عدّل الاسم
         </Button>
         {hasPhone && !isHost && (
           <ConfirmButton
@@ -48,6 +55,11 @@ export const PersonRow = ({ person }: { person: PersonView }) => {
           طلّعه
         </ConfirmButton>
       </span>
+      {isNaming && (
+        <div className={styles.naming}>
+          <NameForm person={person} onDone={() => setIsNaming(false)} />
+        </div>
+      )}
     </li>
   );
 };

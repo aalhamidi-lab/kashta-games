@@ -5,7 +5,7 @@ import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 import { LONGEST_CODE } from "#protocol/codes.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 22;
+export const PROTOCOL = 23;
 
 export const PING = "ping";
 export const PONG = "pong";
