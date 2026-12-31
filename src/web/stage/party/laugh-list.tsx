@@ -2,6 +2,7 @@ import type { FunnyView } from "#game/index.ts";
 import { funniestIn, laughText, othersIn, writerText } from "#web/stage/party/laughs.ts";
 import { useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
+import { Grains } from "#web/ui/grains.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/stage/party/found.module.css";
@@ -17,6 +18,7 @@ export const LaughList = ({ funny }: { funny: FunnyView }) => {
           <span className={styles.wait} aria-hidden>
             والأطرف…
           </span>
+          <Grains kind="burst" className={styles.grains} />
           <span className={styles.tick}>
             <Icon name="trophy" />
           </span>
@@ -33,7 +35,7 @@ export const LaughList = ({ funny }: { funny: FunnyView }) => {
           >
             <b className={styles.text}>{one.text}</b>
             <span className={styles.author}>{writerText(one, people)}</span>
-            <span className={styles.who}>{laughText(one, people)}</span>
+            {one.voters.length > 0 && <span className={styles.who}>{laughText(one, people)}</span>}
           </li>
         ))}
       </ul>

@@ -24,6 +24,9 @@ export const EndingForm = ({ funny, person }: { funny: FunnyView; person: string
       <Button type="submit" tone="ink" size="big" isWide disabled={isSending || text.trim() === ""}>
         أرسل
       </Button>
+      <p className={styles.note} role="status">
+        {text.length >= MAX_ENDING ? "خلصت المساحة، خلّها أقصر" : ""}
+      </p>
     </form>
   );
 };

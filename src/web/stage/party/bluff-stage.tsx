@@ -38,7 +38,7 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
           {mine}
         </p>
       )}
-      {step === "checking" && <Checking bluff={bluff} />}
+      {step === "checking" && <Checking bluff={bluff} what="الأجوبة" />}
       {step === "shown" && <FoundList bluff={bluff} />}
       {(step === "writing" || step === "choosing") && <BluffPart bluff={bluff} step={step} />}
     </section>

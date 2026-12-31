@@ -25,7 +25,7 @@ export const TvTaboo = ({ taboo }: { taboo: TabooView }) => {
       <TvHead segment="taboo" note={partyNote(taboo)} clock={clock !== null && <SaltTimer {...clock} />} />
       <Fit>
         <div className={styles.who}>
-          <Face face={people.find(({ id }) => id === speaker)?.face ?? 0} />
+          <Face face={people.find(({ id }) => id === speaker)?.face ?? 0} isLively />
           <div>
             <h2 className={styles.big}>{step === "said" ? gotText(taboo) : title}</h2>
             <p className={styles.hint}>{step === "said" ? nextText : hint}</p>

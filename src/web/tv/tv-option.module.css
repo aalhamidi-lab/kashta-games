@@ -44,10 +44,19 @@
 }
 
 .right {
+  z-index: 1;
+  overflow: visible;
   border-color: #fff;
   background: var(--mint);
   color: #fff;
   animation: cheer 620ms var(--bounce);
+}
+
+/* why: a television is looked at from across the room. */
+.grains {
+  top: calc(var(--u) * 62);
+  right: calc(var(--u) * 62);
+  transform: scale(1.7);
 }
 
 .right .letter {

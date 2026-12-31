@@ -35,7 +35,7 @@
 }
 
 .burst i {
-  animation: burst 1100ms calc(var(--late) * 90ms) cubic-bezier(0.16, 0.8, 0.4, 1) both;
+  animation: burst 1100ms calc(var(--grains-wait, 0ms) + var(--late) * 90ms) cubic-bezier(0.16, 0.8, 0.4, 1) both;
 }
 
 .rain,

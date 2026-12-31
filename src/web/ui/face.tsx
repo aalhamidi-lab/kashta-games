@@ -9,11 +9,13 @@ interface FaceProps {
   // what: in pixels. Without it the face takes the size of the place it stands in, --face-size.
   size?: number | undefined;
   isAway?: boolean;
+  // what: whoever everyone listens to or waits for moves a little.
+  isLively?: boolean;
 }
 
-export const Face = ({ face, size, isAway = false }: FaceProps) => (
+export const Face = ({ face, size, isAway = false, isLively = false }: FaceProps) => (
   <span
-    className={cx(styles.face, isAway && styles.away)}
+    className={cx(styles.face, isAway && styles.away, isLively && styles.lively)}
     style={{ "--disc": discFor(face), "--face-size": size === undefined ? undefined : `${size}px` }}
   >
     <Art name={`character-${face}`} />

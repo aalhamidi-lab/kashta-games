@@ -7,6 +7,7 @@ import { funnyView, type FunnyView } from "#game/funny-view.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
+import { purseAhead } from "#game/purses.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
@@ -75,13 +76,14 @@ export interface GameView {
   dismissed: { id: string; name: string }[];
 }
 
-const personView = (game: Game, person: Person, { present }: Context): PersonView => {
+const personView = (game: Game, person: Person, context: Context): PersonView => {
+  const { present } = context;
   const { id, name, face, points, device, isGone } = person;
   return {
     id,
     name: name.slice(0, MAX_NAME),
     face,
-    points,
+    points: points + purseAhead(game, id, context),
     hasPhone: device !== null,
     isHere: device !== null && present.has(device),
     isHost: device !== null && game.hosts.includes(device),

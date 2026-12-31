@@ -10,9 +10,10 @@ export const funniestIn = (view: FunnyView) => {
   return most === 0 ? [] : view.found.filter(({ voters }) => voters.length === most);
 };
 
+// what: the others, from the least laughed at to the most.
 export const othersIn = (view: FunnyView) => {
   const best = new Set(funniestIn(view).map(({ id }) => id));
-  return view.found.filter(({ id }) => !best.has(id)).sort((one, other) => other.voters.length - one.voters.length);
+  return view.found.filter(({ id }) => !best.has(id)).sort((one, other) => one.voters.length - other.voters.length);
 };
 
 // why: the styles bring the endings out at this pace, and nothing else may tell the funniest before they do.
@@ -25,8 +26,9 @@ export const laughsPaid = ({ found }: FunnyView, person: string) =>
 export const writerText = ({ authors }: FunnyFound, people: PersonView[]) =>
   `من ${inWords(namesOf(people, authors)) || "لاعب طلع"}`;
 
+// why: nobody needs to read before everyone that their ending made no one laugh.
 export const laughText = ({ voters }: FunnyFound, people: PersonView[]) =>
-  voters.length === 0 ? "بدون أصوات" : `ضحّكت ${inWords(namesOf(people, voters))}`;
+  voters.length === 0 ? null : `ضحّكت ${inWords(namesOf(people, voters))}`;
 
 export const myLaughs = ({ found }: FunnyView, me: string | null) => {
   const mine = me === null ? undefined : found.find(({ authors }) => authors.includes(me));

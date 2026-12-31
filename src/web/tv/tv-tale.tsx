@@ -35,7 +35,7 @@ export const TvTale = ({ tale }: { tale: TaleView }) => {
           </div>
         ) : (
           <div className={styles.who}>
-            <Face face={people.find(({ id }) => id === teller)?.face ?? 0} />
+            <Face face={people.find(({ id }) => id === teller)?.face ?? 0} isLively />
             <div>
               <h2 className={styles.big}>{taleTitle(tale, people, null)}</h2>
               <p className={styles.hint}>{`عن: ${topic}`}</p>

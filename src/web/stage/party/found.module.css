@@ -50,6 +50,11 @@
   grid-template-columns: auto 1fr;
 }
 
+/* why: the card is still dark while it waits, and its own words are too. */
+.best .wait {
+  color: var(--salt);
+}
+
 .best {
   background: var(--sun);
   color: var(--ink);
@@ -73,6 +78,10 @@
   border-radius: 50%;
   background: #fff;
   color: var(--mint);
+}
+
+.grains {
+  --grains-wait: calc(var(--turn) * 800ms + 350ms);
 }
 
 .text {

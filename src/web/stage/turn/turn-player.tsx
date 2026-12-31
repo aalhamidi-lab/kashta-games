@@ -9,7 +9,7 @@ export const TurnPlayer = ({ ask }: { ask: TurnAsk }) => {
   const call = turnCall(ask, useView());
   return call === null ? null : (
     <div className={styles.player}>
-      <Face face={call.face} />
+      <Face face={call.face} isLively />
       <div>
         <p className={styles.name}>{call.title}</p>
         {call.isPassedOn && <p className={styles.hint}>مرّروا الجوال</p>}

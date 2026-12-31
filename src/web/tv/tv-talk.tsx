@@ -29,7 +29,7 @@ export const TvTalk = ({ turn }: { turn: TurnView }) => {
         <div className={styles.talk}>
           {speaker !== undefined && (
             <div className={styles.speaker}>
-              <Face face={speaker.face} />
+              <Face face={speaker.face} isLively />
               <p className={styles.caption}>{turnCaption(turn, false)}</p>
               <h2 className={styles.name}>{speaker.name}</h2>
             </div>

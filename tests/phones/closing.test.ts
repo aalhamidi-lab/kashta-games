@@ -265,3 +265,40 @@ test("whoever shares a place is called in full, and the points stay hidden until
   await expect(screen.getByText("المركز الأول في السهرة")).toBeVisible();
   await expect(points.getByText("سعد")).toBeVisible();
 });
+
+test("three who share the second place are called whole on a small phone held sideways", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["نورة", "فهد", "أبو عبدالرحمن", "جدي"]);
+  await press(page, "الإدارة");
+  const sheet = page.getByRole("dialog");
+  const give = async ([name, ...rest]: string[], points: string): Promise<void> => {
+    if (name === undefined) return;
+    const row = sheet.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+    // why: two presses within 400 ms count as one.
+    await page.waitForTimeout(420);
+    await row.getByRole("button", { name: "+١٠" }).click();
+    await expect(row).toContainText(points);
+    await give(rest, points);
+  };
+  await give(["نورة", "فهد", "أبو عبدالرحمن", "جدي"], "١٠");
+  await give(["نورة"], "٢٠");
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await page.setViewportSize({ width: 568, height: 320 });
+  await choose(page, "التتويج");
+  const called = page.getByRole("status").filter({ hasText: "المركز الثاني" });
+  await expect(called).toContainText("جدي");
+  const wordOf = async (word: string) =>
+    called.getByText(word).evaluate((line, part) => {
+      const [node] = line.childNodes;
+      const at = line.textContent.indexOf(part);
+      const range = document.createRange();
+      if (node === undefined) return 0;
+      range.setStart(node, at);
+      range.setEnd(node, at + part.length);
+      return range.getClientRects().length;
+    }, word);
+  expect(await wordOf("عبدالرحمن")).toBe(1);
+  const words = await called.locator("p").last().boundingBox();
+  const mark = await page.getByText("تقييمكم للعبة").boundingBox();
+  expect((words?.y ?? 0) + (words?.height ?? 0)).toBeLessThanOrEqual(mark?.y ?? 0);
+});

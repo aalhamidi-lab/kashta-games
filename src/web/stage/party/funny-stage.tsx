@@ -33,7 +33,7 @@ export const FunnyStage = ({ funny }: { funny: FunnyView }) => {
         </p>
       )}
       {step === "shown" && funniestIn(funny).length === 0 && <p className={styles.note}>ما أحد صوّت هالمرة</p>}
-      {step === "checking" && <Checking bluff={funny} />}
+      {step === "checking" && <Checking bluff={funny} what="التكملات" />}
       {step === "shown" && <LaughList funny={funny} />}
       {(step === "writing" || step === "choosing") && <FunnyPart funny={funny} step={step} />}
     </section>

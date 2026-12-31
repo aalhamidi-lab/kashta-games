@@ -1,8 +1,10 @@
 import type { Segment } from "#game/index.ts";
 import { guideFor } from "#web/copy/guide.ts";
 import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
+import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/room/segment-intro.module.css";
 
@@ -12,7 +14,7 @@ export const SegmentIntro = ({ segment }: { segment: Segment }) => {
   return (
     <section className={styles.intro}>
       <div className={styles.hero}>
-        <Art name={`segment-${segment}`} className={styles.art} />
+        <Art name={`segment-${segment}`} className={cx(styles.art, !isSacred(segment) && styles.lively)} />
         <p className={styles.sort}>{segmentSort(segment)}</p>
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
         <p className={styles.guide}>{guideFor(segment, view, isSolo)}</p>

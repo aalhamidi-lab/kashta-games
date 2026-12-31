@@ -74,6 +74,27 @@ describe("how sure are you, and then the question", () => {
     }
   );
 
+  it("shows what everyone starts with from the beginning, so nobody who is wrong seems to win it", () => {
+    const table = pair();
+    const shown = () => table.view("أ").people.map(({ points }) => points);
+    expect(shown()).toEqual([20, 20]);
+    expect(table.points()).toEqual([0, 0]);
+    say(table, "أ", 20);
+    say(table, "ب", 5);
+    table.wait(CHOSEN_MS);
+    expect(shown()).toEqual([20, 20]);
+    answer(table, "أ", false);
+    answer(table, "ب", true);
+    expect(shown()).toEqual([0, 25]);
+    expect(table.points()).toEqual([0, 25]);
+  });
+
+  it("leaves nobody with a gift when the round stops before its first result", () => {
+    const table = pair();
+    table.host({ type: "stopRound", round: roundSeenBy(table, "أ").id });
+    expect(table.view("أ").people.map(({ points }) => points)).toEqual([0, 0]);
+  });
+
   it("lets whoever said nothing play for the least when the time is up", () => {
     const table = pair();
     say(table, "أ", 10);

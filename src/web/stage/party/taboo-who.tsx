@@ -12,7 +12,7 @@ export const TabooWho = ({ taboo }: { taboo: TabooView }) => {
   const { title, hint } = whoWords(taboo, view);
   return (
     <div className={styles.pass}>
-      <Face face={view.people.find(({ id }) => id === taboo.speaker)?.face ?? 0} />
+      <Face face={view.people.find(({ id }) => id === taboo.speaker)?.face ?? 0} isLively />
       <h2 className={styles.big}>{title}</h2>
       <p className={styles.hint}>{hint}</p>
       {taboo.step === "talking" && <p className={styles.score}>{gotText(taboo)}</p>}

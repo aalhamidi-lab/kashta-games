@@ -12,7 +12,9 @@
 .mascot {
   width: 150px;
   height: 156px;
-  animation: dance 1.1s 3 var(--settle);
+  animation:
+    dance 1.1s 3 var(--settle),
+    float 3.6s 3.4s ease-in-out infinite;
 }
 
 .title {
@@ -23,6 +25,12 @@
   max-width: 30em;
   font-size: 19px;
   font-weight: 700;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-4%) rotate(1.5deg);
+  }
 }
 
 @keyframes dance {

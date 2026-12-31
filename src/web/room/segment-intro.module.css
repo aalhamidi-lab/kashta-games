@@ -18,6 +18,12 @@
   animation: arrive 620ms 480ms var(--bounce) backwards;
 }
 
+.lively {
+  animation:
+    arrive 620ms 480ms var(--bounce) backwards,
+    float 3.6s 1.1s ease-in-out infinite;
+}
+
 .sort {
   padding: 5px 16px 3px;
   border-radius: 999px;
@@ -35,6 +41,12 @@
   font-size: 19px;
   font-weight: 700;
   line-height: 1.75;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-4%) rotate(1.5deg);
+  }
 }
 
 @keyframes arrive {

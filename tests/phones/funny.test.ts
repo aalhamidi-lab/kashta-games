@@ -25,7 +25,7 @@ test("three complete the sentence, and the funniest comes out last with its writ
   await write(host, "بعير يبتسم");
   await write(fahd, "كبسة باردة");
 
-  const checked = host.getByRole("list", { name: "الأجوبة قبل ما تطلع" });
+  const checked = host.getByRole("list", { name: "التكملات قبل ما تطلع" });
   await expect(checked.getByRole("listitem")).toHaveCount(3);
   await expect(noura.getByText("كبسة باردة")).toBeHidden();
   await host.waitForTimeout(500);
@@ -35,6 +35,10 @@ test("three complete the sentence, and the funniest comes out last with its writ
   await pick(noura, "بعير يبتسم");
   await pick(host, "نعال عمي");
   await pick(fahd, "نعال عمي");
+  // why: the words of the wait were once as dark as the card under them.
+  const waiting = noura.getByText("والأطرف…");
+  await expect(waiting).toBeAttached();
+  await expect(waiting).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(noura.getByText("تكملتك أخذت صوتين!")).toBeVisible();
   await expect(host.getByText("من نورة، ضحّكت سعد وفهد")).toBeVisible();
   await expect(host.getByRole("list", { name: "باقي التكملات" }).getByRole("listitem")).toHaveCount(2);
@@ -57,5 +61,5 @@ test("one phone goes around with the sentence", async ({ page }) => {
     await writeAll(rest);
   };
   await writeAll(["سعد", "نورة", "فهد"]);
-  await expect(page.getByRole("list", { name: "الأجوبة قبل ما تطلع" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "التكملات قبل ما تطلع" })).toBeVisible();
 });
