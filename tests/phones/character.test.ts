@@ -48,6 +48,8 @@ test("a wrong name is put right by its owner, and by the host for whoever has no
     await page.getByRole("dialog").getByRole("button", { name: "احفظ" }).click();
   };
   await noura.getByRole("button", { name: "عدّلهم" }).click();
+  // why: the second button opens over the first, and a press there within 600 ms counts as a double tap.
+  await noura.waitForTimeout(700);
   await noura.getByRole("button", { name: "عدّل اسمك" }).click();
   await rename(noura, "سعد");
   await expect(noura.getByText("الاسم «سعد» موجود، اكتب اسم ثاني")).toBeVisible();
