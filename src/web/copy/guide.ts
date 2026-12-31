@@ -13,6 +13,9 @@ export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHo
   return (isAlone(view) && KEEPS_PHONE.has(segment) ? PLAYER_GUIDE : SOLO_GUIDE)[segment];
 };
 
+// why: an evening is planned before anyone has arrived, and its host asks how it goes with everyone there.
+export const eveningGuideFor = (segment: Segment, isSolo: boolean) => (isSolo ? SOLO_GUIDE : HOST_GUIDE)[segment];
+
 // why: a television speaks to the whole room, and when there is one phone the room plays around it.
 export const roomGuideFor = (segment: Segment, view: Pick<GameView, "people">) => {
   if (segment === "poll" && isAlone(view)) return ALONE_POLL_GUIDE;

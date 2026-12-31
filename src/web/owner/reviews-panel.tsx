@@ -42,15 +42,17 @@ export const ReviewsPanel = ({ reviews: { all, releases }, change }: ReviewsPane
   };
   return (
     <div className={styles.reviews}>
-      <Chips
-        label="تقييم أي إصدار؟"
-        chips={choices.map(({ name }) => ({
-          key: name,
-          label: name === ALL ? "كل الإصدارات" : name,
-          isOn: name === shown.name,
-          onPress: () => setChosen(name),
-        }))}
-      />
+      <section className={styles.panel}>
+        <Chips
+          label="تقييم أي إصدار؟"
+          chips={choices.map(({ name }) => ({
+            key: name,
+            label: name === ALL ? "كل الإصدارات" : name,
+            isOn: name === shown.name,
+            onPress: () => setChosen(name),
+          }))}
+        />
+      </section>
       {shown.name === ALL && releases.length > 1 && (
         <section className={styles.panel}>
           <h2>متوسط كل إصدار من ١٠</h2>

@@ -28,6 +28,7 @@ export type IconName =
   | "swap"
   | "up"
   | "mix"
+  | "about"
   | "grow"
   | "shrink";
 

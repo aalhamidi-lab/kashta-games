@@ -1,6 +1,7 @@
 import { chosenOrEvery } from "#content/categories.ts";
 import type { Segment, Settings, SettingsPatch } from "#game/index.ts";
 import { arabicNumber, counted, SECONDS } from "#web/copy/arabic.ts";
+import { LEVELED, LEVELS } from "#web/host/levels.ts";
 
 type Change = (patch: SettingsPatch) => void;
 
@@ -13,13 +14,6 @@ const seconds = (...values: number[]): Choice<number>[] =>
   values.map(value => ({ value, label: counted(value, SECONDS) }));
 
 const amounts = (...values: number[]): Choice<number>[] => values.map(value => ({ value, label: arabicNumber(value) }));
-
-const LEVELS: Choice<Settings["level"]>[] = [
-  { value: null, label: "منوّع" },
-  { value: 1, label: "سهل" },
-  { value: 2, label: "متوسط" },
-  { value: 3, label: "صعب" },
-];
 
 interface Row {
   label: string;
@@ -92,7 +86,7 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: fastCount,
       choose: v => change({ fastCount: v }),
     }),
-    group("مستوى الأسئلة", [...QUIZZES, "globe"], LEVELS, { current: level, choose: v => change({ level: v }) }),
+    group("مستوى الأسئلة", LEVELED, LEVELS, { current: level, choose: v => change({ level: v }) }),
     categoryGroup(settings, categories, change),
   ];
   // why: the owner took the choice between pictures and topics away until the site has pictures.

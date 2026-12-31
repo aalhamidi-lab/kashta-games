@@ -22,6 +22,7 @@
   border: 3px solid var(--salt-shade);
   border-radius: 999px;
   background: var(--salt);
+  color: var(--ink);
   font-size: 16px;
   font-weight: 700;
 }
@@ -29,4 +30,15 @@
 .chip[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--sun);
+}
+
+.even {
+  display: grid;
+  gap: 7px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.even .chip {
+  padding-inline: 4px;
 }

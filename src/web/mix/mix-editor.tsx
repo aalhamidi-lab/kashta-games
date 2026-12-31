@@ -6,6 +6,7 @@ import type { Mixing } from "#web/mix/use-mix.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Select } from "#web/ui/select.tsx";
+import { useFromTop } from "#web/ui/use-from-top.ts";
 
 import styles from "#web/mix/mix.module.css";
 
@@ -15,6 +16,7 @@ interface MixEditorProps {
 }
 
 export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
+  const top = useFromTop();
   const { removed } = useView();
   const { total, isShort, add, keep, startOver, isKept } = mixing;
   const free = groupsWithout([...removed, ...segments]);
@@ -23,7 +25,7 @@ export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
     if (segment !== undefined) add(segment);
   };
   return (
-    <div className={styles.form}>
+    <div ref={top} className={styles.form}>
       <p className={styles.total}>{`${counted(total, MINUTES)} تقريبًا`}</p>
       {isShort && <p className={styles.short}>هذا كل اللي يناسب مزاجكم وعددكم. تقدر تزيد من «أضف فقرة»</p>}
       <p className={styles.hint}>اضغط أي فقرة تعرف طريقتها وتشوف شكلها</p>

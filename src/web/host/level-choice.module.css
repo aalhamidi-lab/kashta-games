@@ -1,0 +1,17 @@
+.level {
+  display: grid;
+  width: 100%;
+  max-width: 440px;
+  gap: 8px;
+}
+
+.hint {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .hint {
+    display: none;
+  }
+}

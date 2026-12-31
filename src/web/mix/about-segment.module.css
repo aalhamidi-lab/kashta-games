@@ -33,12 +33,20 @@
   line-height: 1.5;
 }
 
+.figure {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .look {
   width: min(100%, 260px);
   height: auto;
   border: 5px solid var(--ink);
   border-radius: 26px;
-  justify-self: center;
 }
 
 /* why: held sideways there is no height for the picture under the words, and room for it beside them. */

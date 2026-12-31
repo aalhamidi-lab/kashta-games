@@ -1,6 +1,8 @@
 import type { Segment } from "#game/index.ts";
 import { guideFor } from "#web/copy/guide.ts";
 import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
+import { LevelChoice } from "#web/host/level-choice.tsx";
+import { LEVELED } from "#web/host/levels.ts";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -11,13 +13,19 @@ import styles from "#web/room/segment-intro.module.css";
 export const SegmentIntro = ({ segment }: { segment: Segment }) => {
   const { isSolo } = useTable();
   const view = useView();
+  const hasLevel = view.isHost && LEVELED.includes(segment);
   return (
-    <section className={styles.intro}>
+    <section className={cx(styles.intro, hasLevel && styles.withLevel)}>
       <div className={styles.hero}>
         <Art name={`segment-${segment}`} className={cx(styles.art, !isSacred(segment) && styles.lively)} />
         <p className={styles.sort}>{segmentSort(segment)}</p>
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
         <p className={styles.guide}>{guideFor(segment, view, isSolo)}</p>
+        {hasLevel && (
+          <div className={styles.level}>
+            <LevelChoice />
+          </div>
+        )}
       </div>
     </section>
   );

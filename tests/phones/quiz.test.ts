@@ -1,9 +1,16 @@
 import { expect, type Page } from "@playwright/test";
 
-import { answersOn, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { addPeople, answersOn, bank, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
+type Size = { width: number; height: number };
+
+const SMALL: Size[] = [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+  { width: 390, height: 664 },
+];
 const MARK = "isTheSameButton";
 
 const markOptions = (page: Page) =>
@@ -148,4 +155,46 @@ test("a host on a tall phone sees every option above the bar, under a long quest
   await expect(optionsOf(host)).toHaveCount(4);
   await host.locator("main h2").evaluate(question => question.append(" وهذا كلام يطوّل السؤال لين يصير سطرين"));
   await expect.poll(async () => roomAboveBar(host, optionsOf(host).last())).toBeGreaterThanOrEqual(0);
+});
+
+const levels = (page: Page) => page.getByRole("group", { name: "مستوى الأسئلة" });
+
+const levelOf = (question: string) => bank.questions.find(({ text }) => question.includes(text))?.level;
+
+test("the host chooses how hard it is before the round, and the questions keep to it", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "المسابقة");
+  await expect(noura.getByRole("heading", { level: 1, name: "المسابقة" })).toBeVisible();
+  await expect(levels(noura)).toHaveCount(0);
+  await levels(host).getByRole("button", { name: "صعب" }).click();
+  await expect(levels(host).getByRole("button", { name: "صعب" })).toHaveAttribute("aria-pressed", "true");
+  await expect(host.getByText("لأهل الثقافة والاطلاع")).toBeVisible();
+  await press(host, /ابدأ/);
+  expect(levelOf(await questionOn(noura))).toBe(3);
+  // why: it stays as it was chosen for the other segments of the evening too.
+  await press(host, "أوقف");
+  await host.waitForTimeout(500);
+  await press(host, /أكيد/);
+  await choose(host, "وين الدولة.");
+  await expect(levels(host).getByRole("button", { name: "صعب" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the choice of level stands above the host's bar on small phones", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة"]);
+  const fits = async ([size, ...rest]: readonly Size[]): Promise<void> => {
+    if (size === undefined) return;
+    await page.setViewportSize(size);
+    await expect.poll(async () => roomAboveBar(page, levels(page))).toBeGreaterThanOrEqual(0);
+    await fits(rest);
+  };
+  const check = async ([segment, ...rest]: string[]): Promise<void> => {
+    if (segment === undefined) return;
+    await page.setViewportSize({ width: 390, height: 664 });
+    await choose(page, segment);
+    await fits(SMALL);
+    await check(rest);
+  };
+  await check(["المسابقة", "أسرع إجابة", "من الرابح الأكبر.", "وين الدولة."]);
 });

@@ -38,6 +38,8 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await sheet.getByRole("button", { name: "اعتمد الخلطة" }).click();
 
   await expect(noura.getByRole("list", { name: "فقرات لمّتكم" }).getByRole("listitem")).toHaveCount(count - 1);
+  // why: a second tap in the same place and at once is taken for a slip of the finger.
+  await host.waitForTimeout(500);
   await press(host, `الجاي: ${start}`);
   await expect(noura.getByRole("heading", { level: 1, name: start })).toBeVisible();
   await expect(dock(host).getByRole("button", { name: `الجاي: ${next}` })).toBeVisible();
@@ -73,4 +75,25 @@ test("two people are given only what two can play, and add another from the list
   await list.selectOption({ label: "ضحّكنا!" });
   await expect(rows).toContainText("ضحّكنا!");
   await expect(list.locator("option", { hasText: "ضحّكنا!" })).toHaveCount(0);
+});
+
+test("a mix opens from its start on a phone held sideways, and tells a host who is still alone how it goes with everyone", async ({
+  browser,
+}) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await host.setViewportSize({ width: 568, height: 320 });
+  await host.getByRole("button", { name: /^خلطة اللمّة/ }).click();
+  const sheet = host.getByRole("dialog", { name: "خلطة اللمّة" });
+  await sheet.getByRole("button", { name: "اخلطها" }).click();
+  await expect(sheet.getByText("اضغط أي فقرة تعرف طريقتها وتشوف شكلها")).toBeInViewport();
+  const free = sheet.getByRole("combobox", { name: "أضف فقرة" });
+  const poll = "وش تسوي لو؟";
+  if ((await free.getByRole("option", { name: poll }).count()) > 0) await free.selectOption({ label: poll });
+  await sheet.getByRole("button", { name: `وش هي «${poll}»؟` }).click();
+  const about = host.getByRole("dialog", { name: poll });
+  await expect(about.getByText(/كل واحد/).first()).toBeVisible();
+  await expect(about.getByText(/لحالك/)).toHaveCount(0);
+  await about.getByRole("button", { name: "إغلاق" }).click();
+  await sheet.getByRole("button", { name: "خلطة ثانية" }).click();
+  await expect(sheet.getByText("كم وقتكم؟")).toBeInViewport();
 });

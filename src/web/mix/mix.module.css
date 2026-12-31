@@ -62,6 +62,27 @@
   text-align: start;
 }
 
+/* what: it breaks between the group and the minutes, never inside one of them. */
+.whole {
+  display: inline-block;
+}
+
+.face {
+  position: relative;
+  display: grid;
+}
+
+.sign {
+  position: absolute;
+  bottom: -5px;
+  inset-inline-start: -4px;
+  display: grid;
+  border-radius: 50%;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: 13px;
+}
+
 .words {
   display: grid;
   font-size: 15px;
@@ -104,7 +125,7 @@
 }
 
 @media (max-width: 379px) {
-  .art {
+  .face {
     display: none;
   }
 

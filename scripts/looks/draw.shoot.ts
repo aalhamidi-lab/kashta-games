@@ -95,7 +95,14 @@ const SCENES: Partial<Record<Segment, Scene>> = {
   same: pressSome(page => page.getByRole("button", { name: "أنا بعد!" }), [0, 1, 3]),
   poll: watch(1500),
   balloons: watch(7000),
-  whack: watch(6500),
+  whack: async table => {
+    const { host, players } = table;
+    await watch(6500)(table);
+    // why: whoever is wanted reads «نفسك!», and it says little to someone who has never played.
+    return first(players, page => page.locator("main").filter({ hasText: "نقاطك", hasNotText: "نفسك" })).catch(
+      () => host
+    );
+  },
   word: watch(14_000),
   prophet: watch(1500),
   land: async table => {

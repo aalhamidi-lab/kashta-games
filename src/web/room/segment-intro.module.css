@@ -43,6 +43,13 @@
   line-height: 1.75;
 }
 
+.level {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  margin-top: 6px;
+}
+
 @keyframes float {
   50% {
     transform: translateY(-4%) rotate(1.5deg);
@@ -124,5 +131,51 @@
   .guide {
     font-size: 15.5px;
     line-height: 1.45;
+  }
+}
+
+/* why: the host chooses how hard it is before the round, so the choice stands clear of the bar on every phone. */
+@media (max-height: 740px) and (max-width: 519px) {
+  .withLevel .art {
+    width: min(42vw, 164px);
+  }
+
+  .withLevel .sort {
+    display: none;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 519px) {
+  .withLevel .art {
+    width: 116px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .withLevel .sort {
+    display: none;
+  }
+
+  .withLevel .hero {
+    row-gap: 2px;
+  }
+
+  .withLevel .art {
+    width: min(26vw, 200px);
+  }
+
+  .withLevel .name {
+    --display-size: 26px;
+  }
+
+  .withLevel .guide {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .level {
+    grid-column: 2;
+    justify-items: start;
+    margin-top: 0;
   }
 }

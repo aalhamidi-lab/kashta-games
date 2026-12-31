@@ -4,6 +4,7 @@ import { GROUP_NAME, groupOf, SEGMENT_NAME } from "#web/copy/segments.ts";
 import type { Mixing } from "#web/mix/use-mix.ts";
 import { Art } from "#web/ui/art.tsx";
 import { IconButton } from "#web/ui/icon-button.tsx";
+import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/mix/mix.module.css";
 
@@ -19,10 +20,18 @@ export const MixRow = ({ mixing, segment, place }: MixRowProps) => {
   return (
     <li className={styles.row} data-segment={segment}>
       <button type="button" className={styles.about} aria-label={`وش هي «${name}»؟`} onClick={() => ask(segment)}>
-        <Art name={`segment-${segment}`} className={styles.art} />
+        <span className={styles.face}>
+          <Art name={`segment-${segment}`} className={styles.art} />
+          <span className={styles.sign}>
+            <Icon name="about" />
+          </span>
+        </span>
         <span className={styles.words}>
           <strong>{name}</strong>
-          <span>{`${GROUP_NAME[groupOf(segment)]}، ${counted(minutesOf(segment, table), MINUTES)}`}</span>
+          <span>
+            <span className={styles.whole}>{`${GROUP_NAME[groupOf(segment)]}،`}</span>{" "}
+            <span className={styles.whole}>{counted(minutesOf(segment, table), MINUTES)}</span>
+          </span>
         </span>
       </button>
       <span className={styles.tools}>
