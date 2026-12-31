@@ -122,7 +122,7 @@
 }
 
 /* why: on a short phone the host's two rows of buttons must leave room for the whole topic. */
-@media (max-height: 640px) and (max-width: 519px) {
+@media (max-height: 740px) and (max-width: 519px) {
   .speaker {
     --display-size: 32px;
     --face-size: 64px;

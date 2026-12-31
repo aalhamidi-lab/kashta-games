@@ -75,7 +75,7 @@
 
 .origin {
   display: block;
-  font-size: calc(var(--u) * 30);
+  font-size: calc(var(--u) * 38);
   line-height: 1.3;
 }
 

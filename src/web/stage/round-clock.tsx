@@ -1,11 +1,4 @@
-import {
-  isPuzzleKind,
-  PUZZLE_REVEAL_MS,
-  REVEAL_MS,
-  type AskView,
-  type RoundKind,
-  type RoundView,
-} from "#game/index.ts";
+import { revealPause, type AskView, type RoundKind, type RoundView } from "#game/index.ts";
 import { RoundNote } from "#web/stage/round-note.tsx";
 import { SureClock } from "#web/stage/sure/sure-clock.tsx";
 import { isAlone } from "#web/table/one-phone.ts";
@@ -53,6 +46,5 @@ export const RoundClock = ({ round }: { round: RoundView }) => {
   }
   if (nextAt === null) return <RoundNote text="خذوا راحتكم" />;
 
-  const pause = isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS;
-  return <SaltTimer startsAt={nextAt - pause} endsAt={nextAt} label={labelFor(round, !isAlone(view))} />;
+  return <SaltTimer startsAt={nextAt - revealPause(segment)} endsAt={nextAt} label={labelFor(round, !isAlone(view))} />;
 };

@@ -80,13 +80,22 @@ test("a talk goes on when the host and the speaker press start together", async 
   await expect(noura.getByText(isHostSpeaking ? "اسمعوا لـ" : "تكلّم، الكل يسمعك")).toBeVisible();
 });
 
-test("a kind word asks for more when the host makes it harder, and all of it shows sideways", async ({ browser }) => {
+test("a kind word asks for more when the host makes it harder, and all of it shows", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد", "نورة"]);
   await choose(host, "كلمة طيبة");
   await host.getByRole("group", { name: "مستوى الصعوبة" }).getByRole("button", { name: "متوسط" }).click();
   await press(host, "اسحب");
   const extra = host.getByRole("main").getByText("ومعها موقف صار بينكم");
   await expect(extra).toBeVisible();
-  await host.setViewportSize({ width: 568, height: 320 });
-  await expect.poll(async () => roomAboveBar(host, extra)).toBeGreaterThanOrEqual(0);
+  const showsOn = async (width: number, height: number) => {
+    await host.setViewportSize({ width, height });
+    await expect.poll(async () => roomAboveBar(host, extra)).toBeGreaterThanOrEqual(0);
+  };
+  await showsOn(320, 568);
+  await showsOn(568, 320);
+  await showsOn(390, 844);
+  await showsOn(390, 664);
+  await press(host, "ابدأ");
+  await expect(host.getByRole("timer")).toBeVisible();
+  await showsOn(390, 664);
 });

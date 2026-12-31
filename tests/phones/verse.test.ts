@@ -63,6 +63,8 @@ test("every ending says at the end which surah it is from, and the card hides no
   await (await answersOn(phone)).wrong.click();
   const card = phone.getByRole("status").filter({ hasText: "ما صابت" });
   await expect(card).toBeVisible();
+  // why: this answer stays twice as long, and a clock that counts less than that seems to have stopped.
+  await expect(phone.getByText(/^(١٢|١١)$/)).toBeVisible();
   await Promise.all([0, 1, 2, 3].map(place => expect(optionsOf(phone).nth(place)).toHaveText(PLACE)));
   await phone.setViewportSize({ width: 320, height: 568 });
   await expect.poll(() => sightOf(optionsOf(phone).last(), card)).toBe("in sight");
