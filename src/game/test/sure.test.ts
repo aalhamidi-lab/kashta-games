@@ -235,10 +235,12 @@ describe("how sure are you, when one phone goes around", () => {
       expect(sureOn(table)).toMatchObject({ step: "chosen", opensAt: table.now + CHOSEN_ALONE_MS });
       table.wait(CHOSEN_ALONE_MS);
       expect(answer(table, "host-phone", turn === 1)).toBeNull();
-      expect(table.game.people.find(({ id }) => id === player)?.points).toBe(turn === 1 ? 40 : 0);
+      // why: nobody is ahead before the others have had their turn.
+      if (turn < 3) expect(table.points()).toEqual([0, 0, 0]);
       nextQuestion(table);
     }
     expect(played.size).toBe(3);
+    expect(table.points().sort((a, b) => b - a)).toEqual([40, 0, 0]);
   });
 
   it("lets whoever plays alone keep the same purse for a whole round", () => {
@@ -288,18 +290,23 @@ describe("each on their own phone", () => {
     expect(sureOn(table).step).toBe("chosen");
   });
 
-  it("asks everyone together once the others are in, after a turn for whoever has no phone", () => {
+  it("ends the lap with a turn for each, on their own phone once they have one", () => {
     const table = begun(["جدتي"], ["ب"]);
     wake(table, "ب");
     const called: (string | null)[] = [];
-    for (let question = 0; question < PUZZLES_PER_ROUND; question += 1) {
-      called.push(sureOn(table).player);
+    for (let question = 0; question < 3; question += 1) {
+      const { player } = sureOn(table);
+      called.push(player);
+      const isOwn = player === table.game.people.find(({ device }) => device === "ب")?.id;
+      expect(say(table, "ب", 5)).toBe(isOwn ? null : "notYourTurn");
+      expect(say(table, HOST, 5)).toBe(isOwn ? "notYourTurn" : null);
       letPass(table);
     }
     expect(table.game.stage).toMatchObject({ isOver: true });
-    const grandmother = table.game.people.find(({ name }) => name === "جدتي")?.id;
-    expect(called.filter(id => id === grandmother)).toHaveLength(1);
-    expect(called.at(-1)).toBeNull();
+    expect(new Set(called)).toEqual(new Set(table.game.people.map(({ id }) => id)));
+
+    openRound(table, "sure");
+    expect(sureOn(table).player).toBeNull();
   });
 
   it("goes around as long as the other phone stays away", () => {

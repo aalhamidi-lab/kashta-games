@@ -1,5 +1,6 @@
 import { quizCategories } from "#content/categories.ts";
 import { askView, type AskView } from "#game/ask-view.ts";
+import { isHandedAround } from "#game/asks/in-turn.ts";
 import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
@@ -15,7 +16,7 @@ import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
 import { mayCloseRating, ratersOf } from "#game/talk.ts";
-import type { Actor, Award, Context, Game, Person, RoundKind, Segment, Turn } from "#game/types.ts";
+import type { Actor, Award, Context, Game, Person, Round, RoundKind, Segment, Turn } from "#game/types.ts";
 import { isLastCalled, turnsLeft } from "#game/whose-turn.ts";
 
 export interface PersonView {
@@ -52,6 +53,10 @@ export interface RoundView {
   isOver: boolean;
   gains: Record<string, number>;
   queue: string[];
+  boards: number;
+  mayMiss: boolean;
+  // why: everyone plays now, and whoever had the phone of the host has to give it back first.
+  isBack: boolean;
   ask: AskView;
 }
 
@@ -117,10 +122,19 @@ const turnView = (game: Game, turn: Turn, me: string | null, context: Context): 
   };
 };
 
+const roundView = (game: Game, round: Round, actor: Actor, context: Context): RoundView => {
+  const { terms, board, ...shown } = round;
+  const { ask, queue } = round;
+  const mayMissTurn = isHandedAround(ask) && mayMiss(game, ask.player, queue.length === 0, context);
+  // why: more questions than boards means that somebody has just played on the phone of the host.
+  const isBack = round.boards > 0 && round.no > board && !isHandedAround(ask);
+  return { ...shown, mayMiss: mayMissTurn, isBack, ask: askView(game, round, actor, context) };
+};
+
 const stageView = (game: Game, actor: Actor, context: Context): StageView | null => {
   const { stage } = game;
   if (stage === null) return null;
-  if (stage.kind === "round") return { ...stage, ask: askView(game, stage, actor, context) };
+  if (stage.kind === "round") return roundView(game, stage, actor, context);
   if (stage.kind === "closing") return closingView(game, stage, actor, context);
   if (stage.kind === "outsider") return outsiderView(game, stage, actor, context);
   if (stage.kind === "taboo") return tabooView(game, stage, actor, context);

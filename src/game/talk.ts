@@ -2,7 +2,7 @@ import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { withoutAbsent } from "#game/excused.ts";
 import { isLapPart, pay } from "#game/lap.ts";
-import { atTable, average, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
+import { atTable, median, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { isScored, isTalkDeck, secondsToTalk, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
 import { isLastCalled, leftInLap, nextFriend, nextSpeaker, passOver, takeTurn } from "#game/whose-turn.ts";
@@ -79,7 +79,7 @@ const newTurn = (game: Game, wanted: Omit<Wanted, "instead">, context: Context):
     phase: "ready",
     endsAt: null,
     ratings: {},
-    average: null,
+    score: null,
     round: null,
   };
   return { ...game, used: drawn.used, stage: turn };
@@ -157,8 +157,9 @@ export const rate = (game: Game, id: string, { rater, value }: { rater: string; 
 
 const closeRating = (game: Game, turn: Turn, agreed: number | null): Game => {
   const values = Object.values(turn.ratings);
-  const score = values.length > 0 ? average(values) : agreed;
-  const done: Turn = { ...turn, phase: "done", endsAt: null, average: score };
+  // why: one person who rates far below the others, to win, must not pull the points of whoever spoke down.
+  const score = values.length > 0 ? median(values) : agreed;
+  const done: Turn = { ...turn, phase: "done", endsAt: null, score };
   const closed = { ...game, stage: done };
   return score === null ? closed : pay(closed, turn.deck, [{ person: turn.speaker, points: score }]);
 };

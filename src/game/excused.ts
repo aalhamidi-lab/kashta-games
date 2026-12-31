@@ -10,7 +10,7 @@ const withExcused = (game: Game, part: LapPart, person: string): Game => ({
   excused: [...game.excused, { person, part }],
 });
 
-export const isExcused = ({ excused }: Game, part: Part, id: string) =>
+export const isExcused = ({ excused }: Game, part: Part | LapPart, id: string) =>
   excused.some(({ part: one, person }) => one === part && person === id);
 
 // why: whoever is not here cannot take their turn, but a phone that is open says they are, whatever the host presses.

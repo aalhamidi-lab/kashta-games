@@ -224,10 +224,10 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
 const hasGivenPoints = ({ game: { stage } }: Table) => {
   if (stage?.kind === "round") return stage.ask.awards.length > 0;
   if (isPartyStage(stage)) return Object.keys(stage.gains).length > 0;
-  return stage?.kind === "turn" && stage.average !== null;
+  return stage?.kind === "turn" && stage.score !== null;
 };
 
-const checkTurns = ({ queue, gains, no, total, ask }: Round, here: string[]) => {
+const checkTurns = ({ queue, gains, no, total, ask, boards }: Round, here: string[]) => {
   if (!isHandedAround(ask)) return;
   const { player, isRevealed } = ask;
   // why: a question for someone who has left keeps everyone else waiting.
@@ -237,7 +237,8 @@ const checkTurns = ({ queue, gains, no, total, ask }: Round, here: string[]) => 
   expect(queue.filter(id => id === player || !here.includes(id))).toEqual([]);
   expect(new Set(queue).size).toBe(queue.length);
   // why: whoever plays alone goes on for a whole round, and nobody waits in between.
-  if (here.length > 1 || queue.length > 0) expect(total).toBe(no + queue.length);
+  if (boards > 0) expect(total).toBeGreaterThanOrEqual(no + queue.length);
+  else if (here.length > 1 || queue.length > 0) expect(total).toBe(no + queue.length);
   else expect(total).toBeGreaterThanOrEqual(no);
 };
 

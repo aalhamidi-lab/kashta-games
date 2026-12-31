@@ -103,8 +103,12 @@ describe("balloons with one phone", () => {
     expect(labels(true)).toEqual([]);
     huntOver(table);
     table.host({ type: "next", ask: askOn(table).id });
-    // why: whoever plays last has nobody to change places with.
-    expect(labels(false)).toEqual([]);
+    // why: whoever plays last has nobody to change places with, and may still have gone home.
+    const last = stepsFor(table.view(HOST), false).others ?? [];
+    expect(last.map(({ label, isOff }) => [label, isOff ?? false])).toEqual([
+      ["مو موجود", false],
+      ["غيّر اللاعب", true],
+    ]);
   });
 
   it("are not called flying before the first one rises", () => {

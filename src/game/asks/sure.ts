@@ -4,8 +4,8 @@ import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { CHOSEN_ALONE_MS, CHOSEN_MS, LEAST_SURE, START_PURSE, SURE_MS } from "#game/rules.ts";
 import type { Award, Context, Game, Person, Round, SureAsk } from "#game/types.ts";
 
-export const newSure = (game: Game, { player }: Slot, context: Context): NewAsk | null => {
-  const dealt = dealQuestion(game, "sure", context);
+export const newSure = (game: Game, { player, grade }: Slot, context: Context): NewAsk | null => {
+  const dealt = dealQuestion(game, "sure", context, grade);
   return (
     dealt && {
       used: dealt.used,

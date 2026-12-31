@@ -85,12 +85,12 @@ describe("saying why", () => {
     expect([...firsts]).toContain("جدتي");
   });
 
-  it("calls everyone once, pays the average, and ends with the lap", () => {
+  it("calls everyone once, pays the mark in the middle, and ends with the lap", () => {
     const table = pollFor(PEOPLE);
     const called = PEOPLE.map(() => {
       const { speaker } = toWhy(table);
       rateAll(table, 8);
-      expect(turnOn(table).average).toBe(8);
+      expect(turnOn(table).score).toBe(8);
       expect(goOn(table)).toBeNull();
       return nameOf(table, speaker);
     });

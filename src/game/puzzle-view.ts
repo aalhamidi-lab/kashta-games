@@ -1,7 +1,7 @@
 import { wordLengths } from "#game/asks/land.ts";
 import { recallScore } from "#game/asks/recall.ts";
 import { searchPoints } from "#game/asks/search.ts";
-import type { LandAsk, LineAsk, RecallAsk, SearchAsk } from "#game/types.ts";
+import type { LandAsk, LineAsk, RecallAsk, Round, SearchAsk } from "#game/types.ts";
 import type { AskViewBase } from "#game/view-base.ts";
 
 export interface LineView extends AskViewBase {
@@ -39,6 +39,7 @@ export interface SearchView extends AskViewBase {
   kind: "search";
   player: string | null;
   canPlay: boolean;
+  isHidden: boolean;
   topic: string;
   size: number;
   letters: string[];
@@ -88,18 +89,26 @@ export const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): Li
   isMineRight: me === null ? null : (ask.tried[me]?.isRight ?? null),
 });
 
-export const searchView = (ask: SearchAsk, player: string | null, base: AskViewBase): SearchView => {
+export const searchView = (
+  { boards }: Pick<Round, "boards">,
+  ask: SearchAsk,
+  player: string | null,
+  base: AskViewBase
+): SearchView => {
   const { isRevealed, found, words, topic, size, letters } = ask;
   // why: when one phone goes around, everyone sees how that one player did as soon as it is over.
   const mine = found[player ?? (isRevealed ? ask.player : null) ?? ""] ?? [];
+  const isHidden = boards > 0 && ask.player !== null && player === null && !isRevealed;
   return {
     ...base,
     kind: "search",
     player: ask.player,
     canPlay: player !== null,
+    // why: those who already played would call out where the words are, and nobody could do that for them.
+    isHidden,
     topic,
     size,
-    letters,
+    letters: isHidden ? [] : letters,
     words: words.map(({ word }) => word),
     mine,
     spots: words.map(({ cells }, place) => (isRevealed || mine.includes(place) ? cells : null)),

@@ -40,8 +40,6 @@ const PACES: Ladder<Pace> = {
     { gap: 520, lasts: 1000 },
   ],
 };
-// why: when one phone goes around it is as fast for everyone, whoever came first.
-const IN_TURN = 1;
 const JITTER = 0.25;
 const REST_MS = 250;
 
@@ -110,11 +108,11 @@ const boardWith = (heads: Head[], order: number[], { gap, lasts }: Pace, random:
   return { signs, targets };
 };
 
-export const newWhack = (game: Game, { no, player, isTurn }: Slot, { random, newId }: Context): NewAsk | null => {
+export const newWhack = (game: Game, { no, player }: Slot, { random, newId }: Context): NewAsk | null => {
   const { signed, used } = drawSigned(game, random);
   if (signed.length === 0) return null;
 
-  const pace = stepOf(PACES, game.settings.level, isTurn ? IN_TURN : no);
+  const pace = stepOf(PACES, game.settings.level, no);
   const heads = headsAround(game, signed, random);
   const places = numbers(RIGHT_UNDER_SIGNS.length);
   // why: a table that fills the signs has its order from the lap, and in a smaller one everyone is on every board.

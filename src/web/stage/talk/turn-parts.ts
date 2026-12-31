@@ -3,9 +3,9 @@ import { counted, TURNS } from "#web/copy/arabic.ts";
 
 const SECOND_MS = 1000;
 
-const thanks = ({ deck, average }: TurnView) => {
+const thanks = ({ deck, score }: TurnView) => {
   if (deck === "hello") return "حيّ الله";
-  return average === null ? "شكرًا يا" : "متوسط تقييم";
+  return score === null ? "شكرًا يا" : "الربع عطوا";
 };
 
 // what: the line above the speaker's name, which goes on into the name.

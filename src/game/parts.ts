@@ -1,4 +1,4 @@
-import type { Game, Part, Person } from "#game/types.ts";
+import type { Game, LapPart, Part, Person } from "#game/types.ts";
 
 export const NO_PARTS: Record<Part, number> = {
   hello: 0,
@@ -15,19 +15,25 @@ export const NO_PARTS: Record<Part, number> = {
   mates: 0,
 };
 
-export const withPart = (game: Game, id: string, part: Part, more = 1): Game => ({
-  ...game,
-  people: game.people.map(person =>
-    person.id === id ? { ...person, parts: { ...person.parts, [part]: person.parts[part] + more } } : person
-  ),
-});
+// why: a phone that goes around has a queue of its own for every round, so nobody carries a count of those turns.
+const isCounted = (part: Part | LapPart): part is Part => part in NO_PARTS;
+
+export const withPart = (game: Game, id: string, part: Part | LapPart, more = 1): Game => {
+  if (!isCounted(part)) return game;
+  return {
+    ...game,
+    people: game.people.map(person =>
+      person.id === id ? { ...person, parts: { ...person.parts, [part]: person.parts[part] + more } } : person
+    ),
+  };
+};
 
 type Count = (person: Person) => number;
 
 export const partsAs =
-  (part: Part): Count =>
+  (part: Part | LapPart): Count =>
   ({ parts }) =>
-    parts[part];
+    isCounted(part) ? parts[part] : 0;
 
 export const withFewest = (people: Person[], count: Count) => {
   const fewest = Math.min(...people.map(count));

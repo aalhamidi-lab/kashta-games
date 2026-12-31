@@ -29,7 +29,7 @@ const callOne = (game: Game, round: Round, context: Context, passed: string | nu
     phase: "ready",
     endsAt: null,
     ratings: {},
-    average: null,
+    score: null,
     round,
   };
   return { ...game, stage: turn };

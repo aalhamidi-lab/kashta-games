@@ -219,7 +219,7 @@ describe("a lap in which everyone gets a turn", () => {
     table.act(phoneOf(table, two ?? ""), { type: "rate", turn: id, value: 8 });
     expect(table.view("host-phone").stage).toMatchObject({ mayClose: true });
     expect(close()).toBeNull();
-    expect(turnOn(table).average).toBe(6);
+    expect(turnOn(table).score).toBe(6);
   });
 
   it.each(["taboo", "tale"] as const)("lets whoever is called in %s give up their turn, and nobody else", segment => {

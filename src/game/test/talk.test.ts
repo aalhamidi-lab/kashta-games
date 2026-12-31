@@ -18,7 +18,7 @@ const rolesOn = (table: Table) => {
 };
 
 describe("a turn to talk", () => {
-  it("runs from the draw to the rating, and the average goes to the speaker", () => {
+  it("runs from the draw to the rating, and the mark in the middle goes to the speaker", () => {
     const table = setTable();
     table.join("أ", "ب", "ج");
     const turn = drawIn(table, "story");
@@ -32,8 +32,26 @@ describe("a turn to talk", () => {
     table.act(rater, { type: "rate", turn, value: 8 });
     expect(turnOn(table).phase).toBe("rating");
     table.act(other, { type: "rate", turn, value: 7 });
-    expect(turnOn(table)).toMatchObject({ phase: "done", average: 7.5 });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score: 7.5 });
     expect(table.game.ledger).toMatchObject([{ person: turnOn(table).speaker, points: 7.5 }]);
+  });
+
+  it.each([
+    [[9, 8, 1], 8],
+    [[10, 10, 6, 6, 6], 6],
+    [[2, 9, 8, 7], 7.5],
+    [[4], 4],
+  ])("gives the mark in the middle of %j, so one far from the others does nothing", (values, score) => {
+    const table = setTable();
+    const names = ["أ", "ب", "ج", "د", "هـ", "و"].slice(0, values.length + 1);
+    table.join(...names);
+    const turn = drawIn(table, "talk");
+    const { speaker } = rolesOn(table);
+    table.host({ type: "begin", turn });
+    table.host({ type: "finish", turn });
+    const raters = names.filter(name => name !== speaker);
+    for (const [place, value] of values.entries()) table.act(raters[place] ?? "", { type: "rate", turn, value });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score });
   });
 
   it("moves on by itself when nobody presses anything", () => {
@@ -44,7 +62,7 @@ describe("a turn to talk", () => {
     table.wait(60_000);
     expect(turnOn(table).phase).toBe("rating");
     table.wait(10_000 + SETTLE_MS);
-    expect(turnOn(table)).toMatchObject({ phase: "done", average: null });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score: null });
     expect(table.points()).toEqual([0, 0]);
   });
 
@@ -57,7 +75,7 @@ describe("a turn to talk", () => {
     table.host({ type: "finish", turn });
     table.act(rater, { type: "rate", turn, value: 9 });
     table.drop(other);
-    expect(turnOn(table)).toMatchObject({ phase: "done", average: 9 });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score: 9 });
   });
 
   it("lets the host enter an agreed rating when there are no phones to rate from", () => {
@@ -83,7 +101,7 @@ describe("a turn to talk", () => {
     expect(turnOn(table).topic).toEqual({ kind: "friend", person: friend?.id });
     table.host({ type: "begin", turn });
     table.host({ type: "finish", turn });
-    expect(turnOn(table)).toMatchObject({ phase: "done", average: null });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score: null });
   });
 
   it("changes the topic only before the talk starts, and never skips a turn on a double tap", () => {

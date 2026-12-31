@@ -3,7 +3,7 @@ import { isExcused } from "#game/excused.ts";
 import { isLapPart, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, personAt, withPerson } from "#game/people.ts";
-import type { CalledFor, Game, Lap, Part, Person, Turn } from "#game/types.ts";
+import type { CalledFor, Game, Lap, LapPart, Part, Person, Turn } from "#game/types.ts";
 
 const allTalks = ({ parts: { friend, letter, describe, judge, tale, mates, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
@@ -62,7 +62,7 @@ export const cutTurn = (game: Game, { phase, deck, speaker, topic }: Turn): Game
   return topic.kind === "friend" ? withPart(back, topic.person, "friend", -1) : back;
 };
 
-const dueIn = (game: Game, deck: Part) =>
+const dueIn = (game: Game, deck: Part | LapPart) =>
   withFewest(atTable(game), partsAs(deck)).filter(({ id }) => !isExcused(game, deck, id));
 
 // why: whoever was not here for the last lap is part of the one that opens now, and can change places like the others.
@@ -80,7 +80,7 @@ export const passOver = (game: Game, turn: Turn): Game => {
 };
 
 // why: with everyone at the same count a new lap comes next, and nobody is behind the others.
-export const dueAlone = (game: Game, deck: Part) => {
+export const dueAlone = (game: Game, deck: Part | LapPart) => {
   const isNew = withFewest(atTable(game), partsAs(deck)).length === atTable(game).length;
   return isNew ? [] : dueIn(game, deck).map(({ id }) => id);
 };

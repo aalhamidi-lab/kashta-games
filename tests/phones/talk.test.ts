@@ -39,7 +39,7 @@ test("a talk goes from the draw to the points", async ({ browser }) => {
   await Promise.all(
     listeners.map((page, place) => page.getByRole("button", { name: place === 0 ? "٧" : "١٠", exact: true }).click())
   );
-  await expect(host.getByText("متوسط تقييم")).toBeVisible();
+  await expect(host.getByText("الربع عطوا")).toBeVisible();
   await expect(host.getByText("٨٫٥").first()).toBeVisible();
   await expect(host.getByText("باقي دورين")).toBeVisible();
 });

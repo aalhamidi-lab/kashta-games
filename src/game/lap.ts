@@ -2,9 +2,11 @@ import { shuffle, type Random } from "#game/chance.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, award, personAt, withPerson } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
-import type { Award, Game, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
+import type { Award, Game, HandPart, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
 
 // why: in each of these segments one person at a time has a chance to earn that the others do not have.
+const HAND_PARTS: readonly HandPart[] = ["balloons", "whack", "globe", "sure", "search"];
+
 export const LAPS: readonly { segment: Segment; part: LapPart }[] = [
   { segment: "talk", part: "talk" },
   { segment: "story", part: "story" },
@@ -13,11 +15,14 @@ export const LAPS: readonly { segment: Segment; part: LapPart }[] = [
   { segment: "taboo", part: "describe" },
   { segment: "tale", part: "tale" },
   { segment: "mates", part: "mates" },
+  ...HAND_PARTS.map(part => ({ segment: part, part })),
 ];
 
 export const lapPartIn = (segment: Segment) => LAPS.find(lap => lap.segment === segment)?.part ?? null;
 
-export const isLapPart = (part: Part): part is LapPart => LAPS.some(lap => lap.part === part);
+export const isHandPart = (part: LapPart): part is HandPart => HAND_PARTS.some(one => one === part);
+
+export const isLapPart = (part: Part | LapPart): part is LapPart => LAPS.some(lap => lap.part === part);
 
 export const withLap = (game: Game, part: LapPart, lap: Lap | undefined): Game => ({
   ...game,
@@ -26,27 +31,38 @@ export const withLap = (game: Game, part: LapPart, lap: Lap | undefined): Game =
 
 // why: whoever comes later gets a turn as well, but the points of the others do not wait for it.
 const newLap = (game: Game, part: LapPart, opener: string): Lap => {
-  const before = personAt(game, opener)?.parts[part] ?? 0;
-  const members = atTable(game).filter(({ parts }) => parts[part] <= before);
+  const count = partsAs(part);
+  const sitting = personAt(game, opener);
+  const before = sitting === undefined ? 0 : count(sitting);
+  const members = atTable(game).filter(person => count(person) <= before);
   return { members: members.map(({ id }) => id), had: [], first: null };
 };
 
+export const beginLap = (game: Game, part: LapPart, { members, terms }: Pick<Lap, "members" | "terms">): Game => {
+  const open = game.laps[part];
+  if (open !== undefined) return open.terms ? game : withLap(game, part, { ...open, terms });
+  return withLap(game, part, { members, had: [], first: null, terms });
+};
+
 // what: this person has had their chance in the lap: they took it, did not want it, or are not here.
-export const countIn = (game: Game, part: Part, person: string): Game => {
+export const countIn = (game: Game, part: Part | LapPart, person: string): Game => {
   if (!isLapPart(part)) return game;
-  const { members, had, first } = game.laps[part] ?? newLap(game, part, person);
-  const lap = { members, had: [...new Set([...had, person])], first: first === person ? null : first };
+  const { had, first, ...before } = game.laps[part] ?? newLap(game, part, person);
+  const lap = { ...before, had: [...new Set([...had, person])], first: first === person ? null : first };
   // why: a new lap waits for everyone again, so it must not say of anyone that they were not here.
   const excused = game.laps[part] === undefined ? game.excused.filter(one => one.part !== part) : game.excused;
   return withLap({ ...game, excused }, part, lap);
 };
 
-export const notExcused = (game: Game, part: Part, person: string): Game =>
+export const withNobodyExcused = (game: Game, part: LapPart): Game =>
+  game.laps[part] === undefined ? { ...game, excused: game.excused.filter(one => one.part !== part) } : game;
+
+export const notExcused = (game: Game, part: Part | LapPart, person: string): Game =>
   game.excused.some(one => one.part === part && one.person === person)
     ? { ...game, excused: game.excused.filter(one => one.part !== part || one.person !== person) }
     : game;
 
-export const spendTurn = (game: Game, part: Part, person: string): Game =>
+export const spendTurn = (game: Game, part: Part | LapPart, person: string): Game =>
   withPart(
     countIn(notExcused(withPerson(game, person, { isPassed: false }), part, person), part, person),
     person,
@@ -89,7 +105,7 @@ export const waitingIn = (game: Game, part: LapPart) => {
 };
 
 // why: whoever earned first must not be ahead of people who never got their chance, so these points wait.
-export const pay = (game: Game, part: Part, awards: Award[]): Game => {
+export const pay = (game: Game, part: Part | LapPart, awards: Award[]): Game => {
   if (!isLapPart(part) || game.laps[part] === undefined) return award(game, awards);
   return award(
     game,
@@ -131,11 +147,14 @@ const settle = (game: Game, part: LapPart): Game => {
     return points === 0 ? person : { ...person, points: Math.round((person.points + points) * 10) / 10 };
   });
   const ledger = game.ledger.map(({ lap, ...one }) => (lap === undefined || lap === part ? one : { ...one, lap }));
+  const during = playName(game);
+  // why: a round may hold several laps, and at its end everyone hears of the points of all of them.
+  const hadPoints = game.finishedLap?.during === during && game.finishedLap.hasPoints;
   const finishedLap = {
     part,
-    hasPoints: Object.values(sums).some(points => points > 0),
+    hasPoints: hadPoints || Object.values(sums).some(points => points > 0),
     here: atTable(game).map(({ id }) => id),
-    during: playName(game),
+    during,
   };
   return withLap({ ...game, people, ledger, finishedLap }, part, undefined);
 };

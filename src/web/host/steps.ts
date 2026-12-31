@@ -1,4 +1,6 @@
 import {
+  boardAsks,
+  hasBoards,
   isHuntKind,
   isPartyKind,
   isPuzzleKind,
@@ -7,9 +9,7 @@ import {
   needsFingers,
   PUZZLES_PER_ROUND,
   DISHES_PER_ROUND,
-  HUNTS_PER_ROUND,
   SAMES_PER_ROUND,
-  SEARCHES_PER_ROUND,
   type ClosingView,
   type GameView,
   type RoundKind,
@@ -105,6 +105,10 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   return turn.round === null ? steps : { ...steps, stop: stopStep(turn.round.id) };
 };
 
+// why: somebody who plays alone has a whole round, with a phone or without one.
+const guestsAt = (view: GameView) =>
+  isAlone(view) ? 0 : view.people.filter(({ isGone, hasPhone }) => !isGone && !hasPhone).length;
+
 const itemsIn = (segment: RoundKind, view: GameView) => {
   const turns = turnsToCome(view);
   if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
@@ -112,8 +116,7 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
   if (segment === "poll") return "المواقف";
   if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
-  if (isHuntKind(segment)) return counted(HUNTS_PER_ROUND, ROUND_ITEM[segment]);
-  if (segment === "search") return counted(SEARCHES_PER_ROUND, ROUND_ITEM[segment]);
+  if (hasBoards(segment)) return counted(boardAsks(segment, guestsAt(view)), ROUND_ITEM[segment]);
   if (segment === "dish") return counted(DISHES_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
@@ -123,7 +126,9 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
 const startSteps = (segment: RoundKind, view: GameView): Steps => {
   const command = { type: "startRound" } as const;
   if (view.stage === null) return { main: { label: `ابدأ ${itemsIn(segment, view)}`, command } };
-  const isLap = segment === "poll" || segment === "mates";
+  // why: whoever has no phone gets a turn, and the points of everyone wait for it.
+  const isInTurn = needsFingers(segment) && turnsToCome(view) > 0;
+  const isLap = segment === "poll" || segment === "mates" || isInTurn || (hasBoards(segment) && guestsAt(view) > 0);
   return isLap ? againSteps(view, "جولة ثانية", command) : { main: { label: "جولة ثانية", command } };
 };
 
@@ -150,8 +155,13 @@ const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolea
 const isStillShowing = (ask: RoundView["ask"]) =>
   (ask.kind === "sure" && ask.step === "chosen") || (ask.kind === "recall" && ask.step === "looking");
 
-const isTurnOnItsWay = ({ ask, queue }: RoundView, isOpen: boolean) =>
-  !isOpen && "player" in ask && ask.player !== null && queue.length > 0;
+// why: only until the phone has arrived can the turn go to somebody else.
+const turnChanges = ({ id, ask, queue, mayMiss }: RoundView, view: GameView, isOpen: boolean): Step[] => {
+  const person = "player" in ask ? ask.player : null;
+  if (isOpen || person === null || isAlone(view)) return [];
+  const change: Step = { label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } };
+  return skipSteps(change, { stage: id, person, mayMiss, isLast: queue.length === 0 });
+};
 
 // why: these are played right above the bar, and a finger that slips must not end them for everybody.
 const TOUCHED_ABOVE: ReadonlySet<RoundKind> = new Set(["dish", "search"]);
@@ -175,9 +185,7 @@ const roundSteps = (round: RoundView, view: GameView, isOpen: boolean): Steps =>
   // why: what is hit comes up right above this button, and a finger that misses must not end it for everybody.
   const isOff = !isOpen || isHuntKind(segment) || isStillShowing(ask);
   const label = revealLabel(round, view, isOpen);
-  const others: Step[] = isTurnOnItsWay(round, isOpen)
-    ? [{ label: "غيّر اللاعب", command: { type: "passTurn", ask: ask.id } }]
-    : [];
+  const others = turnChanges(round, view, isOpen);
   const main: Step = { label, command: { type: "reveal", ask: ask.id }, isOff, isAsked: TOUCHED_ABOVE.has(segment) };
   return { main, others, stop };
 };

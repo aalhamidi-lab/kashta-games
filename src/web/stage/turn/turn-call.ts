@@ -1,4 +1,4 @@
-import type { AskView, DishView, GameView, PersonView } from "#game/index.ts";
+import type { AskView, DishView, GameView, PersonView, RoundView } from "#game/index.ts";
 import { namesOf } from "#web/stage/awards.ts";
 import { isAlone, isOnOnePhone, isPassedAround } from "#web/table/one-phone.ts";
 
@@ -45,8 +45,18 @@ export const nextCall = ({ next }: Pick<DishView, "next">, people: PersonView[])
   return name === undefined ? "" : `الدور الجاي: ${name}`;
 };
 
+// why: this phone is in the hand of somebody who has just played on it, and its owner plays next.
+export const isComingBack = ({ isBack }: Pick<RoundView, "isBack">, view: Pick<GameView, "people" | "isHost" | "me">) =>
+  isBack && view.me !== null && isPassedAround(view);
+
+const EVERYONE = "everyone";
+
+export const nextIn = ({ queue, no, total }: Pick<RoundView, "queue" | "no" | "total">) =>
+  queue[0] ?? (no < total ? EVERYONE : undefined);
+
 export const afterTurn = (people: PersonView[], next: string | undefined) => {
   const call = nextCall({ next: next ?? null }, people);
   if (call !== "") return call;
-  return isAlone({ people }) ? "" : "خلصت الأدوار، باقي النتائج";
+  if (isAlone({ people })) return "";
+  return next === EVERYONE ? "الدور الجاي للكل" : "خلصت الأدوار، باقي النتائج";
 };

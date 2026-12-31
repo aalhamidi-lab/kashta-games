@@ -4,6 +4,7 @@ import type { GlobeView, RoundView } from "#game/index.ts";
 import { Globe } from "#web/globe/globe.tsx";
 import { goalOf, marksOn } from "#web/stage/globe/on-globe.ts";
 import { Pins } from "#web/stage/globe/pins.tsx";
+import { nextIn } from "#web/stage/turn/turn-call.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
@@ -21,10 +22,10 @@ interface TvGlobeProps {
   clock: ReactNode;
 }
 
-const endOf = (ask: GlobeView, [next]: string[]) =>
+const endOf = (ask: GlobeView, next: string | undefined) =>
   ask.player === null ? <TvVerdict ask={ask} segment="globe" /> : <TvTurnVerdict ask={ask} next={next} />;
 
-export const TvGlobe = ({ round: { queue }, ask, note, clock }: TvGlobeProps) => (
+export const TvGlobe = ({ round, ask, note, clock }: TvGlobeProps) => (
   <>
     <TvHead segment="globe" note={note} clock={clock} />
     <div className={styles.row}>
@@ -37,6 +38,6 @@ export const TvGlobe = ({ round: { queue }, ask, note, clock }: TvGlobeProps) =>
         <Pins ask={ask} />
       </Globe>
     </div>
-    {ask.isRevealed ? endOf(ask, queue) : <TvAnswers ask={ask} isRace={false} />}
+    {ask.isRevealed ? endOf(ask, nextIn(round)) : <TvAnswers ask={ask} isRace={false} />}
   </>
 );

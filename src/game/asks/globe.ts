@@ -8,19 +8,11 @@ import type { Award, Context, Game, GlobeAsk } from "#game/types.ts";
 
 const LEAST_SECONDS = 20;
 
-const EASIEST = 1;
 const HARDEST = 3;
 const UNGRADED = 2;
 const LADDER = [1, 1, 2, 2, 3];
 
-// why: on one phone everybody has to get the same level, so there it climbs with each round and not with each question.
-const levelInTurns = ({ stage }: Game) => {
-  if (stage?.kind !== "round" || stage.ask.kind !== "globe") return EASIEST;
-  return stage.isOver ? Math.min(HARDEST, stage.ask.level + 1) : stage.ask.level;
-};
-
-const levelFor = (game: Game, { no, isTurn }: Slot) =>
-  game.settings.level ?? (isTurn ? levelInTurns(game) : (LADDER[no] ?? HARDEST));
+const levelFor = ({ settings }: Game, { no, grade }: Slot) => settings.level ?? grade ?? LADDER[no] ?? HARDEST;
 
 // why: whoever just found Egypt knows where the pyramids are, so a country comes back only when its level has no other.
 const drawPlace = (used: string[], level: number, places: Bank["places"], random: Context["random"]) => {

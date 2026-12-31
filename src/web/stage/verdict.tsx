@@ -9,7 +9,7 @@ import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { searchVerdict } from "#web/stage/search/search-verdict.ts";
 import { ReckoningRow } from "#web/stage/sure/reckoning-row.tsx";
 import { sureWords } from "#web/stage/sure/sure-words.ts";
-import { playerOf } from "#web/stage/turn/turn-call.ts";
+import { nextIn, playerOf } from "#web/stage/turn/turn-call.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
 import { VerdictCard } from "#web/stage/verdict-card.tsx";
 import { verdictWords, type AnswerView } from "#web/stage/verdict-words.ts";
@@ -36,7 +36,9 @@ const shapeOf = (ask: AnswerView) => {
   return BESIDE.has(ask.kind) ? "beside" : null;
 };
 
-export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictProps) => {
+export const Verdict = ({ round, ask, awarding }: VerdictProps) => {
+  const { segment } = round;
+  const next = nextIn(round);
   const { isSolo } = useTable();
   const view = useView();
   const { people, me } = view;
@@ -51,10 +53,10 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     // why: a phone that goes around speaks to everyone, so it calls each player by name.
     const reader = player !== null && isPassedAround(view) ? null : me;
     if (ask.kind === "dish") return dishWords(ask, people);
-    if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next: queue[0] });
-    if (ask.kind === "search") return searchVerdict(ask, { people, me: reader, next: queue[0] });
+    if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next });
+    if (ask.kind === "search") return searchVerdict(ask, { people, me: reader, next });
     if (ask.kind === "mates") return matesWords(ask, people, me);
-    if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0], isReckoned });
+    if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next, isReckoned });
     return verdictWords(ask, { people, me, segment, isSolo });
   };
   const words = wordsFor();

@@ -37,7 +37,7 @@ describe("«حيّ من جانا»", () => {
     table.act(speakerOn(table), { type: "begin", turn: turnOn(table).id });
     expect(turnOn(table).endsAt).toBe(table.now + LAP_SECONDS * 1000);
     table.wait(LAP_SECONDS * 1000);
-    expect(turnOn(table)).toMatchObject({ phase: "done", average: null });
+    expect(turnOn(table)).toMatchObject({ phase: "done", score: null });
     expect(table.points()).toEqual([0, 0]);
   });
 

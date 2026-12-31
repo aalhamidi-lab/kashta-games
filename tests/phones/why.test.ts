@@ -42,7 +42,7 @@ test("after the votes one person says why, and the others rate it", async ({ bro
   const ten = ratingOn(raters[0] ?? host).getByRole("button", { name: "١٠" });
   await expect(ten).toBeInViewport({ ratio: 1 });
   await Promise.all(raters.map(async page => ratingOn(page).getByRole("button", { name: "٨" }).click()));
-  await expect(host.getByText("متوسط تقييم")).toBeVisible();
+  await expect(host.getByText("الربع عطوا")).toBeVisible();
   await expect(host.getByText("باقي دورين")).toBeVisible();
   expect(await brokenWords(host.getByRole("main"))).toEqual([]);
   await press(host, "الموقف الجاي");
@@ -61,7 +61,7 @@ test("one phone rates together, and the round can stop in the middle", async ({ 
   const nine = ratingOn(page).getByRole("button", { name: "٩" });
   expect(await roomAboveBar(page, nine)).toBeGreaterThan(0);
   await nine.click();
-  await expect(page.getByText("متوسط تقييم")).toBeVisible();
+  await expect(page.getByText("الربع عطوا")).toBeVisible();
   await press(page, "أوقف");
   const sheet = page.getByRole("dialog", { name: "اللفّة ما كملت" });
   await expect(sheet.getByText(/باقي واحد ما أخذ دوره/)).toBeVisible();

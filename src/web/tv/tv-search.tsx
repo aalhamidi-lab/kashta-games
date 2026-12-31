@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
 import type { RoundView, SearchView } from "#game/index.ts";
+import { HiddenBoard } from "#web/stage/search/hidden-board.tsx";
 import { SearchBoard } from "#web/stage/search/search-board.tsx";
 import { SearchWords } from "#web/stage/search/search-words.tsx";
+import { nextIn } from "#web/stage/turn/turn-call.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHunters } from "#web/tv/tv-hunters.tsx";
@@ -20,11 +22,11 @@ interface TvSearchProps {
   clock: ReactNode;
 }
 
-const endOf = (ask: SearchView, [next]: string[]) =>
+const endOf = (ask: SearchView, next: string | undefined) =>
   ask.player === null ? <TvVerdict ask={ask} segment="search" /> : <TvTurnVerdict ask={ask} next={next} />;
 
 // what: the same letters that everyone has on their phone, with who found how much, and never where.
-export const TvSearch = ({ round: { queue }, ask, note, clock }: TvSearchProps) => (
+export const TvSearch = ({ round, ask, note, clock }: TvSearchProps) => (
   <>
     <TvHead segment="search" note={note} clock={clock} />
     <Fit>
@@ -33,9 +35,9 @@ export const TvSearch = ({ round: { queue }, ask, note, clock }: TvSearchProps) 
           <h2 className={stage.question}>{ask.topic}</h2>
           <SearchWords ask={ask} />
         </div>
-        <SearchBoard ask={ask} />
+        {ask.isHidden ? <HiddenBoard player={ask.player} /> : <SearchBoard ask={ask} />}
       </div>
     </Fit>
-    {ask.isRevealed ? endOf(ask, queue) : <TvHunters ask={ask} />}
+    {ask.isRevealed ? endOf(ask, nextIn(round)) : <TvHunters ask={ask} />}
   </>
 );

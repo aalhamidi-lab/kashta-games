@@ -3,7 +3,7 @@ import { arabicNumber } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { startOf } from "#web/stage/start-of.ts";
-import { turnCall } from "#web/stage/turn/turn-call.ts";
+import { isComingBack, turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnCountdown } from "#web/stage/turn/turn-countdown.tsx";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -18,7 +18,7 @@ export const Countdown = ({ round }: { round: RoundView }) => {
   const seconds = useSecondsLeft(startOf(ask));
   const view = useView();
   const isFirst = no === 1;
-  if (isHuntView(ask) || ("player" in ask && turnCall(ask, view) !== null)) {
+  if (isHuntView(ask) || ("player" in ask && (isComingBack(round, view) || turnCall(ask, view) !== null))) {
     return <TurnCountdown round={round} ask={ask} />;
   }
   return (

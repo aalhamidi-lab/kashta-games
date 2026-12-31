@@ -1,15 +1,35 @@
 import type { Bank } from "#content/schema.ts";
-import type { Excused, Lap, LapPart } from "#game/lap-types.ts";
+import type { Closing, Evening, Mark } from "#game/closing-types.ts";
+import type { Excused, HandPart, Lap, LapPart, Terms } from "#game/lap-types.ts";
 import type { Pick, WithOptions } from "#game/option-types.ts";
 import type { PartyKind, PartyStage } from "#game/party-types.ts";
 import type { Plan } from "#game/plan.ts";
 import type { Pool } from "#game/pool.ts";
 import type { ClueAsk, LandAsk, RecallAsk, SearchAsk } from "#game/puzzle-types.ts";
 import type { Refusal } from "#game/refusal.ts";
+import type { Round } from "#game/round-types.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Settled } from "#game/settled.ts";
 
-export type { ClueAsk, Excused, LandAsk, Lap, LapPart, Pick, Pool, RecallAsk, Refusal, SearchAsk, WithOptions };
+export type {
+  Closing,
+  ClueAsk,
+  Evening,
+  Excused,
+  HandPart,
+  LandAsk,
+  Lap,
+  LapPart,
+  Mark,
+  Pick,
+  Pool,
+  RecallAsk,
+  Refusal,
+  Round,
+  SearchAsk,
+  Terms,
+  WithOptions,
+};
 
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
@@ -72,7 +92,8 @@ export interface Turn {
   phase: "ready" | "talking" | "rating" | "done";
   endsAt: number | null;
   ratings: Record<string, number>;
-  average: number | null;
+  // what: the rating in the middle of all that were given.
+  score: number | null;
   // why: a turn about an answer comes in the middle of a round, which goes on after it.
   round: Round | null;
 }
@@ -226,42 +247,6 @@ export type Ask =
   | GlobeAsk
   | SameAsk
   | MatesAsk;
-
-export interface Round {
-  kind: "round";
-  id: string;
-  segment: RoundKind;
-  no: number;
-  total: number;
-  isOver: boolean;
-  gains: Record<string, number>;
-  // what: whose turn is still to come, when one phone goes around.
-  queue: string[];
-  ask: Ask;
-}
-
-export interface Mark {
-  score: number;
-  best: Segment | null;
-}
-
-export interface Evening {
-  id: string;
-  closedAt: number;
-  // why: by phone and not by seat, because a host who only runs the game has a say as well.
-  marks: Record<string, Mark>;
-}
-
-export interface Closing {
-  kind: "closing";
-  id: string;
-  // why: every screen calls the places out from this moment, so one that opens later is in step with the others.
-  calledAt: number;
-  isRevealed: boolean;
-  // why: whoever won opens one of these boxes, and the others open after it so the table sees what was missed.
-  boxes: string[];
-  box: number | null;
-}
 
 // why: everyone is told that a lap has ended, but only for as long as what was on at that moment.
 export interface FinishedLap {

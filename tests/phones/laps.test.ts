@@ -7,7 +7,7 @@ const talkOn = async (page: Page, mark: string) => {
   await press(page, /^ابدأ/);
   await press(page, "انتهى الكلام");
   await page.getByRole("group", { name: "التقييم" }).getByRole("button", { name: mark, exact: true }).click();
-  await expect(page.getByText("متوسط تقييم")).toBeVisible();
+  await expect(page.getByText("الربع عطوا")).toBeVisible();
 };
 
 const rateIfAsked = async (page: Page) => {
@@ -30,7 +30,7 @@ test("a lap that is cut keeps its points for later, says so to everyone, and goe
   // why: whoever speaks has no marks to give, and the others get theirs a moment after each other.
   await expect(async () => {
     await Promise.all([host, noura].map(rateIfAsked));
-    await expect(host.getByText("متوسط تقييم")).toBeVisible({ timeout: 700 });
+    await expect(host.getByText("الربع عطوا")).toBeVisible({ timeout: 700 });
   }).toPass();
 
   await choose(host, "المسابقة");

@@ -37,8 +37,6 @@ const PACES: Ladder<Pace> = {
     { gap: 800, flight: 4200 },
   ],
 };
-// why: when one phone goes around it is as fast for everyone, whoever came first.
-const IN_TURN = 1;
 const JITTER = 0.25;
 
 const wordsFor = ({ right, wrong }: BalloonTopic, random: Random) => {
@@ -68,11 +66,12 @@ const launched = (topic: BalloonTopic, { gap }: Pace, random: Random) => {
 };
 
 export const newBalloons = (game: Game, slot: Slot, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.balloons, used: game.used.balloons, level: game.settings.level, random });
+  const { no, player, grade } = slot;
+  const level = game.settings.level ?? grade;
+  const drawn = drawFresh({ items: bank.balloons, used: game.used.balloons, level, random });
   if (drawn === null) return null;
 
-  const { no, player, isTurn } = slot;
-  const pace = stepOf(PACES, game.settings.level, isTurn ? IN_TURN : no);
+  const pace = stepOf(PACES, game.settings.level, no);
   const targets = launched(drawn.item, pace, random);
   const { flight: lasts } = pace;
   return {

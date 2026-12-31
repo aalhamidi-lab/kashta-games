@@ -20,7 +20,7 @@ const noteOn = (turn: TurnView) => {
 
 export const TvTalk = ({ turn }: { turn: TurnView }) => {
   const { people, settings } = useView();
-  const { deck, phase, average, topic } = turn;
+  const { deck, phase, score, topic } = turn;
   const clock = turnClock(turn, settings);
   const speaker = people.find(({ id }) => id === turn.speaker);
   return (
@@ -35,10 +35,10 @@ export const TvTalk = ({ turn }: { turn: TurnView }) => {
               <h2 className={styles.name}>{speaker.name}</h2>
             </div>
           )}
-          {phase === "done" && average !== null ? (
+          {phase === "done" && score !== null ? (
             <p className={styles.score}>
               <Art name="badge" />
-              <span>{arabicNumber(average)}</span>
+              <span>{arabicNumber(score)}</span>
             </p>
           ) : (
             <TvTopic topic={topic} lead={leadOf(turn)} />

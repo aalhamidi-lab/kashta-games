@@ -20,7 +20,7 @@ const worldly = (questions: Question[], chosen: string[]) => {
   return fitting.length === 0 ? all : fitting;
 };
 
-const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }: Context) => {
+const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }: Context, grade: number | null) => {
   const { level, categories } = game.settings;
   const isVerse = segment === "verse";
   const allowed = isVerse ? [VERSE_CATEGORY] : activeCategories(bank.questions, categories);
@@ -30,14 +30,19 @@ const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }
         ? worldly(bank.questions, allowed)
         : bank.questions.filter(({ category }) => allowed.includes(category)),
     used: game.used.questions,
-    level,
+    level: level ?? grade,
     random,
   });
 };
 
 // what: a question out of the bank, with its options in an order of their own.
-export const dealQuestion = (game: Game, segment: ChoiceKind | "sure", context: Context) => {
-  const drawn = drawQuestion(game, segment, context);
+export const dealQuestion = (
+  game: Game,
+  segment: ChoiceKind | "sure",
+  context: Context,
+  grade: number | null = null
+) => {
+  const drawn = drawQuestion(game, segment, context, grade);
   if (drawn === null) return null;
 
   const { category, text, answer, reference } = drawn.item;

@@ -47,9 +47,10 @@ const IN_TURN: Ladder<Grid> = {
   hard: [{ size: 8, count: 6, seconds: 45, steps: EVERY_WAY }],
 };
 
-export const newSearch = (game: Game, { no, player, isTurn }: Slot, context: Context): NewAsk | null => {
+export const newSearch = (game: Game, { no, player, isTurn, grade }: Slot, context: Context): NewAsk | null => {
   const { bank, random, newId } = context;
-  const drawn = drawFresh({ items: bank.searches, used: game.used.searches, level: game.settings.level, random });
+  const level = game.settings.level ?? grade;
+  const drawn = drawFresh({ items: bank.searches, used: game.used.searches, level, random });
   if (drawn === null) return null;
 
   const { topic, words } = drawn.item;
@@ -57,7 +58,7 @@ export const newSearch = (game: Game, { no, player, isTurn }: Slot, context: Con
   const grid = hideWords({ words: shuffle(words, random).slice(0, count), size, steps }, random);
   return {
     used: { ...game.used, searches: drawn.used },
-    ask: { ...UNTIMED, kind: "search", id: newId(), topic, player, ...grid, found: {}, first: null },
+    ask: { ...UNTIMED, kind: "search", id: newId(), topic, player, ...grid, found: {}, first: null, isEven: isTurn },
     seconds,
   };
 };
@@ -75,8 +76,11 @@ export const withFound = (ask: SearchAsk, person: string, { from, to }: { from: 
   return { ...next, first: ask.first ?? (hasFoundAll(next, person) ? person : null) };
 };
 
-export const searchPoints = ({ found, first }: SearchAsk, person: string) =>
-  (found[person]?.length ?? 0) * FIND_POINTS + (first === person ? FOUND_ALL_POINTS : 0);
+export const searchPoints = (ask: SearchAsk, person: string) => {
+  // why: whoever plays in turn has nobody to be faster than, so there everyone who finds all of them gets the extra.
+  const isExtra = ask.isEven ? hasFoundAll(ask, person) : ask.first === person;
+  return (ask.found[person]?.length ?? 0) * FIND_POINTS + (isExtra ? FOUND_ALL_POINTS : 0);
+};
 
 export const searchAwards = (ask: SearchAsk): Award[] =>
   Object.keys(ask.found)

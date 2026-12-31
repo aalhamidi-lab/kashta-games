@@ -36,4 +36,6 @@ export interface SearchAsk extends Timed, LetterGrid {
   found: Record<string, number[]>;
   // what: whoever found all of the words before anyone else.
   first: string | null;
+  // why: with turns in it nobody races, so whoever finds all of them gets the extra, and not only the first.
+  isEven: boolean;
 }

@@ -1,6 +1,6 @@
 import { pickOne } from "#game/chance.ts";
 import { partsOnArrival } from "#game/parts.ts";
-import { FACES, MAX_NAME } from "#game/rules.ts";
+import { FACES, MAX_NAME, takesTurns } from "#game/rules.ts";
 import { isSameText, tidyName } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome, Person, Round, Turn } from "#game/types.ts";
 
@@ -8,6 +8,12 @@ const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 
 export const average = (values: number[]) =>
   oneDecimal(values.reduce((total, value) => total + value, 0) / values.length);
+
+// what: the mark in the middle, or halfway between the two in the middle.
+export const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return average(sorted.slice(Math.ceil(sorted.length / 2) - 1, Math.floor(sorted.length / 2) + 1));
+};
 
 export const atTable = (game: Game) => game.people.filter(person => !person.isGone);
 
@@ -19,6 +25,10 @@ export const phonesHere = (game: Game, { present }: Context) =>
   atTable(game).filter(({ device }) => device !== null && present.has(device));
 
 export const withoutPhone = (game: Game) => atTable(game).filter(({ device }) => device === null);
+
+// why: a phone that goes around is there for the whole table, and a second one that is here ends that.
+export const isOnOnePhone = (game: Game, context: Context) =>
+  takesTurns(withoutPhone(game).length, phonesHere(game, context).length);
 
 export const withPerson = (game: Game, id: string, change: Partial<Person>): Game => ({
   ...game,

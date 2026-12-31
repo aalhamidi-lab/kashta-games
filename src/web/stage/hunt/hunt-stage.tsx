@@ -6,6 +6,7 @@ import { hasFoundAll, readerOf } from "#web/stage/hunt/hunt-view.ts";
 import { huntWords } from "#web/stage/hunt/hunt-words.ts";
 import { useHits } from "#web/stage/hunt/use-hits.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
+import { nextIn } from "#web/stage/turn/turn-call.ts";
 import { VerdictCard } from "#web/stage/verdict-card.tsx";
 import { useView } from "#web/table/use-table.ts";
 import { cx } from "#web/ui/cx.ts";
@@ -35,7 +36,7 @@ export const HuntStage = ({ round, ask }: HuntStageProps) => {
       {!ask.isRevealed && (hasFoundAll(ask) ? <AllHit ask={ask} /> : field)}
       {ask.isRevealed && (
         <VerdictCard
-          words={huntWords(ask, { people, me: reader, next: round.queue[0] })}
+          words={huntWords(ask, { people, me: reader, next: nextIn(round) })}
           points={pointsOf(ask, ask.player ?? me)}
         />
       )}

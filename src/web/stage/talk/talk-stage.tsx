@@ -18,7 +18,7 @@ import styles from "#web/stage/talk/talk-stage.module.css";
 
 export const TalkStage = ({ turn }: { turn: TurnView }) => {
   const { settings } = useView();
-  const { deck, phase, average, topic } = turn;
+  const { deck, phase, score, topic } = turn;
   const clock = turnClock(turn, settings);
   const lap = lapText(turn);
   return (
@@ -31,10 +31,10 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
       <div className={styles.person}>
         <Speaker turn={turn} />
         {clock !== null && <SaltTimer {...clock} />}
-        {phase === "done" && average !== null && (
+        {phase === "done" && score !== null && (
           <p className={styles.score}>
             <Art name="badge" />
-            <span>{arabicNumber(average)}</span>
+            <span>{arabicNumber(score)}</span>
           </p>
         )}
       </div>

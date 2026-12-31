@@ -167,15 +167,20 @@ adding its name to `HuntKind`. A face in `whack` is up for a second and a half, 
 
 **Change whose turn it is.** `src/game/whose-turn.ts`. The owner's rule: everyone gets the same number of turns, chance only
 sets their order, and the order is new in every lap. A turn counts from the moment the talk begins (`takeTurn`).
-`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt, the `globe` or `sure`, `withEveryTurn`
+`src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt, `search`, the `globe` or `sure`, `withEveryTurn`
 in `src/game/round.ts` holds to the same rule as people come and go. Whoever plays alone has nobody to hand the phone to and gets a
 whole round (`slotFor` in `src/game/asks/in-turn.ts`).
 
-**Change what a turn earns.** In `talk`, `story`, `wisdom`, `poll`, `taboo` and `tale` a lap has to be over before its points count, so that whoever was
+**Change what a turn earns.** In `talk`, `story`, `wisdom`, `poll`, `taboo`, `tale`, `mates`, and in every segment that goes around on one phone, a lap has to be over before its points count, so that whoever was
 called early is never ahead of people who had no chance. `src/game/lap.ts` keeps the open laps in `Game.laps`: `pay` puts the points in the ledger with
 the name of their lap, `settleLaps` counts them once the lap waits for nobody, and `held` in a view is what still waits. Never add to `points` by
 hand there. A new segment with a turn for each person goes into `LAPS`. Whatever takes the stage away in the middle of a turn gives it back with
-`returnTurn`. `src/game/test/lap.test.ts` guards it.
+`returnTurn`. `src/game/test/lap.test.ts` guards it. A turn is worth the `median` of its ratings, so one mark far from the rest does nothing.
+
+**Change who plays when somebody has no phone.** `src/game/boards.ts` and `turns.ts`. With one phone everyone has a turn on it. With more, `balloons`,
+`whack` and `search` go in boards: one for everyone at once, then one for each person without a phone on the phone of the host, and
+the next board after that (`board` of `boards`, and `queue` for whoever is still to play this one). `payBoard` holds the points until all of
+them have. `Round.terms` keeps the level the same for a whole lap, also after a cut. `src/game/test/even-boards.test.ts` guards it.
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.
@@ -296,6 +301,9 @@ take its picture in `src/web/looks` again: «خلطة اللمّة» shows it to
 | near    | A country next door, by land or over a short stretch of sea. It gives a few points                        |
 | pick    | The country that somebody pressed. A pin shows it once the answer is out                                  |
 | queue   | Who still has to play when one phone goes around for a hunt, the `globe` or `sure`                        |
+| board   | One sky, one row of pots or one square of letters that everybody gets, first together and then the guests |
+| guest   | A person without a phone, who plays on the phone of the host                                              |
+| terms   | How hard a lap is. It is set as the lap starts and holds until everyone has played                        |
 | crowd   | Pretend people in the arena                                                                               |
 | screen  | The game on a television, at `/tv`. It takes no part in the game                                          |
 | nasheed | The owner's song, voices only, behind the waits between the segments                                      |
