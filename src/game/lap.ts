@@ -125,15 +125,15 @@ export const playName = ({ segment, stage }: Game) => {
 };
 
 const settle = (game: Game, part: LapPart): Game => {
-  const fixed = game.ledger.filter(({ lap }) => lap === part);
+  const sums = heldIn(game, part);
   const people = game.people.map(person => {
-    const points = fixed.filter(one => one.person === person.id).reduce((sum, one) => sum + one.points, 0);
+    const points = sums[person.id] ?? 0;
     return points === 0 ? person : { ...person, points: Math.round((person.points + points) * 10) / 10 };
   });
   const ledger = game.ledger.map(({ lap, ...one }) => (lap === undefined || lap === part ? one : { ...one, lap }));
   const finishedLap = {
     part,
-    hasPoints: fixed.length > 0,
+    hasPoints: Object.values(sums).some(points => points > 0),
     here: atTable(game).map(({ id }) => id),
     during: playName(game),
   };

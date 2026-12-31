@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { phoneOf } from "#game/test/party.ts";
+import { DESCRIBE_SECONDS, SETTLE_MS } from "#game/index.ts";
+import { phoneOf, tabooOn } from "#game/test/party.ts";
 import { askOn, openRound, setTable, turnOn, type Table } from "#game/test/table.ts";
 import { leftWords, shortNotes } from "#web/copy/laps.ts";
 import { stepsFor } from "#web/host/steps.ts";
@@ -86,6 +87,31 @@ describe("what everyone is told when a lap ends", () => {
     guess(table);
     table.join("عمتي");
     expect(endOn(table)?.late).toBe("دور عمتي في اللفّة الجاية");
+  });
+
+  it("goes silent when the only word of the lap is taken back after its end", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج");
+    table.host({ type: "segment", segment: "taboo" });
+    table.host({ type: "startRound" });
+    const describeNext = () => {
+      const { id: game, no, speaker } = tabooOn(table);
+      table.act(phoneOf(table, speaker), { type: "describe", game, no });
+      return { game, speaker, judge: tabooOn(table).judge };
+    };
+    for (const _ of [1, 2]) {
+      describeNext();
+      table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
+      table.host({ type: "push", game: tabooOn(table).id, step: `said${tabooOn(table).no}` });
+    }
+    const { game, speaker, judge } = describeNext();
+    const guesser = table.game.people.find(({ id }) => id !== speaker && id !== judge)?.id ?? "";
+    const tap = { game, card: tabooOn(table).card?.id ?? "", at: table.now };
+    table.act(phoneOf(table, speaker), { type: "gotWord", ...tap, person: guesser });
+    table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
+    expect(endOn(table)?.title).toBe("كملت اللفّة! وثبتت النقاط");
+    expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBeNull();
+    expect(endOn(table)).toBeNull();
   });
 
   it("tells everyone when a lap ends while something else is on", () => {
