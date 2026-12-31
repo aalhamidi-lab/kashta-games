@@ -1,4 +1,4 @@
-import { hasBoards, takesTurns, type GameView, type Segment } from "#game/index.ts";
+import { takesTurns, type GameView } from "#game/index.ts";
 
 type Table = Pick<GameView, "people">;
 
@@ -11,9 +11,8 @@ export const isOnOnePhone = (view: Table) => {
   return takesTurns(without, people.filter(({ isHere }) => isHere).length);
 };
 
-// why: they play on the phone of the host after the others have played on their own, and that is told beforehand.
-export const withGuests = (segment: Segment, view: Table) =>
-  hasBoards(segment) && !isOnOnePhone(view) && atTable(view).some(({ hasPhone }) => !hasPhone);
+// why: they play in a way of their own beside the phones of the others, and that is told beforehand.
+export const hasGuests = (view: Table) => !isOnOnePhone(view) && atTable(view).some(({ hasPhone }) => !hasPhone);
 
 export const isAlone = (view: Table) => atTable(view).length === 1;
 

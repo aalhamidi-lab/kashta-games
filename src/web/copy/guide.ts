@@ -1,6 +1,6 @@
-import type { GameView, Segment } from "#game/index.ts";
+import { hasBoards, type GameView, type Segment } from "#game/index.ts";
 import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
-import { isAlone, isOnOnePhone, withGuests } from "#web/table/one-phone.ts";
+import { hasGuests, isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
 
 type Table = Pick<GameView, "people">;
 
@@ -9,21 +9,31 @@ const KEEPS_PHONE = new Set<Segment>(["dish", "sure", "balloons", "whack", "glob
 const FIRST_ONLY = "وأول واحد يلقاها كلها";
 const EACH_ONE = "واللي يلقاها كلها";
 
-// why: whoever has no phone plays after the others, so nobody can be the first to find every word.
-const forGuests = (guide: string, whose: string) =>
-  `${guide.replace(FIRST_ONLY, EACH_ONE)} واللي بدون جوال ياخذ دوره بعدكم من ${whose}.`;
+// why: whoever has no phone answers before the answer is out, and nothing on the screen would tell them so in time.
+const GUEST_ANSWERS: Partial<Record<Segment, string>> = {
+  globe: "واللي بدون جوال يأشّر على الدولة في جوال غيره قبل ما ينكشف الجواب",
+  sure: "واللي بدون جوال يقول جوابه بصوته قبل ما ينكشف",
+};
 
-const playerGuide = (segment: Segment, view: Table) =>
-  withGuests(segment, view) ? forGuests(PLAYER_GUIDE[segment], "جوال المدير") : PLAYER_GUIDE[segment];
+const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
+  // why: whoever has no phone plays after the others, so nobody can be the first to find every word.
+  if (hasBoards(segment)) {
+    return `${guide.replace(FIRST_ONLY, EACH_ONE)} واللي بدون جوال ياخذ دوره بعدكم من ${isHost ? "جوالك" : "جوال المدير"}.`;
+  }
+  const answer = GUEST_ANSWERS[segment];
+  if (answer === undefined) return guide;
+  return `${guide} ${answer}، ${isHost ? "وإذا صح تضغط اسمه" : "وإذا صح يضغط المدير اسمه"} وياخذ ١٠.`;
+};
 
-const hostGuide = (segment: Segment, view: Table) =>
-  withGuests(segment, view) ? forGuests(HOST_GUIDE[segment], "جوالك") : HOST_GUIDE[segment];
+const guideAmongPhones = (segment: Segment, view: Table, isHost: boolean) => {
+  const guide = (isHost ? HOST_GUIDE : PLAYER_GUIDE)[segment];
+  return hasGuests(view) ? forGuests(segment, guide, isHost) : guide;
+};
 
 // what: how a segment is played, in the words of whoever holds this phone.
 export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHost">, isSolo: boolean) => {
   if (segment === "poll" && isAlone(view)) return ALONE_POLL_GUIDE;
-  if (!view.isHost) return playerGuide(segment, view);
-  if (!isSolo && !isOnOnePhone(view)) return hostGuide(segment, view);
+  if (!view.isHost || (!isSolo && !isOnOnePhone(view))) return guideAmongPhones(segment, view, view.isHost);
   // why: whoever plays alone passes the phone to nobody, and only wants to know what to do with it.
   return (isAlone(view) && KEEPS_PHONE.has(segment) ? PLAYER_GUIDE : SOLO_GUIDE)[segment];
 };
@@ -32,7 +42,7 @@ export const guideFor = (segment: Segment, view: Pick<GameView, "people" | "isHo
 export const eveningGuideFor = (segment: Segment, isSolo: boolean) => (isSolo ? SOLO_GUIDE : HOST_GUIDE)[segment];
 
 // why: a television speaks to the whole room, and when there is one phone the room plays around it.
-export const roomGuideFor = (segment: Segment, view: Pick<GameView, "people">) => {
+export const roomGuideFor = (segment: Segment, view: Table) => {
   if (segment === "poll" && isAlone(view)) return ALONE_POLL_GUIDE;
-  return isOnOnePhone(view) ? SOLO_GUIDE[segment] : playerGuide(segment, view);
+  return isOnOnePhone(view) ? SOLO_GUIDE[segment] : guideAmongPhones(segment, view, false);
 };
