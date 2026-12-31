@@ -33,6 +33,8 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
   await page.getByRole("button", { name: /المواضيع/ }).click();
   await page.getByRole("button", { name: /ضيف/ }).click();
   await page.getByRole("dialog").getByRole("textbox").fill(OWNERS_TOPIC);
+  // why: on some phones the two buttons share a place, and a press within half a second counts as a double tap.
+  await page.waitForTimeout(500);
   await page.getByRole("dialog").getByRole("button", { name: /^ضيف/ }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("searchbox", { name: "ابحث" }).fill(OWNERS_TOPIC);
@@ -40,6 +42,7 @@ test("the owner signs in, adds a topic, and signs out", async ({ page }) => {
 
   await page.getByRole("button", { name: "ضيف موضوع", exact: true }).click();
   await page.getByRole("dialog").getByRole("textbox").fill("كلام ".repeat(90));
+  await page.waitForTimeout(500);
   await page.getByRole("dialog").getByRole("button", { name: /^ضيف/ }).click();
   await expect(page.getByText("وأكثرها ٤٠٠ حرف")).toBeVisible();
   await page.getByRole("button", { name: "إغلاق" }).click();

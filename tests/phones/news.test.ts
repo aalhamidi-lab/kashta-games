@@ -83,7 +83,10 @@ test("a newcomer is not told about changes, a player who waits is, and a host is
 
 test("a page that stays open hears of a new release, and can put it off or take it", async ({ browser }) => {
   const phone = await newPhone(browser);
-  await expect(phone.getByRole("button", { name: "ابدأ لعبة جديدة" })).toBeVisible();
+  // why: the page looks once when it opens, and that look has to find the release that it already knows.
+  const looks = async () =>
+    phone.evaluate(() => performance.getEntriesByName(`${location.origin}/version.json`).length);
+  await expect.poll(looks).toBeGreaterThan(0);
   await publish(phone);
   await phone.getByLabel(/رمز اللعبة/).focus();
   await comeBack(phone);
