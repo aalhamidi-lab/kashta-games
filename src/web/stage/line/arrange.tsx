@@ -13,7 +13,12 @@ interface ArrangeProps {
   pieces?: string;
 }
 
-export const Arrange = ({ ask, isLocked, empty = "اضغط الكلمات بالترتيب", pieces = "الكلمات" }: ArrangeProps) => {
+export const Arrange = ({
+  ask,
+  isLocked,
+  empty = "رتّب بيت الشعر: اضغط كلماته بالترتيب",
+  pieces = "الكلمات",
+}: ArrangeProps) => {
   const { pool, chosen, add, takeBack, confirm, isReady } = useArrange(ask);
   if (isLocked) return <Tiles tiles={[...chosen, ...pool]} />;
   return (

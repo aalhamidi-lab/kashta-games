@@ -31,7 +31,7 @@ export const newDish = (game: Game, context: Context): NewAsk | null => {
 
   const { hint, word } = drawn.item;
   const keys = [...keysOf(word)];
-  const given = shuffle(keys, random).slice(0, Math.round(keys.length * OPEN_SHARE));
+  const given = shuffle(keys, random).slice(0, Math.ceil(keys.length * OPEN_SHARE));
   const cooks = cooksAfter(game, lastCook(game), null, context);
   return {
     used: { ...game.used, words: drawn.used },

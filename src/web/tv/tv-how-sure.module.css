@@ -21,6 +21,12 @@
   text-align: center;
 }
 
+.rule {
+  font-size: calc(var(--u) * 40);
+  font-weight: 700;
+  text-align: center;
+}
+
 .choices {
   display: grid;
   gap: calc(var(--u) * 26);

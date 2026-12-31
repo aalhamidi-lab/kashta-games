@@ -6,7 +6,7 @@ import {
   type LetterTry,
   type PersonView,
 } from "#game/index.ts";
-import { counted, PINCHES, POINTS } from "#web/copy/arabic.ts";
+import { counted, POINTS, SLIPS } from "#web/copy/arabic.ts";
 import { namesOf } from "#web/stage/awards.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 
@@ -23,7 +23,7 @@ export const tasteWords = ({ person, letter, isRight }: LetterTry, people: Perso
 export const pinchesLeft = (pinches: number) => {
   const left = MOST_PINCHES - pinches;
   if (left === 0) return "مالحة!";
-  return left === 1 ? "رشة وحدة وتخرب!" : `باقي ${counted(left, PINCHES)} وتخرب`;
+  return left === 1 ? "باقي لكم غلطة وحدة!" : `باقي لكم ${counted(left, SLIPS)}`;
 };
 
 export const dishWords = (ask: DishView, people: PersonView[]): VerdictWords => {

@@ -5,14 +5,16 @@ import { isOnOnePhone } from "#web/table/one-phone.ts";
 type Around = Pick<GameView, "people" | "me" | "isHost">;
 
 const judgeText = ({ judge }: TabooView, { people, me }: Around) =>
-  judge === me ? "وأنت الحكم" : `والحكم ${nameOf(people, judge)}`;
+  judge === me
+    ? "وأنت الحكم: إذا انقالت كلمة ممنوعة، اضغط «انقالت!»"
+    : `والحكم ${nameOf(people, judge)}، وعنده زر «انقالت!»`;
 
 export const whoWords = (taboo: TabooView, view: Around) => {
   const { step, speaker, isDescribing, isJudging } = taboo;
   const name = nameOf(view.people, speaker);
   if (step === "talking") return { title: `الوصف عند ${name}`, hint: "خمّنوا الكلمة بصوتكم" };
   const judge = judgeText(taboo, view);
-  const hint = isDescribing && isJudging ? `${judge}، وتشوفون الشاشة سوا` : judge;
+  const hint = isDescribing && isJudging ? `${judge}. وتشوفون الشاشة سوا` : judge;
   if (speaker === view.me && !isOnOnePhone(view)) return { title: "دورك توصف!", hint };
   return { title: isDescribing ? `عطوا ${name} الجوال` : `الدور على ${name}`, hint };
 };

@@ -17,6 +17,7 @@ export const TvHowSure = ({ ask }: { ask: SureView }) => {
     <div className={styles.sizes}>
       <SureTopic category={ask.category} />
       <p className={styles.asked}>{isChosen ? "كل واحد وثقته" : "كم ثقتكم؟"}</p>
+      {!isChosen && <p className={styles.rule}>الصح يزيدك اللي تختاره، والغلط ينقصك</p>}
       <ul className={styles.choices}>
         {whoIsHowSure(ask, people).map(({ points, who }) => (
           <li

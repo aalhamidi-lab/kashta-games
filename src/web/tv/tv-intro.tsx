@@ -5,6 +5,7 @@ import { GuideText } from "#web/room/guide-text.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
+import { TvLevel } from "#web/tv/tv-level.tsx";
 import { TvLook } from "#web/tv/tv-look.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -20,6 +21,7 @@ export const TvIntro = ({ segment }: { segment: Segment }) => (
           <Art name={`segment-${segment}`} className={cx(styles.art, !isSacred(segment) && styles.lively)} />
           <div className={styles.names}>
             <p className={styles.sort}>{segmentSort(segment)}</p>
+            <TvLevel />
             <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
           </div>
         </div>

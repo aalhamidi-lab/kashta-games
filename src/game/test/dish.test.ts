@@ -23,11 +23,11 @@ const cookToTheEnd = (table: Table) => {
 };
 
 describe("a dish", () => {
-  it("starts with a third of the letters open, which nobody has points for", () => {
+  it("starts with a third of the letters open or a little more, which nobody has points for", () => {
     const table = cooking("أ", "ب", "ج");
     const { given } = dishOn(table);
     const hidden = lettersLeft(table, true).length;
-    expect(given.length).toBe(Math.round((given.length + hidden) / 3));
+    expect(given.length).toBe(Math.ceil((given.length + hidden) / 3));
     const { stage } = table.view("أ");
     const cells = stage?.kind === "round" && stage.ask.kind === "dish" ? stage.ask.cells : [];
     const open = cells.flatMap(cell => (cell === null ? [] : (keyFor(cell) ?? [])));

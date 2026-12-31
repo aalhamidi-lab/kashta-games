@@ -36,12 +36,11 @@ export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
       <Fit>
         <div className={round.card}>
           <h2 className={round.question}>{text}</h2>
-          {step === "shown" ? (
+          {step !== "shown" && <p className={round.category}>{hintFor(step, isSwapped)}</p>}
+          {reference !== "" && (
             <p className={cx(round.reference, styles.source)} style={{ "--turn": bluff.found.length }}>
               {reference}
             </p>
-          ) : (
-            <p className={round.category}>{hintFor(step, isSwapped)}</p>
           )}
         </div>
         {step === "choosing" && (

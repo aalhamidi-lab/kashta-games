@@ -14,13 +14,14 @@ export const LieForm = ({ bluff, person }: LieFormProps) => {
   const { text, setText, submit, isSending } = useLie(bluff, person);
   return (
     <form className={styles.form} onSubmit={submit}>
+      <p className={styles.note}>ألّف جواب غلط يصدّقونه ربعك</p>
       <input
         className={styles.input}
         value={text}
         onChange={({ target }) => setText(target.value)}
         maxLength={MAX_TOPIC}
         aria-label="جوابك المخترع"
-        placeholder="اكتب جواب يصدّقونه"
+        placeholder="جوابك من راسك"
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}

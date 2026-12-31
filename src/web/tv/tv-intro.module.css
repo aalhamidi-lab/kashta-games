@@ -3,6 +3,8 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 56);
+  /* why: the buttons of the screen come up from below, and would lie over the last step. */
+  padding-bottom: calc(var(--u) * 80);
 }
 
 .words {
@@ -48,6 +50,11 @@
 
 .name {
   composes: display from "../styles/type.module.css";
+}
+
+.level {
+  font-size: calc(var(--u) * 38);
+  font-weight: 800;
 }
 
 .guide {

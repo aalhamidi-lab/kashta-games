@@ -7,6 +7,8 @@ export interface TurnAsk {
   canPlay: boolean;
 }
 
+export const MY_TURN = "دورك!";
+
 // what: the one person that this question is for, when one phone goes around.
 export const playerOf = (ask: AskView) => ("player" in ask ? ask.player : null);
 
@@ -18,7 +20,7 @@ export const turnCall = ({ player, canPlay }: TurnAsk, view: Pick<GameView, "peo
   const isMine = person.id === view.me && !isPassedAround(view);
   return {
     face: person.face,
-    title: isMine ? "دورك!" : `الدور على ${person.name}`,
+    title: isMine ? MY_TURN : `الدور على ${person.name}`,
     isPassedOn: canPlay && !isMine,
   };
 };
@@ -30,7 +32,7 @@ export const cookCall = (
   const call = turnCall({ player: cook, canPlay: canCook }, view);
   // why: here the host only presses for whoever has no phone, so a phone in a room never leaves the hand it is in.
   if (call === null || isOnOnePhone(view)) return call;
-  if (cook === view.me) return { ...call, title: "دورك!", isPassedOn: false };
+  if (cook === view.me) return { ...call, title: MY_TURN, isPassedOn: false };
   const [name = ""] = namesOf(view.people, [cook ?? ""]);
   return view.isHost && canCook ? { ...call, title: `اضغط حرف ${name}` } : call;
 };
