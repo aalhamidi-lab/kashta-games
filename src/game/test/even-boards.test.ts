@@ -186,6 +186,35 @@ describe("a lap on the one phone there is", () => {
     expect(table.game.laps).toEqual({});
   });
 
+  it("is still open for everyone to see when whoever played took nothing, but only on its own page", () => {
+    const table = passAround("globe");
+    const first = nowPlaying(table);
+    playTurn(table);
+    table.host({ type: "stopRound", round: roundOn(table).id });
+    const [lap] = table.view(HOST).laps;
+    expect(lap).toMatchObject({ segment: "globe", hasPoints: false });
+    expect(lap?.waiting).toHaveLength(2);
+    expect(lap?.waiting).not.toContain(first);
+    table.host({ type: "segment", segment: "quiz" });
+    expect(table.view(HOST).laps).toEqual([]);
+  });
+
+  it("ends with its results when the last ones it waited for are not here", () => {
+    const table = passAround("balloons");
+    hit(table, HOST, targetsOf(table, true)[0] ?? -1);
+    playTurn(table);
+    table.host({ type: "stopRound", round: roundOn(table).id });
+    table.host({ type: "startRound" });
+    const { id } = roundOn(table);
+    const pass = () => table.host({ type: "miss", stage: id, person: nowPlaying(table) ?? "" });
+    table.host({ type: "passTurn", ask: askOn(table).id });
+    table.host({ type: "passTurn", ask: askOn(table).id });
+    expect(pass()).toBeNull();
+    expect(pass()).toBeNull();
+    expect(roundOn(table)).toMatchObject({ id, isOver: true });
+    expect(table.view(HOST).lapEnd).toMatchObject({ segment: "balloons", hasPoints: true });
+  });
+
   it("goes on by turns when others have come with their phones in between", () => {
     const table = passAround("balloons");
     playTurn(table);

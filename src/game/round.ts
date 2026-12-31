@@ -185,7 +185,9 @@ export const withEveryTurn = (game: Game, round: Round): Round => {
 
 export const nextAsk = (game: Game, round: Round, context: Context): Game => {
   const next = round.no >= round.total ? null : askNext(game, round, context);
-  return next ?? { ...game, stage: round.no > 0 ? { ...round, isOver: true } : null };
+  // why: a lap that was cut ends with its results, also when the last one it waited for is not here.
+  const hasResults = round.no > 0 || Object.keys(round.gains).length > 0;
+  return next ?? { ...game, stage: hasResults ? { ...round, isOver: true } : null };
 };
 
 export const isPlayerGone = (game: Game, ask: Ask) => {

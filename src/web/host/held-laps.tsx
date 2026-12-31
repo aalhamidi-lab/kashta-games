@@ -1,4 +1,4 @@
-import { isLapOn, leftText, manyLeftText, markText } from "#web/copy/laps.ts";
+import { heldLaps, isLapOn, leftText, manyLeftText, markText } from "#web/copy/laps.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { Icon } from "#web/ui/icon.tsx";
@@ -9,7 +9,7 @@ import strips from "#web/ui/link-strip.module.css";
 export const HeldLaps = ({ onDone }: { onDone: () => void }) => {
   const view = useView();
   const act = useAct();
-  const laps = view.laps.filter(lap => !isLapOn(view, lap));
+  const laps = heldLaps(view).filter(lap => !isLapOn(view, lap));
   const [only, ...rest] = laps;
   if (only === undefined) return null;
   const resume = (segment: typeof only.segment) => {

@@ -1,3 +1,4 @@
+import type { PersonView } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { GainMark } from "#web/stage/results/gain-mark.tsx";
 import { isWinner, type Standing } from "#web/stage/results/standings.ts";
@@ -16,13 +17,17 @@ interface ScoreRowProps {
   turn: number;
 }
 
+const countsFrom = ({ points, held }: PersonView, gain: number, isCounted: boolean) =>
+  held > 0 && !isCounted ? points : Math.max(0, points - gain);
+
 export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
   const { isSolo } = useTable();
-  const { me } = useView();
+  const { me, laps, segment } = useView();
   const { person, place } = standing;
   const { id, name, face, points, held, isGone, hasPhone, isHere } = person;
   const isFirst = isWinner(standing);
-  const counted = useCounted(points, held > 0 ? points : Math.max(0, points - gain));
+  const isCounted = gain > 0 && !laps.some(lap => lap.segment === segment);
+  const counted = useCounted(points, countsFrom(person, gain, isCounted));
   return (
     <li
       className={cx(styles.row, isFirst && styles.winner, isGone && styles.gone)}
@@ -41,7 +46,7 @@ export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
       </span>
       <span className={styles.score}>
         <span className={styles.points}>{scoreText(counted)}</span>
-        <GainMark gain={gain} held={held} />
+        <GainMark gain={gain} held={held} isCounted={isCounted} />
       </span>
     </li>
   );

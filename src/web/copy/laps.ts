@@ -27,8 +27,8 @@ export const markText = ({ waiting }: OpenLap) => `باقي ${counted(waiting.le
 export const manyLeftText = (laps: OpenLap[]) => `باقي ${counted(laps.length, LAPS_NOUN)} ما كملت`;
 
 // what: how a segment greets everyone when its lap was cut, and whoever is still to play reads it of themselves.
-export const leftWords = ({ people, me }: GameView, { waiting }: OpenLap) => {
-  const held = "نقاط اللي لعبوا محفوظة، وتثبت إذا كملت.";
+export const leftWords = ({ people, me }: GameView, { waiting, hasPoints }: OpenLap) => {
+  const held = hasPoints ? "نقاط اللي لعبوا محفوظة، وتثبت إذا كملت." : "اللي لعبوا ما جابوا نقاط للحين.";
   if (me === null || !waiting.includes(me)) {
     return { title: `باقي من اللفّة: ${shortNames(namesOf(people, waiting))}`, detail: held };
   }
@@ -81,10 +81,14 @@ export const excusedText = ({ people, me }: GameView, { segment, people: away }:
   return `المدير كتب إن ${inWords(namesOf(people, away))} ${absent} نقاط ${name}`;
 };
 
+// why: the notes beside the points are about points, and a lap that has given none keeps nobody waiting for them.
+export const heldLaps = ({ laps }: GameView) => laps.filter(({ hasPoints }) => hasPoints);
+
 const shortHeldText = (view: GameView, lap: OpenLap, isAlone: boolean) => {
   const isClosing = view.stage?.kind === "closing";
-  if (view.laps.length > 1) {
-    const cut = `${counted(view.laps.length, SEGMENTS)} ما كملت`;
+  const count = heldLaps(view).length;
+  if (count > 1) {
+    const cut = `${counted(count, SEGMENTS)} ما كملت`;
     const held = isClosing ? "، ونقاطها ما انحسبت" : ". النقاط اللي عليها + محفوظة";
     return isAlone ? `${cut}${held}` : cut;
   }
@@ -96,17 +100,21 @@ const shortHeldText = (view: GameView, lap: OpenLap, isAlone: boolean) => {
 
 // why: every line here is taken from the names above it, so two short lines have to say it all from the sofa.
 export const shortNotes = (view: GameView): string[] => {
-  const away = [...new Set(view.excused.flatMap(({ people }) => people))];
+  // why: whoever missed their turn in one segment may be playing the next one, and this line does not say which.
+  const isHere = ({ segment }: ExcusedIn) => segment === view.segment || view.stage?.kind === "closing";
+  const away = [...new Set(view.excused.filter(isHere).flatMap(({ people }) => people))];
   const names = away.length > FEW ? counted(away.length, PLAYERS) : inWords(namesOf(view.people, away));
   const passed = away.length === 0 ? [] : [`المدير خطّى ${names}`];
   const ended = endedElsewhere(view);
   if (ended !== null) return [ended, ...passed];
-  const [lap] = view.laps;
+  const [lap] = heldLaps(view);
   return lap === undefined ? passed : [shortHeldText(view, lap, passed.length === 0), ...passed];
 };
 
 // why: nobody has won yet while some have not had their turn, so the end of the round must not cheer for anyone.
-export const cutWords = (view: GameView) =>
-  view.laps.some(lap => lap.segment === view.segment && !isLapOn(view, lap))
-    ? { title: "اللفّة ما كملت", detail: "النقاط محفوظة، وتنحسب إذا أخذ الكل دوره" }
-    : null;
+export const cutWords = (view: GameView) => {
+  const lap = view.laps.find(one => one.segment === view.segment && !isLapOn(view, one));
+  if (lap === undefined) return null;
+  const detail = lap.hasPoints ? "النقاط محفوظة، وتنحسب إذا أخذ الكل دوره" : leftText(lap);
+  return { title: "اللفّة ما كملت", detail };
+};

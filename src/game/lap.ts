@@ -1,4 +1,5 @@
 import { shuffle, type Random } from "#game/chance.ts";
+import type { Level } from "#game/ladder.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, award, personAt, withPerson } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
@@ -168,13 +169,22 @@ export const settleLaps = (game: Game): Game =>
 export interface OpenLap {
   segment: Segment;
   waiting: string[];
+  hasPoints: boolean;
+  // why: a host who picks another level in between has to read that the rest of the lap stays as it was.
+  terms: { level: Level } | null;
 }
 
+// why: a lap without points holds nobody back, but whoever stands on its page wants to know that it is not over.
 export const openLaps = (game: Game): OpenLap[] =>
-  LAPS.filter(({ part }) => game.ledger.some(({ lap }) => lap === part)).map(({ segment, part }) => ({
-    segment,
-    waiting: waitingIn(game, part),
-  }));
+  LAPS.map(({ segment, part }) => {
+    const terms = game.laps[part]?.terms;
+    return {
+      segment,
+      waiting: waitingIn(game, part),
+      hasPoints: game.ledger.some(({ lap }) => lap === part),
+      terms: terms ? { level: terms.level } : null,
+    };
+  }).filter(({ segment, waiting, hasPoints }) => hasPoints || (segment === game.segment && waiting.length > 0));
 
 export const queueFor = (game: Game, part: LapPart, random: Random) => {
   const { had = [], first = null } = game.laps[part] ?? {};

@@ -13,7 +13,7 @@ export const HiddenBoard = ({ player }: { player: string | null }) => {
         <span className={styles.face}>
           <Face face={person.face} isLively />
         </span>
-        <p className={styles.title}>{`${person.name} يدوّر الحين`}</p>
+        <p className={styles.title}>{`الحين دور ${person.name}`}</p>
         <p className={styles.hint}>والحروف تطلع لكم إذا خلص الدور</p>
       </div>
     </div>

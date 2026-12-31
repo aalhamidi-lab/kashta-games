@@ -42,7 +42,7 @@ test("whoever has no phone gets a sky of their own on the host's phone", async (
 });
 
 const seesNoLetters = async (page: Page) => {
-  await expect(page.getByText("جدي يدوّر الحين")).toBeVisible();
+  await expect(page.getByText("الحين دور جدي")).toBeVisible();
   await expect(lettersOn(page)).toBeHidden();
 };
 

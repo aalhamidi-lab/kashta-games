@@ -5,10 +5,15 @@ import { Chips } from "#web/ui/chips.tsx";
 
 import styles from "#web/host/level-choice.module.css";
 
+// why: whoever still has to play gets what the others got, whatever the host picks in between.
+const NEXT_LAP = "من اللفّة الجاية، وهذي تكمل مثل ما بدت";
+
 // what: how hard it gets, asked of the host right where the evening or a round is about to begin.
 export const LevelChoice = ({ segment = null }: { segment?: Segment | null }) => {
   const act = useAct();
-  const { level } = useView().settings;
+  const { settings, laps } = useView();
+  const { level } = settings;
+  const terms = laps.find(lap => lap.segment === segment)?.terms ?? null;
   return (
     <div className={styles.level}>
       <Chips
@@ -22,7 +27,7 @@ export const LevelChoice = ({ segment = null }: { segment?: Segment | null }) =>
         }))}
       />
       <p className={styles.hint} role="status">
-        {levelHint(level, segment)}
+        {terms === null || terms.level === level ? levelHint(level, segment) : NEXT_LAP}
       </p>
     </div>
   );

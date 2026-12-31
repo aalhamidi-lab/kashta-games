@@ -73,9 +73,24 @@ describe("balloons with one phone", () => {
     expect(guideFor("balloons", alone.view(HOST), false)).toBe(SOLO_GUIDE.balloons);
     expect(roomGuideFor("balloons", alone.view("television"))).toBe(SOLO_GUIDE.balloons);
     alone.join("نورة");
-    expect(guideFor("balloons", alone.view(HOST), false)).toBe(HOST_GUIDE.balloons);
-    expect(guideFor("balloons", alone.view("نورة"), false)).toBe(PLAYER_GUIDE.balloons);
-    expect(roomGuideFor("balloons", alone.view("television"))).toBe(PLAYER_GUIDE.balloons);
+    expect(guideFor("quiz", alone.view(HOST), false)).toBe(HOST_GUIDE.quiz);
+    expect(roomGuideFor("quiz", alone.view("television"))).toBe(PLAYER_GUIDE.quiz);
+  });
+
+  it("tell everyone of the turns after theirs, and promise the first to finish nothing more than the others", () => {
+    const table = tableOf({ host: "سعد", phones: ["نورة"], guests: ["جدي"] });
+    const guides = [
+      guideFor("search", table.view(HOST), false),
+      guideFor("search", table.view("نورة"), false),
+      roomGuideFor("search", table.view("television")),
+    ];
+    for (const guide of guides) {
+      expect(guide).toContain("واللي يلقاها كلها ياخذ ٥ زيادة");
+      expect(guide).toContain("واللي بدون جوال ياخذ دوره بعدكم");
+      expect(guide).not.toContain("أول واحد يلقاها");
+    }
+    expect(PLAYER_GUIDE.search).toContain("وأول واحد يلقاها كلها");
+    expect(HOST_GUIDE.search).toContain("وأول واحد يلقاها كلها");
   });
 
   it("say nothing of turns to somebody who plays alone, and promise as many topics as there will be", () => {
