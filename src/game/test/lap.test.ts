@@ -120,13 +120,15 @@ describe("a lap in which everyone gets a turn", () => {
     const [first = ""] = talkInTurn(table, [8]);
     drawNext(table);
     const { id, speaker } = turnOn(table);
-    expect(table.host({ type: "decline", turn: id })).toBe("notYourTurn");
-    expect(table.act(phoneOf(table, first), { type: "decline", turn: id })).toBe("notYourTurn");
-    expect(table.act(phoneOf(table, speaker), { type: "decline", turn: id })).toBeNull();
+    expect(table.host({ type: "decline", stage: id, person: speaker })).toBe("notYourTurn");
+    expect(table.act(phoneOf(table, first), { type: "decline", stage: id, person: speaker })).toBe("notYourTurn");
+    expect(table.act(phoneOf(table, speaker), { type: "decline", stage: id, person: speaker })).toBeNull();
     const last = turnOn(table);
     expect([first, speaker]).not.toContain(last.speaker);
     expect(pointsOf(table, first)).toBe(0);
-    expect(table.act(phoneOf(table, last.speaker), { type: "decline", turn: last.id })).toBeNull();
+    expect(
+      table.act(phoneOf(table, last.speaker), { type: "decline", stage: last.id, person: last.speaker })
+    ).toBeNull();
     expect(pointsOf(table, first)).toBe(8);
     expect(table.game.stage).toBeNull();
   });
@@ -136,12 +138,59 @@ describe("a lap in which everyone gets a turn", () => {
     const [first = ""] = talkInTurn(table, [8]);
     drawNext(table);
     const { speaker } = turnOn(table);
+    const miss = () => table.host({ type: "miss", stage: turnOn(table).id, person: speaker });
+    expect(miss()).toBe("phoneIsHere");
+    expect(table.view("host-phone").stage).toMatchObject({ mayMiss: false });
     table.drop(phoneOf(table, speaker));
+    expect(table.view("host-phone").stage).toMatchObject({ mayMiss: true });
     drawNext(table);
+    expect(pointsOf(table, first), "putting it off takes nothing").toBe(0);
+    expect(miss()).toBeNull();
     expect(pointsOf(table, first)).toBe(8);
     expect(table.view(phoneOf(table, first)).excused).toEqual([{ segment: "talk", people: [speaker] }]);
     table.host({ type: "draw", after: null });
     expect(turnOn(table).phase).toBe("ready");
+  });
+
+  it("puts off people without phones for as long as it is pressed, and leaves them out only when it is said", () => {
+    const table = setTable();
+    for (const name of ["نورة", "سعد", "فهد"]) table.host({ type: "seat", name });
+    table.host({ type: "segment", segment: "talk" });
+    table.host({ type: "draw", after: null });
+    const { id, speaker: first } = turnOn(table);
+    beginTurn(table);
+    table.host({ type: "finish", turn: id });
+    table.host({ type: "judge", turn: id, value: 9 });
+    drawNext(table);
+    expect(table.view("host-phone").stage).toMatchObject({ mayMiss: false });
+    for (const press of ["one", "two", "three", "four", "five"]) expect(drawNext(table), press).toBeNull();
+    expect(pointsOf(table, first)).toBe(0);
+    expect(lapOn(table)?.waiting).toHaveLength(2);
+    expect(table.view("host-phone").stage).toMatchObject({ mayMiss: true });
+    const { id: stage, speaker: person } = turnOn(table);
+    expect(table.host({ type: "miss", stage, person })).toBeNull();
+    expect(lapOn(table)?.waiting).toEqual([turnOn(table).speaker]);
+    expect(table.view("host-phone").excused).toEqual([{ segment: "talk", people: [person] }]);
+    drawNext(table);
+    table.host({ type: "segment", segment: "tale" });
+    table.host({ type: "startRound" });
+    expect(table.view("host-phone").stage, "nobody was put off in this one yet").toMatchObject({ mayMiss: false });
+  });
+
+  it("does not let the host close a rating before most have rated", () => {
+    const table = talkFor(["أ", "ب", "ج", "د"]);
+    const { id, speaker } = turnOn(table);
+    beginTurn(table);
+    table.host({ type: "finish", turn: id });
+    const close = () => table.host({ type: "judge", turn: id, value: null });
+    const [one, two] = table.game.people.filter(person => person.id !== speaker).map(person => person.id);
+    expect(close()).toBe("stillChoosing");
+    table.act(phoneOf(table, one ?? ""), { type: "rate", turn: id, value: 4 });
+    expect(close()).toBe("stillChoosing");
+    table.act(phoneOf(table, two ?? ""), { type: "rate", turn: id, value: 8 });
+    expect(table.view("host-phone").stage).toMatchObject({ mayClose: true });
+    expect(close()).toBeNull();
+    expect(turnOn(table).average).toBe(6);
   });
 
   it.each(["taboo", "tale"] as const)("lets whoever is called in %s give up their turn, and nobody else", segment => {
@@ -153,12 +202,17 @@ describe("a lap in which everyone gets a turn", () => {
       const { id: game, no } = segment === "taboo" ? tabooOn(table) : taleOn(table);
       return { person: segment === "taboo" ? tabooOn(table).speaker : taleOn(table).teller, game, no };
     };
-    const { person, game, no } = calledNow();
-    expect(table.host({ type: "declineTurn", game, no })).toBe("notYourTurn");
-    expect(table.act(phoneOf(table, person), { type: "declineTurn", game, no })).toBeNull();
+    const { person, game } = calledNow();
+    expect(table.host({ type: "decline", stage: game, person })).toBe("notYourTurn");
+    expect(table.act(phoneOf(table, person), { type: "decline", stage: game, person })).toBeNull();
     expect(calledNow()).toMatchObject({ no: 1 });
     expect(calledNow().person).not.toBe(person);
     expect(table.game.laps[segment === "taboo" ? "describe" : "tale"]?.had).toEqual([person]);
+    const { person: next } = calledNow();
+    expect(table.host({ type: "miss", stage: game, person: next })).toBe("phoneIsHere");
+    table.drop(phoneOf(table, next));
+    expect(table.host({ type: "miss", stage: game, person: next })).toBeNull();
+    expect(table.view("host-phone").excused).toEqual([{ segment, people: [next] }]);
   });
 
   it("waits again for whoever opens the game after the host said they are not here", () => {

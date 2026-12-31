@@ -1,7 +1,7 @@
 import { atTable } from "#game/people.ts";
 import { nextAsk } from "#game/round.ts";
 import type { Context, Game, Outcome, Person, Round, Topic, Turn } from "#game/types.ts";
-import { isLastCalled, leftInLap, nextSpeaker, passOver, spend } from "#game/whose-turn.ts";
+import { isLastCalled, leftInLap, nextSpeaker, passOver } from "#game/whose-turn.ts";
 
 const chosenBy = ({ ask }: Round, person: string): Topic | null => {
   if (ask.kind !== "choice") return null;
@@ -49,7 +49,7 @@ export const afterWhy = (game: Game, { phase, round }: Turn, ask: string, contex
   round?.ask.id === ask && phase === "done" ? goOn(game, round, context) : "movedOn";
 
 // why: with nobody else to call the next question comes, and whoever is still owed a turn is called then.
-const callAnother = (game: Game, turn: Turn, table: Game, context: Context): Game => {
+export const callAnother = (game: Game, turn: Turn, table: Game, context: Context): Game => {
   const { round, speaker } = turn;
   if (round === null) return table;
   return isLastCalled(game, turn) ? goOn(table, round, context) : callOne(table, round, context, speaker);
@@ -57,7 +57,4 @@ const callAnother = (game: Game, turn: Turn, table: Game, context: Context): Gam
 
 // what: calls someone else for the same answer. Whoever stepped out comes up again at the end of the lap.
 export const passWhy = (game: Game, turn: Turn, context: Context): Outcome =>
-  turn.phase === "ready" ? callAnother(game, turn, passOver(game, turn, context), context) : "movedOn";
-
-export const declineWhy = (game: Game, turn: Turn, context: Context): Outcome =>
-  turn.phase === "ready" ? callAnother(game, turn, spend(game, turn), context) : "movedOn";
+  turn.phase === "ready" ? callAnother(game, turn, passOver(game, turn), context) : "movedOn";

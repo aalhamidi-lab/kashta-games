@@ -34,7 +34,7 @@ export const TaleChoice = ({ tale }: { tale: TaleView }) => {
       <Button tone="plain" onClick={change}>
         غيّر الموضوع
       </Button>
-      <DeclineButton person={tale.teller} command={{ type: "declineTurn", game: tale.id, no: tale.no }} />
+      <DeclineButton person={tale.teller} stage={tale.id} />
     </>
   );
 };

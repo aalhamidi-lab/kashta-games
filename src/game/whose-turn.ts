@@ -1,9 +1,9 @@
 import { pickOne, type Random } from "#game/chance.ts";
-import { isExcused, isHereNow, missTurn } from "#game/excused.ts";
+import { isExcused } from "#game/excused.ts";
 import { isLapPart, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, personAt, withPerson } from "#game/people.ts";
-import type { CalledFor, Context, Game, Lap, Person, Turn } from "#game/types.ts";
+import type { CalledFor, Game, Lap, Person, Turn } from "#game/types.ts";
 
 const allTalks = ({ parts: { friend, letter, describe, judge, tale, mates, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
@@ -49,12 +49,9 @@ export const nextFriend = (game: Game, speaker: Person, random: Random, instead:
   );
 };
 
-export const spend = (game: Game, { speaker, deck }: Turn): Game =>
-  spendTurn(withPerson(game, speaker, { isPassed: false }), deck, speaker);
-
 // why: a turn counts from the moment the talk begins, so a turn that is left before that is still owed.
 export const takeTurn = (game: Game, turn: Turn): Game => {
-  const spent = { ...spend(game, turn), lastSpeaker: turn.speaker };
+  const spent = { ...spendTurn(game, turn.deck, turn.speaker), lastSpeaker: turn.speaker };
   return turn.topic.kind === "friend" ? withPart(spent, turn.topic.person, "friend") : spent;
 };
 
@@ -71,15 +68,11 @@ const dueIn = (game: Game, deck: CalledFor) =>
 export const isLastCalled = (game: Game, { deck, speaker }: Pick<Turn, "deck" | "speaker">) =>
   dueIn(game, deck).every(({ id }) => id === speaker);
 
-// why: whoever stepped out plays at the end of the lap, and the host cannot take that turn from a phone that is open.
-export const passOver = (game: Game, turn: Turn, context: Context): Game => {
+// why: whoever stepped out plays at the end of the lap. Only in the decks that pay nobody does the lap end without them.
+export const passOver = (game: Game, turn: Turn): Game => {
   const { deck, speaker } = turn;
   const isAtEnd = isLastCalled(game, turn) || personAt(game, speaker)?.isPassed === true;
-  const later = withPerson(game, speaker, { isPassed: true });
-  if (!isAtEnd) return later;
-  if (!isLapPart(deck)) return spend(game, turn);
-  if (isHereNow(game, speaker, context)) return later;
-  return missTurn(withPerson(game, speaker, { isPassed: false }), deck, speaker);
+  return isAtEnd && !isLapPart(deck) ? spendTurn(game, deck, speaker) : withPerson(game, speaker, { isPassed: true });
 };
 
 export const leftInLap = (game: Game, deck: CalledFor) => {

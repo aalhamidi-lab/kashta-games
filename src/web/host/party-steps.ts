@@ -1,4 +1,5 @@
 import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TabooView, TaleView } from "#game/index.ts";
+import { missStep } from "#web/host/miss-step.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
 
@@ -30,13 +31,17 @@ const outsiderSteps = (view: OutsiderView): Steps => {
   return { main: { label: PUSH[step], command: { type: "push", game, step }, isAsked: true }, stop };
 };
 
-const tabooSteps = ({ id: game, step, no, next }: TabooView): Steps => {
+const tabooSteps = ({ id: game, step, no, next, speaker, mayMiss }: TabooView): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "ready": {
       const others: Step[] = next === null ? [] : [{ label: "غيّر الواصف", command: { type: "passSpeaker", game, no } }];
-      return { main: { label: "ابدأ", command: { type: "describe", game, no } }, others, stop };
+      return {
+        main: { label: "ابدأ", command: { type: "describe", game, no } },
+        others: mayMiss ? [...others, missStep(game, speaker)] : others,
+        stop,
+      };
     }
     case "talking":
       return { main: { label: "أنهِ الدور", command: push, isAsked: true }, stop };
@@ -100,19 +105,19 @@ const bluffSteps = ({ kind, id: game, step, no, total }: BluffView | FunnyView):
   }
 };
 
-const taleSteps = ({ id: game, step, no, next }: TaleView): Steps => {
+const taleSteps = ({ id: game, step, no, next, teller, mayMiss, mayClose }: TaleView): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "ready": {
       const others: Step[] =
         next === null ? [] : [{ label: "غيّر المتكلم", command: { type: "passSpeaker", game, no } }];
-      return { main: null, others, stop };
+      return { main: null, others: mayMiss ? [...others, missStep(game, teller)] : others, stop };
     }
     case "telling":
       return { main: { label: "صوّتوا", command: push, isAsked: true }, stop };
     case "voting":
-      return { main: { label: "اقفل التصويت", command: push, isAsked: true }, stop };
+      return { main: { label: "اقفل التصويت", command: push, isAsked: true, isOff: !mayClose }, stop };
     case "shown":
       return { main: { label: next === null ? "النتائج" : "السالفة الجاية", command: push }, stop };
     case "over":

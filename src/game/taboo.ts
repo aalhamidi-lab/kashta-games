@@ -4,7 +4,7 @@ import { isExcused, withoutAbsent } from "#game/excused.ts";
 import { heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import type { Said, Taboo } from "#game/party-types.ts";
-import { atTable, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
+import { atTable, personAt, phonesHere, withoutEmptySeats, withPerson } from "#game/people.ts";
 import { DESCRIBE_SECONDS, DESCRIBED_POINTS, FEWEST_AT_PARTY, LATE_BAN_MS, SETTLE_MS } from "#game/rules.ts";
 import { tapTime } from "#game/tap-time.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
@@ -166,13 +166,11 @@ export const pushTaboo = (game: Game, stage: Taboo, context: Context): Outcome =
 export const passSpeaker = (game: Game, stage: Taboo, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
   const queue = isExcused(game, "describe", stage.speaker) ? stage.queue : [...stage.queue, stage.speaker];
-  return readyFor(game, { ...stage, queue }, context) ?? "movedOn";
+  return readyFor(withPerson(game, stage.speaker, { isPassed: true }), { ...stage, queue }, context) ?? "movedOn";
 };
 
-export const declineToDescribe = (game: Game, stage: Taboo, context: Context): Outcome =>
-  stage.step === "ready"
-    ? goOn(spendTurn(game, "describe", stage.speaker), { ...stage, no: stage.no - 1 }, context)
-    : "movedOn";
+export const goOnWithoutSpeaker = (game: Game, stage: Taboo, context: Context): Game =>
+  goOn(game, { ...stage, no: stage.no - 1 }, context);
 
 export const stopTaboo = (game: Game, stage: Taboo): Game => {
   const { step, no, speaker, judge } = stage;

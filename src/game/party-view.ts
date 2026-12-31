@@ -1,3 +1,4 @@
+import { mayMiss } from "#game/excused.ts";
 import { countedVotes, isCaught } from "#game/outsider.ts";
 import { playsFor } from "#game/party-rights.ts";
 import type { Outsider, Pair, Taboo, TabooCard } from "#game/party-types.ts";
@@ -38,6 +39,7 @@ export interface TabooView extends Omit<Taboo, "card" | "cardAt" | "holder" | "q
   // what: whoever describes lost their phone, and this one waits to be handed to them.
   mustHandOver: boolean;
   next: string | null;
+  mayMiss: boolean;
 }
 
 const NOT_FOUND = { outsider: null, votes: {}, isCaught: false, options: [] };
@@ -81,5 +83,6 @@ export const tabooView = (game: Game, stage: Taboo, actor: Actor, context: Conte
     isJudging,
     mustHandOver: mustHandOver(game, stage, actor, context),
     next,
+    mayMiss: mayMiss(game, stage.speaker, next === null, context),
   };
 };

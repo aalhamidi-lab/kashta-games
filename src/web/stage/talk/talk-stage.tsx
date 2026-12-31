@@ -45,9 +45,7 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
         <TopicCard topic={topic} lead={leadOf(turn)} />
       </div>
       {phase !== "rating" && <SpeakerControls turn={turn} />}
-      {phase === "ready" && isInLap(turn) && (
-        <DeclineButton person={turn.speaker} command={{ type: "decline", turn: turn.id }} />
-      )}
+      {phase === "ready" && isInLap(turn) && <DeclineButton person={turn.speaker} stage={turn.id} />}
     </section>
   );
 };

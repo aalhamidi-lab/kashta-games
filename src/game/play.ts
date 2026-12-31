@@ -39,10 +39,11 @@ import { openBox, withPrizesIn } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { isPartyKind, isTalkDeck } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
-import { changeTopic, declineTurn, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
+import { decline, miss } from "#game/skip.ts";
+import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
 import { cutTurn } from "#game/whose-turn.ts";
-import { afterAsk, afterWhy, declineWhy, passWhy } from "#game/why.ts";
+import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
 
 // why: whoever is in the middle of their turn when the host goes somewhere else gets it back.
 const leaveStage = (game: Game): Game => {
@@ -54,7 +55,12 @@ const leaveStage = (game: Game): Game => {
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
 const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
   if (context.bank.removed.includes(segment)) return "segmentRemoved";
-  const table = withStep(withoutEmptySeats(leaveStage(game)), segment);
+  const left = withStep(withoutEmptySeats(leaveStage(game)), segment);
+  // why: whoever was put off in one segment may be back for the next.
+  const table = {
+    ...left,
+    people: left.people.map(person => (person.isPassed ? { ...person, isPassed: false } : person)),
+  };
   return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
 };
 
@@ -109,12 +115,14 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return goTo(game, command.segment, context);
     case "resume":
       return resume(game, command.segment, context);
+    case "miss":
+      return miss(game, command, context);
     case "excuse":
       return excuse(game, command.segment, command.person, context);
     case "draw":
       return callNext(game, command.after, context);
     case "judge":
-      return judge(game, command.turn, command.value);
+      return judge(game, command.turn, command.value, context);
     case "startRound":
       return start(game, context);
     case "reveal":
@@ -186,14 +194,6 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
   }
 };
 
-// why: a host who gives up the turn of somebody else would settle the points without them, so only its owner can.
-const decline = (game: Game, { device }: Actor, id: string, context: Context): Outcome => {
-  const turn = game.stage?.kind === "turn" ? game.stage : null;
-  if (turn === null || turn.id !== id) return "movedOn";
-  if (personOn(game, device)?.id !== turn.speaker) return "notYourTurn";
-  return turn.round === null ? declineTurn(game, id, context) : declineWhy(game, turn, context);
-};
-
 const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   const turn = game.stage?.kind === "turn" ? game.stage : null;
   const isSpeaker = turn !== null && personOn(game, actor.device)?.id === turn.speaker;
@@ -241,7 +241,7 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
     case "openBox":
       return openBox(game, actor, command);
     case "decline":
-      return decline(game, actor, command.turn, context);
+      return decline(game, actor, command, context);
     case "changeTopic":
     case "begin":
     case "finish":

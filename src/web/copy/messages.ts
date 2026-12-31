@@ -28,6 +28,7 @@ export const REFUSAL_TEXT: Record<Refusal, string> = {
   sameAsTruth: "هذا هو الجواب الصحيح! اكتب جواب غيره من راسك",
   ownAnswer: "هذا جوابك أنت، اختر غيره",
   notNice: "فيها كلمة ما تناسب اللمّة، اكتب غيرها",
+  stillChoosing: "لحظة، أكثرهم ما اختار للحين",
   phoneIsHere: "جواله مفتوح الحين، يعني موجود. كمّلوا اللفّة ويجيه دوره",
   hostIsHere: "اللعبة لها مدير الحين",
   unreadable: "ما ضبطت. حدّث الصفحة وجرّب مرة ثانية",

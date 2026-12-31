@@ -1,6 +1,6 @@
 import { shuffle, type Random } from "#game/chance.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
-import { atTable, award, personAt } from "#game/people.ts";
+import { atTable, award, personAt, withPerson } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
 import type { Award, Game, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
 
@@ -45,7 +45,11 @@ export const notExcused = (game: Game, part: Part, person: string): Game =>
     : game;
 
 export const spendTurn = (game: Game, part: Part, person: string): Game =>
-  withPart(countIn(notExcused(game, part, person), part, person), person, part);
+  withPart(
+    countIn(notExcused(withPerson(game, person, { isPassed: false }), part, person), part, person),
+    person,
+    part
+  );
 
 // why: whoever was cut off while they talked or were rated has not had their turn, and is the first to be called again.
 export const returnTurn = (game: Game, part: Part, person: string): Game => {

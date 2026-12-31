@@ -13,7 +13,8 @@ const talkOnce = (table: Table, after: string | null) => {
   table.host({ type: "begin", turn: id });
   table.host({ type: "finish", turn: id });
   const heard = waitOn(table);
-  table.host({ type: "judge", turn: id, value: 8 });
+  for (const name of ["أ", "ب"]) table.act(name, { type: "rate", turn: id, value: 8 });
+  table.settle();
   return { id, heard };
 };
 

@@ -1,14 +1,17 @@
-import type { Command } from "#game/index.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 
 // why: only the one whose turn it is may give it up, on their own phone, and a slip of the finger must not do it.
-export const DeclineButton = ({ person, command }: { person: string; command: Command }) => {
+export const DeclineButton = ({ person, stage }: { person: string; stage: string }) => {
   const { me } = useView();
   const act = useAct();
   if (me !== person) return null;
   return (
-    <ConfirmButton size="small" question="أكيد؟ يروح دورك" onConfirm={() => void act(command)}>
+    <ConfirmButton
+      size="small"
+      question="أكيد؟ يروح دورك"
+      onConfirm={() => void act({ type: "decline", stage, person })}
+    >
       ما أبي دوري
     </ConfirmButton>
   );

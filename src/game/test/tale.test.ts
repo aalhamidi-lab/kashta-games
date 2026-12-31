@@ -71,7 +71,11 @@ describe("«صدق ولا هياط؟»", () => {
       expect(taleOn(table)).toMatchObject({ step: "ready", no, total: 3 });
       const { teller } = taleOn(table);
       tell(table, true);
-      push(table);
+      const [first = "", second = ""] = votersOn(table);
+      expect(push(table), "nobody has voted yet").toBe("stillChoosing");
+      judge(table, first, true);
+      expect(push(table), "half of them is not most of them").toBe("stillChoosing");
+      judge(table, second, true);
       push(table);
       return teller;
     });

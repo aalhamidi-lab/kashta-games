@@ -1,6 +1,8 @@
+import { mayMiss } from "#game/excused.ts";
 import { playsFor } from "#game/party-rights.ts";
 import type { Tale } from "#game/party-types.ts";
 import { atTable, personOn } from "#game/people.ts";
+import { mayCloseVoting } from "#game/tale.ts";
 import type { Actor, Context, Game } from "#game/types.ts";
 
 export interface TaleView extends Pick<
@@ -17,6 +19,8 @@ export interface TaleView extends Pick<
   isTrue: boolean | null;
   votes: Record<string, boolean>;
   next: string | null;
+  mayMiss: boolean;
+  mayClose: boolean;
 }
 
 export const taleView = (game: Game, stage: Tale, actor: Actor, context: Context): TaleView => {
@@ -26,6 +30,7 @@ export const taleView = (game: Game, stage: Tale, actor: Actor, context: Context
   const guests = atTable(game).filter(
     person => ![me, teller].includes(person.id) && playsFor(game, actor, person.id, context)
   );
+  const next = queue.find(one => atTable(game).some(person => person.id === one)) ?? null;
   return {
     ...{ kind, id, step, no, total, teller, topic, endsAt, gains },
     isTelling: playsFor(game, actor, teller, context),
@@ -34,6 +39,8 @@ export const taleView = (game: Game, stage: Tale, actor: Actor, context: Context
     voted: Object.keys(votes),
     isTrue: isShown ? isTrue : null,
     votes: isShown ? votes : {},
-    next: queue.find(one => atTable(game).some(person => person.id === one)) ?? null,
+    next,
+    mayMiss: mayMiss(game, teller, next === null, context),
+    mayClose: mayCloseVoting(game, stage),
   };
 };

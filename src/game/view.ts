@@ -3,9 +3,9 @@ import { askView, type AskView } from "#game/ask-view.ts";
 import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
-import { excusedIn, type ExcusedIn } from "#game/excused.ts";
+import { excusedIn, mayMiss, type ExcusedIn } from "#game/excused.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
-import { heldBy, openLaps, type OpenLap } from "#game/lap.ts";
+import { heldBy, isLapPart, openLaps, type OpenLap } from "#game/lap.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
@@ -13,7 +13,7 @@ import { purseAhead } from "#game/purses.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
-import { ratersOf } from "#game/talk.ts";
+import { mayCloseRating, ratersOf } from "#game/talk.ts";
 import type { Actor, Award, Context, Game, Person, RoundKind, Segment, Turn } from "#game/types.ts";
 import { isLastCalled, turnsLeft } from "#game/whose-turn.ts";
 
@@ -38,6 +38,8 @@ export interface TurnView extends Omit<Turn, "ratings" | "round"> {
   // what: how many have not had their turn in this lap.
   left: number;
   isLast: boolean;
+  mayMiss: boolean;
+  mayClose: boolean;
 }
 
 export interface RoundView {
@@ -108,6 +110,8 @@ const turnView = (game: Game, turn: Turn, me: string | null, context: Context): 
     myRating: me === null ? null : (ratings[me] ?? null),
     left: turnsLeft(game, turn.deck),
     isLast: isLastCalled(game, turn),
+    mayMiss: isLapPart(turn.deck) && mayMiss(game, turn.speaker, isLastCalled(game, turn), context),
+    mayClose: mayCloseRating(game, turn, context),
   };
 };
 

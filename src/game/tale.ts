@@ -3,7 +3,7 @@ import { notePlayed } from "#game/closing.ts";
 import { isExcused, withoutAbsent } from "#game/excused.ts";
 import { heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import type { Tale } from "#game/party-types.ts";
-import { atTable, personAt, withoutEmptySeats } from "#game/people.ts";
+import { atTable, personAt, withoutEmptySeats, withPerson } from "#game/people.ts";
 import {
   BELIEVED_POINTS,
   FEWEST_AT_PARTY,
@@ -97,13 +97,17 @@ const awardsOf = (game: Game, { votes, isTrue, teller }: Tale): Award[] => {
 const show = (game: Game, stage: Tale): Game =>
   pay(onStage(game, stage, { step: "shown", endsAt: null }), "tale", awardsOf(game, stage));
 
+// why: a vote that is closed before most have cast theirs would take the turn of whoever told the tale.
+export const mayCloseVoting = (game: Game, stage: Tale) =>
+  stage.endsAt === null || Object.keys(stage.votes).length * 2 > votersIn(game, stage).length;
+
 // what: the host goes on without waiting for the rest.
 export const pushTale = (game: Game, stage: Tale, context: Context): Outcome => {
   switch (stage.step) {
     case "telling":
       return endTale(game, stage, context);
     case "voting":
-      return show(game, stage);
+      return mayCloseVoting(game, stage) ? show(game, stage) : "stillChoosing";
     case "shown":
       return goOn(game, stage, context);
     case "ready":
@@ -116,13 +120,11 @@ export const pushTale = (game: Game, stage: Tale, context: Context): Outcome => 
 export const passTeller = (game: Game, stage: Tale, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
   const queue = isExcused(game, "tale", stage.teller) ? stage.queue : [...stage.queue, stage.teller];
-  return readyFor(game, { ...stage, queue }, context) ?? "movedOn";
+  return readyFor(withPerson(game, stage.teller, { isPassed: true }), { ...stage, queue }, context) ?? "movedOn";
 };
 
-export const declineToTell = (game: Game, stage: Tale, context: Context): Outcome =>
-  stage.step === "ready"
-    ? goOn(spendTurn(game, "tale", stage.teller), { ...stage, no: stage.no - 1 }, context)
-    : "movedOn";
+export const goOnWithoutTeller = (game: Game, stage: Tale, context: Context): Game =>
+  goOn(game, { ...stage, no: stage.no - 1 }, context);
 
 export const stopTale = (game: Game, stage: Tale): Game => {
   const { step, no, teller } = stage;

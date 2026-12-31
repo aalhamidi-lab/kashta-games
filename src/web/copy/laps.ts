@@ -54,8 +54,8 @@ const shortHeldText = (view: GameView, lap: OpenLap, isAlone: boolean) => {
 // why: every line here is taken from the names above it, so two short lines have to say it all from the sofa.
 export const shortNotes = (view: GameView): string[] => {
   const away = [...new Set(view.excused.flatMap(({ people }) => people))];
-  const [name = ""] = namesOf(view.people, away);
-  const passed = away.length === 0 ? [] : [`المدير خطّى ${away.length === 1 ? name : counted(away.length, PLAYERS)}`];
+  const names = away.length > FEW ? counted(away.length, PLAYERS) : inWords(namesOf(view.people, away));
+  const passed = away.length === 0 ? [] : [`المدير خطّى ${names}`];
   const [lap] = view.laps;
   return lap === undefined ? passed : [shortHeldText(view, lap, passed.length === 0), ...passed];
 };

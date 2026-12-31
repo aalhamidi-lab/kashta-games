@@ -23,7 +23,7 @@ export const excuse = (game: Game, segment: Segment, id: string, context: Contex
   return withExcused(countIn(notExcused(game, part, id), part, id), part, id);
 };
 
-// why: the last one in a lap has nobody after them, so whoever is not here then loses the turn, and everyone reads it.
+// why: everyone reads it when the host goes on without somebody.
 export const missTurn = (game: Game, part: LapPart, id: string): Game =>
   withExcused(spendTurn(game, part, id), part, id);
 
@@ -31,6 +31,10 @@ export const isHereNow = (game: Game, id: string, context: Context) => {
   const person = personAt(game, id);
   return person !== undefined && hasPhoneHere(person, context);
 };
+
+// why: whoever has no phone here may be sitting there all the same, so they are put off once before they can be left out.
+export const mayMiss = (game: Game, id: string, isLast: boolean, context: Context) =>
+  atTable(game).length > 1 && !isHereNow(game, id, context) && (isLast || personAt(game, id)?.isPassed === true);
 
 // why: whoever opens the game again while the lap is still on is here after all, and is waited for like the others.
 export const welcomeBack = (game: Game, context: Context): Game =>

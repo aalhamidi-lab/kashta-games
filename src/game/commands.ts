@@ -62,7 +62,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("changeTopic"), turn: idSchema }),
   v.object({ type: v.literal("begin"), turn: idSchema }),
   v.object({ type: v.literal("finish"), turn: idSchema }),
-  v.object({ type: v.literal("decline"), turn: idSchema }),
+  v.object({ type: v.literal("decline"), stage: idSchema, person: idSchema }),
   v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
   v.object({ type: v.literal("answer"), ask: idSchema, option: placeSchema(MOST_OPTIONS), at: momentSchema }),
   v.object({ type: v.literal("tell"), ask: idSchema, option: placeSchema(MOST_OPTIONS) }),
@@ -104,6 +104,7 @@ const PlayerCommandSchema = v.variant("type", [
 const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("segment"), segment: segmentSchema }),
   v.object({ type: v.literal("resume"), segment: segmentSchema }),
+  v.object({ type: v.literal("miss"), stage: idSchema, person: idSchema }),
   v.object({ type: v.literal("excuse"), segment: segmentSchema, person: idSchema }),
   v.object({ type: v.literal("plan"), rest: v.pipe(v.array(segmentSchema), v.maxLength(LONGEST_PLAN)) }),
   v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
@@ -140,7 +141,6 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("passWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("banWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("passSpeaker"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
-  v.object({ type: v.literal("declineTurn"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
   v.object({
     type: v.literal("answerBomb"),
     game: idSchema,

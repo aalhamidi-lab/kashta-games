@@ -5,7 +5,7 @@ import { isLapPart, pay } from "#game/lap.ts";
 import { atTable, average, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { isScored, isTalkDeck, secondsToTalk, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
-import { isLastCalled, leftInLap, nextFriend, nextSpeaker, passOver, spend, takeTurn } from "#game/whose-turn.ts";
+import { isLastCalled, leftInLap, nextFriend, nextSpeaker, passOver, takeTurn } from "#game/whose-turn.ts";
 
 interface Draw {
   used: Game["used"];
@@ -94,7 +94,7 @@ const callSpeaker = (game: Game, deck: TalkDeck, passed: Turn | null, context: C
 };
 
 // why: once the last one is passed over the lap is done, and the host opens the next one when everyone is ready.
-const callAfter = (before: Game, turn: Turn, after: Game, context: Context): Outcome => {
+export const callAfter = (before: Game, turn: Turn, after: Game, context: Context): Outcome => {
   const isDone = isLapPart(turn.deck) && isLastCalled(before, turn) && leftInLap(after, turn.deck) === 0;
   if (isDone || !isTalkDeck(turn.deck)) return { ...after, stage: null };
   return callSpeaker(after, turn.deck, turn, context);
@@ -105,18 +105,12 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
   if (!isTalkDeck(segment)) return "noSegment";
   if ((stage?.id ?? null) !== after || isBusy(game)) return "movedOn";
   return stage?.kind === "turn" && stage.phase === "ready"
-    ? callAfter(game, stage, passOver(game, stage, context), context)
+    ? callAfter(game, stage, passOver(game, stage), context)
     : callSpeaker(withoutAbsent(game, segment, context), segment, null, context);
 };
 
 const onStage = ({ stage }: Game, id: string, phase: Turn["phase"]) =>
   stage?.kind === "turn" && stage.id === id && stage.phase === phase ? stage : null;
-
-// what: whoever is called says on their own phone that they do not want this turn.
-export const declineTurn = (game: Game, id: string, context: Context): Outcome => {
-  const turn = onStage(game, id, "ready");
-  return turn === null || !isLapPart(turn.deck) ? "movedOn" : callAfter(game, turn, spend(game, turn), context);
-};
 
 export const changeTopic = (game: Game, id: string, context: Context): Outcome => {
   const turn = onStage(game, id, "ready");
@@ -169,9 +163,16 @@ const closeRating = (game: Game, turn: Turn, agreed: number | null): Game => {
   return score === null ? closed : pay(closed, turn.deck, [{ person: turn.speaker, points: score }]);
 };
 
-export const judge = (game: Game, id: string, agreed: number | null): Outcome => {
+// why: a rating that is closed before most have given theirs would take the turn of whoever spoke.
+export const mayCloseRating = (game: Game, turn: Turn, context: Context) => {
+  const raters = ratersOf(game, turn, context);
+  return turn.endsAt === null || raters.filter(({ id }) => id in turn.ratings).length * 2 > raters.length;
+};
+
+export const judge = (game: Game, id: string, agreed: number | null, context: Context): Outcome => {
   const turn = onStage(game, id, "rating");
-  return turn === null ? "movedOn" : closeRating(game, turn, agreed);
+  if (turn === null) return "movedOn";
+  return mayCloseRating(game, turn, context) ? closeRating(game, turn, agreed) : "stillChoosing";
 };
 
 export const stepTurn = (game: Game, turn: Turn, context: Context): Game => {

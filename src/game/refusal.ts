@@ -27,4 +27,5 @@ export type Refusal =
   | "notNice"
   | "hostIsHere"
   | "phoneIsHere"
+  | "stillChoosing"
   | "unreadable";

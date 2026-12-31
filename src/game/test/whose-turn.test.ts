@@ -27,7 +27,8 @@ const talk = (table: Table) => {
   const { id } = turnOn(table);
   table.host({ type: "begin", turn: id });
   table.host({ type: "finish", turn: id });
-  table.host({ type: "judge", turn: id, value: null });
+  for (const { name } of table.game.people) table.act(name, { type: "rate", turn: id, value: 5 });
+  table.settle();
 };
 
 const turns = (table: Table, count: number) =>
@@ -114,7 +115,7 @@ describe("whose turn it is", () => {
       expect(draw(table).speaker).toBe(away);
       expect(draw(table).speaker).toBe(away);
       table.drop(away);
-      table.host({ type: "draw", after: turnOn(table).id });
+      table.host({ type: "miss", stage: turnOn(table).id, person: turnOn(table).speaker });
       expect(table.game.stage).toBeNull();
       table.host({ type: "draw", after: null });
       talk(table);

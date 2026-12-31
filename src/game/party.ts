@@ -7,8 +7,8 @@ import { allowed, byHost, onTime, playsFor, type Move } from "#game/party-rights
 import { isPartyStage } from "#game/party-stage.ts";
 import type { Bluff, Bomb, Funny, Outsider, Taboo, Tale } from "#game/party-types.ts";
 import { personAt, personOn, phonesHere } from "#game/people.ts";
-import { banWord, closeWord, declineToDescribe, describe, passSpeaker, pushTaboo, takeCard } from "#game/taboo.ts";
-import { changeTale, chooseTale, declineToTell, endTale, judgeTale, passTeller, pushTale } from "#game/tale.ts";
+import { banWord, closeWord, describe, passSpeaker, pushTaboo, takeCard } from "#game/taboo.ts";
+import { changeTale, chooseTale, endTale, judgeTale, passTeller, pushTale } from "#game/tale.ts";
 import type { Actor, Context, Game, Outcome } from "#game/types.ts";
 import { playsIn } from "#game/writers.ts";
 
@@ -81,10 +81,6 @@ const playTaboo = (game: Game, stage: Taboo, move: Move, context: Context): Outc
       return allowed(judgesFor(game, stage, actor, context), () => banWord(game, stage, command, context));
     case "passSpeaker":
       return byHost(move, () => onTime(command.no === no, () => passSpeaker(game, stage, context)));
-    case "declineTurn":
-      return allowed(personOn(game, actor.device)?.id === speaker, () =>
-        onTime(command.no === no, () => declineToDescribe(game, stage, context))
-      );
     case "push":
       return byHost(move, () => onTime(command.step === `${step}${no}`, () => pushTaboo(game, stage, context)));
     default:
@@ -182,10 +178,6 @@ const playTale = (game: Game, stage: Tale, move: Move, context: Context): Outcom
       );
     case "passSpeaker":
       return byHost(move, () => onTime(command.no === no, () => passTeller(game, stage, context)));
-    case "declineTurn":
-      return allowed(personOn(game, actor.device)?.id === teller, () =>
-        onTime(command.no === no, () => declineToTell(game, stage, context))
-      );
     case "push":
       return byHost(move, () => onTime(command.step === `${step}${no}`, () => pushTale(game, stage, context)));
     default:

@@ -45,6 +45,11 @@ const randomFrom = (seed: number) => {
   };
 };
 
+const calledOn = ({ game: { stage } }: Table) => {
+  if (stage?.kind === "turn" || stage?.kind === "taboo") return stage.speaker;
+  return stage?.kind === "tale" ? stage.teller : "none";
+};
+
 const hostMoves = (table: Table, random: (count: number) => number): Command[] => {
   const { stage, people } = table.game;
   const person = people[random(people.length || 1)]?.id ?? "nobody";
@@ -64,6 +69,7 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "stopRound", round: round?.id ?? turn },
     { type: "resume", segment: LAP_SEGMENTS[random(LAP_SEGMENTS.length)] ?? "talk" },
     { type: "excuse", segment: LAP_SEGMENTS[random(LAP_SEGMENTS.length)] ?? "talk", person },
+    { type: "miss", stage: turn, person: calledOn(table) },
     { type: "award", person, ask },
     { type: "passTurn", ask },
     { type: "raise", ask, person, isUp: random(2) === 0 },
@@ -100,8 +106,7 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "vote", game: stage?.id ?? "none", person: "id1", suspect: "id2" },
     { type: "guessTopic", game: stage?.id ?? "none", option: random(6) },
     { type: "banWord", game: stage?.id ?? "none", card: "none", at },
-    { type: "decline", turn: stage?.id ?? "none" },
-    { type: "declineTurn", game: stage?.id ?? "none", no: 1 },
+    { type: "decline", stage: stage?.id ?? "none", person: calledOn(table) },
     { type: "leave" },
   ];
 };

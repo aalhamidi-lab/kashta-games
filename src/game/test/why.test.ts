@@ -127,7 +127,7 @@ describe("saying why", () => {
     const again = toWhy(table);
     expect(again.speaker, "about the next question").toBe(speaker);
     table.drop(table.game.people.find(({ id: one }) => one === speaker)?.device ?? "");
-    table.host({ type: "draw", after: again.id });
+    table.host({ type: "miss", stage: again.id, person: speaker });
     expect(table.game.stage).toMatchObject({ kind: "round", isOver: true });
   });
 

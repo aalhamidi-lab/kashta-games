@@ -14,7 +14,7 @@ import styles from "#web/stage/party/party.module.css";
 export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
   const { people, me, isHost } = useView();
   const { start } = useTaboo(taboo);
-  const { id, no, step, speaker, next, said } = taboo;
+  const { id, step, speaker, next, said } = taboo;
   if (step === "talking") return <TabooTalk taboo={taboo} />;
   if (step === "ready") {
     return (
@@ -25,7 +25,7 @@ export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
             ابدأ
           </Button>
         )}
-        <DeclineButton person={speaker} command={{ type: "declineTurn", game: id, no }} />
+        <DeclineButton person={speaker} stage={id} />
       </>
     );
   }
