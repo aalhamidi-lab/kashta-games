@@ -32,6 +32,7 @@ test("three complete the sentence, and the funniest comes out last with its writ
   await press(host, "اعرضها للكل");
 
   await expect(answers(noura).getByRole("button", { name: "نعال عمي" })).toBeDisabled();
+  await expect(answers(noura).getByText("تكملتك", { exact: true })).toBeVisible();
   await pick(noura, "بعير يبتسم");
   await pick(host, "نعال عمي");
   await pick(fahd, "نعال عمي");

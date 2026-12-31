@@ -13,10 +13,10 @@ export const LaughList = ({ funny }: { funny: FunnyView }) => {
   const others = othersIn(funny);
   return (
     <div className={styles.found}>
-      {funniestIn(funny).map(best => (
+      {funniestIn(funny).map((best, place) => (
         <div key={best.id} className={cx(styles.truth, styles.best)} style={{ "--turn": others.length }}>
           <span className={styles.wait} aria-hidden>
-            والأطرف…
+            {place === 0 ? "والأطرف…" : "ومعها…"}
           </span>
           <Grains kind="burst" className={styles.grains} />
           <span className={styles.tick}>

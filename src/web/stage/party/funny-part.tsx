@@ -39,7 +39,7 @@ export const FunnyPart = ({ funny, step }: FunnyPartProps) => {
       {step === "writing" ? (
         <EndingForm key={turn} funny={funny} person={person} />
       ) : (
-        <AnswerList key={turn} bluff={funny} person={person} ask="وش أطرف وحدة؟" confirm="هذي الأطرف" />
+        <AnswerList key={turn} bluff={funny} person={person} ask="وش أطرف وحدة؟" confirm="هذي الأطرف" mine="تكملتك" />
       )}
     </>
   );

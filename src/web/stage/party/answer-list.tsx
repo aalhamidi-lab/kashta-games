@@ -9,6 +9,7 @@ interface AnswerListProps {
   person: string;
   ask?: string;
   confirm?: string;
+  mine?: string;
 }
 
 export const AnswerList = ({
@@ -16,6 +17,7 @@ export const AnswerList = ({
   person,
   ask = "وين الجواب الصحيح؟",
   confirm = "هذا هو الصحيح",
+  mine = "جوابك",
 }: AnswerListProps) => {
   const { picked, choose, send } = usePickAnswer(bluff, person);
   return (
@@ -33,7 +35,7 @@ export const AnswerList = ({
               onClick={() => choose(id)}
             >
               {text}
-              {isOwn && <span className={styles.tag}>جوابك</span>}
+              {isOwn && <span className={styles.tag}>{mine}</span>}
             </button>
           );
         })}
