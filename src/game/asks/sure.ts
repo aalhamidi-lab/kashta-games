@@ -1,6 +1,7 @@
 import { dealQuestion } from "#game/asks/choice.ts";
 import { isHandedAround, type Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
+import type { Swing } from "#game/round-types.ts";
 import { CHOSEN_ALONE_MS, CHOSEN_MS, LEAST_SURE, START_PURSE, SURE_MS } from "#game/rules.ts";
 import type { Award, Context, Game, Person, Round, SureAsk } from "#game/types.ts";
 
@@ -60,6 +61,16 @@ export const startPurses = ({ gains }: Round, ask: SureAsk): Award[] =>
   Object.keys(ask.sure)
     .filter(person => !(person in gains))
     .map(person => ({ person, points: START_PURSE }));
+
+// why: a round may end with less than one of its questions gave, so it remembers what came in and what went out.
+export const withSwings = (round: Round, awards: Award[]): Round => {
+  const { swings = {} } = round;
+  const changed = awards.map(({ person, points }): [string, Swing] => {
+    const { won, lost } = swings[person] ?? { won: 0, lost: 0 };
+    return [person, { won: won + Math.max(0, points), lost: lost - Math.min(0, points) }];
+  });
+  return { ...round, swings: { ...swings, ...Object.fromEntries(changed) } };
+};
 
 // why: nobody loses more than they have, and whoever won most stands first.
 export const sureAwards = (round: Round, ask: SureAsk, people: Person[]): Award[] => {

@@ -1,6 +1,5 @@
 import type { RoundView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AskEnd } from "#web/stage/ask-end.tsx";
 import { BESIDE } from "#web/stage/beside.ts";
 import { ChoiceStage } from "#web/stage/choice/choice-stage.tsx";
@@ -17,6 +16,7 @@ import { RecallStage } from "#web/stage/recall/recall-stage.tsx";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { SameStage } from "#web/stage/same/same-stage.tsx";
 import { SearchStage } from "#web/stage/search/search-stage.tsx";
+import { StageName } from "#web/stage/stage-name.tsx";
 import { startOf } from "#web/stage/start-of.ts";
 import { SureStage } from "#web/stage/sure/sure-stage.tsx";
 import { callFor, MY_TURN } from "#web/stage/turn/turn-call.ts";
@@ -70,9 +70,7 @@ export const RoundStage = ({ round }: { round: RoundView }) => {
     <section className={cx(styles.round, view.isHost && styles.hosted, BESIDE.has(ask.kind) && styles.beside)}>
       <header className={styles.head}>
         <Art name={`segment-${segment}`} className={styles.art} />
-        <h1 className={cx(styles.name, call?.title === MY_TURN && styles.mine)}>
-          {call === null ? SEGMENT_NAME[segment] : call.title}
-        </h1>
+        <StageName segment={segment} isMyTurn={call?.title === MY_TURN} {...(call !== null && { title: call.title })} />
         <span className={styles.count}>{`${arabicNumber(no)} من ${arabicNumber(total)}`}</span>
       </header>
       <RoundClock round={round} />

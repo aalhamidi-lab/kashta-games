@@ -11,7 +11,7 @@ import stage from "#web/stage/stage.module.css";
 
 const statusOf = ({ isMineRight }: LandView) => {
   if (isMineRight === null) return "";
-  return isMineRight ? "صح عليك! ننتظر الباقين" : "ما ضبط الترتيب، ننتظر الباقين";
+  return isMineRight ? "صح عليك! وبنشوف إذا سبقك أحد" : "ما ضبط الترتيب، ننتظر الباقين";
 };
 
 export const LandStage = ({ ask }: { ask: LandView }) => {

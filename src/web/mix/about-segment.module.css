@@ -19,6 +19,14 @@
   font-weight: 800;
 }
 
+.points {
+  justify-content: flex-start;
+}
+
+.points li {
+  background: var(--mist);
+}
+
 .group {
   padding: 2px 14px;
   border-radius: 99px;

@@ -57,6 +57,11 @@
   font-weight: 800;
 }
 
+.points {
+  justify-content: flex-start;
+  font-size: calc(var(--u) * 38);
+}
+
 .guide {
   font-size: calc(var(--u) * 44);
   font-weight: 700;

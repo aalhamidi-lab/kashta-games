@@ -6,7 +6,12 @@ import styles from "#web/tv/tv-results.module.css";
 
 const MOST_SHOWN = 8;
 
-export const TvGains = ({ gains }: { gains: Record<string, number> }) => {
+interface TvGainsProps {
+  gains: Record<string, number>;
+  storyOf?: (person: string) => string | null;
+}
+
+export const TvGains = ({ gains, storyOf }: TvGainsProps) => {
   const { people } = useView();
   const shown = people
     .map(({ id, name, face }) => ({ id, name, face, gain: gains[id] ?? 0 }))
@@ -19,7 +24,10 @@ export const TvGains = ({ gains }: { gains: Record<string, number> }) => {
       {shown.slice(0, Math.max(MOST_SHOWN, winners)).map(({ id, name, face, gain }) => (
         <li key={id} className={styles.one}>
           <Face face={face} />
-          <span className={styles.name}>{name}</span>
+          <span className={styles.name}>
+            {name}
+            {storyOf !== undefined && <small>{storyOf(id)}</small>}
+          </span>
           <span className={styles.gain}>{signed(gain)}</span>
         </li>
       ))}

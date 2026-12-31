@@ -17,8 +17,16 @@
   flex: none;
 }
 
-.name {
+.names {
+  display: flex;
+  min-width: 0;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.name {
   font-size: clamp(24px, 6.6vw, 32px);
   font-weight: 800;
   line-height: 1.3;
@@ -33,6 +41,13 @@
   border-radius: 999px;
   background: var(--sun);
   color: var(--ink);
+}
+
+/* why: how much an answer gives has to be in sight while people choose, and not only before the round. */
+.brief {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .count {
@@ -100,6 +115,29 @@
     font-size: 21px;
   }
 
+  .brief {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .names {
+    column-gap: 8px;
+  }
+
+  /* why: over a host's bar there is one line here. What has no room beside the name wraps out of sight, and was told before. */
+  .hosted .names {
+    overflow: hidden;
+    max-height: 30px;
+  }
+
+  .hosted .names:has(.mine) {
+    max-height: none;
+  }
+
+  .hosted .brief {
+    line-height: 30px;
+  }
+
   .count {
     font-size: 15px;
   }
@@ -154,6 +192,19 @@
     --clock: 26px;
 
     gap: 8px;
+  }
+
+  .names {
+    overflow: hidden;
+    max-height: 30px;
+  }
+
+  .names:has(.mine) {
+    max-height: none;
+  }
+
+  .brief {
+    line-height: 30px;
   }
 
   /* why: a host has the button that ends the question, and what is played needs the room of the faces. */

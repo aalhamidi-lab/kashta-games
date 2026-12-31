@@ -1,5 +1,6 @@
 import type { Segment } from "#game/index.ts";
 import { roomGuideFor } from "#web/copy/guide.ts";
+import { scoringFor } from "#web/copy/points.ts";
 import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
 import { GuideText } from "#web/room/guide-text.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
@@ -9,6 +10,7 @@ import { TvLevel } from "#web/tv/tv-level.tsx";
 import { TvLook } from "#web/tv/tv-look.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
+import { PointRules } from "#web/ui/point-rules.tsx";
 
 import styles from "#web/tv/tv-intro.module.css";
 
@@ -25,6 +27,7 @@ export const TvIntro = ({ segment }: { segment: Segment }) => (
             <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
           </div>
         </div>
+        <PointRules rules={scoringFor(segment, useView()).rules} className={styles.points} />
         <GuideText
           segment={segment}
           guide={roomGuideFor(segment, useView())}

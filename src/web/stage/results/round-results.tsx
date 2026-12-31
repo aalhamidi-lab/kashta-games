@@ -1,10 +1,9 @@
 import { isScored, type RoundView } from "#game/index.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AgainLevel } from "#web/host/again-level.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { LapDone } from "#web/stage/results/lap-done.tsx";
+import { RoundScores } from "#web/stage/results/round-scores.tsx";
 import { endWords } from "#web/stage/results/round-words.ts";
-import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { Shared } from "#web/stage/results/shared.tsx";
 import { Twins } from "#web/stage/results/twins.tsx";
 import { NOBODY, twinsToShow } from "#web/stage/same/same-words.ts";
@@ -41,9 +40,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
         {twins.shared.length > 0 && <Shared texts={twins.shared} />}
       </div>
       <AgainLevel segment={round.segment} />
-      {hasScores && (
-        <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[round.segment]}»`} gains={round.gains} />
-      )}
+      {hasScores && <RoundScores round={round} />}
     </section>
   );
 };

@@ -58,6 +58,10 @@
   font-weight: 800;
 }
 
+.points {
+  font-size: var(--points-size, 17px);
+}
+
 /* why: a topic may take two lines, and all of it has to show above the host's bar. */
 @media (max-height: 740px) {
   .box {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { PartyKind } from "#game/index.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { StageName } from "#web/stage/stage-name.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 
@@ -20,7 +20,7 @@ export const PartyHead = ({ segment, note, isBrief = false, children }: PartyHea
   <>
     <header className={cx(styles.head, isBrief && own.brief)}>
       <Art name={`segment-${segment}`} className={styles.art} />
-      <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
+      <StageName segment={segment} />
       <p className={styles.count}>{note}</p>
     </header>
     {children}

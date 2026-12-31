@@ -36,6 +36,11 @@
   composes: display from "../styles/type.module.css";
 }
 
+.points {
+  max-width: 36em;
+  margin: 4px 0 6px;
+}
+
 .guide {
   max-width: 34em;
   font-size: 19px;
@@ -103,6 +108,12 @@
   .guide {
     font-size: 16.5px;
     line-height: 1.6;
+  }
+}
+
+@media (max-height: 740px) {
+  .points {
+    font-size: 15px;
   }
 }
 
@@ -174,6 +185,11 @@
     display: none;
   }
 
+  .withLevel .points {
+    margin: 0;
+    font-size: 13.5px;
+  }
+
   .withLevel .guide {
     font-size: 14.5px;
     line-height: 1.4;
@@ -191,6 +207,12 @@
 
   .withLevel .hero {
     row-gap: 2px;
+  }
+
+  .withLevel .points {
+    justify-content: flex-start;
+    margin: 0;
+    font-size: 13.5px;
   }
 
   .withLevel .art {

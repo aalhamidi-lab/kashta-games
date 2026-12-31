@@ -1,0 +1,37 @@
+/* what: everything is measured by the size of its letters, so a television only has to make those bigger. */
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em 0.5em;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.22em 0.25em 0.22em 0.85em;
+  border-radius: 1.2em;
+  background: var(--salt);
+  color: var(--ink);
+  line-height: 1.35;
+  text-align: start;
+}
+
+.points {
+  min-width: 2em;
+  flex: none;
+  padding: 0.28em 0.55em 0.08em;
+  border-radius: 1em;
+  background: var(--sun);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.loss {
+  background: var(--chili);
+  color: #fff;
+}

@@ -37,6 +37,7 @@
   --clock: calc(var(--u) * 78);
   --count-size: calc(var(--u) * 470);
   --hint-size: calc(var(--u) * 56);
+  --points-size: calc(var(--u) * 44);
   --face-edge: calc(var(--u) * 5);
   --cell-most: calc(var(--u) * 128);
   --tile-size: calc(var(--u) * 56);

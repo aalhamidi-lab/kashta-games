@@ -1,4 +1,5 @@
 import {
+  LATER_LINE_POINTS,
   RECALL_POINTS,
   WORD_TRIES,
   type AskView,
@@ -13,7 +14,7 @@ import {
   type RoundKind,
   type SureView,
 } from "#game/index.ts";
-import { arabicNumber } from "#web/copy/arabic.ts";
+import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
 import { isAlone } from "#web/table/one-phone.ts";
 
@@ -28,7 +29,7 @@ export type AnswerView = Exclude<AskView, HuntView | SameView>;
 
 export type WrittenView = Exclude<AnswerView, DishView | GlobeView | MatesView | SearchView | SureView>;
 
-type Outcome = "won" | "late" | "wrong" | "missed" | "watched";
+type Outcome = "won" | "after" | "late" | "wrong" | "missed" | "watched";
 
 interface Around {
   people: PersonView[];
@@ -41,6 +42,7 @@ const LONGEST_LIST = 32;
 
 const TITLE: Record<Outcome, string> = {
   won: "كفو عليك!",
+  after: "صح، وسبقك واحد",
   late: "صح، بس سبقوك",
   wrong: "ما صابت",
   missed: "فاتك السؤال",
@@ -72,14 +74,25 @@ const didTry = (ask: WrittenView) => {
 
 const isRightButLate = (ask: WrittenView) => "isMineRight" in ask && ask.isMineRight === true;
 
+// why: whoever put it right after somebody else takes less, and without a word would think the points were lost.
+const isAfterFirst = (ask: WrittenView, me: string) =>
+  (ask.kind === "line" || ask.kind === "land") && pointsOf(ask, me) === LATER_LINE_POINTS;
+
+const firstText = ({ awards }: WrittenView, people: PersonView[]) => {
+  const [first] = awards;
+  if (first === undefined) return "";
+  return `الأول ${inWords(namesOf(people, [first.person]))}، وله ${counted(first.points, POINTS)}`;
+};
+
 const outcomeFor = (ask: WrittenView, me: string | null): Outcome => {
   if (me === null) return "watched";
+  if (isAfterFirst(ask, me)) return "after";
   if (pointsOf(ask, me) > 0) return "won";
   if (isRightButLate(ask)) return "late";
   return didTry(ask) ? "wrong" : "missed";
 };
 
-const MOOD = { won: "cheer", late: "hello", wrong: "oops", missed: "oops", watched: "hello" } as const;
+const MOOD = { won: "cheer", after: "cheer", late: "hello", wrong: "oops", missed: "oops", watched: "hello" } as const;
 
 export const pollText = (people: PersonView[]) =>
   isAlone({ people }) ? "وش اللي خلاك تختاره؟" : "ونختار واحد منكم يقول ليش";
@@ -108,6 +121,6 @@ export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: 
   return {
     mood: MOOD[outcome],
     title: ask.kind === "recall" ? recallTitle(ask, outcome) : TITLE[outcome],
-    detail: detailFor(ask, people, names),
+    detail: outcome === "after" ? firstText(ask, people) : detailFor(ask, people, names),
   };
 };

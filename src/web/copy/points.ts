@@ -1,0 +1,194 @@
+import {
+  BELIEVED_POINTS,
+  CAUGHT_POINTS,
+  CLUE_POINTS,
+  DESCRIBED_POINTS,
+  FIND_POINTS,
+  FOOLED_POINTS,
+  FOUND_ALL_POINTS,
+  FULL_POINTS,
+  HIT_POINTS,
+  JUDGED_POINTS,
+  KNOWN_POINTS,
+  LAST_LETTER_POINTS,
+  LATER_LINE_POINTS,
+  LAUGH_POINTS,
+  LETTER_POINTS,
+  MAX_RATING,
+  MIN_WORD_POINTS,
+  NEAR_POINTS,
+  PASS_POINTS,
+  RECALL_POINTS,
+  SAFE_POINTS,
+  START_PURSE,
+  SURE_POINTS,
+  TRUTH_POINTS,
+  UNCAUGHT_POINTS,
+  type GameView,
+  type Segment,
+} from "#game/index.ts";
+import { arabicNumber } from "#web/copy/arabic.ts";
+import { hasGuests, isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
+
+export interface PointRule {
+  points: string;
+  text: string;
+  isLoss?: boolean;
+}
+
+export interface Scoring {
+  rules: PointRule[];
+  // what: the same in a few words, for the head of a question while it is played.
+  brief: string;
+}
+
+const gives = (points: number, text: string): PointRule => ({ points: arabicNumber(points), text });
+const takes = (points: number, text: string): PointRule => ({ points: `–${arabicNumber(points)}`, text, isLoss: true });
+
+const NONE: Scoring = { rules: [], brief: "" };
+
+const full = arabicNumber(FULL_POINTS);
+const EACH: Scoring = { rules: [gives(FULL_POINTS, "لكل واحد جاوب صح")], brief: `كل من جاوب صح ${full}` };
+const FIRST: Scoring = {
+  rules: [gives(FULL_POINTS, "لأول واحد يجاوب صح، والباقين ما ياخذون شي")],
+  brief: `لأول صح بس ${full}`,
+};
+const orderedOf = (first: string, later: string): Scoring => ({
+  rules: [gives(FULL_POINTS, first), gives(LATER_LINE_POINTS, later)],
+  brief: `الأول ${full}، والباقين ${arabicNumber(LATER_LINE_POINTS)}`,
+});
+const RATED: Scoring = {
+  rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "من تقييم الربع: الدرجة اللي في النص" }],
+  brief: `الدرجة من ${arabicNumber(MAX_RATING)}`,
+};
+const huntOf = (target: string): Scoring => ({
+  rules: [gives(HIT_POINTS, `لكل ${target} صح`), takes(HIT_POINTS, `لكل ${target} غلط، وما تنزل عن صفر`)],
+  brief: `الصح ${arabicNumber(HIT_POINTS)}، والغلط يخصم ${arabicNumber(HIT_POINTS)}`,
+});
+
+const AMONG_PHONES: Record<Segment, Scoring> = {
+  idle: NONE,
+  closing: NONE,
+  same: NONE,
+  hello: NONE,
+  kind: NONE,
+  quiz: EACH,
+  verse: EACH,
+  fast: FIRST,
+  line: orderedOf("لأول واحد يرتبه صح", "لكل واحد رتبه صح بعده"),
+  land: orderedOf("لأول واحد يرتبها صح", "لكل واحد رتبها صح بعده"),
+  balloons: huntOf("بالون"),
+  whack: huntOf("ضربة"),
+  talk: RATED,
+  story: RATED,
+  wisdom: RATED,
+  poll: { rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "للي يقول ليش: درجته اللي في النص" }], brief: "" },
+  mates: { rules: [gives(FULL_POINTS, "لكل واحد توقّع صح")], brief: `كل توقع صح ${full}` },
+  // why: these two say all the time what the answer is worth right now, so their head has nothing to add.
+  word: {
+    rules: [
+      gives(FULL_POINTS, "لأول واحد يكتبها صح، والباقين ما ياخذون شي"),
+      takes(1, `عن كل حرف انكشف، وما تنزل عن ${arabicNumber(MIN_WORD_POINTS)}`),
+    ],
+    brief: "",
+  },
+  prophet: {
+    rules: [
+      gives(CLUE_POINTS[0], "لكل واحد عرفه من أول تلميح"),
+      { points: CLUE_POINTS.slice(1).map(arabicNumber).join(" ثم "), text: "كل ما طلع تلميح زيادة" },
+    ],
+    brief: "",
+  },
+  globe: {
+    rules: [gives(FULL_POINTS, "لكل واحد صاب الدولة"), gives(NEAR_POINTS, "لكل واحد اختار دولة قريبة منها")],
+    brief: `الدولة ${full}، والقريبة منها ${arabicNumber(NEAR_POINTS)}`,
+  },
+  dish: {
+    rules: [gives(LETTER_POINTS, "لكل حرف صح"), gives(LAST_LETTER_POINTS, "زيادة للي يكمّل الكلمة")],
+    brief: `الحرف ${arabicNumber(LETTER_POINTS)}، وآخر حرف ${arabicNumber(LAST_LETTER_POINTS)} زيادة`,
+  },
+  recall: {
+    rules: [gives(RECALL_POINTS, "لكل صورة صح"), takes(RECALL_POINTS, "لكل صورة غلط، وما تنزل عن صفر")],
+    brief: `الصح ${arabicNumber(RECALL_POINTS)}، والغلط يخصم ${arabicNumber(RECALL_POINTS)}`,
+  },
+  search: {
+    rules: [gives(FIND_POINTS, "لكل كلمة تلقاها"), gives(FOUND_ALL_POINTS, "زيادة لأول واحد يلقاها كلها")],
+    brief: `الكلمة ${arabicNumber(FIND_POINTS)}، وأول من يكمّلها ${arabicNumber(FOUND_ALL_POINTS)} زيادة`,
+  },
+  sure: {
+    rules: [
+      gives(START_PURSE, "تبدأ فيها الجولة"),
+      { points: SURE_POINTS.map(arabicNumber).join(" أو "), text: "تختارها: الصح يزيدك إياها، والغلط يخصمها" },
+    ],
+    brief: "الصح يزيدك، والغلط يخصم",
+  },
+  outsider: {
+    rules: [
+      gives(CAUGHT_POINTS, "لكل واحد كشف اللي برا"),
+      gives(UNCAUGHT_POINTS, "للي برا إذا ما انكشف"),
+      gives(KNOWN_POINTS, "للي برا إذا عرف الكلمة"),
+    ],
+    brief: `اللي يكشفه ${arabicNumber(CAUGHT_POINTS)}، وهو ${arabicNumber(UNCAUGHT_POINTS)} إذا سلم`,
+  },
+  taboo: {
+    rules: [gives(DESCRIBED_POINTS, "للي يوصف عن كل كلمة"), gives(DESCRIBED_POINTS, "لأول واحد يعرفها")],
+    brief: `${arabicNumber(DESCRIBED_POINTS)} للي وصفها، و${arabicNumber(DESCRIBED_POINTS)} للي عرفها`,
+  },
+  bomb: {
+    rules: [gives(PASS_POINTS, "لكل جواب صح"), gives(SAFE_POINTS, "لكل واحد ما انفجرت عنده")],
+    brief: `الجواب ${arabicNumber(PASS_POINTS)}، واللي يسلم ${arabicNumber(SAFE_POINTS)}`,
+  },
+  bluff: {
+    rules: [gives(TRUTH_POINTS, "إذا اخترت الجواب الصحيح"), gives(FOOLED_POINTS, "عن كل واحد صدّق جوابك")],
+    brief: `الصحيح ${arabicNumber(TRUTH_POINTS)}، وعن كل من صدّقك ${arabicNumber(FOOLED_POINTS)}`,
+  },
+  funny: {
+    rules: [gives(LAUGH_POINTS, "عن كل واحد اختار تكملتك")],
+    brief: `عن كل صوت ${arabicNumber(LAUGH_POINTS)}`,
+  },
+  tale: {
+    rules: [gives(JUDGED_POINTS, "لكل حكم صح"), gives(BELIEVED_POINTS, "للي سولف عن كل واحد حكمه غلط")],
+    brief: `الحكم الصح ${arabicNumber(JUDGED_POINTS)}، وللي سولف ${arabicNumber(BELIEVED_POINTS)} عن كل غلط`,
+  },
+};
+
+// why: on one phone the answers are said out loud, and the host gives the points by pressing a name.
+const FIRST_ALOUD: Scoring = {
+  rules: [gives(FULL_POINTS, "لأول واحد يقولها صح")],
+  brief: `أول صح ${full}`,
+};
+const AGREED: Scoring = {
+  rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "الدرجة اللي تتفقون عليها" }],
+  brief: RATED.brief,
+};
+const ALOUD: Partial<Record<Segment, Scoring>> = {
+  fast: FIRST_ALOUD,
+  word: FIRST_ALOUD,
+  line: FIRST_ALOUD,
+  land: FIRST_ALOUD,
+  prophet: EACH,
+  recall: { rules: [gives(FULL_POINTS, "للي تذكّر أكثر من غيره")], brief: `أكثر واحد تذكّر ${full}` },
+  talk: AGREED,
+  story: AGREED,
+  wisdom: AGREED,
+  poll: { rules: AGREED.rules, brief: "" },
+};
+
+const ALL_FOUND: Scoring = {
+  rules: [gives(FIND_POINTS, "لكل كلمة تلقاها"), gives(FOUND_ALL_POINTS, "زيادة لكل واحد يلقاها كلها")],
+  brief: `الكلمة ${arabicNumber(FIND_POINTS)}، واللي يكمّلها ${arabicNumber(FOUND_ALL_POINTS)} زيادة`,
+};
+
+// why: an evening is planned before anyone has arrived, so there is no table yet to ask.
+export const eveningScoring = (segment: Segment, isSolo: boolean) =>
+  (isSolo ? ALOUD[segment] : undefined) ?? AMONG_PHONES[segment];
+
+// what: where the points of a segment come from, for the people who are at this table now.
+export const scoringFor = (segment: Segment, view: Pick<GameView, "people">, isSolo = false) => {
+  // why: with nobody else at the table there is no one to rate the answer.
+  if (segment === "poll" && isAlone(view)) return NONE;
+  const isAloud = isSolo || isOnOnePhone(view);
+  // why: whoever plays after the others has nobody to be faster than, so everyone gets the extra.
+  if (segment === "search" && (isAloud || hasGuests(view))) return ALL_FOUND;
+  return eveningScoring(segment, isAloud);
+};

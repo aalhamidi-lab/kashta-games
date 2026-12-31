@@ -1,6 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, answersOn, bank, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import {
+  addPeople,
+  answersOn,
+  bank,
+  choose,
+  newPhone,
+  openGame,
+  optionsOf,
+  press,
+  questionOn,
+  stopRound,
+} from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -56,6 +67,30 @@ test("everyone says how sure they are, sees the others, and only then the questi
   // why: the most daring come out last, whether they won or lost, so the order gives nothing away.
   await expect(reckoning.getByRole("listitem").last()).toContainText("+٢٠");
   await expect(reckoning.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
+});
+
+test("the end tells what everyone won and lost, and not only what is left", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await screen.setViewportSize({ width: 1280, height: 720 });
+  await choose(host, SEGMENT);
+  await expect(noura.getByRole("list", { name: "توزيع النقاط" })).toContainText("تبدأ فيها الجولة");
+  await expect(screen.getByRole("list", { name: "توزيع النقاط" })).toContainText("تبدأ فيها الجولة");
+  await press(host, /ابدأ/);
+  const play = async (amount: "١٠" | "٢٠", isRight: boolean) => {
+    await Promise.all([say(noura, amount), say(host, "٥")]);
+    await Promise.all([answer(noura, isRight), answer(host, true)]);
+    await expect(resultOn(noura)).toContainText(isRight ? "كفو عليك!" : "ما صابت");
+  };
+  await play("١٠", true);
+  await press(host, "التالي");
+  await play("٢٠", false);
+  await stopRound(host);
+  const row = noura.getByRole("main").getByRole("listitem").filter({ hasText: "نورة" });
+  await expect(row).toContainText("كسب ١٠ وخسر ٢٠");
+  await expect(noura.getByText("كل واحد بدأ الجولة ومعه ٢٠")).toBeVisible();
+  await expect(screen.getByRole("list", { name: "نقاط الجولة" })).toContainText("كسب ١٠ وخسر ٢٠");
 });
 
 test("whoever has lost everything still plays, for five that cost nothing", async ({ page }) => {

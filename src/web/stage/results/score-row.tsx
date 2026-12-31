@@ -13,6 +13,7 @@ import styles from "#web/stage/results/score-label.module.css";
 interface ScoreRowProps {
   standing: Standing;
   gain: number;
+  story: string | null;
   // what: how many rows come in before this one.
   turn: number;
 }
@@ -20,7 +21,7 @@ interface ScoreRowProps {
 const countsFrom = ({ points, held }: PersonView, gain: number, isCounted: boolean) =>
   held > 0 && !isCounted ? points : Math.max(0, points - gain);
 
-export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
+export const ScoreRow = ({ standing, gain, story, turn }: ScoreRowProps) => {
   const { isSolo } = useTable();
   const { me, laps, segment } = useView();
   const { person, place } = standing;
@@ -42,6 +43,7 @@ export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
       <span className={styles.name}>
         {name}
         {id === me && !isSolo && <small>أنت</small>}
+        {story !== null && <small>{story}</small>}
         {isGone && <small>خارج اللعبة</small>}
       </span>
       <span className={styles.score}>

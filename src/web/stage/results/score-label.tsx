@@ -10,10 +10,13 @@ interface ScoreLabelProps {
   title: string;
   subtitle: string;
   gains?: Record<string, number>;
+  // what: how somebody came to what they are left with, where that has to be told.
+  storyOf?: (person: string) => string | null;
+  note?: string | null;
 }
 
 // what: the standing, drawn like the label on the back of a pack of salt.
-export const ScoreLabel = ({ title, subtitle, gains = {} }: ScoreLabelProps) => {
+export const ScoreLabel = ({ title, subtitle, gains = {}, storyOf, note = null }: ScoreLabelProps) => {
   const people = useUnveiledPeople();
   const list = useSlide();
   return (
@@ -22,9 +25,16 @@ export const ScoreLabel = ({ title, subtitle, gains = {} }: ScoreLabelProps) => 
       <p className={styles.sub}>{subtitle}</p>
       <ol ref={list}>
         {standings(people).map((standing, turn) => (
-          <ScoreRow key={standing.person.id} standing={standing} gain={gains[standing.person.id] ?? 0} turn={turn} />
+          <ScoreRow
+            key={standing.person.id}
+            standing={standing}
+            gain={gains[standing.person.id] ?? 0}
+            story={storyOf?.(standing.person.id) ?? null}
+            turn={turn}
+          />
         ))}
       </ol>
+      {note !== null && <p className={styles.note}>{note}</p>}
       <HeldNote className={styles.note} />
     </section>
   );

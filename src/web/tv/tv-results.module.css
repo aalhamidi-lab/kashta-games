@@ -27,6 +27,17 @@
   font-weight: 700;
 }
 
+.note {
+  font-size: calc(var(--u) * 36);
+  font-weight: 700;
+}
+
+.name small {
+  display: block;
+  font-size: calc(var(--u) * 28);
+  line-height: 1.3;
+}
+
 .gains {
   display: flex;
   flex-wrap: wrap;

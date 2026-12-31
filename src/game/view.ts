@@ -12,6 +12,7 @@ import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#gam
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
 import { purseAhead } from "#game/purses.ts";
+import type { Swing } from "#game/round-types.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
@@ -52,6 +53,7 @@ export interface RoundView {
   total: number;
   isOver: boolean;
   gains: Record<string, number>;
+  swings?: Record<string, Swing> | undefined;
   queue: string[];
   boards: number;
   mayMiss: boolean;

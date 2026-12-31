@@ -1,12 +1,12 @@
 import type { RoundView, SameView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
 import { isByHand } from "#web/stage/same/by-hand.ts";
 import { SameButtons } from "#web/stage/same/same-buttons.tsx";
 import { SameCrowd } from "#web/stage/same/same-crowd.tsx";
 import { sameStatus } from "#web/stage/same/same-words.ts";
 import { useSame } from "#web/stage/same/use-same.ts";
+import { StageName } from "#web/stage/stage-name.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -31,7 +31,7 @@ export const SameStage = ({ round, ask }: SameStageProps) => {
     <section className={cx(stage.round, isHost && stage.hosted)}>
       <header className={stage.head}>
         <Art name="segment-same" className={stage.art} />
-        <h1 className={stage.name}>{SEGMENT_NAME.same}</h1>
+        <StageName segment="same" />
         <span className={stage.count}>{`${arabicNumber(round.no)} من ${arabicNumber(round.total)}`}</span>
       </header>
       <RoundClock round={round} />

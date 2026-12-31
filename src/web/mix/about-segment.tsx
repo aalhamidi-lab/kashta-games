@@ -2,9 +2,11 @@ import { useState } from "react";
 
 import type { Segment } from "#game/index.ts";
 import { eveningGuideFor } from "#web/copy/guide.ts";
+import { eveningScoring } from "#web/copy/points.ts";
 import { GROUP_NAME, groupOf, SEGMENT_NAME, SEGMENT_TEASER } from "#web/copy/segments.ts";
 import { lookOf } from "#web/looks/look-of.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
+import { PointRules } from "#web/ui/point-rules.tsx";
 import { Sheet } from "#web/ui/sheet.tsx";
 import { Steps } from "#web/ui/steps.tsx";
 
@@ -23,6 +25,7 @@ export const AboutSegment = ({ segment, onClose }: AboutSegmentProps) => {
   const [isMissing, setIsMissing] = useState(false);
   const look = lookOf(segment);
   const name = SEGMENT_NAME[segment];
+  const { rules } = eveningScoring(segment, isSolo);
   return (
     <Sheet title={name} onClose={onClose}>
       <div className={styles.about}>
@@ -31,6 +34,8 @@ export const AboutSegment = ({ segment, onClose }: AboutSegmentProps) => {
           <p className={styles.teaser}>{SEGMENT_TEASER[segment]}</p>
           <h3>طريقتها</h3>
           <Steps guide={eveningGuideFor(segment, isSolo, isHost)} />
+          {rules.length > 0 && <h3>النقاط</h3>}
+          <PointRules rules={rules} className={styles.points} />
         </div>
         {look !== null && !isMissing && (
           <figure className={styles.figure}>

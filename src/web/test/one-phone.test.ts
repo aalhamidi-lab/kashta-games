@@ -4,6 +4,7 @@ import { balloonsOn, huntOver } from "#game/test/hunt.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { guideFor, roomGuideFor } from "#web/copy/guide.ts";
 import { ALONE_POLL_GUIDE, HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
+import { scoringFor } from "#web/copy/points.ts";
 import { stepsFor } from "#web/host/steps.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { turnsToCome } from "#web/table/one-phone.ts";
@@ -85,16 +86,15 @@ describe("balloons with one phone", () => {
       roomGuideFor("search", table.view("television")),
     ];
     for (const guide of guides) {
-      expect(guide).toContain("واللي يلقاها كلها ياخذ ٥ زيادة");
       expect(guide).toContain("واللي بدون جوال ياخذ دوره بعدكم");
-      expect(guide).not.toContain("أول واحد يلقاها");
     }
+    const extraIn = (view: ReturnType<Table["view"]>) => scoringFor("search", view).rules.at(-1)?.text;
+    expect(extraIn(table.view(HOST))).toBe("زيادة لكل واحد يلقاها كلها");
+    expect(extraIn(tableOf({ phones: ["نورة", "سعد"] }).view(HOST))).toBe("زيادة لأول واحد يلقاها كلها");
     expect(guideFor("globe", table.view(HOST), false)).toContain("وإذا صح اضغط اسمه ياخذ ١٠");
     expect(guideFor("recall", table.view(HOST), false)).toContain("وإذا جابها كلها اضغط اسمه ياخذ ١٠");
     expect(roomGuideFor("sure", table.view("television"))).toContain("اللي بدون جوال يقول جوابه قبل الكشف، والصح بـ١٠");
     expect(guideFor("quiz", table.view(HOST), false)).toContain(HOST_GUIDE.quiz);
-    expect(PLAYER_GUIDE.search).toContain("وأول واحد يلقاها كلها");
-    expect(HOST_GUIDE.search).toContain("وأول واحد يلقاها كلها");
   });
 
   it("say nothing of turns to somebody who plays alone, and promise as many topics as there will be", () => {

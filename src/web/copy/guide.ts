@@ -6,9 +6,6 @@ type Table = Pick<GameView, "people">;
 
 const KEEPS_PHONE = new Set<Segment>(["dish", "sure", "balloons", "whack", "globe", "search"]);
 
-const FIRST_ONLY = "وأول واحد يلقاها كلها";
-const EACH_ONE = "واللي يلقاها كلها";
-
 // why: whoever has no phone answers before the answer is out, and nothing on the screen would tell them so in time.
 const SAYS_IT = "اللي بدون جوال يقول جوابه قبل الكشف";
 const GUEST_ANSWERS: Partial<Record<Segment, string>> = {
@@ -25,9 +22,8 @@ const GUEST_ANSWERS: Partial<Record<Segment, string>> = {
 };
 
 const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
-  // why: whoever has no phone plays after the others, so nobody can be the first to find every word.
   if (hasBoards(segment)) {
-    return `${guide.replace(FIRST_ONLY, EACH_ONE)} واللي بدون جوال ياخذ دوره بعدكم من ${isHost ? "جوالك" : "جوال المدير"}.`;
+    return `${guide} واللي بدون جوال ياخذ دوره بعدكم من ${isHost ? "جوالك" : "جوال المدير"}.`;
   }
   const answer = GUEST_ANSWERS[segment];
   if (answer === undefined) return guide;

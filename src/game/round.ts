@@ -9,7 +9,7 @@ import { lineAwards } from "#game/asks/line.ts";
 import { isStillToBeGuessed, isUntold, matesAwards, withTruth } from "#game/asks/mates.ts";
 import { recallAwards } from "#game/asks/recall.ts";
 import { searchAwards } from "#game/asks/search.ts";
-import { choosesAt, startPurses, sureAwards, withChosen } from "#game/asks/sure.ts";
+import { choosesAt, startPurses, sureAwards, withChosen, withSwings } from "#game/asks/sure.ts";
 import { wordAwards } from "#game/asks/word.ts";
 import { asksIn, boardsIn } from "#game/boards.ts";
 import { notePlayed } from "#game/closing.ts";
@@ -128,7 +128,8 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
   const purses = ask.kind === "sure" ? startPurses(round, ask).filter(isSitting) : [];
   const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
-  const shown = withAsk(notePlayed(game, segment, context), withPlayers(game, round), revealed);
+  const players = withPlayers(game, ask.kind === "sure" ? withSwings(round, awards) : round);
+  const shown = withAsk(notePlayed(game, segment, context), players, revealed);
   // why: whoever is asked about cannot guess, so the points of the others wait until everyone has been asked about.
   if (ask.kind === "mates") return pay(spendTurn(shown, "mates", ask.about), "mates", awards);
   return payBoard(shown, round, [...purses, ...awards]);
