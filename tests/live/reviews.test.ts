@@ -8,6 +8,7 @@ import type { Phone } from "./pretend-phone.ts";
 const REVIEW: Review = {
   id: "review1",
   evening: "evening1",
+  release: "٢٫٠٤",
   score: 7,
   best: "quiz",
   least: "balloons",
@@ -26,14 +27,15 @@ describe("what people say about the game", () => {
       { ...REVIEW, score: 11 },
       { ...REVIEW, best: "idle" },
       { ...REVIEW, id: "" },
+      { ...REVIEW, release: "<b>" },
       { ...REVIEW, remark: "ا".repeat(301) },
       "nothing",
     ];
-    expect(await Promise.all(wrong.map(async review => give(phone, review)))).toEqual([400, 400, 400, 400, 400]);
+    expect(await Promise.all(wrong.map(async review => give(phone, review)))).toEqual([400, 400, 400, 400, 400, 400]);
   });
 
-  it("takes a review from a page that was open before the last question came", async () => {
-    const { least: _, ...older } = REVIEW;
+  it("takes a review from a page that was open before the last questions came", async () => {
+    const { least: _least, release: _release, ...older } = REVIEW;
     expect(await give(await newPhone(), { ...older, id: "older1" })).toBe(200);
   });
 

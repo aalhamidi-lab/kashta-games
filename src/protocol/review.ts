@@ -9,12 +9,17 @@ export type Trouble = (typeof TROUBLES)[number];
 
 export const MAX_REMARK = 300;
 
+// why: it is the number that people see, such as «٢٫٠٤».
+const releaseSchema = v.pipe(v.string(), v.regex(/^[٠-٩]{1,3}٫[٠-٩]{1,3}$/));
+
 const keySchema = v.pipe(v.string(), v.regex(/^[\da-z]{4,40}$/));
 
 // why: the owner reads it without knowing whose it is, so it carries no name, no code and no device.
 export const ReviewSchema = v.object({
   id: keySchema,
   evening: keySchema,
+  // why: a page from before the reviews were told apart does not say which release it is.
+  release: v.optional(v.nullable(releaseSchema), null),
   score: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING)),
   best: v.nullable(v.picklist(PLAYABLE)),
   // why: a page that was open before this question came sends no answer to it, and the rest still counts.
@@ -46,3 +51,10 @@ export const ReviewSummarySchema = v.object({
 });
 
 export type ReviewSummary = v.InferOutput<typeof ReviewSummarySchema>;
+
+export const AllReviewsSchema = v.object({
+  all: ReviewSummarySchema,
+  releases: v.array(v.object({ release: v.nullable(releaseSchema), summary: ReviewSummarySchema })),
+});
+
+export type AllReviews = v.InferOutput<typeof AllReviewsSchema>;

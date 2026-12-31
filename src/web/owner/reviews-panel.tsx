@@ -1,26 +1,29 @@
-import type { ReviewSummary } from "#protocol/review.ts";
-import { arabicNumber, counted, EVENINGS, HOSTS, REVIEWS } from "#web/copy/arabic.ts";
-import { TROUBLE_TEXT } from "#web/copy/closing.ts";
+import { useState } from "react";
+
+import type { AllReviews } from "#protocol/review.ts";
+import { arabicNumber, counted, REVIEWS } from "#web/copy/arabic.ts";
+import { releaseName } from "#web/copy/releases.ts";
 import { Bars } from "#web/owner/bars.tsx";
-import { Opinions } from "#web/owner/opinions.tsx";
 import { removeReviews } from "#web/owner/owner-api.ts";
-import { RemarkRow } from "#web/owner/remark-row.tsx";
-import { ScoreColumns } from "#web/owner/score-columns.tsx";
+import { SummaryPart } from "#web/owner/summary-part.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
+import { Chips } from "#web/ui/chips.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 
 import styles from "#web/owner/reviews-panel.module.css";
 
 interface ReviewsPanelProps {
-  reviews: ReviewSummary;
+  reviews: AllReviews;
   change: Change;
 }
 
-const percent = (part: number, whole: number) => Math.round((part / whole) * 100);
+const ALL = "all";
+const nameOf = (release: string | null) => (release === null ? "قبل ٢٫٠٤" : releaseName(release));
 
-export const ReviewsPanel = ({ reviews, change }: ReviewsPanelProps) => {
-  const { count, evenings, average, scores, segments, mostLiked, leastLiked, hosts, troubles, remarks } = reviews;
-  if (average === null) {
+export const ReviewsPanel = ({ reviews: { all, releases }, change }: ReviewsPanelProps) => {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [newest] = releases;
+  if (newest === undefined) {
     return (
       <section className={styles.panel}>
         <h2>ما وصل تقييم للحين</h2>
@@ -28,48 +31,43 @@ export const ReviewsPanel = ({ reviews, change }: ReviewsPanelProps) => {
       </section>
     );
   }
+  const choices = [
+    ...releases.map(({ release, summary }) => ({ name: nameOf(release), summary })),
+    { name: ALL, summary: all },
+  ];
+  // why: the last review of a release may have just been removed, and then the page goes back to the newest.
+  const shown = choices.find(({ name }) => name === chosen) ?? {
+    name: nameOf(newest.release),
+    summary: newest.summary,
+  };
   return (
     <div className={styles.reviews}>
-      <section className={styles.panel}>
-        <p className={styles.average}>
-          <strong>{arabicNumber(average)}</strong> من ١٠
-        </p>
-        <p className={styles.from}>
-          متوسط {counted(count, REVIEWS)} من {counted(evenings, EVENINGS)}
-        </p>
-        <ScoreColumns label="كم واحد عطى كل درجة" scores={scores} />
-      </section>
-      <Opinions segments={segments} mostLiked={mostLiked} leastLiked={leastLiked} />
-      {hosts > 0 && (
+      <Chips
+        label="تقييم أي إصدار؟"
+        chips={choices.map(({ name }) => ({
+          key: name,
+          label: name === ALL ? "كل الإصدارات" : name,
+          isOn: name === shown.name,
+          onPress: () => setChosen(name),
+        }))}
+      />
+      {shown.name === ALL && releases.length > 1 && (
         <section className={styles.panel}>
-          <h2>وش يتعب مدير اللعبة</h2>
-          <p className={styles.from}>جاوب {counted(hosts, HOSTS)}</p>
+          <h2>متوسط كل إصدار من ١٠</h2>
           <Bars
-            bars={troubles.map(({ trouble, count: times }) => ({
-              key: trouble,
-              label: TROUBLE_TEXT[trouble],
-              share: percent(times, hosts),
-              value: arabicNumber(times),
+            bars={releases.map(({ release, summary: { average, count } }) => ({
+              key: nameOf(release),
+              label: nameOf(release),
+              note: `(${counted(count, REVIEWS)})`,
+              share: (average ?? 0) * 10,
+              value: arabicNumber(average ?? 0),
             }))}
           />
         </section>
       )}
-      {remarks.length > 0 && (
-        <section className={styles.panel}>
-          <h2>ملاحظات</h2>
-          <ul>
-            {remarks.map(remark => (
-              <RemarkRow
-                key={remark.id}
-                remark={remark}
-                onRemove={() => void change(async () => removeReviews(remark.id), "حذفنا التقييم")}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
+      <SummaryPart key={shown.name} summary={shown.summary} change={change} />
       <ConfirmButton
-        question="أكيد؟ ما ترجع"
+        question="أكيد؟ من كل الإصدارات، وما ترجع"
         onConfirm={() => void change(async () => removeReviews(null), "مسحنا كل التقييمات")}
       >
         امسح كل التقييمات

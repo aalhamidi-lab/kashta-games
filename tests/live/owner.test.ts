@@ -11,6 +11,7 @@ import { OWNER_PIN } from "./server.ts";
 const REVIEW: Review = {
   id: "mine1",
   evening: "evening1",
+  release: "٢٫٠٤",
   score: 7,
   best: "quiz",
   least: "balloons",
@@ -183,15 +184,20 @@ describe("the owner's page", () => {
     await give(first, {});
     await give(first, { score: 9, remark: "  زيدوا الأسئلة  " });
     await give(second, { id: "mine2", evening: "evening2", score: 10, isHost: false, trouble: null });
-    const { average, remarks, troubles, mostLiked, leastLiked } = await reviews();
+    await give(second, { id: "mine3", evening: "evening3", score: 2, release: "٢٫٠٣", trouble: null });
+    const { all, releases } = await reviews();
+    const [newest, older] = releases;
+    expect([newest?.release, older?.release, older?.summary.average]).toEqual(["٢٫٠٤", "٢٫٠٣", 2]);
+    expect(newest?.summary.average).toBe(9.5);
+    const { average, remarks, troubles, mostLiked, leastLiked } = all;
     expect({ mostLiked, leastLiked }).toEqual({ mostLiked: ["quiz"], leastLiked: ["balloons"] });
     expect(remarks).toMatchObject([{ id: "mine1", score: 9, isHost: true, text: "زيدوا الأسئلة" }]);
     expect(troubles).toContainEqual({ trouble: "points", count: 1 });
-    expect(average).not.toBeNull();
+    expect(average).toBe(7);
 
     expect((await first.call("DELETE", "owner/reviews", { id: null })).status).toBe(401);
     await owner.call("DELETE", "owner/reviews", { id: "mine1" });
-    expect((await reviews()).remarks).toEqual([]);
+    expect((await reviews()).all.remarks).toEqual([]);
   });
 
   it("does not listen to another website", async () => {

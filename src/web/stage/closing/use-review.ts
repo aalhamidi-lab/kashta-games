@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { ClosingView, Segment } from "#game/index.ts";
 import type { Review, Trouble } from "#protocol/review.ts";
+import { RELEASE_NO } from "#web/copy/releases.ts";
 import { newKey } from "#web/new-key.ts";
 import { keepReview, useKeptReview, type Step } from "#web/review/kept-reviews.ts";
 import { playCue } from "#web/sound/cues.ts";
@@ -15,6 +16,7 @@ const reviewOf = ({ id: evening, mine, played }: ClosingView, isHost: boolean): 
     : {
         id: newKey(),
         evening,
+        release: RELEASE_NO,
         score: mine.score,
         best: mine.best,
         least: null,
@@ -40,13 +42,24 @@ export const useReview = (closing: ClosingView) => {
     if (!isSettled) return;
     playCue("tap");
     setIsAgain(false);
-    keepReview({ ...next, isHost, played: closing.played }, stepAfter(stepsOf(closing, isHost), step));
+    keepReview(
+      { ...next, isHost, played: closing.played, release: RELEASE_NO },
+      stepAfter(stepsOf(closing, isHost), step)
+    );
     if (step === "score" || step === "best") {
       void act({ type: "review", evening: closing.id, score: next.score, best: next.best });
     }
   };
   const give = (score: number) => {
-    const blank = { id: newKey(), evening: closing.id, best: null, least: null, trouble: null, remark: "" };
+    const blank = {
+      id: newKey(),
+      evening: closing.id,
+      release: RELEASE_NO,
+      best: null,
+      least: null,
+      trouble: null,
+      remark: "",
+    };
     answer({ ...blank, isHost, played: closing.played, ...review, score });
   };
   const add = (part: Partial<Review>) => {

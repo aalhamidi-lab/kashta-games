@@ -35,6 +35,12 @@ export const groupsWithout = (removed: readonly Segment[]) =>
     ({ segments }) => segments.length > 0
   );
 
+export const groupOf = (segment: Segment): Group | "ending" => {
+  if (WARMUPS.includes(segment)) return "warmups";
+  if (CONTESTS.includes(segment)) return "contests";
+  return SHARES.includes(segment) ? "shares" : "ending";
+};
+
 export const GROUP_NAME: Record<Shelf | "removed", string> = {
   new: "فقرات جديدة",
   warmups: "تعارف",
@@ -48,7 +54,7 @@ export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
   warmups: "للي توّهم يعرفون بعض، وللي يحسبون إنهم يعرفون بعض",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
-  shares: "كل واحد بكلامه، والربع يقيّمون أو يصوّتون",
+  shares: "كل واحد بكلامه، والنقاط من تقييم الربع أو تصويتهم",
   ending: "آخر السهرة، قبل ما تقومون",
 };
 

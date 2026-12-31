@@ -9,10 +9,9 @@ export const MOODS: { mood: Mood; label: string }[] = [
 ];
 
 export const TIMES: { minutes: number; label: string }[] = [
+  { minutes: 15, label: "ربع ساعة" },
   { minutes: 30, label: "نص ساعة" },
   { minutes: 60, label: "ساعة" },
-  { minutes: 90, label: "ساعة ونص" },
-  { minutes: 120, label: "ساعتين" },
 ];
 
 const HOUR = 60;

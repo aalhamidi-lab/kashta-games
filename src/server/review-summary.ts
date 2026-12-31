@@ -1,8 +1,10 @@
 import { MAX_RATING, PLAYABLE, type Segment } from "#game/index.ts";
-import { TROUBLES, type Review, type ReviewSummary, type Trouble } from "#protocol/review.ts";
+import { TROUBLES, type AllReviews, type Review, type ReviewSummary, type Trouble } from "#protocol/review.ts";
 
 const REMARKS_SHOWN = 60;
 const NAMED = 3;
+// why: anybody can send a number that never was, and it must not make the owner's page grow without end.
+const RELEASES_SHOWN = 20;
 
 export interface KeptReview extends Review {
   day: string;
@@ -62,3 +64,17 @@ export const summarize = (reviews: KeptReview[]): ReviewSummary => {
       .map(({ id, day, score, isHost, remark }) => ({ id, day, score, isHost, text: remark })),
   };
 };
+
+const newestFirst = (a: string | null, b: string | null) => {
+  if (a === null || b === null) return Number(a === null) - Number(b === null);
+  return b.localeCompare(a, "ar", { numeric: true });
+};
+
+// what: the reviews of each release by themselves, the newest release first and those that name none at the end.
+export const summarizeAll = (reviews: KeptReview[]): AllReviews => ({
+  all: summarize(reviews),
+  releases: [...new Set(reviews.map(({ release }) => release))]
+    .slice(0, RELEASES_SHOWN)
+    .toSorted(newestFirst)
+    .map(release => ({ release, summary: summarize(reviews.filter(review => review.release === release)) })),
+});

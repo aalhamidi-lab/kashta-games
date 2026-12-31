@@ -7,7 +7,7 @@ import { useAct, useView } from "#web/table/use-table.ts";
 const FEWEST = 2;
 const [, MOST] = LIMITS.seats;
 // why: an evening that ends much sooner than was asked for would look like a mistake.
-const SHORT_BY = 10;
+const isMuchShorter = (minutes: number, wanted: number) => minutes < wanted - Math.min(10, wanted / 3);
 // why: people are still on their way when the evening is planned, so it starts from a usual gathering.
 const USUAL_PEOPLE = 6;
 
@@ -27,6 +27,7 @@ export const useMix = (onDone: () => void) => {
   const [count, setCount] = useState(seated > 1 ? seated : USUAL_PEOPLE);
   const [draft, setDraft] = useState<Segment[] | null>(plan.rest.length > 0 ? plan.rest : null);
   const [isShort, setIsShort] = useState(false);
+  const [asked, setAsked] = useState<Segment | null>(null);
   const table = { people: count, settings };
   const wish = { mood, people: count, settings, removed, random: Math.random };
 
@@ -37,7 +38,7 @@ export const useMix = (onDone: () => void) => {
   };
   const mix = () => {
     const evening = mixEvening({ ...wish, minutes });
-    setIsShort(planMinutes(evening, table) < minutes - SHORT_BY);
+    setIsShort(isMuchShorter(planMinutes(evening, table), minutes));
     setDraft(evening);
   };
   return {
@@ -51,6 +52,9 @@ export const useMix = (onDone: () => void) => {
     table,
     total: planMinutes(draft ?? [], table),
     isShort,
+    // what: the segment that the host wants to know more about.
+    asked,
+    ask: setAsked,
     mix,
     startOver: () => setDraft(null),
     moveUp: (place: number) => change(segments => moved(segments, place)),

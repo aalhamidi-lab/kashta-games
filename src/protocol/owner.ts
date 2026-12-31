@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { BankSchema } from "#content/schema.ts";
 import { PLAYABLE, SettingsSchema } from "#game/index.ts";
 import { CreditSchema } from "#protocol/messages.ts";
-import { ReviewSummarySchema } from "#protocol/review.ts";
+import { AllReviewsSchema } from "#protocol/review.ts";
 
 const DaySchema = v.object({ day: v.string(), visitors: v.number(), games: v.number(), players: v.number() });
 
@@ -18,7 +18,7 @@ export const OverviewSchema = v.object({
   settings: SettingsSchema,
   credit: CreditSchema,
   stats: v.object({ online: v.number(), days: v.array(DaySchema), plays: v.array(PlaySchema) }),
-  reviews: ReviewSummarySchema,
+  reviews: AllReviewsSchema,
   canImport: v.boolean(),
 });
 

@@ -20,7 +20,11 @@ const NEWEST: Release = {
     { segment: "bluff", text: "اكتب جواب من راسك، وشف مين يصدّقه." },
     { segment: "funny", text: "كمّل الموقف من راسك، والربع يختارون الأطرف." },
     { segment: "tale", text: "قل سالفة صدق أو من راسك، وشف مين يصدّقك." },
-    { title: "خلطة اللمّة", icon: "mix", text: "المدير يقول كم وقتكم وكيف مزاجكم، وتطلع له الفقرات مرتّبة." },
+    {
+      title: "خلطة اللمّة",
+      icon: "mix",
+      text: "المدير يقول كم وقتكم وكيف مزاجكم، وتطلع له الفقرات مرتّبة. وإذا ضغط فقرة يشوف طريقتها وصورتها.",
+    },
     {
       title: "أصوات جديدة في كل اللعبة",
       icon: "sound",
@@ -69,7 +73,9 @@ export const RELEASES: Release[] = [
   },
 ];
 
-export const VERSION = `الإصدار ${NEWEST.no}`;
+export const releaseName = (no: string) => `الإصدار ${no}`;
+export const RELEASE_NO = NEWEST.no;
+export const VERSION = releaseName(RELEASE_NO);
 
 export const titleOf = (item: NewsItem) => ("segment" in item ? SEGMENT_NAME[item.segment] : item.title);
 

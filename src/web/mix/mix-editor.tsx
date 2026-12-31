@@ -1,6 +1,6 @@
-import { PLAYABLE, type Segment } from "#game/index.ts";
+import type { Segment } from "#game/index.ts";
 import { counted, MINUTES } from "#web/copy/arabic.ts";
-import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { GROUP_NAME, groupsWithout, SEGMENT_NAME } from "#web/copy/segments.ts";
 import { MixRow } from "#web/mix/mix-row.tsx";
 import type { Mixing } from "#web/mix/use-mix.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -17,15 +17,16 @@ interface MixEditorProps {
 export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
   const { removed } = useView();
   const { total, isShort, add, keep, startOver, isKept } = mixing;
-  const free = [...PLAYABLE, "closing" as const].filter(one => !segments.includes(one) && !removed.includes(one));
+  const free = groupsWithout([...removed, ...segments]);
   const pick = (value: string) => {
-    const segment = free.find(one => one === value);
+    const segment = free.flatMap(group => group.segments).find(one => one === value);
     if (segment !== undefined) add(segment);
   };
   return (
     <div className={styles.form}>
       <p className={styles.total}>{`${counted(total, MINUTES)} تقريبًا`}</p>
       {isShort && <p className={styles.short}>هذا كل اللي يناسب مزاجكم وعددكم. تقدر تزيد من «أضف فقرة»</p>}
+      <p className={styles.hint}>اضغط أي فقرة تعرف طريقتها وتشوف شكلها</p>
       <ol className={styles.rows} aria-label="ترتيب الفقرات">
         {segments.map((segment, place) => (
           <MixRow key={segment} mixing={mixing} segment={segment} place={place} />
@@ -34,10 +35,11 @@ export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
       <Select
         label="أضف فقرة"
         value=""
-        options={[
-          { value: "", label: "اختر فقرة…" },
-          ...free.map(segment => ({ value: segment, label: SEGMENT_NAME[segment] })),
-        ]}
+        options={[{ value: "", label: "اختر فقرة…" }]}
+        groups={free.map(group => ({
+          name: GROUP_NAME[group.group],
+          options: group.segments.map(segment => ({ value: segment, label: SEGMENT_NAME[segment] })),
+        }))}
         onChange={pick}
       />
       <div className={styles.ends}>

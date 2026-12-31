@@ -27,6 +27,7 @@ import {
 } from "#game/index.ts";
 import { PING } from "#protocol/messages.ts";
 import type { Review } from "#protocol/review.ts";
+import { RELEASE_NO } from "#web/copy/releases.ts";
 import { startOf } from "#web/stage/start-of.ts";
 import { isPartyView } from "#web/table/party-view.ts";
 
@@ -239,8 +240,8 @@ const tellOwner = async (phone: Phone, played: ClosingView["played"], command: C
   const { evening, score, best } = command;
   const id = Math.random().toString(36).slice(2);
   const least = played.length > 2 ? (played.find(segment => segment !== best) ?? null) : null;
-  const review: Review = { id, evening, score, best, least, played, isHost: false, trouble: null, remark: "" };
-  await phone.call("POST", "reviews", review);
+  const about = { played, isHost: false, trouble: null, remark: "", release: RELEASE_NO, id, evening };
+  await phone.call("POST", "reviews", { ...about, score, best, least } satisfies Review);
 };
 
 const act = async (phone: Phone, stage: StageView, command: Command) => {

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { summarize, type KeptReview } from "#server/review-summary.ts";
+import { summarize, summarizeAll, type KeptReview } from "#server/review-summary.ts";
 
 const review = (id: string, change: Partial<KeptReview> = {}): KeptReview => ({
   id,
   evening: "evening1",
+  release: "٢٫٠٤",
   day: "2026-12-24",
   score: 8,
   best: null,
@@ -90,6 +91,21 @@ describe("what the owner reads about the game", () => {
     expect(troubles).toEqual([
       { trouble: "points", count: 2 },
       { trouble: "none", count: 1 },
+    ]);
+  });
+
+  it("tells the releases apart, the newest first and those that name none at the end", () => {
+    const { all, releases } = summarizeAll([
+      review("a", { release: null, score: 4 }),
+      review("b", { release: "٢٫٠٩", score: 6 }),
+      review("c", { release: "٢٫١٠", score: 10 }),
+      review("d", { release: "٢٫٠٩", score: 8 }),
+    ]);
+    expect(all).toMatchObject({ count: 4, average: 7 });
+    expect(releases.map(({ release, summary: { count, average } }) => [release, count, average])).toEqual([
+      ["٢٫١٠", 1, 10],
+      ["٢٫٠٩", 2, 7],
+      [null, 1, 4],
     ]);
   });
 

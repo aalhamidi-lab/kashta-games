@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { expect, type Page } from "@playwright/test";
 
+import { VERSION } from "#web/copy/releases.ts";
+
 import { addPeople, choose, newPhone, openGame, optionsOf, press, stopRound } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
@@ -57,6 +59,9 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   await openOwnersTab(page);
   const row = page.getByRole("listitem").filter({ hasText: remark });
   await expect(row).toContainText("لاعب عطاها ٩ من ١٠");
+  await expect(page.getByRole("button", { name: VERSION })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "كل الإصدارات" }).click();
+  await expect(row).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText("نورة");
   await expect(page.getByRole("listitem").filter({ hasText: "توزيع النقاط" })).toBeVisible();
 });
@@ -251,13 +256,23 @@ test("whoever shares a place is called in full, and the points stay hidden until
   await sheet.getByRole("button", { name: "إغلاق" }).click();
   await player.setViewportSize({ width: 320, height: 568 });
   await screen.setViewportSize({ width: 1280, height: 720 });
+  // why: the call lasts a few seconds, and a slow machine that starts to look after it has begun may miss it.
+  const linesOfCall = async (page: Page) =>
+    page.waitForFunction(() => {
+      const box = [...document.querySelectorAll('[role="status"]')].find(one =>
+        one.textContent.includes("المركز الثاني")
+      );
+      const lines = [...(box?.querySelectorAll("p") ?? [])];
+      return lines.length === 0
+        ? null
+        : lines.map(line => ({ text: line.textContent, isWhole: line.scrollWidth <= line.clientWidth }));
+    });
+  const calls = Promise.all([player, screen].map(async page => (await linesOfCall(page)).jsonValue()));
   await choose(host, "التتويج");
-
-  const called = (page: Page) => page.getByRole("status").filter({ hasText: "المركز الثاني" });
-  const isWhole = async (page: Page) =>
-    called(page).evaluate(box => [...box.querySelectorAll("p")].every(line => line.scrollWidth <= line.clientWidth));
-  await Promise.all([player, screen].map(async page => expect(called(page)).toContainText("جدي")));
-  expect(await Promise.all([isWhole(player), isWhole(screen)])).toEqual([true, true]);
+  for (const lines of await calls) {
+    expect(lines?.map(({ text }) => text).join(" ")).toContain("جدي");
+    expect(lines?.every(({ isWhole }) => isWhole)).toBe(true);
+  }
   await player.getByRole("button", { name: "النقاط" }).click();
   const points = player.getByRole("dialog", { name: "النقاط" });
   await expect(points.getByText("النقاط تطلع بعد ما ينعرف الفايز")).toBeVisible();

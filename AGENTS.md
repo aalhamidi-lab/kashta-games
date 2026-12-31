@@ -195,6 +195,9 @@ pages then reload by themselves.
 **Change a drawing.** Edit its symbol in `src/web/art/*.svg`. After changing the logo or the characters, run
 `node scripts/draw-pictures.ts` to redraw the icons and the picture of a shared link.
 
+**Change how a segment looks, or add one.** Run `npx playwright test --config scripts/looks/config.ts --trace off -g <segment>` to
+take its picture in `src/web/looks` again: «خلطة اللمّة» shows it to the host. Look at the picture before you keep it.
+
 ## Traps
 
 - A phone is not sent a view that it already has (`Phones.show`). When something changes for one person alone, keep it out of

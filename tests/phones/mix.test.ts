@@ -19,6 +19,16 @@ test("the host mixes an evening, changes it, and goes through it with one button
   const [first, second] = [await name(0), await name(1)];
   await sheet.getByRole("button", { name: `قدّم «${second}»` }).click();
   expect([await name(0), await name(1)]).toEqual([second, first]);
+  await expect(rows.nth(1)).toContainText(/تعارف|مسابقات|سوالف/);
+  await sheet.getByRole("button", { name: `وش هي «${first}»؟` }).click();
+  const about = host.getByRole("dialog", { name: first });
+  await expect(about.getByRole("heading", { name: "طريقتها" })).toBeVisible();
+  const look = about.getByRole("img", { name: `صورة من داخل «${first}»` });
+  await expect
+    .poll(async () => look.evaluate(image => image instanceof HTMLImageElement && image.naturalWidth))
+    .toBe(390);
+  await about.getByRole("button", { name: "إغلاق" }).click();
+  await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: `بدّل «${first}»` }).click();
   await expect(rows.nth(1)).not.toContainText(first);
   await sheet.getByRole("button", { name: `شيل «${second}»` }).click();
@@ -39,18 +49,28 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await expect(dock(host).getByRole("button", { name: /^الجاي:/ })).toBeVisible();
 });
 
-test("two people are given only what two can play, and are told when it is short", async ({ page }) => {
+test("two people are given only what two can play, and add another from the list of its group", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["سعد", "نورة"]);
   await page.getByRole("button", { name: /^خلطة اللمّة/ }).click();
   const sheet = page.getByRole("dialog", { name: "خلطة اللمّة" });
   await expect(sheet.getByRole("group", { name: "كم شخص" }).getByRole("status")).toHaveText("٢");
   await expect(sheet.getByRole("button", { name: "نقّص" })).toBeDisabled();
-  await sheet.getByRole("button", { name: "ساعتين" }).click();
+  await expect(sheet.getByRole("group", { name: "كم وقتكم؟" }).getByRole("button")).toHaveText([
+    "ربع ساعة",
+    "نص ساعة",
+    "ساعة",
+  ]);
   await sheet.getByRole("button", { name: "رايقين" }).click();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
-  await expect(sheet.getByText("هذا كل اللي يناسب مزاجكم وعددكم")).toBeVisible();
   const rows = sheet.getByRole("list", { name: "ترتيب الفقرات" });
   await expect(rows).not.toContainText(/برا السالفة|مشّها عليهم|قول بس لا تقول/);
   await expect(sheet.getByRole("button", { name: "قدّم «التتويج»" })).toBeDisabled();
+
+  const list = sheet.getByRole("combobox", { name: "أضف فقرة" });
+  await expect(list.locator("optgroup[label='مسابقات'] option")).not.toHaveCount(0);
+  await expect(list.locator("optgroup[label='سوالف'] option", { hasText: "ضحّكنا!" })).toHaveCount(1);
+  await list.selectOption({ label: "ضحّكنا!" });
+  await expect(rows).toContainText("ضحّكنا!");
+  await expect(list.locator("option", { hasText: "ضحّكنا!" })).toHaveCount(0);
 });

@@ -12,7 +12,7 @@ const wish = (minutes: number, mood: Mood = "mixed", people = 6, seed = 5) => ({
   random: seededRandom(seed),
 });
 
-const EVENINGS = [20, 30, 45, 60, 90, 120].flatMap(minutes =>
+const EVENINGS = [15, 20, 30, 45, 60, 90, 120].flatMap(minutes =>
   (["calm", "lively", "mixed"] as const).flatMap(mood => [2, 3, 6, 12].map(people => ({ minutes, mood, people })))
 );
 

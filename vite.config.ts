@@ -49,8 +49,8 @@ const listFiles = (): Plugin => ({
   generateBundle(_options, bundle) {
     const worker = bundle[WORKER];
     if (worker?.type !== "chunk") return;
-    // why: the nasheed is as heavy as all the rest together, and only one phone in each room plays it.
-    const files = Object.keys(bundle).filter(file => file.startsWith("assets/") && !file.endsWith(".mp3"));
+    // why: the nasheed and the pictures are heavier than all the rest together, and few phones ever need them.
+    const files = Object.keys(bundle).filter(file => file.startsWith("assets/") && !/\.(?:mp3|webp)$/.test(file));
     worker.code = `const FILES = ${JSON.stringify(files.map(file => `/${file}`))};\n${worker.code}`;
   },
 });
