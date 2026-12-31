@@ -35,6 +35,8 @@
   align-items: center;
   gap: calc(var(--u) * 14);
   border-bottom: calc(var(--u) * 3) solid var(--salt-shade);
+  animation: sit-down 420ms var(--bounce);
+  background: var(--salt);
 }
 
 .row:last-child {
@@ -122,6 +124,13 @@
   letter-spacing: 0.03em;
   line-height: 1.2;
   white-space: nowrap;
+}
+
+@keyframes sit-down {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
 }
 
 /* what: before the game starts, the way in is the whole label. */

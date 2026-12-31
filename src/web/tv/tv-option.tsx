@@ -20,7 +20,7 @@ export const TvOption = ({ ask, place, isVerse }: TvOptionProps) => {
   return (
     <li
       className={cx(styles.option, style !== null && styles[style])}
-      style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%` }}
+      style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%`, "--turn": place }}
     >
       {votes !== null && <span className={styles.bar} />}
       <span className={styles.letter}>{icon === null ? OPTION_LETTERS[place] : <Icon name={icon} />}</span>

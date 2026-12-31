@@ -18,8 +18,8 @@ export const PeopleLabel = () => {
       <h2 className={styles.title}>اللاعبين</h2>
       <p className={styles.sub}>{`${arabicNumber(seated.length)} من ${arabicNumber(settings.seats)}`}</p>
       <ul>
-        {seated.map(({ id, name, face, hasPhone, isHere, isHost }) => (
-          <li key={id} className={styles.row}>
+        {seated.map(({ id, name, face, hasPhone, isHere, isHost }, turn) => (
+          <li key={id} className={styles.row} style={{ "--turn": turn }}>
             <Face face={face} isAway={hasPhone && !isHere} />
             <span className={styles.name}>
               {name}

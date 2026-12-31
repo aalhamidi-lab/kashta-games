@@ -48,6 +48,8 @@
   color: var(--ink);
   font-size: 22px;
   font-weight: 800;
+  /* why: only the letter moves, because the option itself may be pressed from the first moment. */
+  animation: letter 300ms calc(var(--turn) * 45ms) var(--bounce) backwards;
 }
 
 .text {
@@ -107,6 +109,12 @@
   position: relative;
   font-weight: 800;
   white-space: nowrap;
+}
+
+@keyframes letter {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
 }
 
 @keyframes cheer {

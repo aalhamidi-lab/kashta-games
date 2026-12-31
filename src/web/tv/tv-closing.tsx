@@ -12,6 +12,7 @@ import { TvFaces } from "#web/tv/tv-faces.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
+import { Grains } from "#web/ui/grains.tsx";
 
 import called from "#web/stage/closing/called-place.module.css";
 import styles from "#web/tv/tv-closing.module.css";
@@ -37,6 +38,7 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
   }
   return (
     <>
+      {winners.length > 0 && <Grains kind="rain" />}
       <TvHead segment="closing" note={false} clock={null} />
       <Fit>
         <div className={styles.closing}>

@@ -41,6 +41,14 @@
   background: var(--salt);
   color: var(--ink);
   text-align: center;
+  animation: enter 260ms var(--settle);
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(-14px) scale(0.97);
+    opacity: 0.2;
+  }
 }
 
 /* what: how close the answer may come to the card that rises over it. */

@@ -222,7 +222,9 @@
     grid-row: 3;
   }
 
-  .beside .mascot {
+  .beside .mascot,
+  .beside .grains,
+  .shared .grains {
     display: none;
   }
 

@@ -20,6 +20,7 @@ import { useUnveiling } from "#web/stage/party/use-unveiled.ts";
 import { StageSwitch } from "#web/stage/stage-switch.tsx";
 import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
+import { Curtain } from "#web/ui/curtain.tsx";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/room/game-screen.module.css";
@@ -31,7 +32,8 @@ export const GameScreen = () => {
   const isJoining = !isSolo && me === null && !isWatching;
   const hasDock = isHost && !isJoining;
   const isHostless = isHostAway && !isHost;
-  useGround(isJoining ? "idle" : segment);
+  const shown = isJoining ? "idle" : segment;
+  useGround(shown);
   useGameSounds();
   useMoments();
   useCeremony();
@@ -45,6 +47,7 @@ export const GameScreen = () => {
   return (
     <div className={cx(styles.screen, hasDock && styles.hosting, isHostless && styles.hostless)}>
       <WeakLink />
+      <Curtain segment={shown} />
       <TopBar isJoining={isJoining} onJoin={() => setIsWatching(false)} />
       <main className={styles.stage}>{isJoining ? <Join onWatch={() => setIsWatching(true)} /> : <StageSwitch />}</main>
       {!isJoining && <Standing />}

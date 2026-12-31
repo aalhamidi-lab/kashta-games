@@ -8,7 +8,7 @@
 .art {
   width: calc(var(--u) * 700);
   height: calc(var(--u) * 525);
-  animation: arrive 620ms var(--bounce);
+  animation: arrive 620ms 480ms var(--bounce) backwards;
 }
 
 .sort {

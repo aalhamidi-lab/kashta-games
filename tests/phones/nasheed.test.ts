@@ -95,11 +95,13 @@ test("a screen takes the nasheed over, and the host turns it off there from thei
   await expect(pageOf(host)).toHaveAttribute(PLAYS);
   const screen = await openListening(browser, screenOf(host));
   await screen.setViewportSize({ width: 852, height: 393 });
-  await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
   const hint = hintOn(screen);
   await expect(hint).toBeVisible();
+  // why: a browser lets no page make a sound before it is touched, and until then the room would hear nothing at all.
+  await expect(pageOf(host)).toHaveAttribute(PLAYS);
   await hint.click();
   await expect(pageOf(screen)).toHaveAttribute(PLAYS);
+  await expect(pageOf(host)).not.toHaveAttribute(PLAYS);
   await expect(hint).toBeHidden();
 
   await press(host, "الإدارة");

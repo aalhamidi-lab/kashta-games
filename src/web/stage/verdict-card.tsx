@@ -6,6 +6,7 @@ import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import type { VerdictWords } from "#web/stage/verdict-words.ts";
 import { Art, type ArtName } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
+import { Grains } from "#web/ui/grains.tsx";
 import { Scripture } from "#web/ui/scripture.tsx";
 
 import styles from "#web/stage/verdict.module.css";
@@ -41,6 +42,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
       {words !== null && (
         <>
           <Art name={calm ?? `mascot-${mood}`} className={styles.mascot} />
+          {mood === "cheer" && calm === null && <Grains kind="burst" className={styles.grains} />}
           <div className={styles.words}>
             <p className={styles.title}>{words.title}</p>
             {words.detail !== "" && <p className={styles.detail}>{words.detail}</p>}

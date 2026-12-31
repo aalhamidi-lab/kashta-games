@@ -10,6 +10,7 @@ import { VersionButton } from "#web/news/version-button.tsx";
 import { WelcomeBack } from "#web/news/welcome-back.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Credit } from "#web/ui/credit.tsx";
+import { Grains } from "#web/ui/grains.tsx";
 import { LinkStrip } from "#web/ui/link-strip.tsx";
 
 import styles from "#web/home/home.module.css";
@@ -26,6 +27,7 @@ export const HomePage = () => {
   return (
     <main className={styles.home}>
       <header className={styles.hero}>
+        <Grains kind="salt" />
         <h1>
           <Art name="logo" label="ملح اللمّة" className={styles.logo} />
         </h1>

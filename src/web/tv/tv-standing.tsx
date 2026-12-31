@@ -1,13 +1,13 @@
-import { arabicNumber, counted, PLAYERS, scoreText } from "#web/copy/arabic.ts";
+import { counted, PLAYERS } from "#web/copy/arabic.ts";
 import { useCalling } from "#web/stage/closing/ceremony.ts";
 import { useUnveiledPeople } from "#web/stage/party/use-unveiled.ts";
 import { hidesFaces } from "#web/stage/plain-faces.ts";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
-import { Art } from "#web/ui/art.tsx";
+import { TvStandingRow } from "#web/tv/tv-standing-row.tsx";
 import { cx } from "#web/ui/cx.ts";
-import { PersonMark } from "#web/ui/person-mark.tsx";
+import { useSlide } from "#web/ui/use-slide.ts";
 
 import styles from "#web/tv/tv-side.module.css";
 
@@ -16,6 +16,7 @@ const MOST_ROWS = 8;
 export const TvStanding = () => {
   const { stage } = useView();
   const people = useUnveiledPeople();
+  const list = useSlide();
   const isCalling = useCalling() !== null;
   const isPlain = hidesFaces(stage);
   const all = standings(people.filter(({ isGone }) => !isGone));
@@ -26,17 +27,9 @@ export const TvStanding = () => {
     <section className={styles.standing}>
       <h2 className={styles.title}>{hasPoints ? "النقاط" : "اللاعبين"}</h2>
       <Fit isFromTop>
-        <ol className={cx(isCalling && styles.held)}>
-          {shown.map(({ person: { id, name, face, points, hasPhone, isHere }, place }) => (
-            <li key={id} className={styles.row}>
-              {hasPoints && place !== null && <span className={styles.place}>{arabicNumber(place)}</span>}
-              <span className={styles.face}>
-                {hasPoints && place === 1 && <Art name="crown" className={styles.crown} />}
-                <PersonMark name={name} face={face} isPlain={isPlain} isAway={hasPhone && !isHere} />
-              </span>
-              <span className={styles.name}>{name}</span>
-              {hasPoints && <span className={styles.points}>{scoreText(points)}</span>}
-            </li>
+        <ol ref={list} className={cx(isCalling && styles.held)}>
+          {shown.map(standing => (
+            <TvStandingRow key={standing.person.id} standing={standing} hasPoints={hasPoints} isPlain={isPlain} />
           ))}
           {rest > 0 && <li className={styles.rest}>{`و${counted(rest, PLAYERS)} غيرهم`}</li>}
         </ol>

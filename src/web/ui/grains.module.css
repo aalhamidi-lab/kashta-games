@@ -1,0 +1,121 @@
+/* why: nothing here may be pressed, or stand between a finger and what it presses. */
+.grains {
+  pointer-events: none;
+}
+
+.grains i {
+  position: absolute;
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--salt);
+}
+
+.grains i:nth-child(4n + 2) {
+  background: var(--sun);
+}
+
+.grains i:nth-child(4n + 3) {
+  background: var(--chili);
+}
+
+.grains i:nth-child(4n) {
+  background: #7fd1c7;
+}
+
+.burst {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 58px;
+  width: 0;
+  height: 0;
+}
+
+.burst i {
+  animation: burst 1100ms calc(var(--late) * 90ms) cubic-bezier(0.16, 0.8, 0.4, 1) both;
+}
+
+.rain,
+.salt {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rain i,
+.salt i {
+  top: -24px;
+  left: calc(var(--at) * 1%);
+}
+
+.rain i {
+  width: 15px;
+  height: 15px;
+  animation: fall calc(1900ms + var(--at) * 14ms) calc(var(--late) * 1100ms) cubic-bezier(0.35, 0.2, 0.7, 1) both;
+}
+
+.salt i,
+.salt i:nth-child(n) {
+  width: 8px;
+  height: 8px;
+  border-width: 0;
+  background: var(--salt);
+  animation: fall calc(1100ms + var(--at) * 7ms) calc(350ms + var(--late) * 700ms) ease-in both;
+}
+
+@media (min-width: 1000px) {
+  .rain i {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@keyframes burst {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(calc(var(--x) * 120px), calc(var(--y) * 96px + 22px)) rotate(calc(var(--at) * 7deg));
+    opacity: 0;
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(105vh) rotate(calc(var(--at) * 9deg));
+    opacity: 0;
+  }
+}
+
+/* why: at the pace of a phone that wants calm, all of this would only be a flash. */
+@media (prefers-reduced-motion: reduce) {
+  .grains {
+    display: none;
+  }
+}

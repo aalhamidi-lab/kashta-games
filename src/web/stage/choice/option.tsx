@@ -25,7 +25,7 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
       type="button"
       data-answer={look.style === "right" ? "" : undefined}
       className={cx(styles.option, look.style !== null && styles[look.style])}
-      style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%` }}
+      style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%`, "--turn": place }}
       disabled={!isOpen}
       aria-pressed={picked === place}
       onClick={onPick}

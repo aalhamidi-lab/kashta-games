@@ -17,6 +17,7 @@ import { TvTurn } from "#web/tv/tv-turn.tsx";
 import { useIsAwake } from "#web/tv/use-is-awake.ts";
 import { useLoudSound } from "#web/tv/use-loud-sound.ts";
 import { Credit } from "#web/ui/credit.tsx";
+import { Curtain } from "#web/ui/curtain.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { FullScreenIcon } from "#web/ui/full-screen-icon.tsx";
 
@@ -50,6 +51,7 @@ export const TvScreen = () => {
           </p>
         )}
         <Credit className={styles.credit} />
+        <Curtain segment={segment} />
         <TvTurn />
         <TvControls />
         <FullScreenIcon board={isWaiting ? "way-in" : "names"} isResting={!isAwake} />

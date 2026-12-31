@@ -29,6 +29,7 @@
   gap: 12px;
   padding: 9px 0 7px;
   border-bottom: 2px solid var(--ink);
+  animation: come-in 380ms calc(min(var(--turn, 0), 9) * 60ms) var(--settle) backwards;
 }
 
 .row:last-child {
@@ -98,6 +99,13 @@
 
 .gone {
   opacity: 0.6;
+}
+
+@keyframes come-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
 }
 
 @media (max-width: 379px) {

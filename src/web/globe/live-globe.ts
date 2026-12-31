@@ -5,12 +5,12 @@ import { Painter, type Marks } from "#web/globe/painter.ts";
 import { PinBoard } from "#web/globe/pin-board.ts";
 import { closer, placeUnder, pulledBy, within, type Camera, type Frame, type Spot } from "#web/globe/sphere.ts";
 import type { World } from "#web/globe/world.ts";
+import { wantsCalm } from "#web/ui/calm.ts";
 
 export const START: Camera = { lon: 35, lat: 24, zoom: 1.25 };
 
 const MOST_DENSITY = 2;
 const SPIN_GAP_MS = 30;
-const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export interface Goal {
   country: string;
@@ -97,15 +97,15 @@ export class LiveGlobe {
   }
 
   roll(speed: Spot) {
-    if (!isCalm()) this.start({ kind: "roll", from: this.camera, speed });
+    if (!wantsCalm()) this.start({ kind: "roll", from: this.camera, speed });
   }
 
   spin() {
-    if (!isCalm()) this.start({ kind: "spin", from: this.camera });
+    if (!wantsCalm()) this.start({ kind: "spin", from: this.camera });
   }
 
   fly(to: Camera) {
-    if (isCalm()) this.goTo(within(to));
+    if (wantsCalm()) this.goTo(within(to));
     else this.start({ kind: "flight", flight: flightTo(this.camera, within(to)) });
   }
 

@@ -1,0 +1,48 @@
+/* why: it stays under the bar of the host, and a press goes through it to what it covers. */
+.curtain {
+  position: fixed;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 16px solid var(--salt);
+  animation: lift 900ms both;
+  background: var(--ground-shade);
+  pointer-events: none;
+}
+
+.art {
+  width: 58vmin;
+  height: 44vmin;
+  animation: swell 420ms var(--bounce);
+}
+
+@keyframes lift {
+  from,
+  42% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1);
+    visibility: visible;
+  }
+
+  to {
+    transform: translateY(-104%);
+    visibility: hidden;
+  }
+}
+
+@keyframes swell {
+  from {
+    transform: scale(0.5) rotate(-14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

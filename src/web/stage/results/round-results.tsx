@@ -1,5 +1,6 @@
 import { isScored, type RoundView } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { roundWords } from "#web/stage/results/round-words.ts";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { Shared } from "#web/stage/results/shared.tsx";
@@ -8,6 +9,7 @@ import { NOBODY, twinsToShow } from "#web/stage/same/same-words.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { Grains } from "#web/ui/grains.tsx";
 
 import styles from "#web/stage/results/round-results.module.css";
 
@@ -20,6 +22,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <section className={styles.results}>
+      {isWon && !isSacred(round.segment) && <Grains kind="rain" />}
       <div className={styles.hero}>
         {twins.faces.length > 0 ? (
           <Twins people={twins.faces} />

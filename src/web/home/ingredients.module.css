@@ -8,3 +8,25 @@
   display: grid;
   gap: 14px;
 }
+
+/* what: the cards grow as the page brings them in. A browser that cannot tie the two together shows them as they are. */
+@supports (animation-timeline: view()) {
+  .group li {
+    animation: grow both linear;
+    animation-range: entry 0% entry 90%;
+    animation-timeline: view();
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0.82);
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group li {
+    animation: none;
+  }
+}

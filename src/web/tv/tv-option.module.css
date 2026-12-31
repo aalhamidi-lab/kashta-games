@@ -19,6 +19,7 @@
   transition:
     background 240ms,
     opacity 240ms;
+  animation: slide-in 420ms calc(var(--turn) * 80ms) var(--settle) backwards;
 }
 
 /* why: a television's old browser puts bare text outside a grid that is to centre it. */
@@ -74,6 +75,13 @@
   font-size: calc(var(--u) * 50);
   font-weight: 800;
   white-space: nowrap;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(calc(var(--u) * 90));
+    opacity: 0;
+  }
 }
 
 @keyframes cheer {

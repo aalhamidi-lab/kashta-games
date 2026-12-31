@@ -9,6 +9,7 @@ import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { cx } from "#web/ui/cx.ts";
+import { Grains } from "#web/ui/grains.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/stage/closing/closing-stage.module.css";
@@ -20,6 +21,7 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
   const shown = isCalling ? { ...closing, average: null, canOpen: false } : closing;
   return (
     <section className={styles.closing}>
+      {!isCalling && <Grains kind="rain" />}
       <div className={styles.head}>
         <Winner />
         <TableMark closing={shown} />
