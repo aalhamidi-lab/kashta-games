@@ -1,8 +1,8 @@
-import { dropAnswer, pickAnswer, pushBluff, swapBluff, writeLie } from "#game/bluff.ts";
+import { dropAnswer, leanAnswer, pickAnswer, pushBluff, swapBluff, writeLie } from "#game/bluff.ts";
 import { answerBomb, passBomb, pushBomb } from "#game/bomb.ts";
 import type { PartyCommand } from "#game/commands.ts";
-import { dropEnding, pickFunniest, pushFunny, swapFunny, writeEnding } from "#game/funny.ts";
-import { askMore, closeCard, guessTopic, nextPair, openCard, pushOutsider, vote } from "#game/outsider.ts";
+import { dropEnding, leanFunniest, pickFunniest, pushFunny, swapFunny, writeEnding } from "#game/funny.ts";
+import { askMore, closeCard, guessTopic, leanVote, nextPair, openCard, pushOutsider, vote } from "#game/outsider.ts";
 import { allowed, byHost, onTime, playsFor, type Move } from "#game/party-rights.ts";
 import { isPartyStage } from "#game/party-stage.ts";
 import type { Bluff, Bomb, Funny, Outsider, Taboo, Tale } from "#game/party-types.ts";
@@ -43,6 +43,8 @@ const playOutsider = (game: Game, stage: Outsider, move: Move, context: Context)
       return allowed(actor.isHost || isFor(pair?.from) || isFor(pair?.to), () => nextPair(game, stage, command.pair));
     case "vote":
       return allowed(isFor(command.person), () => vote(game, stage, command.person, command.suspect));
+    case "lean":
+      return allowed(isFor(command.person), () => leanVote(game, stage, command.person, command.choice));
     case "guessTopic":
       return allowed(isFor(stage.outsider), () => guessTopic(game, stage, command.option));
     case "askMore":
@@ -122,6 +124,10 @@ const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outc
       return allowed(playsFor(game, actor, command.person, context), () =>
         pickAnswer(game, stage, command.person, command.answer)
       );
+    case "lean":
+      return allowed(playsFor(game, actor, command.person, context), () =>
+        leanAnswer(game, stage, command.person, command.choice)
+      );
     case "dropAnswer":
       return byReader(game, stage, move, () => dropAnswer(game, stage, command.answer));
     case "swap":
@@ -145,6 +151,10 @@ const playFunny = (game: Game, stage: Funny, move: Move, context: Context): Outc
     case "pickAnswer":
       return allowed(playsFor(game, actor, command.person, context), () =>
         pickFunniest(game, stage, command.person, command.answer)
+      );
+    case "lean":
+      return allowed(playsFor(game, actor, command.person, context), () =>
+        leanFunniest(game, stage, command.person, command.choice)
       );
     case "dropAnswer":
       return byReader(game, stage, move, () => dropEnding(game, stage, command.answer));

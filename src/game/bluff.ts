@@ -1,5 +1,6 @@
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
+import { leanOn, withLeans } from "#game/leans.ts";
 import type { Bluff, BluffAnswer, BluffQuestion } from "#game/party-types.ts";
 import { atTable, award, withoutEmptySeats } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
@@ -40,6 +41,7 @@ const withQuestion = (game: Game, stage: Omit<Bluff, "question">, context: Conte
     answers: [],
     dropped: [],
     votes: {},
+    leans: {},
     endsAt: endOf(game, order, WRITE_SECONDS, context),
   };
   return { ...game, used: { ...game.used, bluffs: drawn.used }, stage: next };
@@ -60,6 +62,7 @@ export const startBluff = (game: Game, context: Context): Outcome => {
     answers: [],
     dropped: [],
     votes: {},
+    leans: {},
     endsAt: null,
     gains: {},
   };
@@ -149,6 +152,9 @@ export const pickAnswer = (game: Game, stage: Bluff, person: string, id: string)
   return onStage(game, stage, { votes: { ...stage.votes, [person]: id } });
 };
 
+export const leanAnswer = (game: Game, stage: Bluff, person: string, id: string): Outcome =>
+  leanOn(stage, [person, id], pickAnswer(game, stage, person, id), change => onStage(game, stage, change));
+
 // what: the host takes away what does not suit the people in the room, and a second press puts it back.
 export const dropAnswer = (game: Game, stage: Bluff, id: string): Outcome => {
   const { step, answers, dropped } = stage;
@@ -177,7 +183,7 @@ const awardsOf = (game: Game, { answers, votes }: Bluff): Award[] => {
 };
 
 const show = (game: Game, stage: Bluff): Game => {
-  const shown: Bluff = { ...stage, step: "shown", endsAt: null };
+  const shown: Bluff = { ...stage, ...withLeans(stage), step: "shown", endsAt: null };
   return award({ ...game, stage: shown }, awardsOf(game, shown));
 };
 

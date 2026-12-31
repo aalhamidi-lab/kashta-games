@@ -22,6 +22,7 @@ export interface Outsider {
   pair: number;
   endsAt: number | null;
   votes: Record<string, string>;
+  leans: Record<string, string>;
   guess: number | null;
   // why: they may come back while the result is still up, and it must go on saying why the round ended.
   hasLeft: boolean;
@@ -120,6 +121,7 @@ export interface Bluff {
   // why: a host who only runs the game reads them first, and may still change their mind until everyone sees them.
   dropped: string[];
   votes: Record<string, string>;
+  leans: Record<string, string>;
   endsAt: number | null;
   gains: Record<string, number>;
 }
@@ -143,6 +145,7 @@ export interface Funny {
   answers: FunnyAnswer[];
   dropped: string[];
   votes: Record<string, string>;
+  leans: Record<string, string>;
   endsAt: number | null;
   gains: Record<string, number>;
 }

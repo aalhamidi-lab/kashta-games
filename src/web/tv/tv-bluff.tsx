@@ -14,7 +14,7 @@ import styles from "#web/tv/tv-bluff.module.css";
 import round from "#web/tv/tv-round.module.css";
 
 const HINT = {
-  writing: "كل واحد يكتب بالسر جواب من راسه",
+  writing: "كل واحد يألّف بالسر جواب غلط يصدّقونه",
   checking: "المدير يقرأ الأجوبة، وتطلع لكم الحين",
   choosing: "وين الجواب الصحيح؟",
 } as const;

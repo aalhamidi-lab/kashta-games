@@ -33,6 +33,12 @@ const choose = (table: Table, name: string, text: string) => {
   return table.act(phoneOf(table, person), { type: "pickAnswer", game: funnyOn(table).id, person, answer });
 };
 
+const lean = (table: Table, name: string, text: string) => {
+  const person = idOf(table, name);
+  const choice = endingOf(table, text);
+  return table.act(phoneOf(table, person), { type: "lean", game: funnyOn(table).id, person, choice });
+};
+
 const written = () => {
   const { table } = begin("أ", "ب", "ج");
   write(table, "أ", "نعال");
@@ -77,6 +83,24 @@ describe("«ضحّكنا!»", () => {
     choose(table, "ج", "بعير");
     expect(funnyOn(table).step).toBe("shown");
     expect(table.points()).toEqual([3, 6, 0]);
+  });
+
+  it("counts what somebody chose without the button, whoever ends the choosing", () => {
+    const end = { host: push, clock: (table: Table) => table.wait(CHOOSE_SECONDS * 1000 + SETTLE_MS) };
+    for (const close of [end.host, end.clock]) {
+      const table = written();
+      push(table);
+      expect(lean(table, "أ", "نعال")).toBe("ownAnswer");
+      lean(table, "أ", "بعير");
+      expect(lean(table, "أ", "كبسة")).toBeNull();
+      choose(table, "ب", "نعال");
+      expect(lean(table, "ب", "كبسة")).toBe("alreadyAnswered");
+      expect(table.view("host-phone").stage).toMatchObject({ step: "choosing", voted: [idOf(table, "ب")] });
+      expect(JSON.stringify(table.view("host-phone").stage)).not.toContain("leans");
+      close(table);
+      expect(funnyOn(table)).toMatchObject({ step: "shown", leans: {} });
+      expect(table.points()).toEqual([3, 0, 3]);
+    }
   });
 
   it("puts two of the same up once, and pays both", () => {

@@ -125,6 +125,19 @@ describe("«برا السالفة»", () => {
     expect(table.view("ب").stage).toMatchObject({ voted: [one], votes: {} });
   });
 
+  it("counts the one who was suspected without the button when the time is over", () => {
+    const { table } = begin(...PHONES);
+    playUntil(table, "voting");
+    const { id: game, outsider } = outsiderOn(table);
+    const [one = ""] = others(table);
+    table.act(phoneOf(table, one), { type: "lean", game, person: one, choice: outsider });
+    expect(outsiderOn(table).votes).toEqual({});
+    table.wait(VOTE_SECONDS * 1000 + SETTLE_MS);
+    expect(outsiderOn(table)).toMatchObject({ step: "guessing", votes: { [one]: outsider } });
+    guess(table, false);
+    expect(pointsOf(table, one)).toBe(5);
+  });
+
   it("does not wait for ever for a vote or for the word", () => {
     const { table } = begin(...PHONES);
     playUntil(table, "voting");

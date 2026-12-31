@@ -10,9 +10,18 @@ const FIRST_ONLY = "وأول واحد يلقاها كلها";
 const EACH_ONE = "واللي يلقاها كلها";
 
 // why: whoever has no phone answers before the answer is out, and nothing on the screen would tell them so in time.
+const SAYS_IT = "اللي بدون جوال يقول جوابه قبل الكشف";
 const GUEST_ANSWERS: Partial<Record<Segment, string>> = {
-  globe: "واللي بدون جوال يأشّر على الدولة في جوال غيره قبل ما ينكشف الجواب",
-  sure: "واللي بدون جوال يقول جوابه بصوته قبل ما ينكشف",
+  quiz: SAYS_IT,
+  verse: SAYS_IT,
+  fast: SAYS_IT,
+  prophet: SAYS_IT,
+  word: SAYS_IT,
+  line: SAYS_IT,
+  land: SAYS_IT,
+  recall: SAYS_IT,
+  sure: SAYS_IT,
+  globe: "اللي بدون جوال يأشّر على الدولة في جوال غيره",
 };
 
 const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
@@ -22,7 +31,7 @@ const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
   }
   const answer = GUEST_ANSWERS[segment];
   if (answer === undefined) return guide;
-  return `${guide} ${answer}، ${isHost ? "وإذا صح تضغط اسمه" : "وإذا صح يضغط المدير اسمه"} وياخذ ١٠.`;
+  return `${guide} ${answer}، ${isHost ? "وإذا صح اضغط اسمه ياخذ ١٠" : "والصح بـ١٠"}.`;
 };
 
 const FOR_GUESTS = "اللي بدون جوال";

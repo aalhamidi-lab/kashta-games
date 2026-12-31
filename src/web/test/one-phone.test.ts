@@ -73,8 +73,8 @@ describe("balloons with one phone", () => {
     expect(guideFor("balloons", alone.view(HOST), false)).toBe(SOLO_GUIDE.balloons);
     expect(roomGuideFor("balloons", alone.view("television"))).toBe(SOLO_GUIDE.balloons);
     alone.join("نورة");
-    expect(guideFor("quiz", alone.view(HOST), false)).toBe(HOST_GUIDE.quiz);
-    expect(roomGuideFor("quiz", alone.view("television"))).toBe(PLAYER_GUIDE.quiz);
+    expect(guideFor("quiz", alone.view(HOST), false)).toContain(HOST_GUIDE.quiz);
+    expect(roomGuideFor("quiz", alone.view("television"))).toContain(PLAYER_GUIDE.quiz);
   });
 
   it("tell everyone of the turns after theirs, and promise the first to finish nothing more than the others", () => {
@@ -89,9 +89,9 @@ describe("balloons with one phone", () => {
       expect(guide).toContain("واللي بدون جوال ياخذ دوره بعدكم");
       expect(guide).not.toContain("أول واحد يلقاها");
     }
-    expect(guideFor("globe", table.view(HOST), false)).toContain("وإذا صح تضغط اسمه وياخذ ١٠");
-    expect(roomGuideFor("sure", table.view("television"))).toContain("يقول جوابه بصوته قبل ما ينكشف");
-    expect(guideFor("quiz", table.view(HOST), false)).toBe(HOST_GUIDE.quiz);
+    expect(guideFor("globe", table.view(HOST), false)).toContain("وإذا صح اضغط اسمه ياخذ ١٠");
+    expect(roomGuideFor("sure", table.view("television"))).toContain("اللي بدون جوال يقول جوابه قبل الكشف، والصح بـ١٠");
+    expect(guideFor("quiz", table.view(HOST), false)).toContain(HOST_GUIDE.quiz);
     expect(PLAYER_GUIDE.search).toContain("وأول واحد يلقاها كلها");
     expect(HOST_GUIDE.search).toContain("وأول واحد يلقاها كلها");
   });

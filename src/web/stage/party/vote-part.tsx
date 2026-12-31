@@ -7,11 +7,11 @@ import { useVote } from "#web/stage/party/use-vote.ts";
 import stage from "#web/stage/stage.module.css";
 
 export const VotePart = ({ game }: { game: OutsiderView }) => {
-  const { voter, isCovered, uncover, vote } = useVote(game);
+  const { voter, isCovered, uncover, vote, lean } = useVote(game);
   if (voter !== null && isCovered) {
     return <PassPhone person={voter} hint="صوّت بالسر على اللي تشك فيه" onReady={uncover} />;
   }
-  if (voter !== null) return <Suspects key={voter} voter={voter} order={game.order} onVote={vote} />;
+  if (voter !== null) return <Suspects key={voter} voter={voter} order={game.order} onVote={vote} onLean={lean} />;
   return (
     <>
       <p role="status" className={stage.status}>

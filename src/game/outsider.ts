@@ -1,5 +1,6 @@
 import { drawFresh, pickOne, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
+import { leanOn, withLeans } from "#game/leans.ts";
 import type { Outsider, Pair } from "#game/party-types.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import {
@@ -62,6 +63,7 @@ export const startOutsider = (game: Game, context: Context): Outcome => {
     pair: 0,
     endsAt: null,
     votes: {},
+    leans: {},
     guess: null,
     hasLeft: false,
     gains: {},
@@ -89,7 +91,12 @@ const toVoting = (game: Game, stage: Outsider, context: Context) => {
 const toGuessing = (game: Game, stage: Outsider, context: Context) => {
   const isTimed = areOnPhones(game, [stage.outsider], context);
   const endsAt = isTimed ? context.now + GUESS_SECONDS * 1000 : null;
-  return onStage(notePlayed(game, "outsider", context), stage, { step: "guessing", open: null, endsAt });
+  return onStage(notePlayed(game, "outsider", context), stage, {
+    ...withLeans(stage),
+    step: "guessing",
+    open: null,
+    endsAt,
+  });
 };
 
 // why: whoever is out votes too, to stay hidden, and that vote does not count.
@@ -152,6 +159,9 @@ export const vote = (game: Game, stage: Outsider, voter: string, suspect: string
   return onStage(game, stage, { votes: { ...stage.votes, [voter]: suspect } });
 };
 
+export const leanVote = (game: Game, stage: Outsider, voter: string, suspect: string): Outcome =>
+  leanOn(stage, [voter, suspect], vote(game, stage, voter, suspect), change => onStage(game, stage, change));
+
 export const guessTopic = (game: Game, stage: Outsider, option: number): Outcome =>
   stage.step === "guessing" && option < stage.options.length ? finish(game, stage, option) : "movedOn";
 
@@ -189,7 +199,8 @@ export const stepOutsider = (game: Game, stage: Outsider, context: Context): Gam
   const { step, seen, votes, outsider } = stage;
   if (step === "done") return game;
   // why: without the one who was out there is nobody left to find, and the others are told who it was.
-  if (!here.includes(outsider)) return finish(game, { ...stage, open: null, votes: {}, hasLeft: true }, null);
+  if (!here.includes(outsider))
+    return finish(game, { ...stage, open: null, votes: {}, leans: {}, hasLeft: true }, null);
   if (step === "cards") return here.every(id => seen.includes(id)) ? toAsking(game, stage) : game;
   if (step === "asking") return pastBrokenPair(game, stage, here);
   if (step === "voting" && here.every(id => id in votes)) return toGuessing(game, stage, context);

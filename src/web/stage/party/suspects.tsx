@@ -15,24 +15,23 @@ interface SuspectsProps {
   voter: string;
   order: string[];
   onVote: (suspect: string) => void;
+  onLean: (suspect: string) => void;
 }
 
-export const Suspects = ({ voter, order, onVote }: SuspectsProps) => {
+export const Suspects = ({ voter, order, onVote, onLean }: SuspectsProps) => {
   const { people } = useView();
   const [picked, setPicked] = useState<string | null>(null);
+  const pick = (id: string) => {
+    setPicked(id);
+    onLean(id);
+  };
   const others = people.filter(({ id, isGone }) => !isGone && id !== voter && order.includes(id));
   return (
     <>
       <h2 className={styles.title}>مين برا السالفة؟</h2>
       <div className={cx(styles.grid, others.length > FEW && styles.many)} role="group" aria-label="المشتبه فيهم">
         {others.map(({ id, name, face }) => (
-          <button
-            key={id}
-            type="button"
-            className={styles.one}
-            aria-pressed={picked === id}
-            onClick={() => setPicked(id)}
-          >
+          <button key={id} type="button" className={styles.one} aria-pressed={picked === id} onClick={() => pick(id)}>
             <Face face={face} />
             <span className={styles.name}>{name}</span>
           </button>

@@ -92,6 +92,17 @@ describe("«مشّها عليهم!»", () => {
     expect(table.points()).toEqual([11, 0, 0]);
   });
 
+  it("pays whoever chose the truth and forgot the button", () => {
+    const table = written();
+    push(table);
+    const person = idOf(table, "أ");
+    const { id: game } = bluffOn(table);
+    expect(table.act("ب", { type: "lean", game, person, choice: truthOn(table) })).toBe("notYourTurn");
+    expect(table.act("أ", { type: "lean", game, person, choice: truthOn(table) })).toBeNull();
+    push(table);
+    expect(table.points()).toEqual([5, 0, 0]);
+  });
+
   it("puts two of the same up once, and both are paid for it", () => {
     const { table } = begin("أ", "ب", "ج");
     write(table, "أ", "الكذبة");

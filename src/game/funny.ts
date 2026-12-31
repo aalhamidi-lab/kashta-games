@@ -1,5 +1,6 @@
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
+import { leanOn, withLeans } from "#game/leans.ts";
 import type { Funny, FunnyAnswer } from "#game/party-types.ts";
 import { atTable, award, withoutEmptySeats } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
@@ -40,6 +41,7 @@ const withOpening = (game: Game, next: Pick<Funny, "id" | "no" | "gains" | "isSw
     answers: [],
     dropped: [],
     votes: {},
+    leans: {},
     endsAt: endOf(game, order, WRITE_SECONDS, context),
   };
   return { ...game, used: { ...game.used, openings: drawn.used }, stage };
@@ -80,7 +82,7 @@ const awardsOf = (game: Game, { answers, votes }: Funny): Award[] =>
     .filter(({ points }) => points > 0);
 
 const show = (game: Game, stage: Funny): Game => {
-  const shown: Funny = { ...stage, step: "shown", endsAt: null };
+  const shown: Funny = { ...stage, ...withLeans(stage), step: "shown", endsAt: null };
   return award({ ...game, stage: shown }, awardsOf(game, shown));
 };
 
@@ -103,6 +105,9 @@ export const pickFunniest = (game: Game, stage: Funny, person: string, id: strin
   if (answer.authors.includes(person)) return "ownAnswer";
   return onStage(game, stage, { votes: { ...stage.votes, [person]: id } });
 };
+
+export const leanFunniest = (game: Game, stage: Funny, person: string, id: string): Outcome =>
+  leanOn(stage, [person, id], pickFunniest(game, stage, person, id), change => onStage(game, stage, change));
 
 // what: the host takes away what does not suit the people in the room, and a second press puts it back.
 export const dropEnding = (game: Game, stage: Funny, id: string): Outcome => {

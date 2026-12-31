@@ -153,6 +153,7 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("passBomb"), game: idSchema, turn: turnSchema }),
   v.object({ type: v.literal("writeLie"), game: idSchema, no: turnSchema, person: idSchema, text: lieSchema }),
   v.object({ type: v.literal("pickAnswer"), game: idSchema, person: idSchema, answer: idSchema }),
+  v.object({ type: v.literal("lean"), game: idSchema, person: idSchema, choice: idSchema }),
   v.object({ type: v.literal("dropAnswer"), game: idSchema, answer: idSchema }),
   v.object({ type: v.literal("swap"), game: idSchema, no: turnSchema }),
   v.object({ type: v.literal("writeEnding"), game: idSchema, no: turnSchema, person: idSchema, text: endingSchema }),

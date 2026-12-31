@@ -44,6 +44,23 @@ test("three complete the sentence, and the funniest comes out last with its writ
   await expect(noura.getByRole("textbox", { name: "تكملتك" })).toBeVisible();
 });
 
+test("what somebody chose counts when the host ends the choosing before they send it", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
+  const [noura = host, fahd = host] = players;
+  await choose(host, "ضحّكنا!");
+  await press(host, "ابدأ الجولة");
+  await write(noura, "نعال عمي");
+  await write(host, "بعير يبتسم");
+  await write(fahd, "كبسة باردة");
+  const chosen = answers(noura).getByRole("button", { name: "بعير يبتسم" });
+  await chosen.click();
+  await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  await noura.waitForTimeout(500);
+  await press(host, "اقفل الاختيار");
+  await press(host, "أكيد؟");
+  await expect(noura.getByText("من سعد، ضحّكت نورة")).toBeVisible();
+});
+
 test("one phone goes around with the sentence", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["سعد", "نورة", "فهد"]);
