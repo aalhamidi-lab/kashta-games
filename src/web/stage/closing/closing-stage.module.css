@@ -14,6 +14,11 @@
   gap: 16px;
 }
 
+/* why: the list has the winner's name at its top. */
+.held {
+  visibility: hidden;
+}
+
 @media (max-height: 740px) {
   .closing {
     gap: 12px;

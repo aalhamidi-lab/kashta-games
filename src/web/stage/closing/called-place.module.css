@@ -1,0 +1,84 @@
+/* why: it lies over the place that is kept for the winner, so the marks below never move under a finger. */
+.stand {
+  position: relative;
+  min-width: 0;
+}
+
+/* why: the crown falls and the faces jump when the winner comes out, and not before anybody sees them. */
+.stand .veiled {
+  visibility: hidden;
+}
+
+.stand .veiled * {
+  animation: none;
+}
+
+.called {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  animation: called 420ms var(--bounce);
+  inset: 0;
+}
+
+.faces {
+  --face-size: calc(var(--winner-face, 108px) * 0.9);
+
+  display: flex;
+  flex: none;
+}
+
+.faces > * + * {
+  margin-right: calc(var(--face-size) * -0.35);
+}
+
+.crown {
+  width: var(--winner-face, 108px);
+  height: calc(var(--winner-face, 108px) * 0.73);
+  flex: none;
+  animation: roll 120ms linear infinite alternate;
+}
+
+.words {
+  min-width: 0;
+}
+
+.caption,
+.name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caption {
+  font-size: var(--called-caption, var(--winner-caption, 17px));
+}
+
+.name {
+  font-family: var(--display);
+  font-size: var(--called-name, 30px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@keyframes called {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes roll {
+  from {
+    transform: rotate(-9deg);
+  }
+
+  to {
+    transform: rotate(3deg);
+  }
+}

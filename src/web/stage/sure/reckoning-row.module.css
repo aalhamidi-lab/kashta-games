@@ -1,0 +1,58 @@
+/* why: it keeps one line, so the card never grows over the right answer. Many names go sideways under a finger. */
+.row {
+  display: flex;
+  overflow-x: auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+
+.one {
+  --face-size: 30px;
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.name {
+  max-width: 84px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip {
+  min-width: 34px;
+  padding: 3px 7px 1px;
+  border-radius: 999px;
+  background: var(--salt-shade);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.gain,
+.loss {
+  color: #fff;
+  animation: turned 360ms var(--bounce);
+}
+
+.gain {
+  background: var(--mint);
+}
+
+.loss {
+  background: var(--chili);
+}
+
+@keyframes turned {
+  from {
+    transform: scale(0.3);
+  }
+}

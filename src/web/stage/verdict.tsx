@@ -7,6 +7,7 @@ import { HandAwards } from "#web/stage/hand-awards.tsx";
 import { matesWords } from "#web/stage/mates/mates-words.ts";
 import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { searchVerdict } from "#web/stage/search/search-verdict.ts";
+import { ReckoningRow } from "#web/stage/sure/reckoning-row.tsx";
 import { sureWords } from "#web/stage/sure/sure-words.ts";
 import { playerOf } from "#web/stage/turn/turn-call.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
@@ -34,6 +35,8 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
   const hasNames = awarding.guests.length > 0;
   const reference = "reference" in ask ? ask.reference : "";
   const player = playerOf(ask);
+  // why: alone, or when one phone goes around, there is only one result, and the card itself tells it.
+  const isReckoned = ask.kind === "sure" && ask.player === null && ask.awards.length > 1 && !hasNames;
   const wordsFor = () => {
     // why: one phone has nobody of its own to praise, only names to press.
     if (isSolo && hasNames) return null;
@@ -43,7 +46,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
     if (ask.kind === "globe") return globeWords(ask, { people, me: reader, next: queue[0] });
     if (ask.kind === "search") return searchVerdict(ask, { people, me: reader, next: queue[0] });
     if (ask.kind === "mates") return matesWords(ask, people, me);
-    if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0] });
+    if (ask.kind === "sure") return sureWords(ask, { people, me: reader, next: queue[0], isReckoned });
     return verdictWords(ask, { people, me, segment, isSolo });
   };
   const words = wordsFor();
@@ -56,7 +59,11 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
       reference={reference}
       isBeside={isBeside}
       names={
-        hasNames ? <HandAwards awarding={awarding} place={words === null && !isBeside ? "card" : "beside"} /> : null
+        hasNames ? (
+          <HandAwards awarding={awarding} place={words === null && !isBeside ? "card" : "beside"} />
+        ) : (
+          isReckoned && <ReckoningRow ask={ask} />
+        )
       }
     />
   );

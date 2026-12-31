@@ -197,3 +197,33 @@ test("the results go out as a light picture, with room for the title and the lin
   await rename(host, "عنوان اللعبة", "اجتماع العايلة السنوي في استراحة الوادي بحضور الجميع");
   expect((await sharedPicture(host)).height).toBeGreaterThan(withLine.height);
 });
+
+test("the third and the second are called before the winner, and nothing on the page moves", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة", "خالد"]);
+  await press(page, "الإدارة");
+  const sheet = page.getByRole("dialog");
+  const give = async (name: string, times: number): Promise<void> => {
+    if (times === 0) return;
+    await sheet.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "+١٠" }).click();
+    await page.waitForTimeout(450);
+    await give(name, times - 1);
+  };
+  await give("نورة", 3);
+  await give("خالد", 2);
+  await give("سعد", 1);
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await page.clock.install();
+  await choose(page, "التتويج");
+  const stage = page.getByRole("main");
+  await expect(stage.getByText("المركز الثالث")).toBeVisible();
+  await expect(stage.getByRole("heading", { name: "نورة" })).toBeHidden();
+  const before = await marksOn(page).first().boundingBox();
+  await page.clock.runFor(2000);
+  await expect(stage.getByText("المركز الثاني")).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect(stage.getByText("من الفايز؟")).toBeVisible();
+  await page.clock.runFor(1100);
+  await expect(stage.getByRole("heading", { name: "نورة" })).toBeVisible();
+  expect((await marksOn(page).first().boundingBox())?.y).toBe(before?.y);
+});

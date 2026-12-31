@@ -1,8 +1,9 @@
 import type { ClosingView } from "#game/index.ts";
 import { tableMarkWords, winnerWords } from "#web/copy/closing.ts";
+import { CalledPlace } from "#web/stage/closing/called-place.tsx";
+import { useCalling } from "#web/stage/closing/ceremony.ts";
 import { Crowned } from "#web/stage/closing/crowned.tsx";
 import { useRevealSound } from "#web/stage/closing/use-reveal-sound.ts";
-import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
@@ -10,7 +11,9 @@ import { TvBoxes } from "#web/tv/tv-boxes.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
 
+import called from "#web/stage/closing/called-place.module.css";
 import styles from "#web/tv/tv-closing.module.css";
 
 export const TvClosing = ({ closing }: { closing: ClosingView }) => {
@@ -20,22 +23,25 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
   const table = tableMarkWords(closing, isOnePhone);
   const { average, rated, waiting } = closing;
   const asked = people.filter(({ id }) => rated.includes(id) || waiting.includes(id));
-  useVerdictSound(winners.length > 0 ? "win" : "hello");
+  const place = useCalling();
   useRevealSound();
   return (
     <>
       <TvHead segment="closing" note={false} clock={null} />
       <Fit>
         <div className={styles.closing}>
-          <div className={styles.winner}>
-            {winners.length === 0 ? (
-              <Art name="mascot-cheer" className={styles.mascot} />
-            ) : (
-              <Crowned winners={winners} />
-            )}
-            <p className={styles.caption}>{caption}</p>
-            <h2 className={styles.name}>{title}</h2>
-            <p className={styles.caption}>{detail}</p>
+          <div className={cx(called.stand, styles.stand)}>
+            {place !== null && <CalledPlace place={place} />}
+            <div className={cx(styles.winner, place !== null && called.veiled)}>
+              {winners.length === 0 ? (
+                <Art name="mascot-cheer" className={styles.mascot} />
+              ) : (
+                <Crowned winners={winners} />
+              )}
+              <p className={styles.caption}>{caption}</p>
+              <h2 className={styles.name}>{title}</h2>
+              <p className={styles.caption}>{detail}</p>
+            </div>
           </div>
           <div className={styles.table}>
             {average === null ? (

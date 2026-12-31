@@ -6,8 +6,8 @@ import { TvAnswers } from "#web/tv/tv-answers.tsx";
 import { TvChoice } from "#web/tv/tv-choice.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
 import { TvHowSure } from "#web/tv/tv-how-sure.tsx";
+import { TvReckoning } from "#web/tv/tv-reckoning.tsx";
 import { TvTurnVerdict } from "#web/tv/tv-turn-verdict.tsx";
-import { TvVerdict } from "#web/tv/tv-verdict.tsx";
 
 interface TvSureProps {
   round: RoundView;
@@ -17,7 +17,7 @@ interface TvSureProps {
 }
 
 const endOf = (ask: SureView, [next]: string[]) =>
-  ask.player === null ? <TvVerdict ask={ask} segment="sure" /> : <TvTurnVerdict ask={ask} next={next} />;
+  ask.player === null ? <TvReckoning ask={ask} /> : <TvTurnVerdict ask={ask} next={next} />;
 
 export const TvSure = ({ round: { queue }, ask, note, clock }: TvSureProps) => (
   <>

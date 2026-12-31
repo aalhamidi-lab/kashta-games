@@ -52,6 +52,10 @@ test("everyone says how sure they are, sees the others, and only then the questi
   await expect(resultOn(host)).toContainText("معك ١٠ نقاط");
   await expect(resultOn(screen)).toContainText("منيرة");
   await expect(resultOn(screen)).toContainText("+٢٠");
+  const reckoning = third.getByRole("list", { name: "كم زاد وكم نقص" });
+  await expect(reckoning.getByRole("listitem").first()).toContainText("–١٠");
+  await expect(reckoning.getByRole("listitem").last()).toContainText("+٢٠");
+  await expect(reckoning.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
 });
 
 test("whoever has lost everything still plays, for five that cost nothing", async ({ page }) => {

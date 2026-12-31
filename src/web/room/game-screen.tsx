@@ -15,6 +15,7 @@ import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { WeakLink } from "#web/room/weak-link.tsx";
 import { useMoments } from "#web/sound/use-moments.ts";
 import { useNarrator } from "#web/sound/use-narrator.ts";
+import { useCeremony } from "#web/stage/closing/ceremony.ts";
 import { StageSwitch } from "#web/stage/stage-switch.tsx";
 import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
@@ -32,6 +33,7 @@ export const GameScreen = () => {
   useGround(isJoining ? "idle" : segment);
   useGameSounds();
   useMoments();
+  useCeremony();
   useNarrator();
   useLiveStage(!isJoining);
   useNasheed(!isJoining);

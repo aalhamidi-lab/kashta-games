@@ -127,6 +127,12 @@ const EFFECTS = {
     { wave: "tone", at: 0, lasts: 0.09, volume: 1, from: 92, to: 58 },
     { wave: "noise", at: 0.01, lasts: 0.05, volume: 0.25, from: 5200 },
   ],
+  heart: () => [
+    { wave: "tone", at: 0, lasts: 0.13, volume: 1, from: 118, to: 62 },
+    { wave: "tone", at: 0, lasts: 0.07, volume: 0.45, from: 230, to: 140 },
+    { wave: "tone", at: 0.2, lasts: 0.15, volume: 0.75, from: 100, to: 52 },
+    { wave: "tone", at: 0.2, lasts: 0.07, volume: 0.3, from: 200, to: 120 },
+  ],
   boom: random => [
     { wave: "noise", at: 0, lasts: 0.05, volume: 1, from: 2600, to: 900, rise: 0.001 },
     { wave: "tone", at: 0, lasts: 0.75, volume: 1, from: 150, to: 34 },
@@ -164,6 +170,7 @@ const SOFTER: Partial<Record<Cue, number>> = {
   nudge: 0.6,
   toss: 0.7,
   fuse: 0.55,
+  heart: 0.8,
 };
 
 export const loudnessOf = (cue: Cue) => SOFTER[cue] ?? 1;

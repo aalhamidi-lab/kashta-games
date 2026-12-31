@@ -34,8 +34,10 @@
   text-wrap: balance;
 }
 
-.winner {
+.stand {
   --winner-face: calc(var(--u) * 200);
+  --called-caption: calc(var(--u) * 48);
+  --called-name: calc(var(--u) * 80);
   --face-edge: calc(var(--u) * 12);
 }
 

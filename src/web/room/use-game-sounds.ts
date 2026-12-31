@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { StageView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { useCueAt } from "#web/sound/use-cue-at.ts";
+import { hidesFaces } from "#web/stage/plain-faces.ts";
 import { isPartyView, partOfParty } from "#web/table/party-view.ts";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -31,6 +32,10 @@ const momentsOf = (stage: StageView | null): Moments => {
   return { id: ask.id, opensAt: ask.opensAt, endsAt: ask.endsAt };
 };
 
+// why: a heart that races has no place beside a verse or a prophet, where the plain clock stays.
+const isCalm = (stage: StageView | null) =>
+  hidesFaces(stage) || (stage?.kind === "round" && (stage.segment === "verse" || stage.segment === "prophet"));
+
 const isTalking = (stage: StageView | null) =>
   (stage?.kind === "turn" && stage.phase === "talking") || (stage?.kind === "taboo" && stage.step === "talking");
 
@@ -44,6 +49,7 @@ export const useGameSounds = () => {
   const chosen = stage?.kind === "round" && stage.ask.kind === "sure" && stage.ask.step === "chosen" ? id : null;
   // why: both clocks run at once, and each ticks a little apart from the other.
   const tick = isTicking ? `${id} ${untilOpen > 0 ? untilOpen : -untilEnd}` : null;
+  const beat = untilOpen > 0 || isCalm(stage) ? "clock" : "heart";
   const tickedAt = useRef(0);
   useCueAt(opensAt, "go");
   useCueAt(isTalking(stage) ? endsAt : null, "whistle");
@@ -54,6 +60,6 @@ export const useGameSounds = () => {
     // why: a count that starts between two seconds shows its next number at once, and that is still one beat.
     if (tick === null || performance.now() - tickedAt.current < BEAT_MS) return;
     tickedAt.current = performance.now();
-    playCue("clock");
-  }, [tick]);
+    playCue(beat);
+  }, [tick, beat]);
 };

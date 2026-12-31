@@ -1,21 +1,37 @@
 import { useEffect, useState } from "react";
 
 import type { GameView, PersonView } from "#game/index.ts";
+import { pointsOf } from "#web/stage/awards.ts";
 import { paidIn, unveilMs } from "#web/stage/party/found.ts";
+import { reckonedAt } from "#web/stage/sure/reckoning.ts";
 
-const unveiling = ({ stage }: GameView) => (stage?.kind === "bluff" && stage.step === "shown" ? stage : null);
+interface Unveiling {
+  of: string;
+  ms: number;
+  paid: (person: string) => number;
+}
 
-// why: points that go up while the lies are still coming out would tell everyone what the truth is.
+const unveiling = ({ stage }: GameView): Unveiling | null => {
+  if (stage?.kind === "bluff" && stage.step === "shown") {
+    return { of: `${stage.id} ${stage.no}`, ms: unveilMs(stage), paid: person => paidIn(stage, person) };
+  }
+  if (stage?.kind !== "round" || stage.isOver) return null;
+  const { ask } = stage;
+  if (ask.kind !== "sure" || !ask.isRevealed || ask.player !== null) return null;
+  return { of: ask.id, ms: reckonedAt(ask.awards.length), paid: person => pointsOf(ask, person) };
+};
+
+// why: points that change while the results are still coming out one by one would tell them all at once.
 export const useUnveiledPeople = (view: GameView): PersonView[] => {
-  const bluff = unveiling(view);
-  const question = bluff === null ? null : `${bluff.id} ${bluff.no}`;
-  const patience = bluff === null ? 0 : unveilMs(bluff);
+  const hidden = unveiling(view);
+  const question = hidden?.of ?? null;
+  const patience = hidden?.ms ?? 0;
   const [seen, setSeen] = useState<string | null>(null);
   useEffect(() => {
     if (question === null) return undefined;
     const timer = window.setTimeout(() => setSeen(question), patience);
     return () => window.clearTimeout(timer);
   }, [question, patience]);
-  if (bluff === null || seen === question) return view.people;
-  return view.people.map(person => ({ ...person, points: person.points - paidIn(bluff, person.id) }));
+  if (hidden === null || seen === question) return view.people;
+  return view.people.map(person => ({ ...person, points: person.points - hidden.paid(person.id) }));
 };

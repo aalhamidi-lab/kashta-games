@@ -11,6 +11,8 @@ interface Around {
   me: string | null;
   // what: whoever plays after this one, when one phone goes around.
   next: string | undefined;
+  // why: when everyone's result comes out one by one beside these words, they must not tell it first.
+  isReckoned?: boolean;
 }
 
 const MOOD = { won: "cheer", wrong: "oops", missed: "oops", watched: "hello" } as const;
@@ -45,13 +47,14 @@ const whoWon = ({ awards }: SureView, people: PersonView[]) => {
 };
 
 // what: the line that ends such a question: what it did to my points, and who was right or plays next.
-export const sureWords = (ask: SureView, { people, me, next }: Around): VerdictWords => {
+export const sureWords = (ask: SureView, { people, me, next, isReckoned = false }: Around): VerdictWords => {
   const person = ask.player ?? me;
   const outcome = outcomeFor(ask, person);
   const mood = MOOD[outcome];
   const purse = person === null ? undefined : ask.purses[person];
   const left = purse === undefined ? "" : `${purseText(purse)}. `;
-  if (ask.player === null) return { mood, title: TITLE[outcome], detail: `${left}${whoWon(ask, people)}` };
+  if (ask.player === null)
+    return { mood, title: TITLE[outcome], detail: isReckoned ? left.trim() : `${left}${whoWon(ask, people)}` };
 
   const detail = afterTurn(people, next);
   if (ask.player === me) return { mood, title: TITLE[outcome], detail: `${left}${detail}` };
