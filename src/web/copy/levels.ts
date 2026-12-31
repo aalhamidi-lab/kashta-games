@@ -11,14 +11,14 @@ interface Hints {
 export const EVENING_LEVEL: Hints = {
   mixed: "من كل شي، ولكل الأعمار",
   easy: "خفيفة، والصغار ينافسون الكبار",
-  medium: "تحدي على قدّكم",
+  medium: "تحدي يحمّس الجلسة",
   hard: "للوحوش بس! مين لها؟",
 };
 
 // what: what every level feels like in every segment. Nothing jokes beside a verse or a prophet.
 export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> = {
   hello: {
-    mixed: "بطاقات من كل نوع",
+    mixed: "كل بطاقة ومفاجأتها",
     easy: "على الماشي، جاوب وأنت تضحك",
     medium: "فكّر ثانية قبل تجاوب",
     hard: "بطاقات ترجّعك لذكرياتك",
@@ -36,10 +36,10 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "ما يجيبها إلا القريب مرة!",
   },
   quiz: {
-    mixed: "كل سؤال وحظك!",
+    mixed: "كل سؤال وتحدّيه!",
     easy: "إحماء، والكل يجيبها",
     medium: "هنا يبان الشاطر",
-    hard: "للدوافير بس! مين لها؟",
+    hard: "للأبطال بس! مين لها؟",
   },
   fast: {
     mixed: "سهل وصعب، والأصبع جاهز",
@@ -48,15 +48,15 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "صعبة وسريعة، للوحوش!",
   },
   verse: {
-    mixed: "من المشهور إلى المتشابه",
+    mixed: "من المشهور إلى ما يتشابه",
     easy: "آيات يحفظها الصغار والكبار",
     medium: "آيات يعرفها أهل الوِرد",
-    hard: "متشابهات يتأنّى فيها الحفّاظ",
+    hard: "آيات تتشابه يتأنّى فيها الحفّاظ",
   },
   prophet: {
     mixed: "تلميحات من كل القصص",
     easy: "قصص سمعناها من الصغر",
-    medium: "قصص تنعرف مع التدبّر",
+    medium: "قصص نمرّ بها في التلاوة",
     hard: "لمن يتدبّر قصص القرآن",
   },
   dish: {
@@ -96,7 +96,7 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "ما يجيبها إلا أهل الديرة!",
   },
   recall: {
-    mixed: "كل مرة صور أكثر ووقت أقل",
+    mixed: "تزيد الصور ويقلّ الوقت",
     easy: "صور أقل ووقت أطول",
     medium: "صور أكثر، شغّل ذاكرتك",
     hard: "٨ صور في ثواني، مين لها؟",
@@ -141,10 +141,10 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     mixed: "غرايب من كل نوع",
     easy: "جوابها قريب، صيدوه",
     medium: "غرايب تلخبط الكل",
-    hard: "ما ينعرف الصدق من الهياط!",
+    hard: "ما ينعرف الصح من التأليف!",
   },
   talk: {
-    mixed: "مواضيع من كل نوع",
+    mixed: "اسحب وأنت ونصيبك!",
     easy: "سوالف على الماشي",
     medium: "تبي لها سالفة مرتبة",
     hard: "للي عنده سوالف وتجارب",
@@ -156,13 +156,13 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "قصص عِبرتها أعمق",
   },
   wisdom: {
-    mixed: "حكم نعرفها وحكم نتأملها",
-    easy: "حكم نسمعها كل يوم",
-    medium: "حكم تبي لها تأمّل",
-    hard: "حكم عميقة، مين يشرحها؟",
+    mixed: "حِكم نعرفها وحِكم نتأملها",
+    easy: "حِكم نسمعها كل يوم",
+    medium: "حِكم تبي لها تأمّل",
+    hard: "حِكم عميقة، مين يشرحها؟",
   },
   poll: {
-    mixed: "مواقف من كل نوع",
+    mixed: "من السهل للي يورّط",
     easy: "مواقف تصير كل يوم",
     medium: "مواقف تحيّرك شوي",
     hard: "مواقف تورّط، وش بتسوي؟",
@@ -174,7 +174,7 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "هنا يبان خفيف الدم!",
   },
   tale: {
-    mixed: "سوالف من كل نوع",
+    mixed: "من العادي للعجيب",
     easy: "سوالف تصير لكل واحد",
     medium: "احبكها زين قبل تقولها",
     hard: "سوالف نادرة، لا تنكشف!",

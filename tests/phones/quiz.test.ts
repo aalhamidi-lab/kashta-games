@@ -169,7 +169,7 @@ test("the host chooses how hard it is before the round, and the questions keep t
   await expect(levels(noura)).toHaveCount(0);
   await levels(host).getByRole("button", { name: "صعب" }).click();
   await expect(levels(host).getByRole("button", { name: "صعب" })).toHaveAttribute("aria-pressed", "true");
-  await expect(host.getByText("للدوافير بس! مين لها؟")).toBeVisible();
+  await expect(host.getByText("للأبطال بس! مين لها؟")).toBeVisible();
   await press(host, /ابدأ/);
   expect(levelOf(await questionOn(noura))).toBe(3);
   // why: it stays as it was chosen for the other segments of the evening too.
