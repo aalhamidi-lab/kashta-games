@@ -11,9 +11,12 @@ const judge = (page: Page, isTrue: boolean) =>
 
 const choice = (page: Page) => page.getByRole("group", { name: "وش بتكون السالفة؟" });
 
-const tellerIn = async ([page, ...rest]: Page[]): Promise<Page> => {
-  if (page === undefined) throw new Error("nobody was asked to tell");
-  return (await choice(page).isVisible()) ? page : tellerIn(rest);
+// why: every phone hears of the turn in its own time, and the slowest one may be the one that tells.
+const tellerIn = async (pages: Page[]): Promise<Page> => {
+  const isAsked = async () => Promise.all(pages.map(async page => choice(page).isVisible()));
+  await expect.poll(async () => (await isAsked()).some(Boolean), "nobody was asked to tell").toBe(true);
+  const asked = await isAsked();
+  return pages.find((_, place) => asked[place]) ?? tellerIn(pages);
 };
 
 test("one tells a tale in secret true or not, the others judge it, and then it is stamped", async ({ browser }) => {
