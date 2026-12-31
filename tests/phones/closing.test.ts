@@ -267,15 +267,21 @@ test("whoever shares a place is called in full, and the points stay hidden until
         ? null
         : lines.map(line => ({ text: line.textContent, isWhole: line.scrollWidth <= line.clientWidth }));
     });
+  // why: the points are open before the call begins, so that no press has to land within it.
+  await player.getByRole("button", { name: "النقاط" }).click();
+  const points = player.getByRole("dialog", { name: "النقاط" });
+  await expect(points.getByText("سعد")).toBeVisible();
+  const kept = player.waitForFunction(() => {
+    const words = document.querySelector('dialog[open], [role="dialog"]')?.textContent ?? "";
+    return words.includes("النقاط تطلع بعد ما ينعرف الفايز") ? words : null;
+  });
   const calls = Promise.all([player, screen].map(async page => (await linesOfCall(page)).jsonValue()));
   await choose(host, "التتويج");
   for (const lines of await calls) {
     expect(lines?.map(({ text }) => text).join(" ")).toContain("جدي");
     expect(lines?.every(({ isWhole }) => isWhole)).toBe(true);
   }
-  await player.getByRole("button", { name: "النقاط" }).click();
-  const points = player.getByRole("dialog", { name: "النقاط" });
-  await expect(points.getByText("النقاط تطلع بعد ما ينعرف الفايز")).toBeVisible();
+  expect(await (await kept).jsonValue()).not.toContain("سعد");
   await screen.reload();
   await expect(screen.getByText("المركز الأول في السهرة")).toBeVisible();
   await expect(points.getByText("سعد")).toBeVisible();
