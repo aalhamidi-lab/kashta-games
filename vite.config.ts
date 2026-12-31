@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
+import { RELEASES, titleOf } from "#web/copy/releases.ts";
+
 const WORKER = "sw.js";
 const fileAt = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -20,7 +22,7 @@ const siteAddress = (): Plugin => ({
 });
 
 // why: these addresses open the same page, and as real files they need no server and no rule that answers for everything.
-const PAGES = ["solo.html", "tv.html", "admin.html"];
+const PAGES = ["solo.html", "tv.html", "admin.html", "news.html"];
 
 const copyPage = (): Plugin => ({
   name: "copy-page",
@@ -29,6 +31,16 @@ const copyPage = (): Plugin => ({
     const page = bundle["index.html"];
     if (page?.type !== "asset") throw new Error("the page was not built");
     for (const fileName of PAGES) this.emitFile({ type: "asset", fileName, source: page.source });
+  },
+});
+
+// what: what a page that was opened before a release asks for, to learn that there is a newer one.
+const tellVersion = (): Plugin => ({
+  name: "tell-version",
+  generateBundle() {
+    const [newest] = RELEASES;
+    const news = newest?.news.map(item => ({ ...item, title: titleOf(item) }));
+    this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ no: newest?.no, news }) });
   },
 });
 
@@ -45,7 +57,7 @@ const listFiles = (): Plugin => ({
 
 export default defineConfig({
   root: "src/web",
-  plugins: [react(), siteAddress(), copyPage(), listFiles()],
+  plugins: [react(), siteAddress(), copyPage(), tellVersion(), listFiles()],
   build: {
     outDir: "../../dist",
     emptyOutDir: true,

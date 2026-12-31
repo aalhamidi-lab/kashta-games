@@ -3,13 +3,14 @@ import { useSyncExternalStore } from "react";
 import { isCode, tidyCode } from "#protocol/codes.ts";
 
 export type Route =
-  | { page: "home" | "solo" | "owner" | "badCode" }
+  | { page: "home" | "solo" | "owner" | "news" | "badCode" }
   | { page: "room"; code: string }
   | { page: "tv"; code: string | null };
 
 const routeFor = ({ pathname, search, hash }: Location): Route => {
   if (pathname === "/admin" || hash === "#admin") return { page: "owner" };
   if (pathname === "/solo") return { page: "solo" };
+  if (pathname === "/news") return { page: "news" };
   const code = tidyCode(new URLSearchParams(search).get("g") ?? "");
   if (pathname === "/tv") return { page: "tv", code: isCode(code) ? code : null };
   if (code === "") return { page: "home" };

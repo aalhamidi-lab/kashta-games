@@ -29,32 +29,35 @@ describe("what is new", () => {
     for (const { news } of RELEASES) expect(news.length).toBeGreaterThan(0);
   });
 
+  const missedBy = (news: Awaited<ReturnType<typeof visit>>, removed: readonly Segment[] = []) =>
+    news.missedReleases(news.seenNews.get(), removed).map(({ no }) => no);
+
   it("tells whoever played before, once", async () => {
     const news = await visit({ "my-name": "سعد" });
-    expect(news.isFresh(news.seenNews.get())).toBe(true);
+    expect(missedBy(news)).toEqual(["٢٫٠٤", "٢٫٠٣"]);
     news.markNewsSeen();
-    expect(news.isFresh(news.seenNews.get())).toBe(false);
+    expect(missedBy(news)).toEqual([]);
   });
 
   it("tells whoever only hosted before", async () => {
-    const news = await visit({ "recent-games": [] });
-    expect(news.isFresh(news.seenNews.get())).toBe(true);
+    expect(missedBy(await visit({ "recent-games": [] }))).not.toEqual([]);
   });
 
   it("leaves a newcomer alone until the next release", async () => {
-    const news = await visit();
-    expect(news.isFresh(news.seenNews.get())).toBe(false);
-    const older = await visit({ "seen-news": "٢٫٠٣" });
-    expect(older.isFresh(older.seenNews.get())).toBe(true);
+    expect(missedBy(await visit())).toEqual([]);
+    expect(missedBy(await visit({ "seen-news": "٢٫٠٣" }))).toEqual(["٢٫٠٤"]);
+  });
+
+  it("tells a phone that knows a number which is gone about the newest release alone", async () => {
+    expect(missedBy(await visit({ "seen-news": "٩٫٩٩" }))).toEqual(["٢٫٠٤"]);
   });
 
   it("names what came since the last visit and nothing older, with the segments first", async () => {
-    const { headline } = await visit();
-    expect(headline("٢٫٠٣", [])).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
+    const { headline, missedReleases } = await visit();
+    expect(headline(missedReleases("٢٫٠٣", []))).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
     const played: Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"];
-    expect(headline("٢٫٠٣", played)).not.toContain("اللعبة بين تطبيقاتك");
-    expect(headline("٢٫٠٣", played)).toContain("خلطة اللمّة");
-    expect(headline(null, ["outsider"])).not.toContain("برا السالفة");
+    expect(headline(missedReleases("٢٫٠٣", played))).toContain("خلطة اللمّة");
+    expect(headline(missedReleases(null, ["outsider"]))).not.toContain("برا السالفة");
   });
 
   it("keeps quiet about a segment that was taken away", () => {

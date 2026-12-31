@@ -16,7 +16,7 @@ const HINT = {
   writing: "كل واحد يكمّلها بالسر بشي يضحّك",
   checking: "المدير يقرأ التكملات، وتطلع لكم الحين",
   choosing: "وش أطرف وحدة؟",
-  shown: "ومن كتبها؟",
+  shown: "ومين كتبها؟",
 } as const;
 
 // why: the host may have this page open in their own browser, so what they still have to check never shows here.

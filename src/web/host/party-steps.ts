@@ -95,7 +95,7 @@ const taleSteps = ({ id: game, step, no, next }: TaleView): Steps => {
   switch (step) {
     case "ready": {
       const others: Step[] =
-        next === null ? [] : [{ label: "خلّ غيره يبدأ", command: { type: "passSpeaker", game, no } }];
+        next === null ? [] : [{ label: "غيّر المتكلم", command: { type: "passSpeaker", game, no } }];
       return { main: null, others, stop };
     }
     case "telling":

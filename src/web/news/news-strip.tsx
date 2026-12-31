@@ -6,10 +6,10 @@ import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/ui/link-strip.module.css";
 
-// what: tells whoever played before what has come since, until they have opened it.
+// why: a host has people to bring in first, so what is new waits here until they ask for it.
 export const NewsStrip = ({ removed }: { removed: readonly Segment[] }) => {
-  const { isOffered, names, isOpen, open, close } = useNews(removed);
-  if (!isOffered || names === "") return null;
+  const { missed, names, isOpen, open, close } = useNews(removed);
+  if (missed.length === 0) return null;
   return (
     <>
       <button type="button" className={cx(styles.strip, styles.news)} onClick={open}>
@@ -17,7 +17,7 @@ export const NewsStrip = ({ removed }: { removed: readonly Segment[] }) => {
         <strong>وش الجديد؟</strong>
         <span>{names}</span>
       </button>
-      {isOpen && <NewsSheet removed={removed} onClose={close} />}
+      {isOpen && <NewsSheet releases={missed} onClose={close} />}
     </>
   );
 };

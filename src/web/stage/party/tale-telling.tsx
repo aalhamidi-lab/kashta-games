@@ -10,7 +10,7 @@ export const TaleTelling = ({ tale }: { tale: TaleView }) => {
   // why: a phone that lies between everyone must not say what was chosen on it.
   const isOnePhone = useIsOnePhone();
   const isReminded = tale.mine !== null && !isOnePhone;
-  const own = tale.mine === null ? "" : `اخترت: ${kindOf(tale.mine)}. لا تبيّن لهم`;
+  const own = tale.mine === null ? "" : `اختيارك: ${kindOf(tale.mine)}، وهذا سر`;
   const heard = tale.isTelling ? "إذا خلصت السالفة، اضغطوا «خلصت»" : "اسمعوا زين، بعدها تصوّتون";
   return (
     <>

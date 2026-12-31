@@ -1,7 +1,7 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "mix" | "sound" | "trophy" | "edit" | "install" | "grow";
+type Sign = "mix" | "sound" | "trophy" | "edit" | "install" | "grow" | "talk" | "new" | "tv" | "phone";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -39,6 +39,28 @@ export const RELEASES: Release[] = [
   {
     no: "٢٫٠٣",
     news: [{ title: "اللعبة بين تطبيقاتك", icon: "install", text: "من «ضيفها لجوالك» في الصفحة الرئيسية، بدون متجر." }],
+  },
+  {
+    no: "٢٫٠٢",
+    news: [{ title: "وش أقل فقرة أعجبتكم؟", icon: "talk", text: "سؤال جديد مع التقييم، وعلى جوابكم نحسّن الفقرات." }],
+  },
+  {
+    no: "٢٫٠١",
+    news: [
+      { segment: "land", text: "رتّب الحروف، واعرف المكان من بلادنا." },
+      { segment: "prophet", text: "تلميح بعد تلميح، لين تعرف من هو." },
+      { segment: "recall", text: "شفها زين، ثم اختر اللي شفته." },
+      { segment: "search", text: "دوّر الكلمات المخبّية بين الحروف." },
+      { title: "صناديق الجائزة", icon: "trophy", text: "الفايز يختار صندوق من ثلاثة، وفيه جائزته." },
+    ],
+  },
+  {
+    no: "٢٫٠٠",
+    news: [
+      { title: "ملح اللمّة من جديد", icon: "new", text: "رسوم وشخصيات جديدة، وكل واحد يلعب من جواله." },
+      { title: "شاشة للتلفزيون", icon: "tv", text: "افتح اللعبة على الشاشة الكبيرة، والربع يشوفون السؤال والنقاط." },
+      { title: "تلعب من جوال واحد", icon: "phone", text: "بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت." },
+    ],
   },
 ];
 

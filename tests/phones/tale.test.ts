@@ -26,7 +26,7 @@ test("one tells a tale in secret true or not, the others judge it, and then it i
   const [first = host, second = host] = all.filter(page => page !== teller);
   await expect(first.getByText("الاختيار بالسر: صدق ولا هياط")).toBeVisible();
   await choice(teller).getByRole("button", { name: /هياط/ }).click();
-  await expect(teller.getByText("اخترت: هياط. لا تبيّن لهم")).toBeVisible();
+  await expect(teller.getByText("اختيارك: هياط، وهذا سر")).toBeVisible();
   await expect(first.getByText(/اخترت/)).toHaveCount(0);
   await teller.waitForTimeout(500);
   await teller.getByRole("button", { name: "خلصت" }).click();

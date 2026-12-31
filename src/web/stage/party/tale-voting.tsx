@@ -11,7 +11,7 @@ import { useView } from "#web/table/use-table.ts";
 import styles from "#web/stage/party/bluff.module.css";
 
 const waitHint = (isTeller: boolean, isPlayer: boolean) => {
-  if (isTeller) return "الربع يصوّتون الحين، لا تبيّن لهم";
+  if (isTeller) return "الربع يصوّتون الحين، والجواب سر";
   return isPlayer ? "وصل حكمك! ننتظر الباقين" : "الربع يصوّتون الحين";
 };
 

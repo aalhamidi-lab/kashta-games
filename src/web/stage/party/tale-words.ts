@@ -34,11 +34,11 @@ export const judgesText = (tale: TaleView, people: PersonView[]) => {
   const right = listed(people, rightIn(tale));
   const wrong = listed(people, wrongIn(tale));
   if (right === "" && wrong === "") return ["ما أحد صوّت"];
-  return [right === "" ? "ولا واحد حكمه صح" : `حكمهم صح: ${right}`, ...(wrong === "" ? [] : [`مشت على: ${wrong}`])];
+  return [right === "" ? "ولا واحد حكمه صح" : `الحكم الصح من: ${right}`, ...(wrong === "" ? [] : [`مشت على: ${wrong}`])];
 };
 
 export const taleTitle = (tale: TaleView, people: PersonView[], me: string | null) => {
   const name = nameOf(people, tale.teller);
-  if (tale.step === "ready") return tale.teller === me ? "دورك تسولف!" : `الدور على ${name}`;
+  if (tale.step === "ready") return tale.teller === me ? "جا دورك!" : `الدور على ${name}`;
   return `السالفة عند ${name}`;
 };

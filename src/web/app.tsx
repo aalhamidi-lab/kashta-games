@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 
 import { HomePage } from "#web/home/home-page.tsx";
+import { NewsPage } from "#web/news/news-page.tsx";
 import { RoomPage } from "#web/room/room-page.tsx";
 import { useRoute, type Route } from "#web/route.ts";
 import { CrashGuard } from "#web/ui/crash-guard.tsx";
@@ -25,6 +26,8 @@ const pageFor = (route: Route) => {
       return <TvPage code={route.code} />;
     case "owner":
       return <OwnerPage />;
+    case "news":
+      return <NewsPage />;
     case "badCode":
       return <Message title="الرمز مو مضبوط" text="اطلب من المدير يرسل لك الرابط مرة ثانية." />;
   }

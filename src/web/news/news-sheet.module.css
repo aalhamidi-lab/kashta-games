@@ -1,55 +1,9 @@
-.release {
+.all {
   display: grid;
-  gap: 12px;
-}
-
-.release + .release {
-  padding-top: 18px;
-  border-top: 2px solid var(--salt-shade);
-}
-
-.no {
-  color: var(--ink-soft);
-  font-size: 16px;
+  min-height: 48px;
+  color: inherit;
   font-weight: 800;
-}
-
-.news {
-  display: grid;
-  gap: 14px;
-}
-
-.item {
-  display: grid;
-  align-items: center;
-  gap: 14px;
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-.sign {
-  display: grid;
-  width: 58px;
-  height: 58px;
   place-items: center;
-  border-radius: 18px;
-  background: var(--ground);
-  color: var(--on-ground);
-  font-size: 26px;
-}
-
-.sign > svg:not([class]) {
-  width: 46px;
-  height: 46px;
-}
-
-.item strong {
-  display: block;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.item p > span {
-  font-size: 16px;
-  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }

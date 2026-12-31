@@ -4,6 +4,8 @@ import { ChangeCode } from "#web/host/change-code.tsx";
 import { HostWays } from "#web/host/host-ways.tsx";
 import { MixCard } from "#web/mix/mix-card.tsx";
 import { NewsStrip } from "#web/news/news-strip.tsx";
+import { UpdateNotice } from "#web/news/update-notice.tsx";
+import { WelcomeBack } from "#web/news/welcome-back.tsx";
 import { Invite } from "#web/room/invite.tsx";
 import { MyCharacter } from "#web/room/my-character.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
@@ -15,8 +17,6 @@ export const Lobby = () => {
   const { isSolo } = useTable();
   const { settings, isHost, removed } = useView();
   const hostGuide = isSolo ? SOLO_GUIDE : HOST_GUIDE;
-  // why: a host has people to bring in first, and whoever waits has the time to read.
-  const news = <NewsStrip removed={removed} />;
   return (
     <section className={styles.lobby}>
       <div className={styles.hero}>
@@ -32,12 +32,13 @@ export const Lobby = () => {
       ) : (
         <div className={styles.cards}>
           <MyCharacter />
-          {!isHost && news}
           <Invite besideCode={isHost && <ChangeCode />}>{isHost && <HostWays />}</Invite>
           <MixCard />
-          {isHost && news}
+          {isHost && <NewsStrip removed={removed} />}
         </div>
       )}
+      {!isHost && <WelcomeBack removed={removed} />}
+      <UpdateNotice removed={removed} />
     </section>
   );
 };

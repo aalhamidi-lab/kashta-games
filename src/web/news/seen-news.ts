@@ -1,7 +1,7 @@
 import * as v from "valibot";
 
 import type { Segment } from "#game/index.ts";
-import { RELEASES, releasesWithout, titleOf } from "#web/copy/releases.ts";
+import { RELEASES, releasesWithout, titleOf, type Release } from "#web/copy/releases.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { Store } from "#web/table/store.ts";
 
@@ -25,15 +25,18 @@ export const welcomeNewcomer = () => {
   if (seenNews.get() === null && !hasPlayed) markNewsSeen();
 };
 
-export const isFresh = (seen: string | null) => seen !== newestNo();
+// why: a phone that kept no number last played before 2.04, and the release before it is as far back as is worth telling.
+const FIRST_KEPT = "٢٫٠٢";
 
-// what: the names of what is new since the last visit, the segments first.
-export const headline = (seen: string | null, removed: readonly Segment[]) => {
-  const last = RELEASES.findIndex(({ no }) => no === seen);
-  const missed = new Set(RELEASES.slice(0, last === -1 ? RELEASES.length : last).map(({ no }) => no));
-  const news = releasesWithout(removed)
-    .filter(({ no }) => missed.has(no))
-    .flatMap(release => release.news);
+export const missedReleases = (seen: string | null, removed: readonly Segment[]) => {
+  const last = RELEASES.findIndex(({ no }) => no === (seen ?? FIRST_KEPT));
+  const missed = new Set(RELEASES.slice(0, last === -1 ? 1 : last).map(({ no }) => no));
+  return releasesWithout(removed).filter(({ no }) => missed.has(no));
+};
+
+// what: the names of what is new, the segments first.
+export const headline = (releases: readonly Release[]) => {
+  const news = releases.flatMap(release => release.news);
   const segments = news.filter(item => "segment" in item);
   const others = news.filter(item => !("segment" in item));
   const names = [...segments.map(item => `«${titleOf(item)}»`), ...others.map(titleOf)];

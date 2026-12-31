@@ -208,7 +208,8 @@ pages then reload by themselves.
 - A push to `main` publishes the live site. A push to any other branch publishes a trial copy at an address of its own
   (DOCS.md, «النشر»). A binding that the trial copy needs goes in `previews` too.
 - Every release to `main` starts a new entry at the top of `src/web/copy/releases.ts`. The number on the page (`VERSION`) and
-  the sheet «وش الجديد؟» both come from it. Write what a player notices, in their words, and leave out what only a builder sees. Until the
+  everything that says what is new come from it: the sheet «وش الجديد؟», the page `/news`, and `version.json`, which the build
+  writes and pages that are still open ask for (`newer-release.ts`). Write what a player notices, in their words, and leave out what only a builder sees. Until the
   owner has it published, everything added on `trial` belongs to that same entry: a new number starts only after `main` has the last one.
 - A press that has a sound of its own calls `playCue` before the click is over, and every other button gets the common
   `press` by itself (`soundPresses`). Whatever acts on the way down carries `data-quiet`, or it would sound twice. What the

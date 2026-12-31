@@ -1,0 +1,26 @@
+.ways {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+}
+
+.no {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.news {
+  display: grid;
+  gap: 12px;
+}
+
+.news strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.news span {
+  font-size: 16px;
+  font-weight: 700;
+}
