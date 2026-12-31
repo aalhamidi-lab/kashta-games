@@ -23,6 +23,7 @@ export const newClue = (game: Game, { bank, random, newId }: Context): NewAsk | 
       category: "",
       text: PROPHET_QUESTION,
       options,
+      origins: [],
       right: options.indexOf(name),
       reference,
       picks: {},

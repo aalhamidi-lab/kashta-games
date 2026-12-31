@@ -8,6 +8,7 @@ export interface OptionsView extends AskViewBase {
   category: string;
   text: string;
   options: string[];
+  origins: string[];
   mine: number | null;
   isMineRight: boolean | null;
   right: number | null;
@@ -56,12 +57,13 @@ const withOptions = (
   me: string | null,
   isJudged: boolean
 ): Omit<OptionsView, keyof AskViewBase> => {
-  const { category, text, options, right, reference, isRevealed } = ask;
+  const { category, text, options, origins, right, reference, isRevealed } = ask;
   const mine = me === null ? null : (ask.picks[me]?.option ?? null);
   return {
     category,
     text,
     options,
+    origins: isRevealed ? origins : [],
     mine,
     isMineRight: isJudged && mine !== null && right !== null ? mine === right : null,
     right: isRevealed ? right : null,

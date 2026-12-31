@@ -18,12 +18,12 @@ interface VerdictCardProps {
   calm?: ArtName | null;
   reference?: string;
   names?: ReactNode;
-  // what: whether it stands under the question, with what was played beside both, on a phone held sideways.
-  isBeside?: boolean;
+  // what: beside is under the question on a phone held sideways, and slim leaves the height to the options.
+  shape?: "beside" | "slim" | null;
 }
 
 export const VerdictCard = (props: VerdictCardProps) => {
-  const { words, points, calm = null, reference = "", names = null, isBeside = false } = props;
+  const { words, points, calm = null, reference = "", names = null, shape = null } = props;
   const cardRef = useAnswerInView();
   const mood = words?.mood ?? "hello";
   useVerdictSound(mood, calm !== null);
@@ -36,7 +36,7 @@ export const VerdictCard = (props: VerdictCardProps) => {
         styles[mood],
         names !== null && styles.named,
         words !== null && names !== null && styles.shared,
-        isBeside && styles.beside
+        shape !== null && styles[shape]
       )}
     >
       {words !== null && (

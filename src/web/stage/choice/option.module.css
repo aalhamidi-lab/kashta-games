@@ -96,6 +96,19 @@
   opacity: 0.55;
 }
 
+/* why: once the answer is out, the others are there to be read as well. */
+.sourced.dim {
+  opacity: 0.9;
+}
+
+.origin {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
 .bar {
   position: absolute;
   inset: 0 0 0 auto;

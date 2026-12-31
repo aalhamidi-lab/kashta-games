@@ -181,6 +181,8 @@ export const HANDOVER_MS = 8000;
 export const LETTER_MS = 6000;
 export const REVEAL_MS = 6000;
 export const PUZZLE_REVEAL_MS = 8000;
+// why: every ending of a verse says then which surah it is from, and that is four lines to read.
+export const VERSE_REVEAL_MS = 12_000;
 
 // why: what one person does in their own turn may still be on its way when the turn ends.
 export const SETTLE_MS = 700;

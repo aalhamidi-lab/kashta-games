@@ -21,7 +21,7 @@ export const ChoiceStage = ({ ask, isVerse = false }: ChoiceStageProps) => {
   const me = useMe();
   const isPlaying = ask.kind === "sure" ? ask.canPlay : me !== null;
   const { picked, pick } = usePick(ask);
-  const { category, text, options, isRevealed, isClosing } = ask;
+  const { category, text, options, origins, isRevealed, isClosing } = ask;
   const isMany = options.length > ONE_COLUMN;
   const isOpen = isPlaying && picked === null && !isRevealed && !isClosing;
   return (
@@ -36,6 +36,7 @@ export const ChoiceStage = ({ ask, isVerse = false }: ChoiceStageProps) => {
         className={cx(styles.options, isMany && styles.many, isVerse && styles.endings)}
         role="group"
         aria-label="الخيارات"
+        data-answer={origins.length > 0 ? "" : undefined}
       >
         {options.map((option, place) => (
           <Option

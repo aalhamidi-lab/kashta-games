@@ -37,6 +37,7 @@ export const newMates = (
       category: "",
       text,
       options,
+      origins: [],
       right: null,
       reference: "",
       picks: {},

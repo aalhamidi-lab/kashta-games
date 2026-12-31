@@ -1,4 +1,5 @@
 import type { Bank } from "#content/schema.ts";
+import type { Pick, WithOptions } from "#game/option-types.ts";
 import type { PartyKind, PartyStage } from "#game/party-types.ts";
 import type { Plan } from "#game/plan.ts";
 import type { Pool } from "#game/pool.ts";
@@ -7,7 +8,7 @@ import type { Refusal } from "#game/refusal.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Settled } from "#game/settled.ts";
 
-export type { ClueAsk, LandAsk, Pool, RecallAsk, Refusal, SearchAsk };
+export type { ClueAsk, LandAsk, Pick, Pool, RecallAsk, Refusal, SearchAsk, WithOptions };
 
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
@@ -83,20 +84,6 @@ export interface Timed {
   isRevealed: boolean;
   nextAt: number | null;
   awards: Award[];
-}
-
-export interface Pick {
-  option: number;
-  at: number;
-}
-
-export interface WithOptions extends Timed {
-  category: string;
-  text: string;
-  options: string[];
-  right: number | null;
-  reference: string;
-  picks: Record<string, Pick>;
 }
 
 export interface ChoiceAsk extends WithOptions {

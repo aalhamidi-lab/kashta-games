@@ -116,6 +116,30 @@ describe("the quiz", () => {
     expect(seen.size).toBe(30);
   });
 
+  it("says where every ending of a verse stands, but not before the answer is out", () => {
+    const table = setTable({ settings: { level: 3 } });
+    table.join("أ", "ب");
+    openRound(table, "verse");
+    const { id: ask, right, options } = choiceOn(table);
+    expect(table.view("أ").stage).toMatchObject({ ask: { origins: [] } });
+    table.host({ type: "reveal", ask });
+    table.wait(TRAVEL_MS);
+    const { origins } = choiceOn(table);
+    expect(table.view("أ").stage).toMatchObject({ ask: { origins } });
+    expect(origins).toHaveLength(options.length);
+    expect(origins).not.toContain("");
+    expect(origins[right]).toMatch(/^سورة .+، آية [٠-٩]+$/);
+  });
+
+  it("says nothing of the kind in the quiz", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "quiz");
+    table.host({ type: "reveal", ask: choiceOn(table).id });
+    table.wait(TRAVEL_MS);
+    expect(table.view("أ").stage).toMatchObject({ ask: { isRevealed: true, origins: [] } });
+  });
+
   it("offers the closest endings of a verse, whatever the order they stand in", () => {
     const table = setTable({ settings: { level: 3, quizCount: 10 } });
     table.join("أ");

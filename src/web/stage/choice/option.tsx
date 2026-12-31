@@ -20,11 +20,12 @@ interface OptionProps {
 export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionProps) => {
   const look = optionLook(ask, place, picked);
   const { votes, share } = look;
+  const origin = ask.origins[place] ?? "";
   return (
     <button
       type="button"
       data-answer={look.style === "right" ? "" : undefined}
-      className={cx(styles.option, look.style !== null && styles[look.style])}
+      className={cx(styles.option, look.style !== null && styles[look.style], origin !== "" && styles.sourced)}
       style={{ "--badge": OPTION_COLORS[place], "--share": `${share}%`, "--turn": place }}
       disabled={!isOpen}
       aria-pressed={picked === place}
@@ -34,6 +35,7 @@ export const Option = ({ ask, place, picked, isOpen, isVerse, onPick }: OptionPr
       <span className={styles.letter}>{look.icon === null ? OPTION_LETTERS[place] : <Icon name={look.icon} />}</span>
       <span className={styles.text}>
         <Scripture text={ask.options[place] ?? ""} isVerse={isVerse} />
+        {origin !== "" && <span className={styles.origin}>{origin}</span>}
       </span>
       {votes !== null && (
         <span className={styles.share} title={counted(votes, VOTES)}>

@@ -5,6 +5,7 @@ import { bundledBank } from "#content/bundled.ts";
 import { activeCategories, quizCategories, VERSE_CATEGORY } from "#content/categories.ts";
 import { withEdits } from "#content/edits.ts";
 import { BankSchema } from "#content/schema.ts";
+import { originsOf } from "#content/verse-origins.ts";
 
 const { images, removed, ...decks } = bundledBank;
 
@@ -53,6 +54,17 @@ describe("the bundled bank", () => {
     expect(named(3)).toBe(count(3));
     expect(named(1)).toBe(0);
     expect(new Set(verses.map(({ text }) => text)).size).toBe(verses.length);
+  });
+
+  it("knows where every ending of every verse stands", () => {
+    const verses = bundledBank.questions.filter(({ category }) => category === VERSE_CATEGORY);
+    const missing = verses.filter(verse => {
+      const origins = originsOf(verse, [verse.answer, ...verse.wrong]);
+      return origins.length !== 6 || origins.includes("");
+    });
+    expect(missing).toEqual([]);
+    expect(originsOf({ id: verses[0]?.id ?? "" }, ["كلام كتبه المدير"])).toEqual([""]);
+    expect(originsOf({ id: "q-0000" }, ["أي جواب"])).toEqual([]);
   });
 
   it("keeps verses out of the quiz", () => {

@@ -20,6 +20,11 @@
   gap: var(--options-gap, 12px);
 }
 
+/* why: each ending says at the end which surah it is from, so all of them have to show above the card. */
+.endings {
+  scroll-margin: 8px 0 calc(var(--dock, 0px) + var(--covered, 0px) + 14px);
+}
+
 /* why: where two stand in a row, the last of three would leave a hole beside it. */
 .options > :last-child:nth-child(odd) {
   grid-column: 1 / -1;

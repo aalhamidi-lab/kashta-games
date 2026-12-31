@@ -33,6 +33,7 @@ import {
   PUZZLE_REVEAL_MS,
   PUZZLES_PER_ROUND,
   REVEAL_MS,
+  VERSE_REVEAL_MS,
   SAMES_PER_ROUND,
   SEARCHES_PER_ROUND,
   SETTLE_MS,
@@ -175,7 +176,10 @@ const awardsOf = (game: Game, round: Round): Award[] => {
   }
 };
 
-const revealPause = (segment: RoundKind) => (isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS);
+const revealPause = (segment: RoundKind) => {
+  if (segment === "verse") return VERSE_REVEAL_MS;
+  return isPuzzleKind(segment) ? PUZZLE_REVEAL_MS : REVEAL_MS;
+};
 
 // why: people talk about what they share, and with one phone the host has names to press or it goes around.
 const TALKED_OVER: ReadonlySet<RoundKind> = new Set(["same", "mates"]);

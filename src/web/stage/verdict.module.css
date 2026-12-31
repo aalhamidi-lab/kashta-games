@@ -108,6 +108,36 @@
   line-height: 1;
 }
 
+/* why: the endings above it are what there is to read. */
+.verdict.slim {
+  gap: 2px 10px;
+  padding-block: 6px calc(var(--rest) + 2px);
+}
+
+.slim .mascot {
+  width: 42px;
+  height: 44px;
+}
+
+.slim .title {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.slim .detail {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.slim .badge {
+  width: 48px;
+  height: 48px;
+}
+
+.slim .badge span {
+  font-size: 17px;
+}
+
 @keyframes rise {
   from {
     transform: translateY(70%);

@@ -1,5 +1,6 @@
 import { activeCategories, isReligious, VERSE_CATEGORY } from "#content/categories.ts";
 import type { Question } from "#content/schema.ts";
+import { originsOf } from "#content/verse-origins.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle, type Random } from "#game/chance.ts";
 import { FAST_OPTIONS, FULL_POINTS, QUIZ_OPTIONS } from "#game/rules.ts";
@@ -43,7 +44,14 @@ export const dealQuestion = (game: Game, segment: ChoiceKind | "sure", context: 
   const options = optionsOf(drawn.item, segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS, context.random);
   return {
     used: { ...game.used, questions: drawn.used },
-    question: { category, text, options, right: options.indexOf(answer), reference },
+    question: {
+      category,
+      text,
+      options,
+      origins: originsOf(drawn.item, options),
+      right: options.indexOf(answer),
+      reference,
+    },
   };
 };
 
@@ -72,6 +80,7 @@ const newPoll = (game: Game, { bank, random, newId }: Context): NewAsk | null =>
       category: "",
       text,
       options,
+      origins: [],
       right: null,
       reference: "",
       picks: {},

@@ -22,10 +22,18 @@ interface VerdictProps {
   awarding: HandAwarding;
 }
 
+// why: the endings of a verse say by themselves where they stand, and the card must not hide them.
+const tellsOrigins = (ask: AnswerView) => "origins" in ask && ask.origins.length > 0;
+
 // why: no clowning beside a verse, nor beside the name of a prophet.
 const calmFor = (segment: RoundKind, ask: AnswerView) => {
   if (segment === "prophet") return "segment-prophet";
   return isWithoutFaces(ask) ? "segment-verse" : null;
+};
+
+const shapeOf = (ask: AnswerView) => {
+  if (tellsOrigins(ask)) return "slim";
+  return BESIDE.has(ask.kind) ? "beside" : null;
 };
 
 export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictProps) => {
@@ -33,7 +41,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
   const view = useView();
   const { people, me } = view;
   const hasNames = awarding.guests.length > 0;
-  const reference = "reference" in ask ? ask.reference : "";
+  const reference = "reference" in ask && !tellsOrigins(ask) ? ask.reference : "";
   const player = playerOf(ask);
   // why: alone, or when one phone goes around, there is only one result, and the card itself tells it.
   const isReckoned = ask.kind === "sure" && ask.player === null && ask.awards.length > 1 && !hasNames;
@@ -57,7 +65,7 @@ export const Verdict = ({ round: { segment, queue }, ask, awarding }: VerdictPro
       points={pointsOf(ask, player ?? me)}
       calm={calmFor(segment, ask)}
       reference={reference}
-      isBeside={isBeside}
+      shape={shapeOf(ask)}
       names={
         hasNames ? (
           <HandAwards awarding={awarding} place={words === null && !isBeside ? "card" : "beside"} />

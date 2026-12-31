@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+import { answersOn, choose, openGame, optionsOf, press } from "./game.ts";
+import { sightOf } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
 const FONT = '80px/240px "KFGQPC Hafs"';
@@ -48,4 +50,22 @@ test("the font of the Mushaf is there before the first verse, which would move t
 }) => {
   await page.goto("/solo");
   await expect.poll(() => page.evaluate(() => document.fonts.check('20px "KFGQPC Hafs"', "ٱ"))).toBe(true);
+});
+
+const PLACE = /[٠-٩]|وسور ثانية/;
+
+test("every ending says at the end which surah it is from, and the card hides none of them", async ({ browser }) => {
+  const { host: phone } = await openGame(browser, ["سعد"]);
+  await choose(phone, "أكمل الآية");
+  await press(phone, /ابدأ/);
+  await expect(optionsOf(phone).first()).toBeEnabled();
+  expect((await optionsOf(phone).allInnerTexts()).filter(text => PLACE.test(text))).toEqual([]);
+  await (await answersOn(phone)).wrong.click();
+  const card = phone.getByRole("status").filter({ hasText: "ما صابت" });
+  await expect(card).toBeVisible();
+  await Promise.all([0, 1, 2, 3].map(place => expect(optionsOf(phone).nth(place)).toHaveText(PLACE)));
+  await phone.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => sightOf(optionsOf(phone).last(), card)).toBe("in sight");
+  await phone.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(() => sightOf(optionsOf(phone).last(), card)).toBe("in sight");
 });
