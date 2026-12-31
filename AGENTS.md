@@ -225,6 +225,8 @@ take its picture in `src/web/looks` again: «خلطة اللمّة» shows it to
   goes missing, `"state": "deleted"` wipes what it stored, and a new name needs `"state": "renamed"`.
 - A push to `main` publishes the live site. A push to any other branch publishes a trial copy at an address of its own
   (DOCS.md, «النشر»). A binding that the trial copy needs goes in `previews` too.
+- Never push to `main` while anyone is on the live site, and put up the page that announces a new version first. The steps
+  are in DOCS.md, «النشر».
 - Every release to `main` starts a new entry at the top of `src/web/copy/releases.ts`. The number on the page (`VERSION`) and
   everything that says what is new come from it: the sheet «وش الجديد؟», the page `/news`, and `version.json`, which the build
   writes and pages that are still open ask for (`newer-release.ts`). Write what a player notices, in their words, and leave out what only a builder sees. Until the
