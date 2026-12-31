@@ -3,6 +3,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { countryName } from "#content/countries.ts";
 
 import { addGuests, answersOn, bank, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { brokenWords } from "./measure.ts";
 import { answerWith, askedOn, globeOn } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
 
@@ -110,7 +111,10 @@ test("whoever waits sees every segment, on the television and on a player's phon
   await choose(host, "لا تملّحها!");
   await expect(noura.getByRole("heading", { name: "وش نلعب؟" })).toHaveCount(0);
   await expect(contests).toHaveCount(0);
-  await expect(screen.getByRole("main").getByRole("listitem")).toHaveCount(3);
+  const points = screen.getByRole("list", { name: "توزيع النقاط" }).getByRole("listitem");
+  await expect(points).toHaveCount(2);
+  // why: the other three say how to play.
+  await expect(screen.getByRole("main").getByRole("listitem")).toHaveCount(5);
 });
 
 test("twelve people have room on the smallest phone held sideways", async ({ browser }) => {
@@ -180,6 +184,8 @@ test("the globe fits on the smallest phone held sideways, with the answer and wh
   await expect(main.getByText(countryName(near), { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(main.getByRole("status")).toContainText("نورة");
   await expect.poll(() => cutOff(screen)).toEqual([]);
+  // why: the points beside the name once left the clock so little width that its words broke into letters.
+  expect(await brokenWords(main.locator("header"))).toEqual([]);
 });
 
 test("a television without a link asks for the code", async ({ browser }) => {

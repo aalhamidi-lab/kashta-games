@@ -167,11 +167,19 @@
 /* why: the host chooses how hard it is before the round, so the choice stands clear of the bar on every phone. */
 @media (max-height: 740px) and (max-width: 519px) {
   .withLevel .art {
-    width: min(42vw, 164px);
+    width: min(38vw, 148px);
   }
 
   .withLevel .sort {
     display: none;
+  }
+
+  .withLevel.long .art {
+    display: none;
+  }
+
+  .withLevel .points {
+    margin: 0;
   }
 
   .withLevel .guide {
@@ -243,6 +251,12 @@
 
   .withLevel .hero {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .withLevel .points {
+    max-width: none;
+    font-size: 13px;
   }
 
   .withLevel .name {

@@ -69,4 +69,21 @@
   .head {
     grid-template: "art name clock note" auto / auto auto 1fr auto;
   }
+
+  /* why: beside the name this line would take the width that the clock needs. */
+  .names {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .name {
+    line-height: 1.15;
+  }
+
+  .brief {
+    font-size: calc(var(--u) * 32);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
 }
