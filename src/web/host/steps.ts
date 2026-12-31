@@ -19,9 +19,9 @@ import {
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { isLapOn } from "#web/copy/laps.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
-import { missStep } from "#web/host/miss-step.ts";
 import { partySteps } from "#web/host/party-steps.ts";
 import { withPlan } from "#web/host/planned-step.ts";
+import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import { isAlone, isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
 import { isPartyView } from "#web/table/party-view.ts";
@@ -41,14 +41,13 @@ const TOPIC = {
 // why: everyone speaks once in these, so nobody is called a second time, neither after the last one nor in their place.
 const ONCE_EACH: ReadonlySet<TurnView["deck"]> = new Set(["hello", "kind"]);
 
-const skipSteps = (turn: TurnView, view: GameView): Step[] => {
+const otherSpeaker = (turn: TurnView, view: GameView): Step[] => {
   const { id, deck, left, isLast, mayMiss, speaker } = turn;
   if (peopleAt(view) < 2) return [];
   if (ONCE_EACH.has(deck) && left === 1) {
     return [{ label: "خلّصنا", command: { type: "segment", segment: deck } }];
   }
-  const others = isLast ? [] : [drawStep("غيّر المتكلم", id)];
-  return mayMiss ? [...others, missStep(id, speaker)] : others;
+  return skipSteps(drawStep("غيّر المتكلم", id), { stage: id, person: speaker, mayMiss, isLast });
 };
 
 const nextTurnStep = ({ id, deck, left, round }: TurnView): Step | null => {
@@ -66,8 +65,7 @@ const readySteps = (turn: TurnView, view: GameView): Steps => {
     isStuck || deck === "poll" ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
-    // why: three buttons beside each other are too narrow to read, and a new topic does not help whoever is not here.
-    others: [...(turn.mayMiss && !turn.isLast ? [] : topics), ...skipSteps(turn, view)],
+    others: [...topics, ...otherSpeaker(turn, view)],
   };
 };
 
@@ -84,6 +82,8 @@ const phaseSteps = (turn: TurnView, view: GameView): Steps => {
           label: raters.length > 0 ? "اقفل التقييم" : "بدون تقييم",
           command: { type: "judge", turn: id, value: null },
           isOff: !turn.mayClose,
+          // why: it shows up right where the talk was ended, and a second press there would throw the turn away.
+          isAsked: raters.length === 0,
         },
       };
     case "done":

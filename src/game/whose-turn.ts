@@ -65,8 +65,12 @@ export const cutTurn = (game: Game, { phase, deck, speaker, topic }: Turn): Game
 const dueIn = (game: Game, deck: CalledFor) =>
   withFewest(atTable(game), partsAs(deck)).filter(({ id }) => !isExcused(game, deck, id));
 
-export const isLastCalled = (game: Game, { deck, speaker }: Pick<Turn, "deck" | "speaker">) =>
-  dueIn(game, deck).every(({ id }) => id === speaker);
+// why: whoever was not here for the last lap is part of the one that opens now, and can change places like the others.
+export const isLastCalled = (game: Game, { deck, speaker }: Pick<Turn, "deck" | "speaker">) => {
+  const isOpen = isLapPart(deck) && game.laps[deck] !== undefined;
+  const due = isOpen ? dueIn(game, deck) : withFewest(atTable(game), partsAs(deck));
+  return due.every(({ id }) => id === speaker);
+};
 
 // why: whoever stepped out plays at the end of the lap. Only in the decks that pay nobody does the lap end without them.
 export const passOver = (game: Game, turn: Turn): Game => {

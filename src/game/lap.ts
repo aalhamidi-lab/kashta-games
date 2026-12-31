@@ -36,7 +36,9 @@ export const countIn = (game: Game, part: Part, person: string): Game => {
   if (!isLapPart(part)) return game;
   const { members, had, first } = game.laps[part] ?? newLap(game, part, person);
   const lap = { members, had: [...new Set([...had, person])], first: first === person ? null : first };
-  return withLap(game, part, lap);
+  // why: a new lap waits for everyone again, so it must not say of anyone that they were not here.
+  const excused = game.laps[part] === undefined ? game.excused.filter(one => one.part !== part) : game.excused;
+  return withLap({ ...game, excused }, part, lap);
 };
 
 export const notExcused = (game: Game, part: Part, person: string): Game =>

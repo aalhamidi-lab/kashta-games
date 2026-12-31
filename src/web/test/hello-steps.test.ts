@@ -68,7 +68,7 @@ describe("the host's bar where everyone speaks once", () => {
     expect(stepsOn(table).others).toEqual(["غيّر الموضوع"]);
     const gone = table.game.people.find(({ id: one }) => one === speaker)?.device ?? "";
     table.drop(gone);
-    expect(stepsOn(table).others).toEqual(["غيّر الموضوع", "مو موجود"]);
+    expect(stepsOn(table).others).toEqual(["غيّر الموضوع", "مو موجود", "غيّر المتكلم"]);
     table.host({ type: "begin", turn: last });
     table.host({ type: "finish", turn: last });
     table.present.add(gone);

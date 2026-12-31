@@ -177,6 +177,35 @@ describe("a lap in which everyone gets a turn", () => {
     expect(table.view("host-phone").stage, "nobody was put off in this one yet").toMatchObject({ mayMiss: false });
   });
 
+  it("forgets who was not here as soon as the next lap opens, and lets anyone in it change places", () => {
+    const table = setTable();
+    for (const name of ["نورة", "سعد", "فهد"]) table.host({ type: "seat", name });
+    table.host({ type: "segment", segment: "wisdom" });
+    table.host({ type: "draw", after: null });
+    const speakOnce = () => {
+      const { id } = turnOn(table);
+      beginTurn(table);
+      table.host({ type: "finish", turn: id });
+      table.host({ type: "judge", turn: id, value: 7 });
+    };
+    speakOnce();
+    drawNext(table);
+    drawNext(table);
+    drawNext(table);
+    for (const which of ["second", "third"]) {
+      const { id: stage, speaker: person } = turnOn(table);
+      expect(table.host({ type: "miss", stage, person }), which).toBeNull();
+    }
+    expect(table.view("host-phone").excused[0]?.people).toHaveLength(2);
+    table.host({ type: "draw", after: null });
+    expect(table.view("host-phone").stage).toMatchObject({ isLast: false });
+    speakOnce();
+    expect(table.view("host-phone").excused).toEqual([]);
+    drawNext(table);
+    expect(table.view("host-phone").stage).toMatchObject({ isLast: false });
+    expect(lapOn(table)?.waiting).toHaveLength(2);
+  });
+
   it("does not let the host close a rating before most have rated", () => {
     const table = talkFor(["أ", "ب", "ج", "د"]);
     const { id, speaker } = turnOn(table);

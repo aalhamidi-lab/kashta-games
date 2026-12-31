@@ -1,5 +1,5 @@
 import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TabooView, TaleView } from "#game/index.ts";
-import { missStep } from "#web/host/miss-step.ts";
+import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
 
@@ -36,10 +36,10 @@ const tabooSteps = ({ id: game, step, no, next, speaker, mayMiss }: TabooView): 
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "ready": {
-      const others: Step[] = next === null ? [] : [{ label: "غيّر الواصف", command: { type: "passSpeaker", game, no } }];
+      const change: Step = { label: "غيّر الواصف", command: { type: "passSpeaker", game, no } };
       return {
         main: { label: "ابدأ", command: { type: "describe", game, no } },
-        others: mayMiss ? [...others, missStep(game, speaker)] : others,
+        others: skipSteps(change, { stage: game, person: speaker, mayMiss, isLast: next === null }),
         stop,
       };
     }
@@ -110,9 +110,12 @@ const taleSteps = ({ id: game, step, no, next, teller, mayMiss, mayClose }: Tale
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "ready": {
-      const others: Step[] =
-        next === null ? [] : [{ label: "غيّر المتكلم", command: { type: "passSpeaker", game, no } }];
-      return { main: null, others: mayMiss ? [...others, missStep(game, teller)] : others, stop };
+      const change: Step = { label: "غيّر المتكلم", command: { type: "passSpeaker", game, no } };
+      return {
+        main: null,
+        others: skipSteps(change, { stage: game, person: teller, mayMiss, isLast: next === null }),
+        stop,
+      };
     }
     case "telling":
       return { main: { label: "صوّتوا", command: push, isAsked: true }, stop };

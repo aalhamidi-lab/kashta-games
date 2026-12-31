@@ -5,7 +5,7 @@ import { cx } from "#web/ui/cx.ts";
 import styles from "#web/ui/button.module.css";
 
 export interface ButtonProps extends ComponentProps<"button"> {
-  tone?: "salt" | "chili" | "sun" | "ink" | "mist" | "plain";
+  tone?: "salt" | "chili" | "sun" | "ink" | "mist" | "glass" | "plain";
   size?: "small" | "regular" | "big";
   isWide?: boolean;
 }

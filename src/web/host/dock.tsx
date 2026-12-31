@@ -24,13 +24,20 @@ export const Dock = () => {
     <nav className={styles.dock} aria-label="أدوات المدير" data-tall={others.length > 0 || undefined}>
       {others.length > 0 && (
         <div className={styles.others}>
-          {others.map(({ label, meaning, isAsked, question, run }) =>
+          {others.map(({ label, meaning, isAsked, isOff, question, run }) =>
             isAsked ? (
-              <ConfirmButton key={meaning} size="small" className={styles.other} question={question} onConfirm={run}>
+              <ConfirmButton
+                key={meaning}
+                size="small"
+                tone="glass"
+                className={styles.asked}
+                question={question}
+                onConfirm={run}
+              >
                 {label}
               </ConfirmButton>
             ) : (
-              <Button key={meaning} size="small" className={styles.other} onClick={run}>
+              <Button key={meaning} size="small" tone="glass" className={styles.other} disabled={isOff} onClick={run}>
                 {label}
               </Button>
             )

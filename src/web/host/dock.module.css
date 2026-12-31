@@ -48,16 +48,24 @@
 }
 
 .others {
-  display: grid;
+  display: flex;
   gap: 10px;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
 }
 
-.other {
-  --face: rgb(255 255 255 / 16%);
-  --edge: rgb(0 0 0 / 45%);
-  --text: #fff;
+.other,
+.asked {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+/* why: the button on its own is wide, and the middle of it has to stay the same button when another one joins it. */
+.asked:first-child + .other {
+  flex-grow: 2;
+}
+
+.others:has(> :nth-child(3)) > * {
+  font-size: clamp(14px, 4.5vw, 16px);
 }
 
 /* why: a phone held sideways has little height, and what is played needs most of it, so all the buttons share one row. */
@@ -81,6 +89,10 @@
 
   .others {
     order: 1;
+  }
+
+  .others:has(> :nth-child(3)) > * {
+    font-size: 14px;
   }
 
   .main ~ .side {
