@@ -53,7 +53,7 @@ test("everyone says how sure they are, sees the others, and only then the questi
   await expect(resultOn(screen)).toContainText("منيرة");
   await expect(resultOn(screen)).toContainText("+٢٠");
   const reckoning = third.getByRole("list", { name: "كم زاد وكم نقص" });
-  await expect(reckoning.getByRole("listitem").first()).toContainText("–١٠");
+  // why: the most daring come out last, whether they won or lost, so the order gives nothing away.
   await expect(reckoning.getByRole("listitem").last()).toContainText("+٢٠");
   await expect(reckoning.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
 });

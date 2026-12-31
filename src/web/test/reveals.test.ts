@@ -35,7 +35,7 @@ describe("the winner of the evening", () => {
 });
 
 describe("the results of a bet", () => {
-  it("come out from the greatest loss to the greatest gain, each with what was at stake", () => {
+  it("come out from the least at stake to the most, so that the order tells nothing of who was right", () => {
     const people = [person("سعد", 0), person("نورة", 0), person("خالد", 0)];
     const awards = [
       { person: "نورة", points: 20 },
@@ -54,8 +54,8 @@ describe("the results of a bet", () => {
       people
     );
     expect(told.map(one => [one.person.name, one.stake, one.points])).toEqual([
-      ["سعد", 10, -7],
       ["خالد", 5, 5],
+      ["سعد", 10, -7],
       ["نورة", 20, 20],
     ]);
   });

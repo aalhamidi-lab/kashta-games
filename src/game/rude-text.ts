@@ -10,11 +10,14 @@ const RUDE = new Set(
 
 const PREFIXES = ["", "ال", "يا", "و", "ب", "وال", "بال"];
 
+// why: with its first letter taken for a prefix, a camel would be a rude word.
+const INNOCENT = new Set(["بعير"]);
+
 const plain = (word: string) => word.replaceAll(/[\u064B-\u065F\u0670\u0640]/g, "").replaceAll(/[أإآ]/g, "ا");
 
 const isRude = (word: string) => {
   const bare = plain(word).toLowerCase().replace(/ة$/, "ه");
-  return PREFIXES.some(prefix => bare.startsWith(prefix) && RUDE.has(bare.slice(prefix.length)));
+  return !INNOCENT.has(bare) && PREFIXES.some(prefix => bare.startsWith(prefix) && RUDE.has(bare.slice(prefix.length)));
 };
 
 // what: catches the plainest rude words as they are typed. Whatever gets past it, the host can take away.

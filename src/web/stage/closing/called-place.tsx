@@ -2,6 +2,7 @@ import { placeWords } from "#web/copy/closing.ts";
 import { podiumOf } from "#web/poster/podium.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
+import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
 
 import styles from "#web/stage/closing/called-place.module.css";
@@ -14,7 +15,11 @@ export const CalledPlace = ({ place }: { place: number }) => {
   const step = podiumOf(people).find(one => one.place === place);
   const { caption, title, detail } = placeWords(place, step);
   return (
-    <div key={place} className={styles.called} role="status">
+    <div
+      key={place}
+      className={cx(styles.called, step !== undefined && place !== 1 && step.people.length > 1 && styles.many)}
+      role="status"
+    >
       {place === 1 || step === undefined ? (
         <Art name="crown" className={styles.crown} />
       ) : (

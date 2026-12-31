@@ -1,19 +1,16 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 
-import type { GameView } from "#game/index.ts";
+import type { ClosingView, GameView } from "#game/index.ts";
 import { podiumOf } from "#web/poster/podium.ts";
 import { playCue } from "#web/sound/cues.ts";
-import { Store } from "#web/table/store.ts";
-import { useTable } from "#web/table/use-table.ts";
+import { useCountPassed } from "#web/table/use-clock.ts";
+import { useView } from "#web/table/use-table.ts";
 
-const PLACE_MS = 2000;
-// why: the last beat of the drum brings the winner out.
-const DRUM_MS = 1000;
+// why: the last beat of the drum brings the winner out, and that is the moment everyone waits for.
+export const CALL_MS = 2000;
 
-// what: the place that is being called out, from the third to the first, or null when nothing is held back.
-const calling = new Store<number | null>(null);
-
-const isClosing = ({ stage }: GameView) => stage?.kind === "closing";
+const closingOn = ({ stage }: Pick<GameView, "stage">): ClosingView | null =>
+  stage?.kind === "closing" ? stage : null;
 
 // what: the places to call out, the lowest first. A table without points has no winner to wait for.
 export const placesToCall = ({ people }: Pick<GameView, "people">) =>
@@ -21,48 +18,31 @@ export const placesToCall = ({ people }: Pick<GameView, "people">) =>
     .map(({ place }) => place)
     .reverse();
 
-const call = ([place, ...rest]: number[], later: (step: () => void, ms: number) => void) => {
-  calling.set(place ?? null);
-  if (place === undefined) {
-    playCue("win");
-    return;
-  }
-  playCue(place === 1 ? "drum" : "sign");
-  later(() => call(rest, later), place === 1 ? DRUM_MS : PLACE_MS);
+// what: the place that is being called out, from the third to the first, or null when nothing is held back.
+export const useCalling = () => {
+  const view = useView();
+  const calledAt = closingOn(view)?.calledAt ?? null;
+  const places = calledAt === null ? [] : placesToCall(view);
+  const passed = useCountPassed(places.map((_, turn) => (calledAt ?? 0) + (turn + 1) * CALL_MS));
+  return places[passed] ?? null;
 };
 
-// why: whoever comes in later finds the winner crowned already, and is not kept waiting for old news.
+const cueFor = (place: number | null, wasCalling: boolean) => {
+  if (place !== null) return place === 1 ? "drum" : "sign";
+  return wasCalling ? "win" : "shaker";
+};
+
 export const useCeremony = () => {
-  const { subscribe, getState } = useTable();
+  const view = useView();
+  const place = useCalling();
+  const closing = closingOn(view)?.calledAt ?? null;
+  const last = useRef({ closing, place: null as number | null, isNew: true });
   useEffect(() => {
-    const seen = { view: getState().view };
-    const timer: { id: number | undefined } = { id: undefined };
-    const stop = subscribe(() => {
-      const { view } = getState();
-      const before = seen.view;
-      if (view === null || view === before) return;
-      seen.view = view;
-      if (!isClosing(view)) {
-        window.clearTimeout(timer.id);
-        calling.set(null);
-        return;
-      }
-      if (before === null || isClosing(before)) return;
-      const places = placesToCall(view);
-      if (places.length === 0) {
-        playCue("shaker");
-        return;
-      }
-      call(places, (step, ms) => {
-        timer.id = window.setTimeout(step, ms);
-      });
-    });
-    return () => {
-      stop();
-      window.clearTimeout(timer.id);
-      calling.set(null);
-    };
-  }, [subscribe, getState]);
+    const before = last.current;
+    last.current = { closing, place, isNew: false };
+    // why: whoever opens the page when the winner is out already has nothing new to hear.
+    if (closing === null || (before.isNew && place === null)) return;
+    if (!before.isNew && before.closing === closing && before.place === place) return;
+    playCue(cueFor(place, before.closing === closing && before.place !== null));
+  }, [closing, place]);
 };
-
-export const useCalling = () => useSyncExternalStore(calling.subscribe, calling.get);

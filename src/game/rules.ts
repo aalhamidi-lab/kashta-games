@@ -24,7 +24,7 @@ export const CONTESTS: readonly Segment[] = [
   "bomb",
   "bluff",
 ];
-export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom"];
+export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom", "funny", "tale"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
 export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...SHARES, ...FAREWELLS];
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
@@ -61,7 +61,7 @@ export const isHuntKind = (segment: Segment): segment is HuntKind => segment ===
 export const isRoundKind = (segment: Segment): segment is RoundKind =>
   isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same" || segment === "mates";
 
-const PARTY_KINDS: readonly Segment[] = ["outsider", "taboo", "bomb", "bluff"] satisfies PartyKind[];
+const PARTY_KINDS: readonly Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"] satisfies PartyKind[];
 export const isPartyKind = (segment: Segment): segment is PartyKind => PARTY_KINDS.includes(segment);
 
 export const FACES = 16;
@@ -139,6 +139,14 @@ export const WRITE_SECONDS = 60;
 export const CHOOSE_SECONDS = 45;
 export const TRUTH_POINTS = 5;
 export const FOOLED_POINTS = 3;
+
+export const FUNNIES_PER_ROUND = 3;
+export const LAUGH_POINTS = 3;
+
+export const TELL_SECONDS = 90;
+export const JUDGE_SECONDS = 30;
+export const JUDGED_POINTS = 5;
+export const BELIEVED_POINTS = 3;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

@@ -7,7 +7,7 @@ import { cx } from "#web/ui/cx.ts";
 import styles from "#web/stage/party/bluff.module.css";
 
 // what: the host reads what was written before everyone does, and takes away what does not suit them.
-export const Checking = ({ bluff }: { bluff: BluffView }) => {
+export const Checking = ({ bluff }: { bluff: Pick<BluffView, "id" | "answers" | "dropped"> }) => {
   const act = useAct();
   const isOnePhone = useIsOnePhone();
   const { id: game, answers, dropped } = bluff;

@@ -4,6 +4,7 @@ import type { Command } from "#game/index.ts";
 import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
 import { readSaved, save } from "#web/saved.ts";
+import { isTouched } from "#web/sound/cues.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
@@ -37,6 +38,7 @@ export class LiveTable implements Table {
   private readonly clock = new ServerClock();
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
+  private stopVoice: () => void = () => undefined;
   private latest: Pick<TableState, "view" | "code" | "isSpeaker"> | null = null;
   private isFresh = true;
   private settledAsk = "";
@@ -73,6 +75,8 @@ export class LiveTable implements Table {
     window.addEventListener("offline", this.reconnect);
     window.addEventListener("pageshow", this.onVisibility);
     this.watch = window.setInterval(this.check, CHECK_MS);
+    // why: only a screen has to say it, since a phone is heard by whoever holds it.
+    if (this.isScreen) this.stopVoice = isTouched.subscribe(this.tellVoice);
     this.connect();
   };
 
@@ -82,7 +86,12 @@ export class LiveTable implements Table {
     window.removeEventListener("offline", this.reconnect);
     window.removeEventListener("pageshow", this.onVisibility);
     window.clearInterval(this.watch);
+    this.stopVoice();
     this.hangUp();
+  };
+
+  private readonly tellVoice = () => {
+    if (this.isScreen && isTouched.get()) this.transmit({ type: "voice" });
   };
 
   private readonly onVisibility = () => {
@@ -171,6 +180,7 @@ export class LiveTable implements Table {
   // why: a line that was gone for a moment never counted as weak, and what was on its way over it is lost all the same.
   private sendAgain() {
     this.isFresh = false;
+    this.tellVoice();
     for (const { id, command } of this.outbox.waiting()) this.transmit({ type: "do", id, command });
   }
 

@@ -1,11 +1,21 @@
 import { bluffWake, startBluff, stepBluff, stopBluff } from "#game/bluff.ts";
 import { bombWake, startBomb, stepBomb, stopBomb } from "#game/bomb.ts";
+import { startFunny, stepFunny, stopFunny } from "#game/funny.ts";
 import { outsiderWake, startOutsider, stepOutsider } from "#game/outsider.ts";
 import type { PartyKind, PartyStage } from "#game/party-types.ts";
+import { SETTLE_MS } from "#game/rules.ts";
 import { startTaboo, stepTaboo, stopTaboo, tabooWake } from "#game/taboo.ts";
+import { startTale, stepTale, stopTale } from "#game/tale.ts";
 import type { Context, Game, Outcome } from "#game/types.ts";
 
-const KINDS: Record<PartyKind, true> = { outsider: true, taboo: true, bomb: true, bluff: true };
+const KINDS: Record<PartyKind, true> = {
+  outsider: true,
+  taboo: true,
+  bomb: true,
+  bluff: true,
+  funny: true,
+  tale: true,
+};
 
 export const isPartyStage = <T extends { kind: string }>(stage: T | null): stage is T & { kind: PartyKind } =>
   stage !== null && stage.kind in KINDS;
@@ -22,6 +32,10 @@ export const startParty = (game: Game, kind: PartyKind, context: Context): Outco
       return startBomb(game, context);
     case "bluff":
       return startBluff(game, context);
+    case "funny":
+      return startFunny(game, context);
+    case "tale":
+      return startTale(game, context);
   }
 };
 
@@ -35,6 +49,10 @@ export const stopParty = (game: Game, stage: PartyStage): Game => {
       return stopBomb(game, stage);
     case "bluff":
       return stopBluff(game, stage);
+    case "funny":
+      return stopFunny(game, stage);
+    case "tale":
+      return stopTale(game, stage);
   }
 };
 
@@ -48,6 +66,10 @@ export const stepParty = (game: Game, stage: PartyStage, context: Context): Game
       return stepBomb(game, stage, context);
     case "bluff":
       return stepBluff(game, stage, context);
+    case "funny":
+      return stepFunny(game, stage, context);
+    case "tale":
+      return stepTale(game, stage, context);
   }
 };
 
@@ -61,5 +83,8 @@ export const partyWake = (stage: PartyStage) => {
       return bombWake(stage);
     case "bluff":
       return bluffWake(stage);
+    case "funny":
+    case "tale":
+      return stage.endsAt === null ? null : stage.endsAt + SETTLE_MS;
   }
 };

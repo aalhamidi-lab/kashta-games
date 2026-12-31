@@ -12,6 +12,8 @@ export const hasEnded = (stage: StageView | null) => {
     case "taboo":
     case "bomb":
     case "bluff":
+    case "funny":
+    case "tale":
       return stage.step === "over";
     default:
       return false;

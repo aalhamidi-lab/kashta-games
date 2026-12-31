@@ -30,7 +30,7 @@ export type Segment = "idle" | "closing" | TalkDeck | RoundKind | PartyKind;
 export type CalledFor = TalkDeck | "poll";
 
 // what: what falls to one person at a time: a talk, being the friend in the kind deck, picking a letter, and so on.
-export type Part = CalledFor | "friend" | "letter" | "describe" | "judge";
+export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale";
 
 export interface Person {
   id: string;
@@ -266,6 +266,8 @@ export interface Evening {
 export interface Closing {
   kind: "closing";
   id: string;
+  // why: every screen calls the places out from this moment, so one that opens later is in step with the others.
+  calledAt: number;
   isRevealed: boolean;
   // why: whoever won opens one of these boxes, and the others open after it so the table sees what was missed.
   boxes: string[];

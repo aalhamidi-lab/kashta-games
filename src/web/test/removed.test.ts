@@ -8,7 +8,7 @@ describe("what a removed segment leaves behind", () => {
   it("nothing on the menu, and no group without segments", () => {
     const shelves = Object.fromEntries(groupsWithout(["story"]).map(({ group, segments }) => [group, segments]));
     expect(shelves.contests).toEqual(CONTESTS.filter(segment => !NEW_SEGMENTS.includes(segment)));
-    expect(shelves.shares).toEqual(["poll", "talk", "wisdom"]);
+    expect(shelves.shares).toEqual(["poll", "talk", "wisdom", "funny", "tale"]);
     expect(shelves.ending).toEqual(["kind", "closing"]);
     expect(groupsWithout(["kind"]).at(-1)?.segments).toEqual(["closing"]);
     expect(groupsWithout(SHARES).map(({ group }) => group)).not.toContain("shares");
@@ -24,7 +24,7 @@ describe("what a removed segment leaves behind", () => {
     const groups = Object.fromEntries(
       deckGroups(["story", "wisdom", "poll"]).map(({ group, decks }) => [group, decks])
     );
-    expect(groups.shares).toEqual(["topics"]);
+    expect(groups.shares).toEqual(["topics", "openings", "tales"]);
     expect(groups.removed).toEqual(["stories", "wisdom", "polls"]);
     expect(deckGroups([]).map(({ group }) => group)).toEqual(["warmups", "contests", "shares"]);
   });

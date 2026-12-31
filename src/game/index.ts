@@ -20,6 +20,8 @@ export type {
 export { lineBetween } from "#game/asks/letter-lines.ts";
 export { wordBetween } from "#game/asks/search-grid.ts";
 export type { BluffFound, BluffView } from "#game/bluff-view.ts";
+export type { FunnyFound, FunnyView } from "#game/funny-view.ts";
+export type { TaleView } from "#game/tale-view.ts";
 export type { BombView } from "#game/bomb-view.ts";
 export type { ClosingView } from "#game/closing.ts";
 export { CommandSchema, type Command, type HostCommand, type PlayerCommand } from "#game/commands.ts";

@@ -25,14 +25,23 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
   const asked = people.filter(({ id }) => rated.includes(id) || waiting.includes(id));
   const place = useCalling();
   useRevealSound();
+  if (place !== null) {
+    return (
+      <>
+        <TvHead segment="closing" note={false} clock={null} />
+        <div className={cx(called.stand, styles.stand, styles.alone)}>
+          <CalledPlace place={place} />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <TvHead segment="closing" note={false} clock={null} />
       <Fit>
         <div className={styles.closing}>
-          <div className={cx(called.stand, styles.stand)}>
-            {place !== null && <CalledPlace place={place} />}
-            <div className={cx(styles.winner, place !== null && called.veiled)}>
+          <div className={styles.stand}>
+            <div className={styles.winner}>
               {winners.length === 0 ? (
                 <Art name="mascot-cheer" className={styles.mascot} />
               ) : (

@@ -116,13 +116,14 @@ the server reads the word. Where a word lies enters the view (`spots`) only afte
 `src/web/stage/search/use-search.ts`. The prize boxes are part of the closing: `boxesFor` fills them from `settings.prizes` and titles, and `openBox` is for a
 winner's phone or a host.
 
-**Change the party games.** `outsider` («برا السالفة»), `taboo` («قول بس لا تقول»), `bomb` («القنبلة») and `bluff` («مشّها عليهم!») are stages of their own beside `Round` and `Turn`,
+**Change the party games.** `outsider` («برا السالفة»), `taboo` («قول بس لا تقول»), `bomb` («القنبلة»), `bluff` («مشّها عليهم!»), `funny` («ضحّكنا!») and `tale` («صدق ولا هياط؟») are stages of their own beside `Round` and `Turn`,
 since most of them is played aloud. Types are in `src/game/party-types.ts`, rules in a file named after each, who may do what in `party.ts`,
 and what each phone may see in `party-view.ts`. **A secret leaves the server only for the phone it belongs to:** `mine` is the card of the
 phone's own person, `held` the card of someone without a phone while a host's phone is in their hand, and `card` is for whoever describes
 and the judge. A host's phone that has to stand in for a lost one first gets `mustHandOver`, and the card only after `takeCard`. The television draws none of the three, also when it runs on a host's phone. The screens are in
 `src/web/stage/party/`, the bar in `src/web/host/party-steps.ts`. Whoever is out of it is drawn at random each time, the one exception
-to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs` and `bank.bluffs`. When the bomb goes off (`explodesAt`) is never
+to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs`, `bank.bluffs`, `bank.openings` and `bank.tales`.
+Whether a tale is true is `mine`, on the phone of whoever tells it and nowhere else before `shown`. When the bomb goes off (`explodesAt`) is never
 in a view, and neither is which answer of a bluff is the true one before `shown`: not even for the host who checks them, since the host plays too.
 
 **Change the narrator.** What he says is in `src/web/sound/narrator-script.ts`, when he says it in `narration.ts`, and `voices.ts` plays
@@ -176,10 +177,14 @@ sees it. That way it also works for one phone without a connection. The owner's 
 **Change the nasheed.** `src/web/sound/nasheed.mp3` is the one recording, made by the owner. For another one, cut the silence at
 its start and keep it near 1.5 MB. `useNasheed` plays it in every wait between the segments, and `nasheedWait` says which waits those
 are: the lobby, the break, and the results once the applause is over. Two phones that play it at once are never
-in time, so one plays it for the room: `Phones.speaker` picks a screen before a host, and each view says beside it whether this is
+in time, so one plays it for the room: `Phones.speaker` picks a screen that has said `voice` (its page was touched, so it can be heard) before a host, and each view says beside it whether this is
 the one (`isSpeaker`). A device whose line is weak falls silent by itself, and one that takes over in the middle of a wait lets
 `TAKE_OVER_MS` go by first, so that the two are never heard together. `vite.config.ts` keeps it out of the files that every phone stores. A test hears it through `data-nasheed` on
 the page (`tests/note-nasheed.js`).
+
+**Hold a result back.** Points come with the view before the screen has told them. `useUnveiling` runs once for each screen and says
+when they are out, and every list of points reads `useUnveiledPeople` in the place of `people`. The calling of the winners follows
+`calledAt` on the clock of the server (`ceremony.ts`), so every screen says the same name at the same time.
 
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
 `src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.

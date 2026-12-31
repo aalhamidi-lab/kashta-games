@@ -22,7 +22,7 @@ interface BluffPartProps {
 // what: everyone writes in secret, and then everyone chooses in secret, on their own phone or on one that goes around.
 export const BluffPart = ({ bluff, step }: BluffPartProps) => {
   const { people } = useView();
-  const { person, isPlayer, isCovered, isPassedOn, uncover } = useBluffer(bluff);
+  const { person, isPlayer, isCovered, isPassedOn, uncover } = useBluffer({ ...bluff, step });
   const { hint, done, faces } = COPY[step];
   if (person !== null && isCovered) return <PassPhone person={person} hint={hint} onReady={uncover} />;
   if (person === null) {

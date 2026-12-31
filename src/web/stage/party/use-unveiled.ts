@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import type { GameView, PersonView } from "#game/index.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { paidIn, unveilMs } from "#web/stage/party/found.ts";
+import { laughMs, laughsPaid } from "#web/stage/party/laughs.ts";
+import { STAMP_MS, talePaid } from "#web/stage/party/tale-words.ts";
 import { reckonedAt } from "#web/stage/sure/reckoning.ts";
+import { Store } from "#web/table/store.ts";
+import { useView } from "#web/table/use-table.ts";
 
 interface Unveiling {
   of: string;
@@ -11,27 +15,45 @@ interface Unveiling {
   paid: (person: string) => number;
 }
 
-const unveiling = ({ stage }: GameView): Unveiling | null => {
-  if (stage?.kind === "bluff" && stage.step === "shown") {
-    return { of: `${stage.id} ${stage.no}`, ms: unveilMs(stage), paid: person => paidIn(stage, person) };
-  }
-  if (stage?.kind !== "round" || stage.isOver) return null;
+const partyUnveiling = ({ stage }: GameView): Unveiling | null => {
+  if (stage?.kind !== "bluff" && stage?.kind !== "funny" && stage?.kind !== "tale") return null;
+  if (stage.step !== "shown") return null;
+  const of = `${stage.id} ${stage.no}`;
+  if (stage.kind === "funny") return { of, ms: laughMs(stage), paid: person => laughsPaid(stage, person) };
+  if (stage.kind === "tale") return { of, ms: STAMP_MS, paid: person => talePaid(stage, person) };
+  return { of, ms: unveilMs(stage), paid: person => paidIn(stage, person) };
+};
+
+const unveiling = (view: GameView): Unveiling | null => {
+  const { stage } = view;
+  if (stage?.kind !== "round") return partyUnveiling(view);
+  if (stage.isOver) return null;
   const { ask } = stage;
   if (ask.kind !== "sure" || !ask.isRevealed || ask.player !== null) return null;
   return { of: ask.id, ms: reckonedAt(ask.awards.length), paid: person => pointsOf(ask, person) };
 };
 
-// why: points that change while the results are still coming out one by one would tell them all at once.
-export const useUnveiledPeople = (view: GameView): PersonView[] => {
-  const hidden = unveiling(view);
+// what: the last results that have come out in full on this screen.
+const told = new Store<string | null>(null);
+
+// why: it runs once for the whole screen, so a list of points that opens later is not kept waiting again.
+export const useUnveiling = () => {
+  const hidden = unveiling(useView());
   const question = hidden?.of ?? null;
   const patience = hidden?.ms ?? 0;
-  const [seen, setSeen] = useState<string | null>(null);
   useEffect(() => {
     if (question === null) return undefined;
-    const timer = window.setTimeout(() => setSeen(question), patience);
+    const timer = window.setTimeout(() => told.set(question), patience);
     return () => window.clearTimeout(timer);
   }, [question, patience]);
-  if (hidden === null || seen === question) return view.people;
-  return view.people.map(person => ({ ...person, points: person.points - hidden.paid(person.id) }));
+};
+
+// why: points that change while the results are still coming out one by one would tell them all at once.
+export const useUnveiledPeople = (): PersonView[] => {
+  const view = useView();
+  const seen = useSyncExternalStore(told.subscribe, told.get);
+  const hidden = unveiling(view);
+  if (hidden === null || seen === hidden.of) return view.people;
+  const before = (person: PersonView) => ({ ...person, points: person.points - hidden.paid(person.id) });
+  return view.people.map(before);
 };

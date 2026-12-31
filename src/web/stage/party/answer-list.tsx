@@ -5,11 +5,18 @@ import { Button } from "#web/ui/button.tsx";
 import styles from "#web/stage/party/bluff.module.css";
 
 interface AnswerListProps {
-  bluff: BluffView;
+  bluff: Pick<BluffView, "id" | "answers" | "own">;
   person: string;
+  ask?: string;
+  confirm?: string;
 }
 
-export const AnswerList = ({ bluff, person }: AnswerListProps) => {
+export const AnswerList = ({
+  bluff,
+  person,
+  ask = "وين الجواب الصحيح؟",
+  confirm = "هذا هو الصحيح",
+}: AnswerListProps) => {
   const { picked, choose, send } = usePickAnswer(bluff, person);
   return (
     <>
@@ -32,7 +39,7 @@ export const AnswerList = ({ bluff, person }: AnswerListProps) => {
         })}
       </div>
       <Button tone="ink" size="big" isWide disabled={picked === null} className={styles.confirm} onClick={send}>
-        {picked === null ? "وين الجواب الصحيح؟" : "هذا هو الصحيح"}
+        {picked === null ? ask : confirm}
       </Button>
     </>
   );

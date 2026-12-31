@@ -1,4 +1,4 @@
-import type { BluffView, BombView, GameView, OutsiderView } from "#game/index.ts";
+import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TaleView } from "#game/index.ts";
 import type { Cue } from "#web/sound/effects.ts";
 import { isOnOnePhone } from "#web/table/one-phone.ts";
 import { isPartyView, type PartyView } from "#web/table/party-view.ts";
@@ -8,9 +8,14 @@ const outsiderTurn = ({ id, step, turn, pair, order, voted }: OutsiderView, me: 
   return turn !== null && [turn.from, turn.to].includes(me) ? `${id} ${pair}` : null;
 };
 
-const bluffTurn = ({ id, step, no, order, written, voted }: BluffView, me: string) => {
+const bluffTurn = ({ id, step, no, order, written, voted }: BluffView | FunnyView, me: string) => {
   const isAsked = (step === "writing" && !written.includes(me)) || (step === "choosing" && !voted.includes(me));
   return isAsked && order.includes(me) ? `${id} ${step} ${no}` : null;
+};
+
+const taleTurn = ({ id, step, no, teller, voted }: TaleView, me: string) => {
+  const isAsked = teller === me ? step === "ready" : step === "voting" && !voted.includes(me);
+  return isAsked ? `${id} ${step} ${no}` : null;
 };
 
 export const partyTurn = (stage: PartyView, me: string) => {
@@ -20,7 +25,10 @@ export const partyTurn = (stage: PartyView, me: string) => {
     case "taboo":
       return stage.step === "ready" && stage.speaker === me ? `${stage.id} ${stage.no}` : null;
     case "bluff":
+    case "funny":
       return bluffTurn(stage, me);
+    case "tale":
+      return taleTurn(stage, me);
     // why: a bomb in the hand has an alarm of its own.
     case "bomb":
       return null;
@@ -32,7 +40,10 @@ export const partyDone = (stage: PartyView) => {
   switch (stage.kind) {
     case "outsider":
       return { of: `${stage.id} ${stage.step}`, people: stage.step === "voting" ? stage.voted : stage.seen };
+    case "tale":
+      return { of: `${stage.id} ${stage.step} ${stage.no}`, people: stage.step === "voting" ? stage.voted : [] };
     case "bluff":
+    case "funny":
       return {
         of: `${stage.id} ${stage.step} ${stage.no}`,
         people: stage.step === "writing" ? stage.written : stage.voted,

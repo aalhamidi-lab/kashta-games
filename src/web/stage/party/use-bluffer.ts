@@ -5,8 +5,10 @@ import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { useSinglePress } from "#web/ui/use-single-press.ts";
 
+type Asked = Pick<BluffView, "order" | "guests" | "written" | "voted"> & { step: "writing" | "choosing" | "voting" };
+
 // what: who writes or chooses on this phone next, and whether it still has to reach their hand.
-export const useBluffer = ({ step, order, guests, written, voted }: BluffView) => {
+export const useBluffer = ({ step, order, guests, written, voted }: Asked) => {
   const { me } = useView();
   const pressOnce = useSinglePress();
   const isOnePhone = useIsOnePhone();

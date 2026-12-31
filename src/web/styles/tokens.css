@@ -163,6 +163,16 @@
   --ground-shade: #9bbd1f;
 }
 
+[data-segment="funny"] {
+  --ground: #ffa6c9;
+  --ground-shade: #f283b0;
+}
+
+[data-segment="tale"] {
+  --ground: #7fd1c7;
+  --ground-shade: #5bb8ad;
+}
+
 [data-segment="kind"] {
   --ground: #c6b2ff;
   --ground-shade: #ab92f5;

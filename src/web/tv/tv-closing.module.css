@@ -36,8 +36,6 @@
 
 .stand {
   --winner-face: calc(var(--u) * 200);
-  --called-caption: calc(var(--u) * 48);
-  --called-name: calc(var(--u) * 80);
   --face-edge: calc(var(--u) * 12);
 }
 
@@ -49,6 +47,18 @@
   border-radius: calc(var(--u) * 48);
   background: var(--salt);
   color: var(--ink);
+}
+
+/* why: while a place is called out the room looks at nothing else. */
+.alone {
+  --winner-face: calc(var(--u) * 340);
+  --called-caption: calc(var(--u) * 76);
+  --called-name: calc(var(--u) * 150);
+  --called-many: calc(var(--u) * 104);
+  --called-gap: calc(var(--u) * 24) calc(var(--u) * 60);
+
+  min-height: calc(var(--u) * 620);
+  flex: 1;
 }
 
 .question {

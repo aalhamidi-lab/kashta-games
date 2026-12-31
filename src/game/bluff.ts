@@ -21,10 +21,11 @@ const onStage = (game: Game, stage: Bluff, change: Partial<Bluff>): Game => ({
   stage: { ...stage, ...change },
 });
 
-const hereIn = (game: Game, { order }: Bluff) => order.filter(id => personAt(game, id) !== undefined);
+export const hereIn = (game: Game, { order }: { order: string[] }) =>
+  order.filter(id => personAt(game, id) !== undefined);
 
 // why: a phone that goes around needs as long as it needs, and then the host ends it.
-const endOf = (game: Game, people: string[], seconds: number, context: Context) => {
+export const endOf = (game: Game, people: string[], seconds: number, context: Context) => {
   const phones = new Set(phonesHere(game, context).map(({ id }) => id));
   return people.every(id => phones.has(id)) ? context.now + seconds * 1000 : null;
 };

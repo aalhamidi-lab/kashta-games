@@ -143,13 +143,13 @@ const EFFECTS = {
     }),
   ],
   drum: random => [
-    ...Array.from({ length: 22 }, (_, beat) => ({
+    ...Array.from({ length: 46 }, (_, beat) => ({
       ...({ wave: "noise", at: beat * 0.042, lasts: 0.05 } as const),
-      volume: 0.2 + beat * 0.028,
+      volume: 0.12 + beat * 0.0155,
       from: 300 + random() * 90,
     })),
-    ...knock(0.98, 1.2),
-    { wave: "noise", at: 0.98, lasts: 0.5, volume: 0.7, from: 5200, to: 3000 },
+    ...knock(1.98, 1.2),
+    { wave: "noise", at: 1.98, lasts: 0.5, volume: 0.7, from: 5200, to: 3000 },
   ],
   win: random => [{ wave: "tone", at: 0, lasts: 0.12, volume: 0.6, from: 260, to: 1200 }, ...applause(random)],
 } as const satisfies Record<string, (random: () => number) => Layer[]>;

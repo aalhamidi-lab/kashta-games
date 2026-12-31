@@ -12,7 +12,7 @@ const randomFrom = (seed: number) => {
   };
 };
 
-const LONGEST: Partial<Record<Cue, number>> = { win: 3, boom: 1.5, drum: 1.6 };
+const LONGEST: Partial<Record<Cue, number>> = { win: 3, boom: 1.5, drum: 2.6 };
 
 describe("the sounds of the game", () => {
   it.each(CUES as Cue[])("%s is short, loud enough to hear and never harsh", cue => {

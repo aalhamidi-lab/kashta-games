@@ -5,7 +5,7 @@ import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 import { LONGEST_CODE } from "#protocol/codes.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 17;
+export const PROTOCOL = 18;
 
 export const PING = "ping";
 export const PONG = "pong";
@@ -29,6 +29,8 @@ export const ClientMessageSchema = v.variant("type", [
     command: v.fallback(v.nullable(CommandSchema), null),
   }),
   v.object({ type: v.literal("time"), sentAt: v.pipe(v.number(), v.finite()) }),
+  // why: a browser keeps a page silent until it is touched, and such a television must not speak for the room.
+  v.object({ type: v.literal("voice") }),
   // why: messages arrive in order, so after this one no earlier tap of the same phone can follow for a closing question.
   v.object({ type: v.literal("settled"), ask: v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID)) }),
 ]);

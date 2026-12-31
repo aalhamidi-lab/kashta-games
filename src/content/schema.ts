@@ -10,6 +10,8 @@ export const MAX_POLL_OPTIONS = 6;
 export const MAX_TASTES = 4;
 export const MAX_LINE_WORDS = 60;
 export const MAX_TOPIC = 40;
+// why: up to fourteen of these stand on one television at once.
+export const MAX_ENDING = 60;
 export const MAX_ON_BALLOON = 18;
 export const FEWEST_BALLOONS = 4;
 export const MAX_BALLOONS = 40;
@@ -211,6 +213,8 @@ export const BankSchema = v.object({
   taboos: v.optional(v.array(TabooSchema), []),
   bombs: v.optional(v.array(BombSchema), []),
   bluffs: v.optional(v.array(BluffSchema), []),
+  openings: v.optional(v.array(PromptSchema), []),
+  tales: v.optional(v.array(PromptSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),

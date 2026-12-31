@@ -27,6 +27,7 @@ export const openClosing = (game: Game, context: Context): Outcome => {
   const stage = {
     kind: "closing",
     id: evening.id,
+    calledAt: context.now,
     isRevealed: false,
     boxes: boxesFor(game, context),
     box: null,

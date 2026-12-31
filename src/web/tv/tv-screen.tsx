@@ -6,6 +6,7 @@ import { useWakeLock } from "#web/room/use-wake-lock.ts";
 import { useMoments } from "#web/sound/use-moments.ts";
 import { useNarrator } from "#web/sound/use-narrator.ts";
 import { useCeremony } from "#web/stage/closing/ceremony.ts";
+import { useUnveiling } from "#web/stage/party/use-unveiled.ts";
 import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
 import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvControls } from "#web/tv/tv-controls.tsx";
@@ -30,6 +31,7 @@ export const TvScreen = () => {
   useGameSounds();
   useMoments();
   useCeremony();
+  useUnveiling();
   useNarrator();
   useLiveStage(true);
   useNasheed(true);

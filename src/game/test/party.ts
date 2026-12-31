@@ -1,5 +1,5 @@
 import type { Command } from "#game/index.ts";
-import type { Bluff, Bomb, Outsider, PartyStage, Taboo } from "#game/party-types.ts";
+import type { Bluff, Bomb, Funny, Outsider, PartyStage, Taboo, Tale } from "#game/party-types.ts";
 import type { Table } from "#game/test/table.ts";
 
 type Move = [device: string, command: Command];
@@ -97,6 +97,57 @@ const bluffMove = (table: Table, stage: Bluff, random: (count: number) => number
   return [phoneOf(table, voter), { type: "pickAnswer", game, person: voter, answer }];
 };
 
+export const funnyOn = (table: Table): Funny => {
+  const { stage } = table.game;
+  if (stage?.kind !== "funny") throw new Error("nobody writes an ending on stage");
+  return stage;
+};
+
+export const taleOn = (table: Table): Tale => {
+  const { stage } = table.game;
+  if (stage?.kind !== "tale") throw new Error("nobody tells a tale on stage");
+  return stage;
+};
+
+const funnyMove = (table: Table, stage: Funny, random: (count: number) => number): Move => {
+  const { id: game, step, no, order, endings, votes, answers } = stage;
+  const push: Move = [HOST, { type: "push", game, step: `${step}${no}` }];
+  const writer = nextOf(order, id => id in endings);
+  const voter = nextOf(order, id => id in votes);
+  const answer = answers[random(answers.length || 1)]?.id ?? "none";
+  if (step === "over") return [HOST, { type: "startRound" }];
+  if (random(9) === 0) return [HOST, { type: "dropAnswer", game, answer }];
+  if (step === "writing" && writer !== undefined) {
+    return [phoneOf(table, writer), { type: "writeEnding", game, no, person: writer, text: `نهاية ${random(4)}` }];
+  }
+  if (step !== "choosing" || voter === undefined || random(9) === 0) return push;
+  return [phoneOf(table, voter), { type: "pickAnswer", game, person: voter, answer }];
+};
+
+const taleMove = (table: Table, stage: Tale, random: (count: number) => number): Move => {
+  const { id: game, step, no, teller, votes } = stage;
+  const voters = table.game.people.filter(({ id, isGone }) => !isGone && id !== teller).map(({ id }) => id);
+  const voter = nextOf(voters, id => id in votes);
+  const isTrue = random(2) === 0;
+  const push: Move = [HOST, { type: "push", game, step: `${step}${no}` }];
+  switch (step) {
+    case "ready":
+      if (random(6) === 0) return [HOST, { type: "passSpeaker", game, no }];
+      if (random(6) === 0) return [phoneOf(table, teller), { type: "changeTale", game, no }];
+      return [phoneOf(table, teller), { type: "chooseTale", game, no, isTrue }];
+    case "telling":
+      return [phoneOf(table, teller), { type: "endTale", game, no }];
+    case "voting":
+      return voter === undefined || random(9) === 0
+        ? push
+        : [phoneOf(table, voter), { type: "judgeTale", game, no, person: voter, isTrue }];
+    case "shown":
+      return push;
+    case "over":
+      return [HOST, { type: "startRound" }];
+  }
+};
+
 export const partyMove = (table: Table, stage: PartyStage, random: (count: number) => number): Move => {
   switch (stage.kind) {
     case "outsider":
@@ -107,5 +158,9 @@ export const partyMove = (table: Table, stage: PartyStage, random: (count: numbe
       return bombMove(table, stage, random);
     case "bluff":
       return bluffMove(table, stage, random);
+    case "funny":
+      return funnyMove(table, stage, random);
+    case "tale":
+      return taleMove(table, stage, random);
   }
 };

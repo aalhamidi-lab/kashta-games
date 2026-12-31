@@ -6,7 +6,12 @@ const SILENT_MS = 40_000;
 const MOST_PHONES = 120;
 const BURST = { most: 80, within: 10_000 } as const;
 
-const PhoneSchema = v.object({ device: v.string(), connectedAt: v.number(), isScreen: v.boolean() });
+const PhoneSchema = v.object({
+  device: v.string(),
+  connectedAt: v.number(),
+  isScreen: v.boolean(),
+  hasVoice: v.boolean(),
+});
 type Phone = v.InferOutput<typeof PhoneSchema>;
 type Shown = Omit<Extract<ServerMessage, { type: "view" }>, "type">;
 
@@ -39,7 +44,11 @@ export class Phones {
 
   accept(socket: WebSocket, device: string, isScreen: boolean) {
     this.ctx.acceptWebSocket(socket, [device]);
-    socket.serializeAttachment({ device, connectedAt: Date.now(), isScreen } satisfies Phone);
+    socket.serializeAttachment({ device, connectedAt: Date.now(), isScreen, hasVoice: false } satisfies Phone);
+  }
+
+  giveVoice(socket: WebSocket) {
+    socket.serializeAttachment({ ...phoneOn(socket), hasVoice: true } satisfies Phone);
   }
 
   all() {
@@ -54,12 +63,13 @@ export class Phones {
     return new Set(this.live().map(deviceOn));
   }
 
-  // why: one song out of two phones is noise. A screen plays it when there is one, and otherwise the first host who is here.
+  // why: one song out of two phones is noise. A screen whose sound is on plays it, or else the first host here.
   speaker(hosts: readonly string[]) {
     // why: a phone that came back may leave its old line open behind it, so the newest one of each counts.
     const newestFirst = this.live().toSorted((a, b) => phoneOn(b).connectedAt - phoneOn(a).connectedAt);
     const ofHosts = hosts.map(host => newestFirst.find(socket => deviceOn(socket) === host));
-    return newestFirst.find(socket => phoneOn(socket).isScreen) ?? ofHosts.find(socket => socket !== undefined) ?? null;
+    const screen = newestFirst.find(socket => phoneOn(socket).isScreen && phoneOn(socket).hasVoice);
+    return screen ?? ofHosts.find(socket => socket !== undefined) ?? null;
   }
 
   // why: a phone that lost its battery never says goodbye, so one that stopped its pings no longer counts.

@@ -1,4 +1,13 @@
-import type { BluffView, BombView, Command, GameView, OutsiderView, TabooView } from "#game/index.ts";
+import type {
+  BluffView,
+  BombView,
+  Command,
+  FunnyView,
+  GameView,
+  OutsiderView,
+  TabooView,
+  TaleView,
+} from "#game/index.ts";
 import type { PartyView } from "#web/table/party-view.ts";
 
 export interface Move {
@@ -17,6 +26,9 @@ export const partyKey = (stage: PartyView) => {
       return `${stage.id}-${stage.step}-${stage.no}-${stage.card?.id ?? ""}`;
     case "bomb":
       return `${stage.id}-${stage.step}-${stage.turn}`;
+    case "funny":
+    case "tale":
+      return `${stage.id}-${stage.step}-${stage.no}`;
     case "bluff":
       return `${stage.id}-${stage.step}-${stage.no}-${stage.text}`;
   }
@@ -80,6 +92,33 @@ const bluffMoves = (bluff: BluffView, me: string | null): Move[] => {
   return [{ after: between(3000, 9000), command: () => ({ type: "pickAnswer", game, person: me, answer }) }];
 };
 
+const ENDINGS = ["نعال عمي", "كبسة باردة", "بعير يبتسم", "فاتورة كهرباء", "نام وخلّاهم", "شماغ مقلوب", "جدتي تتصل"];
+
+const funnyMoves = ({ id: game, step, no, written, voted, answers, own }: FunnyView, me: string | null): Move[] => {
+  if (me === null) return [];
+  if (step === "writing" && !written.includes(me)) {
+    const text = ENDINGS[oneOf(ENDINGS.length)] ?? "شي ثاني";
+    return [{ after: between(4000, 14_000), command: () => ({ type: "writeEnding", game, no, person: me, text }) }];
+  }
+  if (step !== "choosing" || voted.includes(me)) return [];
+  const others = answers.filter(({ id }) => id !== own[me]);
+  const answer = others[oneOf(others.length)]?.id ?? "none";
+  return [{ after: between(3000, 9000), command: () => ({ type: "pickAnswer", game, person: me, answer }) }];
+};
+
+const taleMoves = ({ id: game, step, no, teller, voted }: TaleView, me: string | null): Move[] => {
+  if (me === null) return [];
+  const isTrue = oneOf(2) === 0;
+  if (step === "ready" && teller === me) {
+    return [{ after: between(3000, 7000), command: () => ({ type: "chooseTale", game, no, isTrue }) }];
+  }
+  if (step === "telling" && teller === me) {
+    return [{ after: between(9000, 16_000), command: () => ({ type: "endTale", game, no }) }];
+  }
+  if (step !== "voting" || teller === me || voted.includes(me)) return [];
+  return [{ after: between(2000, 7000), command: () => ({ type: "judgeTale", game, no, person: me, isTrue }) }];
+};
+
 export const partyMoves = (stage: PartyView, view: GameView): Move[] => {
   const { me } = view;
   switch (stage.kind) {
@@ -91,5 +130,9 @@ export const partyMoves = (stage: PartyView, view: GameView): Move[] => {
       return bombMoves(stage, me);
     case "bluff":
       return bluffMoves(stage, me);
+    case "funny":
+      return funnyMoves(stage, me);
+    case "tale":
+      return taleMoves(stage, me);
   }
 };

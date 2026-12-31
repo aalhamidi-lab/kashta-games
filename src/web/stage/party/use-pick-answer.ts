@@ -5,7 +5,7 @@ import { playCue } from "#web/sound/cues.ts";
 import { useAct } from "#web/table/use-table.ts";
 import { useSinglePress } from "#web/ui/use-single-press.ts";
 
-export const usePickAnswer = ({ id: game }: BluffView, person: string) => {
+export const usePickAnswer = ({ id: game }: Pick<BluffView, "id">, person: string) => {
   const act = useAct();
   const pressOnce = useSinglePress();
   const [picked, setPicked] = useState<string | null>(null);

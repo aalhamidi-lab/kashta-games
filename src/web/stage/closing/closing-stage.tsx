@@ -16,14 +16,16 @@ import styles from "#web/stage/closing/closing-stage.module.css";
 export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
   const { people, settings } = useView();
   const isCalling = useCalling() !== null;
+  // why: the average is for after the winner, and so are the boxes.
+  const shown = isCalling ? { ...closing, average: null, canOpen: false } : closing;
   return (
     <section className={styles.closing}>
       <div className={styles.head}>
         <Winner />
-        <TableMark closing={closing} />
+        <TableMark closing={shown} />
       </div>
       {closing.canRate && <ReviewCard closing={closing} />}
-      <PrizeBoxes closing={isCalling ? { ...closing, canOpen: false } : closing} />
+      <PrizeBoxes closing={shown} />
       <div className={cx(styles.standing, isCalling && styles.held)}>
         <ScoreLabel title="النقاط" subtitle="ترتيب السهرة" />
         <Button isWide onClick={() => void shareScores(people, settings)}>

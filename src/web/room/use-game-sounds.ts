@@ -37,7 +37,9 @@ const isCalm = (stage: StageView | null) =>
   hidesFaces(stage) || (stage?.kind === "round" && (stage.segment === "verse" || stage.segment === "prophet"));
 
 const isTalking = (stage: StageView | null) =>
-  (stage?.kind === "turn" && stage.phase === "talking") || (stage?.kind === "taboo" && stage.step === "talking");
+  (stage?.kind === "turn" && stage.phase === "talking") ||
+  (stage?.kind === "taboo" && stage.step === "talking") ||
+  (stage?.kind === "tale" && stage.step === "telling");
 
 // what: the sounds everyone hears together: the count in, the start, the last seconds and the end of a talk.
 export const useGameSounds = () => {

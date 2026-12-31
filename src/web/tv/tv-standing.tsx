@@ -14,9 +14,8 @@ import styles from "#web/tv/tv-side.module.css";
 const MOST_ROWS = 8;
 
 export const TvStanding = () => {
-  const view = useView();
-  const { stage } = view;
-  const people = useUnveiledPeople(view);
+  const { stage } = useView();
+  const people = useUnveiledPeople();
   const isCalling = useCalling() !== null;
   const isPlain = hidesFaces(stage);
   const all = standings(people.filter(({ isGone }) => !isGone));

@@ -23,6 +23,8 @@ const NEW_DECKS = [
   "taboos",
   "bombs",
   "bluffs",
+  "openings",
+  "tales",
 ] as const;
 type OldDeck = Exclude<Deck, (typeof NEW_DECKS)[number]>;
 const isOldDeck = (deck: Deck): deck is OldDeck => !NEW_DECKS.some(one => one === deck);

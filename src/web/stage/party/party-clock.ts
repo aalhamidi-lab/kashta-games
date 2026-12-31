@@ -2,20 +2,25 @@ import {
   CHOOSE_SECONDS,
   DESCRIBE_SECONDS,
   GUESS_SECONDS,
+  JUDGE_SECONDS,
+  TELL_SECONDS,
   VOTE_SECONDS,
   WRITE_SECONDS,
   type BluffView,
   type BombView,
+  type FunnyView,
   type OutsiderView,
   type TabooView,
+  type TaleView,
 } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 
-type Clocked = OutsiderView | TabooView | BluffView;
+type Clocked = OutsiderView | TabooView | BluffView | FunnyView | TaleView;
 
 const secondsFor = (stage: Clocked) => {
   if (stage.kind === "taboo") return DESCRIBE_SECONDS;
-  if (stage.kind === "bluff") return stage.step === "writing" ? WRITE_SECONDS : CHOOSE_SECONDS;
+  if (stage.kind === "tale") return stage.step === "telling" ? TELL_SECONDS : JUDGE_SECONDS;
+  if (stage.kind !== "outsider") return stage.step === "writing" ? WRITE_SECONDS : CHOOSE_SECONDS;
   return stage.step === "voting" ? VOTE_SECONDS : GUESS_SECONDS;
 };
 

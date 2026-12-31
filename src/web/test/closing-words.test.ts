@@ -19,6 +19,7 @@ const person = (name: string, points: number, change: Partial<PersonView> = {}):
 const closing = (change: Partial<ClosingView> = {}): ClosingView => ({
   kind: "closing",
   id: "e1",
+  calledAt: 0,
   isRevealed: false,
   boxes: [null, null, null],
   box: null,

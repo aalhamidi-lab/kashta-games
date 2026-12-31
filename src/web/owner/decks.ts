@@ -83,7 +83,7 @@ const promptDeck = (
   title: string,
   one: string,
   letter: string,
-  deck: "topics" | "stories" | "wisdom" | "habits" | "hellos"
+  deck: "topics" | "stories" | "wisdom" | "habits" | "hellos" | "openings" | "tales"
 ): DeckForm => ({
   title,
   one,
@@ -148,6 +148,8 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
   stories: promptDeck("القصص", "قصة", "s", "stories"),
   wisdom: promptDeck("الحكم", "حكمة", "w", "wisdom"),
   habits: promptDeck("جمل «أنا بعد!»", "جملة", "h", "habits"),
+  openings: promptDeck("مواقف «ضحّكنا!»", "موقف", "o", "openings"),
+  tales: promptDeck("مواضيع «صدق ولا هياط؟»", "موضوع", "y", "tales"),
   hellos: promptDeck("بطاقات «حيّ من جانا»", "بطاقة", "c", "hellos"),
   tastes: {
     title: "أسئلة «تعرّف على ربعك»",

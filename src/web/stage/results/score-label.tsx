@@ -1,6 +1,6 @@
+import { useUnveiledPeople } from "#web/stage/party/use-unveiled.ts";
 import { ScoreRow } from "#web/stage/results/score-row.tsx";
 import { standings } from "#web/stage/results/standings.ts";
-import { useView } from "#web/table/use-table.ts";
 
 import styles from "#web/stage/results/score-label.module.css";
 
@@ -12,7 +12,7 @@ interface ScoreLabelProps {
 
 // what: the standing, drawn like the label on the back of a pack of salt.
 export const ScoreLabel = ({ title, subtitle, gains = {} }: ScoreLabelProps) => {
-  const { people } = useView();
+  const people = useUnveiledPeople();
   return (
     <section className={styles.label}>
       <h2 className={styles.title}>{title}</h2>

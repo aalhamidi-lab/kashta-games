@@ -30,6 +30,8 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
     taboos: [],
     bombs: [],
     bluffs: [],
+    openings: [],
+    tales: [],
     signs: [],
   },
   lastSpeaker: null,

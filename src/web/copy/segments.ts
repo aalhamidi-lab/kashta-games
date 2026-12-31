@@ -1,4 +1,13 @@
-import { CONTESTS, FAREWELLS, isScored, SHARES, WARMUPS, type RoundKind, type Segment } from "#game/index.ts";
+import {
+  CONTESTS,
+  FAREWELLS,
+  isPartyKind,
+  isScored,
+  SHARES,
+  WARMUPS,
+  type RoundKind,
+  type Segment,
+} from "#game/index.ts";
 import type { CountedNoun } from "#web/copy/arabic.ts";
 
 export type Group = "warmups" | "contests" | "shares";
@@ -39,7 +48,7 @@ export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
   warmups: "للي توّهم يعرفون بعض، وللي يحسبون إنهم يعرفون بعض",
   contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
-  shares: "كل واحد يسولف، والربع يقيّمونه من ١٠",
+  shares: "كل واحد بكلامه، والربع يقيّمون أو يصوّتون",
   ending: "آخر السهرة، قبل ما تقومون",
 };
 
@@ -50,7 +59,8 @@ export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
   if (FAREWELLS.includes(segment)) return "ختام السهرة";
   if (WARMUPS.includes(segment)) return isScored(segment) ? "تعارف بنقاط" : `تعارف ${UNSCORED}`;
-  return isScored(segment) ? "سوالف بتقييم الربع" : `سوالف ${UNSCORED}`;
+  if (!isScored(segment)) return `سوالف ${UNSCORED}`;
+  return isPartyKind(segment) ? "سوالف بتصويت الربع" : "سوالف بتقييم الربع";
 };
 
 export const SEGMENT_NAME: Record<Segment, string> = {
@@ -78,6 +88,8 @@ export const SEGMENT_NAME: Record<Segment, string> = {
   verse: "أكمل الآية",
   story: "قصة وعبرة",
   poll: "وش تسوي لو؟",
+  funny: "ضحّكنا!",
+  tale: "صدق ولا هياط؟",
   kind: "كلمة طيبة",
   wisdom: "حكمة ومعنى",
   idle: "استراحة",
@@ -108,6 +120,8 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
   bluff: "سؤال غريب، واكتب جواب من راسك، وشف مين يصدّقه",
   verse: "جزء من آية، واختر تكملتها الصحيحة",
   story: "قصة ترويها وتقول وش العبرة منها",
+  funny: "موقف ناقص، كمّله من راسك والربع يختارون الأطرف",
+  tale: "سالفة تقولها صدق أو من راسك، والربع يحكمون",
   poll: "موقف محرج، وواحد منكم يقول ليش",
   kind: "يطلع لك واحد من الربع، قل فيه كلمة طيبة",
   wisdom: "حكمة أو مثل، اشرحها بأسلوبك",

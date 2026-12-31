@@ -227,3 +227,41 @@ test("the third and the second are called before the winner, and nothing on the 
   await expect(stage.getByRole("heading", { name: "نورة" })).toBeVisible();
   expect((await marksOn(page).first().boundingBox())?.y).toBe(before?.y);
 });
+
+test("whoever shares a place is called in full, and the points stay hidden until the winner is out", async ({
+  browser,
+}) => {
+  const names = ["نورة", "أبو عبدالرحمن", "جدي", "سعد"];
+  const { host, players, link } = await openGame(browser, names);
+  const [player = host] = players;
+  const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  const give = async ([name, ...rest]: string[]): Promise<void> => {
+    if (name === undefined) return;
+    const row = sheet.getByRole("listitem").filter({ has: host.getByText(name, { exact: true }) });
+    await row.getByRole("button", { name: "+١٠" }).click();
+    await expect(row).toContainText("١٠");
+    await give(rest);
+  };
+  await give(["أبو عبدالرحمن", "جدي", "سعد"]);
+  const third = sheet.getByRole("listitem").filter({ has: host.getByText("سعد", { exact: true }) });
+  await third.getByRole("button", { name: "+١٠" }).click();
+  await expect(third).toContainText("٢٠");
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await player.setViewportSize({ width: 320, height: 568 });
+  await screen.setViewportSize({ width: 1280, height: 720 });
+  await choose(host, "التتويج");
+
+  const called = (page: Page) => page.getByRole("status").filter({ hasText: "المركز الثاني" });
+  const isWhole = async (page: Page) =>
+    called(page).evaluate(box => [...box.querySelectorAll("p")].every(line => line.scrollWidth <= line.clientWidth));
+  await Promise.all([player, screen].map(async page => expect(called(page)).toContainText("جدي")));
+  expect(await Promise.all([isWhole(player), isWhole(screen)])).toEqual([true, true]);
+  await player.getByRole("button", { name: "النقاط" }).click();
+  const points = player.getByRole("dialog", { name: "النقاط" });
+  await expect(points.getByText("النقاط تطلع بعد ما ينعرف الفايز")).toBeVisible();
+  await screen.reload();
+  await expect(screen.getByText("المركز الأول في السهرة")).toBeVisible();
+  await expect(points.getByText("سعد")).toBeVisible();
+});

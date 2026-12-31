@@ -119,6 +119,10 @@ export class Phone {
     return stage?.kind === "round" ? stage.ask : null;
   }
 
+  giveVoice() {
+    this.raw(JSON.stringify({ type: "voice" } satisfies ClientMessage));
+  }
+
   settle() {
     this.raw(JSON.stringify({ type: "settled", ask: this.ask?.id ?? "" } satisfies ClientMessage));
   }

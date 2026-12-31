@@ -1,4 +1,4 @@
-export type PartyKind = "outsider" | "taboo" | "bomb" | "bluff";
+export type PartyKind = "outsider" | "taboo" | "bomb" | "bluff" | "funny" | "tale";
 
 export interface Pair {
   from: string;
@@ -124,4 +124,42 @@ export interface Bluff {
   gains: Record<string, number>;
 }
 
-export type PartyStage = Outsider | Taboo | Bomb | Bluff;
+export interface FunnyAnswer {
+  id: string;
+  text: string;
+  authors: string[];
+}
+
+export interface Funny {
+  kind: "funny";
+  id: string;
+  step: "writing" | "checking" | "choosing" | "shown" | "over";
+  no: number;
+  total: number;
+  order: string[];
+  opening: string;
+  endings: Record<string, string>;
+  answers: FunnyAnswer[];
+  dropped: string[];
+  votes: Record<string, string>;
+  endsAt: number | null;
+  gains: Record<string, number>;
+}
+
+export interface Tale {
+  kind: "tale";
+  id: string;
+  step: "ready" | "telling" | "voting" | "shown" | "over";
+  no: number;
+  total: number;
+  queue: string[];
+  teller: string;
+  topic: string;
+  // why: null until whoever tells it has chosen, so that nobody hears it before the choice is made.
+  isTrue: boolean | null;
+  votes: Record<string, boolean>;
+  endsAt: number | null;
+  gains: Record<string, number>;
+}
+
+export type PartyStage = Outsider | Taboo | Bomb | Bluff | Funny | Tale;

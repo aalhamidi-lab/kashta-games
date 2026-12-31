@@ -4,6 +4,7 @@ import {
   BLUFFS_PER_ROUND,
   DISHES_PER_ROUND,
   FEWEST_AT_PARTY,
+  FUNNIES_PER_ROUND,
   HUNTS_PER_ROUND,
   isPartyKind,
   PLAYABLE,
@@ -39,6 +40,7 @@ const CALM: ReadonlySet<Segment> = new Set([
   "talk",
   "story",
   "wisdom",
+  "tale",
   "kind",
 ]);
 const LIVELY: ReadonlySet<Segment> = new Set([
@@ -57,6 +59,8 @@ const LIVELY: ReadonlySet<Segment> = new Set([
   "bomb",
   "bluff",
   "poll",
+  "funny",
+  "tale",
 ]);
 
 interface Table {
@@ -99,6 +103,8 @@ const SECONDS: Partial<Record<Segment, Seconds>> = {
   taboo: ({ people }) => people * 90,
   bomb: () => BOMBS_PER_ROUND * 65,
   bluff: () => BLUFFS_PER_ROUND * 130,
+  funny: () => FUNNIES_PER_ROUND * 130,
+  tale: ({ people }) => people * 110,
   closing: () => 180,
 };
 

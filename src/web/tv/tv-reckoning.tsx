@@ -16,7 +16,7 @@ const MOST_SHOWN = 7;
 export const TvReckoning = ({ ask }: { ask: SureView }) => {
   const { people } = useView();
   const all = reckoningOf(ask, people);
-  // why: when there is no room for everyone, the greatest gains are what the room waits for.
+  // why: when there is no room for everyone, those who dared the most are what the room waits for.
   const shown = all.length > MOST_SHOWN ? all.slice(1 - MOST_SHOWN) : all;
   const rest = all.length - shown.length;
   const isPlain = isWithoutFaces(ask);

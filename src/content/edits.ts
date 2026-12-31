@@ -44,6 +44,8 @@ export const DECKS = [
   "taboos",
   "bombs",
   "bluffs",
+  "openings",
+  "tales",
 ] as const;
 export type Deck = (typeof DECKS)[number];
 
@@ -68,6 +70,8 @@ export const EditSchema = v.variant("deck", [
   v.object({ deck: v.literal("taboos"), item: TabooSchema }),
   v.object({ deck: v.literal("bombs"), item: BombSchema }),
   v.object({ deck: v.literal("bluffs"), item: BluffSchema }),
+  v.object({ deck: v.literal("openings"), item: PromptSchema }),
+  v.object({ deck: v.literal("tales"), item: PromptSchema }),
 ]);
 
 export type Edit = v.InferOutput<typeof EditSchema>;
@@ -124,6 +128,8 @@ export const withEdits = (bank: Bank, edits: SavedEdit[]): Bank => {
     taboos: merged(bank.taboos, put.taboos, removed),
     bombs: merged(bank.bombs, put.bombs, removed),
     bluffs: merged(bank.bluffs, put.bluffs, removed),
+    openings: merged(bank.openings, put.openings, removed),
+    tales: merged(bank.tales, put.tales, removed),
     images: bank.images,
     removed: bank.removed,
   };

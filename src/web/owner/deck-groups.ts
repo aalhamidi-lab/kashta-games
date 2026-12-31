@@ -19,7 +19,7 @@ const GROUP_DECKS: Record<Group, readonly Deck[]> = {
     "bombs",
     "bluffs",
   ],
-  shares: ["polls", "topics", "stories", "wisdom"],
+  shares: ["polls", "topics", "stories", "wisdom", "openings", "tales"],
 };
 
 const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
@@ -36,6 +36,8 @@ const DECK_SEGMENTS: Record<Deck, readonly Segment[]> = {
   taboos: ["taboo"],
   bombs: ["bomb"],
   bluffs: ["bluff"],
+  openings: ["funny"],
+  tales: ["tale"],
   topics: ["talk"],
   stories: ["story"],
   wisdom: ["wisdom"],

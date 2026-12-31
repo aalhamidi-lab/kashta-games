@@ -50,6 +50,16 @@
   grid-template-columns: auto 1fr;
 }
 
+.best {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.best .tick {
+  background: var(--ink);
+  color: var(--sun);
+}
+
 .truth .who {
   grid-column: 1 / -1;
 }

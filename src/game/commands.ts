@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS, MAX_TOPIC } from "#content/schema.ts";
+import { MAX_ENDING, MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS, MAX_TOPIC } from "#content/schema.ts";
 import { LETTERS } from "#game/letters.ts";
 import { LONGEST_PLAN } from "#game/plan.ts";
 import { BOXES } from "#game/prize.ts";
@@ -17,6 +17,7 @@ const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
 const turnSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
 const lieSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_TOPIC));
+const endingSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_ENDING));
 const momentSchema = v.pipe(v.number(), v.finite());
 const ratingSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING));
 const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(count - 1));
@@ -50,6 +51,8 @@ const segmentSchema = v.picklist([
   "taboo",
   "bomb",
   "bluff",
+  "funny",
+  "tale",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -145,6 +148,11 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("writeLie"), game: idSchema, no: turnSchema, person: idSchema, text: lieSchema }),
   v.object({ type: v.literal("pickAnswer"), game: idSchema, person: idSchema, answer: idSchema }),
   v.object({ type: v.literal("dropAnswer"), game: idSchema, answer: idSchema }),
+  v.object({ type: v.literal("writeEnding"), game: idSchema, no: turnSchema, person: idSchema, text: endingSchema }),
+  v.object({ type: v.literal("chooseTale"), game: idSchema, no: turnSchema, isTrue: v.boolean() }),
+  v.object({ type: v.literal("changeTale"), game: idSchema, no: turnSchema }),
+  v.object({ type: v.literal("endTale"), game: idSchema, no: turnSchema }),
+  v.object({ type: v.literal("judgeTale"), game: idSchema, no: turnSchema, person: idSchema, isTrue: v.boolean() }),
   v.object({ type: v.literal("push"), game: idSchema, step: idSchema }),
 ]);
 

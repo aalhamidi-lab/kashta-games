@@ -1,4 +1,4 @@
-import type { BluffView, BombView, GameView, OutsiderView, TabooView } from "#game/index.ts";
+import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TabooView, TaleView } from "#game/index.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
 
@@ -71,7 +71,8 @@ const bombSteps = ({ id: game, step, no, total, turn, holder, right }: BombView,
   }
 };
 
-const bluffSteps = ({ id: game, step, no, total }: BluffView): Steps => {
+const bluffSteps = ({ kind, id: game, step, no, total }: BluffView | FunnyView): Steps => {
+  const following = kind === "bluff" ? "السؤال الجاي" : "الموقف الجاي";
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
@@ -82,7 +83,27 @@ const bluffSteps = ({ id: game, step, no, total }: BluffView): Steps => {
     case "choosing":
       return { main: { label: "اقفل الاختيار", command: push, isAsked: true }, stop };
     case "shown":
-      return { main: { label: no < total ? "السؤال الجاي" : "النتائج", command: push }, stop };
+      return { main: { label: no < total ? following : "النتائج", command: push }, stop };
+    case "over":
+      return again;
+  }
+};
+
+const taleSteps = ({ id: game, step, no, next }: TaleView): Steps => {
+  const stop = stopOf(game);
+  const push = { type: "push", game, step: `${step}${no}` } as const;
+  switch (step) {
+    case "ready": {
+      const others: Step[] =
+        next === null ? [] : [{ label: "خلّ غيره يبدأ", command: { type: "passSpeaker", game, no } }];
+      return { main: null, others, stop };
+    }
+    case "telling":
+      return { main: { label: "صوّتوا", command: push, isAsked: true }, stop };
+    case "voting":
+      return { main: { label: "اقفل التصويت", command: push, isAsked: true }, stop };
+    case "shown":
+      return { main: { label: next === null ? "النتائج" : "السالفة الجاية", command: push }, stop };
     case "over":
       return again;
   }
@@ -97,6 +118,9 @@ export const partySteps = (view: PartyView, { me }: Pick<GameView, "me">): Steps
     case "bomb":
       return bombSteps(view, me);
     case "bluff":
+    case "funny":
       return bluffSteps(view);
+    case "tale":
+      return taleSteps(view);
   }
 };

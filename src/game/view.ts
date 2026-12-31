@@ -3,11 +3,13 @@ import { askView, type AskView } from "#game/ask-view.ts";
 import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
+import { funnyView, type FunnyView } from "#game/funny-view.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
 import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
+import { taleView, type TaleView } from "#game/tale-view.ts";
 import { ratersOf } from "#game/talk.ts";
 import type { Actor, Award, Context, Game, Person, RoundKind, Segment, Turn } from "#game/types.ts";
 import { leftInLap } from "#game/whose-turn.ts";
@@ -45,7 +47,16 @@ export interface RoundView {
   ask: AskView;
 }
 
-export type StageView = TurnView | RoundView | ClosingView | OutsiderView | TabooView | BombView | BluffView;
+export type StageView =
+  | TurnView
+  | RoundView
+  | ClosingView
+  | OutsiderView
+  | TabooView
+  | BombView
+  | BluffView
+  | FunnyView
+  | TaleView;
 
 export interface GameView {
   settings: Settings;
@@ -99,6 +110,8 @@ const stageView = (game: Game, actor: Actor, context: Context): StageView | null
   if (stage.kind === "taboo") return tabooView(game, stage, actor, context);
   if (stage.kind === "bomb") return bombView(game, stage, actor, context);
   if (stage.kind === "bluff") return bluffView(game, stage, actor, context);
+  if (stage.kind === "funny") return funnyView(game, stage, actor, context);
+  if (stage.kind === "tale") return taleView(game, stage, actor, context);
   return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
 };
 

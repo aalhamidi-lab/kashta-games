@@ -3,13 +3,16 @@ import { describe, expect, it } from "vitest";
 import { newPhone, setLiveTable } from "./phone.ts";
 
 describe.concurrent("the one that plays the nasheed for the room", () => {
-  it("is the host's phone, until a screen opens and after it has closed", async () => {
+  it("is the host's phone, until a screen has its sound on and after it has closed", async () => {
     const { code, host, players } = await setLiveTable("أ", "ب");
     await host.until(() => host.isSpeaker);
     expect(players.map(({ isSpeaker }) => isSpeaker)).toEqual([false, false]);
 
     const screen = await (await newPhone()).connect(code, { isScreen: true });
-    expect(screen.isSpeaker).toBe(true);
+    // why: a browser keeps the sound of a page shut until somebody touches it, and the room must hear something.
+    expect([screen.isSpeaker, host.isSpeaker]).toEqual([false, true]);
+    screen.giveVoice();
+    await screen.until(() => screen.isSpeaker);
     await host.until(() => !host.isSpeaker);
     screen.drop();
     await host.until(() => host.isSpeaker);
@@ -19,7 +22,10 @@ describe.concurrent("the one that plays the nasheed for the room", () => {
     const { code } = await setLiveTable();
     const first = await (await newPhone()).connect(code, { isScreen: true });
     const second = await (await newPhone()).connect(code, { isScreen: true });
-    expect(second.isSpeaker).toBe(true);
+    first.giveVoice();
+    await first.until(() => first.isSpeaker);
+    second.giveVoice();
+    await second.until(() => second.isSpeaker);
     await first.until(() => !first.isSpeaker);
   });
 
@@ -29,7 +35,8 @@ describe.concurrent("the one that plays the nasheed for the room", () => {
     const window = await newPhone();
     window.cookie = host.cookie;
     await window.connect(code, { isScreen: true });
-    expect(window.isSpeaker).toBe(true);
+    window.giveVoice();
+    await window.until(() => window.isSpeaker);
     await host.until(() => !host.isSpeaker);
   });
 

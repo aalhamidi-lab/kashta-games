@@ -139,6 +139,7 @@ export class Room extends DurableObject<Env> {
     const message = parseMessage(raw);
     if (message?.type === "do") await this.move(socket, message);
     if (message?.type === "time") await this.tellTime(socket, message.sentAt);
+    if (message?.type === "voice") await this.giveVoice(socket);
     if (message?.type === "settled") await this.settle(deviceOn(socket), message.ask);
   }
 
@@ -182,6 +183,11 @@ export class Room extends DurableObject<Env> {
 
     const isNewPlayer = command.type === "join" && atTable(record.game).length > atTable(before.game).length;
     if (isNewPlayer) this.inBackground(siteOf(this.env).count("players"));
+  }
+
+  private async giveVoice(socket: WebSocket) {
+    this.phones.giveVoice(socket);
+    if (this.record !== null) await this.change(this.record, this.moment());
   }
 
   // why: what a phone sends arrives in order, so once it says this no earlier tap of its own can follow.

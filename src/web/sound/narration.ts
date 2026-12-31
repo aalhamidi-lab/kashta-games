@@ -53,6 +53,8 @@ const partyMoment = (stage: PartyView): Moment | null => {
     case "outsider":
       return outsiderMoment(stage);
     case "taboo":
+    case "funny":
+    case "tale":
       return null;
   }
 };

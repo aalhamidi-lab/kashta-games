@@ -20,9 +20,12 @@
   min-width: 0;
   align-items: center;
   justify-content: center;
-  gap: 4px 16px;
+  gap: var(--called-gap, 4px 16px);
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
   animation: called 420ms var(--bounce);
-  inset: 0;
 }
 
 .faces {
@@ -47,12 +50,20 @@
   min-width: 0;
 }
 
+/* why: two who share a place are both called, so their names take as many lines as they need. */
+.many {
+  --called-name: var(--called-many, 23px);
+}
+
+.many .faces {
+  --face-size: calc(var(--winner-face, 108px) * 0.62);
+}
+
 .caption,
 .name {
-  overflow: hidden;
   font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .caption {
@@ -63,7 +74,17 @@
   font-family: var(--display);
   font-size: var(--called-name, 30px);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.25;
+}
+
+/* why: the narrowest phones need four lines for two long names, and the bar above must stay clear of them. */
+@media (max-width: 359px) {
+  .many {
+    --called-name: var(--called-many, 18px);
+    --winner-caption: 14px;
+
+    line-height: 1.3;
+  }
 }
 
 @keyframes called {
