@@ -19,6 +19,8 @@ export const useSteps = (act: (command: Command) => void) => {
     isAsked,
     question,
     command,
+    // why: a question asked about one person must be gone when the button is about somebody else.
+    target: JSON.stringify(command),
     run: () => pressOnce(() => act(command)),
   });
   return { main: main && bind(main), others: others.map(bind), stop: stop && bind(stop) };

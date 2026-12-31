@@ -5,14 +5,15 @@ interface MainStepProps {
   children: string;
   className: string | undefined;
   meaning: string;
+  target: string;
   isOff: boolean;
   isAsked: boolean;
   onPress: () => void;
 }
 
-export const MainStep = ({ children, className, meaning, isOff, isAsked, onPress }: MainStepProps) =>
+export const MainStep = ({ children, className, meaning, target, isOff, isAsked, onPress }: MainStepProps) =>
   isAsked ? (
-    <ConfirmButton tone="sun" className={className} disabled={isOff} question="أكيد؟" onConfirm={onPress}>
+    <ConfirmButton key={target} tone="sun" className={className} disabled={isOff} question="أكيد؟" onConfirm={onPress}>
       {children}
     </ConfirmButton>
   ) : (

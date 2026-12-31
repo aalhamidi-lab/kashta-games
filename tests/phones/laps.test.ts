@@ -88,3 +88,26 @@ test("the host can put a turn off but not take it, and whoever has it may give i
   await expect(host.getByRole("button", { name: "غيّر المتكلم" }), "nobody else is left").toBeHidden();
   await expect(host.getByRole("button", { name: "ما أبي دوري" })).toBeVisible();
 });
+
+test("a question about one person is gone when the button is about somebody else", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة", "فهد", "هيا"]);
+  await choose(page, "اسحب وسولف");
+  await press(page, "اسحب");
+  await talkOn(page, "٨");
+  await press(page, "اللي بعده");
+  const bar = page.getByRole("navigation");
+  const change = bar.getByRole("button", { name: "غيّر المتكلم" });
+  const miss = bar.getByRole("button", { name: "مو موجود" });
+  await expect(async () => {
+    await change.click();
+    await expect(miss).toBeVisible({ timeout: 700 });
+  }).toPass();
+  await miss.click();
+  await expect(bar.getByRole("button", { name: "أكيد؟" })).toBeVisible();
+  // why: two presses that come right after each other count as one.
+  await page.waitForTimeout(500);
+  await change.click();
+  await expect(miss, "nobody has asked about the next one yet").toBeVisible({ timeout: 1500 });
+  await expect(bar.getByRole("button", { name: "أكيد؟" })).toHaveCount(0);
+});

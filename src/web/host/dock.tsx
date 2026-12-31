@@ -24,10 +24,10 @@ export const Dock = () => {
     <nav className={styles.dock} aria-label="أدوات المدير" data-tall={others.length > 0 || undefined}>
       {others.length > 0 && (
         <div className={styles.others}>
-          {others.map(({ label, meaning, isAsked, isOff, question, run }) =>
+          {others.map(({ label, meaning, isAsked, isOff, question, target, run }) =>
             isAsked ? (
               <ConfirmButton
-                key={meaning}
+                key={target}
                 size="small"
                 tone="glass"
                 className={styles.asked}
@@ -46,7 +46,7 @@ export const Dock = () => {
       )}
       <div className={styles.row}>
         {stop ? (
-          <StopButton key={stop.label} isAsked={!isCut(stop.command)} onStop={stop.run} />
+          <StopButton key={stop.target} isAsked={!isCut(stop.command)} onStop={stop.run} />
         ) : (
           <button type="button" className={styles.side} onClick={pick}>
             <Icon name="segments" />
@@ -58,6 +58,7 @@ export const Dock = () => {
           isOff={main?.isOff ?? false}
           isAsked={main?.isAsked ?? false}
           meaning={main?.meaning ?? "pick"}
+          target={main?.target ?? "pick"}
           onPress={main?.run ?? pick}
         >
           {main?.label ?? "اختر فقرة"}
