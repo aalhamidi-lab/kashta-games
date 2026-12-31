@@ -1,4 +1,3 @@
-import { endOf, hereIn } from "#game/bluff.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import type { Funny, FunnyAnswer } from "#game/party-types.ts";
@@ -14,6 +13,7 @@ import {
 } from "#game/rules.ts";
 import { isSameAnswer } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
+import { endOf, hasReader, hereIn } from "#game/writers.ts";
 
 const onStage = (game: Game, stage: Funny, change: Partial<Funny>): Game => ({
   ...game,
@@ -23,7 +23,7 @@ const onStage = (game: Game, stage: Funny, change: Partial<Funny>): Game => ({
 // why: with one ending there is nothing to choose between.
 const FEWEST_TO_CHOOSE = 2;
 
-const withOpening = (game: Game, { id, no, gains }: Pick<Funny, "id" | "no" | "gains">, context: Context) => {
+const withOpening = (game: Game, next: Pick<Funny, "id" | "no" | "gains" | "isSwapped">, context: Context) => {
   const drawn = drawFresh({
     items: context.bank.openings,
     used: game.used.openings,
@@ -31,9 +31,10 @@ const withOpening = (game: Game, { id, no, gains }: Pick<Funny, "id" | "no" | "g
     random: context.random,
   });
   if (drawn === null) return null;
+  const { id, no, gains, isSwapped } = next;
   const order = atTable(game).map(person => person.id);
   const stage: Funny = {
-    ...{ kind: "funny", id, step: "writing", no, total: FUNNIES_PER_ROUND, order, gains },
+    ...{ kind: "funny", id, step: "writing", no, total: FUNNIES_PER_ROUND, order, gains, isSwapped },
     opening: drawn.item.text,
     endings: {},
     answers: [],
@@ -47,7 +48,7 @@ const withOpening = (game: Game, { id, no, gains }: Pick<Funny, "id" | "no" | "g
 export const startFunny = (game: Game, context: Context): Outcome => {
   const table = withoutEmptySeats(game);
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
-  return withOpening(table, { id: context.newId(), no: 1, gains: {} }, context) ?? "nothingLeft";
+  return withOpening(table, { id: context.newId(), no: 1, gains: {}, isSwapped: false }, context) ?? "nothingLeft";
 };
 
 export const writeEnding = (game: Game, stage: Funny, person: string, text: string): Outcome => {
@@ -116,14 +117,26 @@ const over = (game: Game, stage: Funny): Game => onStage(game, stage, { step: "o
 
 const nextFunny = (game: Game, stage: Funny, context: Context): Game => {
   if (stage.no >= stage.total || atTable(game).length < FEWEST_AT_PARTY) return over(game, stage);
-  return withOpening(game, { ...stage, no: stage.no + 1 }, context) ?? over(game, stage);
+  return withOpening(game, { ...stage, no: stage.no + 1, isSwapped: false }, context) ?? over(game, stage);
+};
+
+// why: a host who plays could take away the ending of a rival, so whatever does not suit goes with its opening.
+export const swapFunny = (game: Game, stage: Funny, no: number, context: Context): Outcome => {
+  if (stage.step !== "choosing" || stage.no !== no) return "movedOn";
+  return withOpening(game, { ...stage, isSwapped: true }, context) ?? over(game, stage);
+};
+
+const closeWriting = (game: Game, stage: Funny, context: Context): Game => {
+  const checking = toChecking(game, stage, context);
+  if (hasReader(game, stage, context) || checking.stage?.kind !== "funny") return checking;
+  return toChoosing(checking, checking.stage, context);
 };
 
 // what: the host goes on without waiting for the rest.
 export const pushFunny = (game: Game, stage: Funny, context: Context): Outcome => {
   switch (stage.step) {
     case "writing":
-      return toChecking(game, stage, context);
+      return closeWriting(game, stage, context);
     case "checking":
       return toChoosing(game, stage, context);
     case "choosing":
@@ -140,12 +153,18 @@ export const stopFunny = (game: Game, stage: Funny): Game => {
   return hasShown ? over(game, stage) : { ...game, stage: null };
 };
 
-export const stepFunny = (game: Game, stage: Funny, context: Context): Game => {
+const isDone = (game: Game, stage: Funny, context: Context) => {
   const { step, endings, votes, endsAt } = stage;
-  if (step === "checking" || step === "shown" || step === "over") return game;
-  const here = hereIn(game, stage);
-  if (here.length === 0) return stopFunny(game, stage);
+  // why: the host who was reading may be gone, and then nobody is.
+  if (step === "checking") return !hasReader(game, stage, context);
+  const given = step === "writing" ? endings : votes;
   const isLate = endsAt !== null && context.now >= endsAt + SETTLE_MS;
-  if (step === "writing") return isLate || here.every(id => id in endings) ? toChecking(game, stage, context) : game;
-  return isLate || here.every(id => id in votes) ? show(game, stage) : game;
+  return isLate || hereIn(game, stage).every(id => id in given);
+};
+
+export const stepFunny = (game: Game, stage: Funny, context: Context): Game => {
+  if (stage.step === "shown" || stage.step === "over") return game;
+  if (hereIn(game, stage).length === 0) return stopFunny(game, stage);
+  const next = isDone(game, stage, context) ? pushFunny(game, stage, context) : game;
+  return typeof next === "string" ? game : next;
 };

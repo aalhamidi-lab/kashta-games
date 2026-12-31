@@ -34,8 +34,6 @@ const push = (table: Table) => {
   return table.host({ type: "push", game, step: `${step}${no}` });
 };
 
-const pointsOf = (table: Table, id: string) => table.game.people.find(person => person.id === id)?.points;
-
 describe("«صدق ولا هياط؟»", () => {
   it("needs three people", () => {
     expect(begin("أ", "ب").refusal).toBe("needsThreePlayers");
@@ -64,7 +62,7 @@ describe("«صدق ولا هياط؟»", () => {
     judge(table, second, false);
     judge(table, third, false);
     expect(taleOn(table).step).toBe("shown");
-    expect([teller, first, second, third].map(id => pointsOf(table, id))).toEqual([6, 5, 0, 0]);
+    expect([teller, first, second, third].map(table.earned)).toEqual([6, 5, 0, 0]);
   });
 
   it("gives everyone one turn, and then it is over", () => {

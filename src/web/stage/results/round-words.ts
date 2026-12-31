@@ -1,5 +1,6 @@
-import type { PersonView, RoundView } from "#game/index.ts";
+import type { GameView, PersonView, RoundView } from "#game/index.ts";
 import { counted, POINTS } from "#web/copy/arabic.ts";
+import { cutWords } from "#web/copy/laps.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 import { twinWords } from "#web/stage/same/same-words.ts";
 
@@ -27,4 +28,10 @@ export const roundWords = ({ gains, segment, ask }: RoundView, people: PersonVie
   return names.length > LONGEST_TITLE
     ? { isWon: true, title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
     : { isWon: true, title: names, detail: `المركز الأول بالتعادل، ولكل واحد ${points}` };
+};
+
+export const endWords = (view: GameView, round: RoundView, isHost: boolean) => {
+  const cut = cutWords(view);
+  if (cut === null) return { ...roundWords(round, view.people, isHost), isCut: false };
+  return { ...cut, isWon: false, isCut: true };
 };

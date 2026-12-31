@@ -2,6 +2,7 @@ import { playsFor } from "#game/party-rights.ts";
 import type { Bluff, BluffAnswer } from "#game/party-types.ts";
 import { atTable, personOn } from "#game/people.ts";
 import type { Actor, Context, Game } from "#game/types.ts";
+import { playsIn } from "#game/writers.ts";
 
 export interface BluffFound extends BluffAnswer {
   voters: string[];
@@ -18,7 +19,7 @@ export interface BluffView extends Pick<
   // what: the people without a phone of their own who are played for on this one.
   guests: string[];
   answers: { id: string; text: string }[];
-  // why: only a host is told, and only while it can still be put back.
+  // why: only a host who does not play is told, and only while it can still be put back.
   dropped: string[];
   // what: for everyone who is played for here, the answer that is theirs, since nobody votes for their own.
   own: Record<string, string>;
@@ -41,7 +42,7 @@ export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Conte
     answer.authors.filter(author => here.includes(author)).map(author => [author, answer.id] as const)
   );
   const isShown = step === "shown" || step === "over";
-  const isReading = step === "checking" && actor.isHost;
+  const isReading = step === "checking" && actor.isHost && !playsIn(game, order, actor.device);
   const mayRead = isReading || step === "choosing";
   return {
     ...{ kind, id, step, no, total, order, isSwapped, endsAt, gains },

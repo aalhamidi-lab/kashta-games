@@ -15,7 +15,7 @@ import stage from "#web/stage/stage.module.css";
 
 export const FunnyStage = ({ funny }: { funny: FunnyView }) => {
   const { people, me } = useView();
-  const { step, opening, gains } = funny;
+  const { step, opening, isSwapped, gains } = funny;
   const clock = partyClock(funny);
   const mine = step === "shown" ? myLaughs(funny, me) : null;
   if (step === "over") return <PartyEnd segment="funny" title={wonTitle(funny, people)} details={[]} gains={gains} />;
@@ -25,6 +25,7 @@ export const FunnyStage = ({ funny }: { funny: FunnyView }) => {
         {clock !== null && <SaltTimer {...clock} />}
       </PartyHead>
       <div className={styles.card}>
+        {isSwapped && step === "writing" && <p className={styles.swapped}>تبدّل الموقف للكل، لأن فيه تكملة ما تناسب</p>}
         <h2 className={styles.question}>{opening}</h2>
       </div>
       {mine !== null && (

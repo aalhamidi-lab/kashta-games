@@ -14,6 +14,7 @@ import {
   type Command,
   type Segment,
 } from "#game/index.ts";
+import { waitingIn } from "#game/lap.ts";
 import { partyMove } from "#game/test/party.ts";
 import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
 import type {
@@ -30,6 +31,7 @@ import type {
 } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
+const LAP_SEGMENTS: Segment[] = ["talk", "story", "wisdom", "poll", "taboo", "tale"];
 const MOVES = 400;
 const GAMES = Array.from({ length: 60 }, (_, place) => place + 1);
 // why: chance reaches some segments in one game out of sixty, so finding them all takes many more games.
@@ -60,6 +62,8 @@ const hostMoves = (table: Table, random: (count: number) => number): Command[] =
     { type: "reveal", ask },
     { type: "next", ask },
     { type: "stopRound", round: round?.id ?? turn },
+    { type: "resume", segment: LAP_SEGMENTS[random(LAP_SEGMENTS.length)] ?? "talk" },
+    { type: "excuse", segment: LAP_SEGMENTS[random(LAP_SEGMENTS.length)] ?? "talk", person },
     { type: "award", person, ask },
     { type: "passTurn", ask },
     { type: "raise", ask, person, isUp: random(2) === 0 },
@@ -234,10 +238,13 @@ const checkTable = (table: Table) => {
   const { people, ledger, stage } = table.game;
   const total = people.reduce((sum, { points }) => sum + points, 0);
   const awarded = ledger
-    .filter(({ person }) => people.some(({ id }) => id === person))
+    .filter(({ person, lap }) => lap === undefined && people.some(({ id }) => id === person))
     .reduce((sum, { points }) => sum + points, 0);
   expect(total).toBeCloseTo(awarded, 5);
   expect(new Set(people.map(({ id }) => id)).size).toBe(people.length);
+
+  // why: points that wait for nobody any more have to count, and points that count are never taken back by a cut.
+  for (const { lap } of ledger) if (lap !== undefined) expect(waitingIn(table.game, lap)).not.toEqual([]);
 
   const here = people.filter(({ isGone }) => !isGone);
   for (const deck of ["hello", "talk", "story", "wisdom", "poll", "kind"] as const) {

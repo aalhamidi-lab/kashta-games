@@ -25,7 +25,7 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
         {clock !== null && <SaltTimer {...clock} />}
       </PartyHead>
       <div className={styles.card}>
-        {isSwapped && step === "writing" && <p className={styles.swapped}>المدير غيّر السؤال، وهذا بداله</p>}
+        {isSwapped && step === "writing" && <p className={styles.swapped}>تبدّل السؤال للكل، لأن فيه جواب ما يناسب</p>}
         <h2 className={styles.question}>{text}</h2>
         {reference !== "" && (
           <p className={styles.reference} style={{ "--turn": bluff.found.length }}>

@@ -1,6 +1,6 @@
 import type { RoundView } from "#game/index.ts";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
-import { roundWords } from "#web/stage/results/round-words.ts";
+import { endWords } from "#web/stage/results/round-words.ts";
 import { Shared } from "#web/stage/results/shared.tsx";
 import { Twins } from "#web/stage/results/twins.tsx";
 import { NOBODY, twinsToShow } from "#web/stage/same/same-words.ts";
@@ -14,8 +14,9 @@ import { Grains } from "#web/ui/grains.tsx";
 import styles from "#web/tv/tv-results.module.css";
 
 export const TvResults = ({ round }: { round: RoundView }) => {
-  const { people } = useView();
-  const { title, detail, isWon } = roundWords(round, people, false);
+  const view = useView();
+  const { people } = view;
+  const { title, detail, isWon, isCut } = endWords(view, round, false);
   const twins = round.ask.kind === "same" ? twinsToShow(round.ask, people) : NOBODY;
   useVerdictSound(isWon ? "win" : "hello");
   return (
@@ -31,7 +32,7 @@ export const TvResults = ({ round }: { round: RoundView }) => {
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.detail}>{detail}</p>
           {twins.shared.length > 0 && <Shared texts={twins.shared} />}
-          <TvGains gains={round.gains} />
+          {!isCut && <TvGains gains={round.gains} />}
         </section>
       </Fit>
     </>

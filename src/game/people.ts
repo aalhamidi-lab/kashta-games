@@ -110,10 +110,12 @@ export const letBack = (game: Game, id: string): Outcome => ({
 
 export const isDismissed = (game: Game, device: string) => game.dismissed.some(person => person.device === device);
 
-// why: a person who left keeps their row while they have points, and disappears with the next stage when they do not.
+// why: a person who left keeps their row while they have points, even points that do not count yet.
 export const withoutEmptySeats = (game: Game): Game => ({
   ...game,
-  people: game.people.filter(({ isGone, points }) => !isGone || points !== 0),
+  people: game.people.filter(
+    ({ id, isGone, points }) => !isGone || points !== 0 || game.ledger.some(one => one.person === id && one.lap)
+  ),
 });
 
 export const chooseFace = (game: Game, id: string, face: number): Outcome => {
@@ -139,10 +141,16 @@ const withGains = ({ stage }: Game, awards: Award[]) => {
   return stage !== null && "gains" in stage ? { ...stage, gains: awards.reduce(addGain, stage.gains) } : stage;
 };
 
+// why: points that do not count yet are only in the ledger, so those are never dropped.
+const longest = (ledger: Award[]) => {
+  const extra = ledger.length - LEDGER_LENGTH;
+  return extra <= 0 ? ledger : ledger.filter(({ lap }, at) => at >= extra || lap !== undefined);
+};
+
 export const award = (game: Game, awards: Award[]): Game => ({
   ...game,
-  people: awards.reduce(withPoints, game.people),
-  ledger: [...game.ledger, ...awards].slice(-LEDGER_LENGTH),
+  people: awards.filter(({ lap }) => lap === undefined).reduce(withPoints, game.people),
+  ledger: longest([...game.ledger, ...awards]),
   stage: withGains(game, awards),
 });
 
@@ -155,7 +163,7 @@ export const undoAward = (game: Game): Game => {
   if (last === undefined) return game;
 
   const back = { person: last.person, points: -last.points };
-  const people = withPoints(game.people, back);
+  const people = last.lap === undefined ? withPoints(game.people, back) : game.people;
   return { ...game, people, ledger: game.ledger.slice(0, -1), stage: withGains(game, [back]) };
 };
 

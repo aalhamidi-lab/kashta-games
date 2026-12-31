@@ -19,10 +19,13 @@ const HINT = {
   choosing: "وين الجواب الصحيح؟",
 } as const;
 
+const hintFor = (step: keyof typeof HINT, isSwapped: boolean) =>
+  isSwapped && step === "writing" ? "تبدّل السؤال للكل، اكتبوا من جديد" : HINT[step];
+
 // why: the host may have this page open in their own browser, so what they still have to check never shows here.
 export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
   const { people } = useView();
-  const { step, text, answers, reference, gains, order, written, voted } = bluff;
+  const { step, text, isSwapped, answers, reference, gains, order, written, voted } = bluff;
   if (step === "over") return <TvPartyEnd title={wonTitle(bluff, people)} details={[]} gains={gains} />;
   const clock = partyClock(bluff);
   const done = step === "writing" ? written : voted;
@@ -38,7 +41,7 @@ export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
               {reference}
             </p>
           ) : (
-            <p className={round.category}>{HINT[step]}</p>
+            <p className={round.category}>{hintFor(step, isSwapped)}</p>
           )}
         </div>
         {step === "choosing" && (

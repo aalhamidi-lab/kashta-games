@@ -16,6 +16,7 @@ import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
+import { countIn, lapPartIn } from "#game/lap.ts";
 import { newGame } from "#game/new-game.ts";
 import { isPartyOver, isPartyStage, startParty, stopParty } from "#game/party-stage.ts";
 import { playParty } from "#game/party.ts";
@@ -36,16 +37,24 @@ import { withStep } from "#game/plan.ts";
 import { playersOf } from "#game/players.ts";
 import { openBox, withPrizesIn } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
-import { isPartyKind } from "#game/rules.ts";
+import { isPartyKind, isTalkDeck } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
+import { cutTurn } from "#game/whose-turn.ts";
 import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
+
+// why: whoever is in the middle of their turn when the host goes somewhere else gets it back.
+const leaveStage = (game: Game): Game => {
+  const { stage } = game;
+  if (stage?.kind === "turn") return cutTurn(game, stage);
+  return isPartyStage(stage) ? stopParty(game, stage) : game;
+};
 
 // why: a game that is already in a segment when the owner removes it may finish it, but nobody goes into it again.
 const goTo = (game: Game, segment: Segment, context: Context): Outcome => {
   if (context.bank.removed.includes(segment)) return "segmentRemoved";
-  const table = withStep(withoutEmptySeats(game), segment);
+  const table = withStep(withoutEmptySeats(leaveStage(game)), segment);
   return segment === "closing" ? openClosing(table, context) : { ...table, segment, stage: null };
 };
 
@@ -80,6 +89,21 @@ const start = (game: Game, context: Context): Outcome => {
   return isOver ? startParty(game, segment, context) : "movedOn";
 };
 
+// why: whoever is still to have their turn in a lap that was cut gets it with one press of the host.
+const resume = (game: Game, segment: Segment, context: Context): Outcome => {
+  const there = goTo(game, segment, context);
+  if (typeof there === "string") return there;
+  const begun = isTalkDeck(segment) ? drawTurn(there, null, context) : start(there, context);
+  return typeof begun === "string" ? there : begun;
+};
+
+// why: whoever is not here cannot take their turn, and the points of the others must not wait for them.
+const excuse = (game: Game, segment: Segment, person: string): Outcome => {
+  const part = lapPartIn(segment);
+  if (part === null || game.laps[part] === undefined) return "movedOn";
+  return personAt(game, person) === undefined ? "unknownPerson" : countIn(game, part, person);
+};
+
 const stop = (game: Game, id: string): Outcome => {
   const { stage } = game;
   if (!isPartyStage(stage)) return stopRound(game, id);
@@ -90,6 +114,10 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
   switch (command.type) {
     case "segment":
       return goTo(game, command.segment, context);
+    case "resume":
+      return resume(game, command.segment, context);
+    case "excuse":
+      return excuse(game, command.segment, command.person);
     case "draw":
       return callNext(game, command.after, context);
     case "judge":

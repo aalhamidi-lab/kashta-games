@@ -8,7 +8,7 @@ import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 export const Scores = () => {
   const people = useUnveiledPeople();
   if (useCalling() !== null) return <p>النقاط تطلع بعد ما ينعرف الفايز</p>;
-  if (people.some(({ points }) => points > 0)) {
+  if (people.some(({ points, held }) => points > 0 || held > 0)) {
     return <ScoreLabel title="النقاط" subtitle={counted(people.filter(({ isGone }) => !isGone).length, PLAYERS)} />;
   }
   return people.every(({ isGone }) => isGone) ? null : <PeopleLabel />;

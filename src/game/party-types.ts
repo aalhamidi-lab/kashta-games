@@ -113,11 +113,11 @@ export interface Bluff {
   total: number;
   order: string[];
   question: BluffQuestion;
-  // what: the host took the true answer away, and this question came in its place.
+  // what: something did not suit the people in the room, and this question came for everyone in its place.
   isSwapped: boolean;
   lies: Record<string, string>;
   answers: BluffAnswer[];
-  // why: the host may still change their mind until everyone sees the answers.
+  // why: a host who only runs the game reads them first, and may still change their mind until everyone sees them.
   dropped: string[];
   votes: Record<string, string>;
   endsAt: number | null;
@@ -138,6 +138,7 @@ export interface Funny {
   total: number;
   order: string[];
   opening: string;
+  isSwapped: boolean;
   endings: Record<string, string>;
   answers: FunnyAnswer[];
   dropped: string[];

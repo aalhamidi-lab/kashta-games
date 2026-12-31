@@ -1,7 +1,7 @@
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import type { Bluff, BluffAnswer, BluffQuestion } from "#game/party-types.ts";
-import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
+import { atTable, award, withoutEmptySeats } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
 import {
   BLUFF_ANSWERS,
@@ -15,20 +15,12 @@ import {
 } from "#game/rules.ts";
 import { isSameAnswer, isWithin } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
+import { endOf, hasReader, hereIn } from "#game/writers.ts";
 
 const onStage = (game: Game, stage: Bluff, change: Partial<Bluff>): Game => ({
   ...game,
   stage: { ...stage, ...change },
 });
-
-export const hereIn = (game: Game, { order }: { order: string[] }) =>
-  order.filter(id => personAt(game, id) !== undefined);
-
-// why: a phone that goes around needs as long as it needs, and then the host ends it.
-export const endOf = (game: Game, people: string[], seconds: number, context: Context) => {
-  const phones = new Set(phonesHere(game, context).map(({ id }) => id));
-  return people.every(id => phones.has(id)) ? context.now + seconds * 1000 : null;
-};
 
 const withQuestion = (game: Game, stage: Omit<Bluff, "question">, context: Context): Game | null => {
   const drawn = drawFresh({
@@ -116,12 +108,21 @@ const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   return onStage(game, stage, { step: "checking", answers, endsAt: null });
 };
 
-const toChoosing = (game: Game, stage: Bluff, context: Context): Outcome => {
+const over = (game: Game, stage: Bluff): Game => onStage(game, stage, { step: "over", endsAt: null });
+
+const withAnother = (game: Game, stage: Bluff, context: Context): Game =>
+  withQuestion(game, { ...stage, isSwapped: true }, context) ?? over(game, stage);
+
+// why: a host who plays could take away the answer of a rival, so whatever does not suit goes with its question.
+export const swapBluff = (game: Game, stage: Bluff, no: number, context: Context): Outcome =>
+  stage.step === "choosing" && stage.no === no ? withAnother(game, stage, context) : "movedOn";
+
+const toChoosing = (game: Game, stage: Bluff, context: Context): Game => {
   const { answers, dropped } = stage;
   const gone = answers.filter(({ id }) => dropped.includes(id));
-  // why: a host who plays would learn the truth from what cannot go, so without it there is another question.
+  // why: without the truth there is nothing to look for, so another question comes for everyone.
   if (gone.some(({ kind }) => kind === "true")) {
-    return withQuestion(game, { ...stage, isSwapped: true }, context) ?? "nothingLeft";
+    return withAnother(game, stage, context);
   }
   const left = answers.filter(({ id }) => !dropped.includes(id));
   const refilled = filled(
@@ -180,18 +181,22 @@ const show = (game: Game, stage: Bluff): Game => {
   return award({ ...game, stage: shown }, awardsOf(game, shown));
 };
 
-const over = (game: Game, stage: Bluff): Game => onStage(game, stage, { step: "over", endsAt: null });
-
 const nextBluff = (game: Game, stage: Bluff, context: Context): Game => {
   if (stage.no >= stage.total || atTable(game).length < FEWEST_AT_PARTY) return over(game, stage);
   return withQuestion(game, { ...stage, no: stage.no + 1, isSwapped: false }, context) ?? over(game, stage);
+};
+
+const closeWriting = (game: Game, stage: Bluff, context: Context): Game => {
+  const checking = toChecking(game, stage, context);
+  if (hasReader(game, stage, context) || checking.stage?.kind !== "bluff") return checking;
+  return toChoosing(checking, checking.stage, context);
 };
 
 // what: the host goes on without waiting for the rest.
 export const pushBluff = (game: Game, stage: Bluff, context: Context): Outcome => {
   switch (stage.step) {
     case "writing":
-      return toChecking(game, stage, context);
+      return closeWriting(game, stage, context);
     case "checking":
       return toChoosing(game, stage, context);
     case "choosing":
@@ -208,14 +213,20 @@ export const stopBluff = (game: Game, stage: Bluff): Game => {
   return hasShown ? over(game, stage) : { ...game, stage: null };
 };
 
-export const stepBluff = (game: Game, stage: Bluff, context: Context): Game => {
+const isDone = (game: Game, stage: Bluff, context: Context) => {
   const { step, lies, votes, endsAt } = stage;
-  if (step === "checking" || step === "shown" || step === "over") return game;
-  const here = hereIn(game, stage);
-  if (here.length === 0) return stopBluff(game, stage);
+  // why: the host who was reading may be gone, and then nobody is.
+  if (step === "checking") return !hasReader(game, stage, context);
+  const given = step === "writing" ? lies : votes;
   const isLate = endsAt !== null && context.now >= endsAt + SETTLE_MS;
-  if (step === "writing") return isLate || here.every(id => id in lies) ? toChecking(game, stage, context) : game;
-  return isLate || here.every(id => id in votes) ? show(game, stage) : game;
+  return isLate || hereIn(game, stage).every(id => id in given);
+};
+
+export const stepBluff = (game: Game, stage: Bluff, context: Context): Game => {
+  if (stage.step === "shown" || stage.step === "over") return game;
+  if (hereIn(game, stage).length === 0) return stopBluff(game, stage);
+  const next = isDone(game, stage, context) ? pushBluff(game, stage, context) : game;
+  return typeof next === "string" ? game : next;
 };
 
 export const bluffWake = ({ endsAt }: Bluff) => (endsAt === null ? null : endsAt + SETTLE_MS);

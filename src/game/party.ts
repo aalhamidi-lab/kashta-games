@@ -1,7 +1,7 @@
-import { dropAnswer, pickAnswer, pushBluff, writeLie } from "#game/bluff.ts";
+import { dropAnswer, pickAnswer, pushBluff, swapBluff, writeLie } from "#game/bluff.ts";
 import { answerBomb, passBomb, pushBomb } from "#game/bomb.ts";
 import type { PartyCommand } from "#game/commands.ts";
-import { dropEnding, pickFunniest, pushFunny, writeEnding } from "#game/funny.ts";
+import { dropEnding, pickFunniest, pushFunny, swapFunny, writeEnding } from "#game/funny.ts";
 import { askMore, closeCard, guessTopic, nextPair, openCard, pushOutsider, vote } from "#game/outsider.ts";
 import { allowed, byHost, onTime, playsFor, type Move } from "#game/party-rights.ts";
 import { isPartyStage } from "#game/party-stage.ts";
@@ -10,6 +10,7 @@ import { personAt, personOn, phonesHere } from "#game/people.ts";
 import { banWord, closeWord, describe, passSpeaker, pushTaboo, takeCard } from "#game/taboo.ts";
 import { changeTale, chooseTale, endTale, judgeTale, passTeller, pushTale } from "#game/tale.ts";
 import type { Actor, Context, Game, Outcome } from "#game/types.ts";
+import { playsIn } from "#game/writers.ts";
 
 // why: a host may be guessing, so when a describer's phone is lost, theirs shows nothing before it is handed over.
 export const describesOn = (game: Game, stage: Taboo, actor: Actor, context: Context) => {
@@ -106,6 +107,10 @@ const playBomb = (game: Game, stage: Bomb, move: Move, context: Context): Outcom
   }
 };
 
+// why: whoever plays has not seen the answers yet, and must not touch them.
+const byReader = (game: Game, { order }: { order: string[] }, move: Move, play: () => Outcome): Outcome =>
+  byHost(move, () => allowed(!playsIn(game, order, move.actor.device), play));
+
 const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outcome => {
   const { actor, command } = move;
   switch (command.type) {
@@ -118,7 +123,9 @@ const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outc
         pickAnswer(game, stage, command.person, command.answer)
       );
     case "dropAnswer":
-      return byHost(move, () => dropAnswer(game, stage, command.answer));
+      return byReader(game, stage, move, () => dropAnswer(game, stage, command.answer));
+    case "swap":
+      return byHost(move, () => swapBluff(game, stage, command.no, context));
     case "push":
       return byHost(move, () =>
         onTime(command.step === `${stage.step}${stage.no}`, () => pushBluff(game, stage, context))
@@ -140,7 +147,9 @@ const playFunny = (game: Game, stage: Funny, move: Move, context: Context): Outc
         pickFunniest(game, stage, command.person, command.answer)
       );
     case "dropAnswer":
-      return byHost(move, () => dropEnding(game, stage, command.answer));
+      return byReader(game, stage, move, () => dropEnding(game, stage, command.answer));
+    case "swap":
+      return byHost(move, () => swapFunny(game, stage, command.no, context));
     case "push":
       return byHost(move, () =>
         onTime(command.step === `${stage.step}${stage.no}`, () => pushFunny(game, stage, context))

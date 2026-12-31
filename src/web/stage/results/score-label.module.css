@@ -93,6 +93,25 @@
   line-height: 1.4;
 }
 
+/* why: these points do not count yet, so they do not look like the ones that do. */
+.held {
+  padding: 1px 8px 0;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.note {
+  padding-top: 10px;
+  border-top: 2px solid var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .winner {
   padding-top: 24px;
 }

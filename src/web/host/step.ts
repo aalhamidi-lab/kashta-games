@@ -6,6 +6,7 @@ export interface Step {
   isOff?: boolean;
   // why: the letters stand right above the bar, and a finger that misses one must not end the word for everybody.
   isAsked?: boolean;
+  question?: string;
 }
 
 export interface Steps {

@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+
+import { DESCRIBE_SECONDS, SETTLE_MS } from "#game/index.ts";
+import { phoneOf, tabooOn, taleOn } from "#game/test/party.ts";
+import { setTable, turnOn, type Table } from "#game/test/table.ts";
+
+const SIX = ["أ", "ب", "ج", "د", "هـ", "و"];
+
+const talkFor = (names: string[]) => {
+  const table = setTable();
+  table.join(...names);
+  table.host({ type: "segment", segment: "talk" });
+  table.host({ type: "draw", after: null });
+  return table;
+};
+
+const beginTurn = (table: Table) => table.host({ type: "begin", turn: turnOn(table).id });
+
+const talkNow = (table: Table, value: number) => {
+  const { id, speaker } = turnOn(table);
+  beginTurn(table);
+  table.host({ type: "finish", turn: id });
+  for (const rater of table.game.people) {
+    if (rater.id !== speaker) table.act(phoneOf(table, rater.id), { type: "rate", turn: id, value });
+  }
+  return speaker;
+};
+
+const drawNext = (table: Table) => table.host({ type: "draw", after: turnOn(table).id });
+
+// what: this many people take their turns, one after the other, and the next one is not drawn yet.
+const talkInTurn = (table: Table, values: number[]) =>
+  values.map((value, at) => {
+    if (at > 0) drawNext(table);
+    return talkNow(table, value);
+  });
+
+const pointsOf = (table: Table, id: string) => table.game.people.find(person => person.id === id)?.points;
+const lapOn = (table: Table) => table.view("host-phone").laps[0];
+const leaveFor = (table: Table, segment: "quiz" | "closing") => table.host({ type: "segment", segment });
+
+describe("a lap in which everyone gets a turn", () => {
+  it("lets no points count before all six had their turn, and then all of them at once", () => {
+    const table = talkFor(SIX);
+    const early = talkInTurn(table, [8, 9, 7, 10, 6]);
+    expect(table.points()).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(lapOn(table)?.waiting).toHaveLength(1);
+    drawNext(table);
+    const last = talkNow(table, 5);
+    expect([...early, last].map(id => pointsOf(table, id))).toEqual([8, 9, 7, 10, 6, 5]);
+    expect(table.view("host-phone").laps).toEqual([]);
+  });
+
+  it("keeps the points of two when the host leaves, shows them to everyone, and calls only the other four", () => {
+    const table = talkFor(SIX);
+    const early = talkInTurn(table, [8, 9]);
+    leaveFor(table, "quiz");
+    expect(table.points()).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(table.view("و").laps).toMatchObject([{ segment: "talk" }]);
+    expect(table.view("و").people.find(({ id }) => id === early[0])).toMatchObject({ points: 0, held: 8 });
+
+    expect(table.host({ type: "resume", segment: "talk" })).toBeNull();
+    expect(turnOn(table).phase).toBe("ready");
+    const late = talkInTurn(table, [7, 7, 7, 7]);
+    expect(new Set([...early, ...late]).size).toBe(6);
+    expect(early.map(id => pointsOf(table, id))).toEqual([8, 9]);
+    expect(late.map(id => pointsOf(table, id))).toEqual([7, 7, 7, 7]);
+  });
+
+  it.each(["talking", "rating"] as const)("calls whoever was cut off while %s first, and keeps their turn", phase => {
+    const table = talkFor(SIX);
+    talkInTurn(table, [8]);
+    drawNext(table);
+    beginTurn(table);
+    const { id, speaker } = turnOn(table);
+    if (phase === "rating") table.host({ type: "finish", turn: id });
+    leaveFor(table, "quiz");
+    expect(lapOn(table)?.waiting).toHaveLength(5);
+    table.host({ type: "resume", segment: "talk" });
+    expect(turnOn(table).speaker).toBe(speaker);
+  });
+
+  it("does not wait for whoever left, passed or is marked as not here", () => {
+    const table = talkFor(["أ", "ب", "ج", "د"]);
+    const [first = ""] = talkInTurn(table, [8]);
+    drawNext(table);
+    const { speaker: passed } = turnOn(table);
+    drawNext(table);
+    const [gone = "", absent = ""] = lapOn(table)?.waiting ?? [];
+    expect(lapOn(table)?.waiting).toHaveLength(2);
+    expect([gone, absent]).not.toContain(passed);
+    table.host({ type: "unseat", person: gone });
+    expect(pointsOf(table, first)).toBe(0);
+    expect(table.act(phoneOf(table, first), { type: "excuse", segment: "talk", person: absent })).toBe("notHost");
+    expect(table.host({ type: "excuse", segment: "talk", person: absent })).toBeNull();
+    expect(pointsOf(table, first)).toBe(8);
+  });
+
+  it("gives whoever comes late a turn, but does not keep the others waiting for it", () => {
+    const table = talkFor(["أ", "ب"]);
+    const [first = ""] = talkInTurn(table, [8]);
+    table.join("ج");
+    drawNext(table);
+    const drawn = turnOn(table).speaker;
+    talkNow(table, 6);
+    if (table.game.people.find(({ id }) => id === drawn)?.name === "ج") {
+      drawNext(table);
+      talkNow(table, 6);
+    }
+    expect(pointsOf(table, first)).toBe(8);
+    drawNext(table);
+    expect(turnOn(table).phase).toBe("ready");
+  });
+
+  it("holds back only the second lap when the second one is cut", () => {
+    const table = talkFor(["أ", "ب", "ج"]);
+    talkInTurn(table, [8, 8, 8]);
+    drawNext(table);
+    const again = talkNow(table, 5);
+    leaveFor(table, "closing");
+    expect(table.points()).toEqual([8, 8, 8]);
+    expect(table.view("أ").people.find(({ id }) => id === again)).toMatchObject({ points: 8, held: 5 });
+  });
+
+  it("crowns without the points of a lap that was cut", () => {
+    const table = talkFor(SIX);
+    talkInTurn(table, [10, 10]);
+    leaveFor(table, "closing");
+    expect(table.points()).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(table.view("أ").laps).toMatchObject([{ segment: "talk" }]);
+  });
+
+  it("goes on with the tales and the words from where they were cut", () => {
+    const table = setTable();
+    table.join("أ", "ب", "ج", "د");
+    table.host({ type: "segment", segment: "tale" });
+    table.host({ type: "startRound" });
+    const { id: game, no, teller } = taleOn(table);
+    table.act(phoneOf(table, teller), { type: "chooseTale", game, no, isTrue: true });
+    leaveFor(table, "quiz");
+    table.host({ type: "resume", segment: "tale" });
+    expect(taleOn(table)).toMatchObject({ teller, step: "ready", total: 4 });
+
+    table.host({ type: "resume", segment: "taboo" });
+    const { id, no: turn, speaker } = tabooOn(table);
+    table.host({ type: "describe", game: id, no: turn });
+    table.wait(DESCRIBE_SECONDS * 500);
+    const { card } = tabooOn(table);
+    const { judge } = tabooOn(table);
+    const guesser = table.game.people.find(one => one.id !== speaker && one.id !== judge)?.id ?? "";
+    table.act(phoneOf(table, speaker), {
+      type: "gotWord",
+      game: id,
+      card: card?.id ?? "",
+      at: table.now,
+      person: guesser,
+    });
+    leaveFor(table, "quiz");
+    table.sleep(SETTLE_MS);
+    expect(table.earned(speaker)).toBe(0);
+    table.host({ type: "resume", segment: "taboo" });
+    expect(tabooOn(table).speaker).toBe(speaker);
+  });
+});

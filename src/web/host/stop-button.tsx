@@ -4,10 +4,16 @@ import { useConfirm } from "#web/ui/use-confirm.ts";
 
 import styles from "#web/host/dock.module.css";
 
-export const StopButton = ({ onStop }: { onStop: () => void }) => {
+interface StopButtonProps {
+  // why: where a lap would be cut, the sheet that opens does the asking.
+  isAsked: boolean;
+  onStop: () => void;
+}
+
+export const StopButton = ({ isAsked, onStop }: StopButtonProps) => {
   const { isAsking, press } = useConfirm(onStop);
   return (
-    <button type="button" className={cx(styles.side, isAsking && styles.asking)} onClick={press}>
+    <button type="button" className={cx(styles.side, isAsking && styles.asking)} onClick={isAsked ? press : onStop}>
       <Icon name="stop" />
       {isAsking ? "أكيد؟" : "أوقف"}
     </button>

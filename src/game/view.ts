@@ -4,6 +4,7 @@ import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
+import { heldBy, openLaps, type OpenLap } from "#game/lap.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
@@ -20,6 +21,7 @@ export interface PersonView {
   name: string;
   face: number;
   points: number;
+  held: number;
   hasPhone: boolean;
   isHere: boolean;
   isHost: boolean;
@@ -69,6 +71,7 @@ export interface GameView {
   isHostAway: boolean;
   isDismissed: boolean;
   plan: Plan;
+  laps: OpenLap[];
   lastAward: Award | null;
   // what: what only a host needs, to choose from.
   categories: string[];
@@ -84,6 +87,7 @@ const personView = (game: Game, person: Person, context: Context): PersonView =>
     name: name.slice(0, MAX_NAME),
     face,
     points: points + purseAhead(game, id, context),
+    held: heldBy(game, id),
     hasPhone: device !== null,
     isHere: device !== null && present.has(device),
     isHost: device !== null && game.hosts.includes(device),
@@ -130,6 +134,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isHostAway: context.isHostAway,
     isDismissed: isDismissed(game, actor.device),
     plan: game.plan,
+    laps: openLaps(game),
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
     removed: actor.isHost ? context.bank.removed : [],

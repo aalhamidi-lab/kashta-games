@@ -1,11 +1,14 @@
 import { useState } from "react";
 
+import { CutSheet } from "#web/host/cut-sheet.tsx";
 import { MainStep } from "#web/host/main-step.tsx";
 import { ManageSheet } from "#web/host/manage-sheet.tsx";
 import { SegmentSheet } from "#web/host/segment-sheet.tsx";
 import { StopButton } from "#web/host/stop-button.tsx";
+import { useLeave } from "#web/host/use-leave.ts";
 import { useSteps } from "#web/host/use-steps.ts";
 import { Button } from "#web/ui/button.tsx";
+import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 
 import styles from "#web/host/dock.module.css";
@@ -13,23 +16,30 @@ import styles from "#web/host/dock.module.css";
 // what: the host's controls. The one big button is always the next thing to do.
 export const Dock = () => {
   const [open, setOpen] = useState<"segments" | "manage" | null>(null);
-  const { main, others, stop } = useSteps();
+  const { leaving, leave, isCut, stay } = useLeave();
+  const { main, others, stop } = useSteps(leave);
   const close = () => setOpen(null);
   const pick = () => setOpen("segments");
   return (
     <nav className={styles.dock} aria-label="أدوات المدير">
       {others.length > 0 && (
         <div className={styles.others}>
-          {others.map(({ label, meaning, run }) => (
-            <Button key={meaning} size="small" className={styles.other} onClick={run}>
-              {label}
-            </Button>
-          ))}
+          {others.map(({ label, meaning, isAsked, question, run }) =>
+            isAsked ? (
+              <ConfirmButton key={meaning} size="small" className={styles.other} question={question} onConfirm={run}>
+                {label}
+              </ConfirmButton>
+            ) : (
+              <Button key={meaning} size="small" className={styles.other} onClick={run}>
+                {label}
+              </Button>
+            )
+          )}
         </div>
       )}
       <div className={styles.row}>
         {stop ? (
-          <StopButton key={stop.label} onStop={stop.run} />
+          <StopButton key={stop.label} isAsked={!isCut(stop.command)} onStop={stop.run} />
         ) : (
           <button type="button" className={styles.side} onClick={pick}>
             <Icon name="segments" />
@@ -50,6 +60,7 @@ export const Dock = () => {
           الإدارة
         </button>
       </div>
+      {leaving !== null && <CutSheet command={leaving} onStay={stay} onGone={stay} />}
       {open === "segments" && <SegmentSheet onClose={close} />}
       {open === "manage" && <ManageSheet onClose={close} />}
     </nav>

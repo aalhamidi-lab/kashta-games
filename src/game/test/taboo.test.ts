@@ -31,8 +31,6 @@ const tapOn = (table: Table) => {
 const gotWord = (table: Table) =>
   table.act(phoneOf(table, tabooOn(table).speaker), { type: "gotWord", ...tapOn(table), person: guesserOf(table) });
 
-const pointsOf = (table: Table, person: string) => table.game.people.find(({ id }) => id === person)?.points;
-
 describe("«قول بس لا تقول»", () => {
   it("needs three people: one describes, one judges and the others guess", () => {
     expect(begin("أ", "ب").refusal).toBe("needsThreePlayers");
@@ -64,7 +62,7 @@ describe("«قول بس لا تقول»", () => {
     gotWord(table);
     table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
     expect(tabooOn(table).step).toBe("said");
-    expect([pointsOf(table, speaker), pointsOf(table, guesser)]).toEqual([6, 6]);
+    expect([table.earned(speaker), table.earned(guesser)]).toEqual([6, 6]);
     expect(tabooOn(table).said.map(({ result }) => result)).toEqual(["got", "got", "left"]);
   });
 
@@ -99,13 +97,14 @@ describe("«قول بس لا تقول»", () => {
   it("lets the judge take back the last word after the time is over, with its points", () => {
     const { table } = begin("أ", "ب", "ج");
     describeNow(table);
-    const { judge } = tabooOn(table);
+    const { judge, speaker } = tabooOn(table);
     const tap = tapOn(table);
     gotWord(table);
     table.wait(DESCRIBE_SECONDS * 1000 + SETTLE_MS);
-    expect(Math.max(...table.points())).toBe(3);
+    expect(tabooOn(table).gains).toMatchObject({ [speaker]: 3 });
+    expect(table.earned(speaker)).toBe(3);
     expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBeNull();
-    expect(table.points()).toEqual([0, 0, 0]);
+    expect(table.earned(speaker)).toBe(0);
     expect(table.act(phoneOf(table, judge), { type: "banWord", ...tap })).toBe("movedOn");
   });
 

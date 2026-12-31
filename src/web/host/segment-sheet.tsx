@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import type { Segment } from "#game/index.ts";
 import { GROUP_NOTE, groupsWithout, SEGMENT_NAME } from "#web/copy/segments.ts";
+import { CutSheet } from "#web/host/cut-sheet.tsx";
+import { HeldLaps } from "#web/host/held-laps.tsx";
 import { SegmentChoice } from "#web/host/segment-choice.tsx";
 import { useChooseSegment } from "#web/host/use-choose-segment.ts";
 import { MixSheet } from "#web/mix/mix-sheet.tsx";
@@ -15,8 +17,9 @@ import cards from "#web/ui/segment-card.module.css";
 
 export const SegmentSheet = ({ onClose }: { onClose: () => void }) => {
   const [isMixing, setIsMixing] = useState(false);
-  const { current, removed, asking, choose, confirm, cancel } = useChooseSegment(onClose);
+  const { current, removed, asking, leaving, stay, choose, confirm, cancel } = useChooseSegment(onClose);
   if (isMixing) return <MixSheet onClose={onClose} />;
+  if (leaving !== null) return <CutSheet command={leaving} onStay={stay} onGone={onClose} />;
   if (asking !== null) {
     return (
       <Sheet title="لحظة" onClose={onClose}>
@@ -41,6 +44,7 @@ export const SegmentSheet = ({ onClose }: { onClose: () => void }) => {
   );
   return (
     <Sheet title="اختر الفقرة" onClose={onClose}>
+      <HeldLaps onDone={onClose} />
       <MixStrip onOpen={() => setIsMixing(true)} />
       {groupsWithout(removed).map(({ group, segments }) => (
         <section key={group} className={styles.group}>

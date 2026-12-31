@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, bank, choose, openGame, press } from "./game.ts";
+import { addPeople, bank, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const truthFor = async (page: Page) => {
@@ -20,7 +20,7 @@ const pick = async (page: Page, text: string) => {
   await page.getByRole("button", { name: "هذا هو الصحيح" }).click();
 };
 
-test("three write lies, the host takes one away, and each is paid for who believed it", async ({ browser }) => {
+test("three write lies, all see them at once, and each is paid for who believed it", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
   const [noura = host, fahd = host] = players;
   await choose(host, "مشّها عليهم!");
@@ -34,17 +34,9 @@ test("three write lies, the host takes one away, and each is paid for who believ
   await write(host, "جواب سعد");
   await write(fahd, "جواب فهد");
 
-  const checked = host.getByRole("list", { name: "الأجوبة قبل ما تطلع" });
-  await expect(checked.getByRole("listitem")).toHaveCount(4);
-  await expect(noura.getByText("جواب فهد")).toBeHidden();
-  const drop = checked.getByRole("listitem").filter({ hasText: "جواب فهد" }).getByRole("button");
-  await drop.click();
-  await expect(drop).toHaveText("رجّعه");
-  await host.waitForTimeout(500);
-  await press(host, "اعرضها للكل");
-
+  // why: the host plays too, so what the others wrote comes to every phone at once.
+  await expect(answers(host).getByRole("button")).toHaveCount(4);
   await expect(answers(noura).getByRole("button", { name: "جواب نورة" })).toBeDisabled();
-  await expect(answers(noura).getByText("جواب فهد")).toBeHidden();
   await pick(noura, truth);
   await pick(host, "جواب نورة");
   await pick(fahd, "جواب نورة");
@@ -72,5 +64,24 @@ test("one phone goes around, and covers what was written before it is handed on"
     await writeAll(rest);
   };
   await writeAll(names);
-  await expect(page.getByRole("list", { name: "الأجوبة قبل ما تطلع" })).toBeVisible();
+  await page.getByRole("button", { name: "أنا سعد" }).click();
+  await expect(answers(page).getByRole("button")).toHaveCount(4);
+});
+
+test("an answer that does not suit takes the question with it, for everyone", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
+  const [noura = host, fahd = host] = players;
+  await choose(host, "مشّها عليهم!");
+  await press(host, "ابدأ الجولة");
+  await expect(host.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
+  const before = await host.getByRole("heading", { level: 2 }).first().innerText();
+  await write(noura, "جواب نورة");
+  await write(host, "جواب سعد");
+  await write(fahd, "جواب فهد");
+  await expect(answers(host).getByRole("button")).toHaveCount(4);
+  await host.waitForTimeout(500);
+  await pressAndConfirm(dock(host).getByRole("button", { name: "فيه جواب ما يناسب" }));
+  await expect(noura.getByText("تبدّل السؤال للكل، لأن فيه جواب ما يناسب")).toBeVisible();
+  await expect(noura.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
+  await expect(noura.getByRole("heading", { level: 2 }).first()).not.toHaveText(before);
 });

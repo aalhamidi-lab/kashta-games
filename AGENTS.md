@@ -127,7 +127,8 @@ and the judge. A host's phone that has to stand in for a lost one first gets `mu
 `src/web/stage/party/`, the bar in `src/web/host/party-steps.ts`. Whoever is out of it is drawn at random each time, the one exception
 to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs`, `bank.bluffs`, `bank.openings` and `bank.tales`.
 Whether a tale is true is `mine`, on the phone of whoever tells it and nowhere else before `shown`. When the bomb goes off (`explodesAt`) is never
-in a view, and neither is which answer of a bluff is the true one before `shown`: not even for the host who checks them, since the host plays too.
+in a view, and neither is which answer of a bluff is the true one before `shown`: not even for a host who checks them. **A host who plays reads
+nothing before the others:** the step `checking` is there only for a host who is here and plays no part in the question (`hasReader` in `src/game/writers.ts`).
 
 **Change the narrator.** What he says is in `src/web/sound/narrator-script.ts`, when he says it in `narration.ts`, and `voices.ts` plays
 `src/web/sound/voice/<moment>-<number>.mp3`. A line without a recording is silent, and with no recordings at all the setting for him is not shown.
@@ -169,6 +170,12 @@ sets their order, and the order is new in every lap. A turn counts from the mome
 `src/game/test/whose-turn.test.ts` plays hundreds of laps to guard it. When one phone goes around for a hunt, the `globe` or `sure`, `withEveryTurn`
 in `src/game/round.ts` holds to the same rule as people come and go. Whoever plays alone has nobody to hand the phone to and gets a
 whole round (`slotFor` in `src/game/asks/in-turn.ts`).
+
+**Change what a turn earns.** In `talk`, `story`, `wisdom`, `poll`, `taboo` and `tale` a lap has to be over before its points count, so that whoever was
+called early is never ahead of people who had no chance. `src/game/lap.ts` keeps the open laps in `Game.laps`: `pay` puts the points in the ledger with
+the name of their lap, `settleLaps` counts them once the lap waits for nobody, and `held` in a view is what still waits. Never add to `points` by
+hand there. A new segment with a turn for each person goes into `LAPS`. Whatever takes the stage away in the middle of a turn gives it back with
+`returnTurn`. `src/game/test/lap.test.ts` guards it.
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.

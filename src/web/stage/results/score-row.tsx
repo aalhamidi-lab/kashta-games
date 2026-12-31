@@ -1,5 +1,5 @@
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
-import { signed } from "#web/stage/awards.ts";
+import { GainMark } from "#web/stage/results/gain-mark.tsx";
 import { isWinner, type Standing } from "#web/stage/results/standings.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -20,9 +20,9 @@ export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
   const { isSolo } = useTable();
   const { me } = useView();
   const { person, place } = standing;
-  const { id, name, face, points, isGone, hasPhone, isHere } = person;
+  const { id, name, face, points, held, isGone, hasPhone, isHere } = person;
   const isFirst = isWinner(standing);
-  const counted = useCounted(points, Math.max(0, points - gain));
+  const counted = useCounted(points, held > 0 ? points : Math.max(0, points - gain));
   return (
     <li
       className={cx(styles.row, isFirst && styles.winner, isGone && styles.gone)}
@@ -41,7 +41,7 @@ export const ScoreRow = ({ standing, gain, turn }: ScoreRowProps) => {
       </span>
       <span className={styles.score}>
         <span className={styles.points}>{scoreText(counted)}</span>
-        {gain > 0 && <span className={styles.gain}>{signed(gain)}</span>}
+        <GainMark gain={gain} held={held} />
       </span>
     </li>
   );

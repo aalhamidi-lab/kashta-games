@@ -35,6 +35,7 @@ export const newGame = (settings: Settings, hosts: string[]): Game => ({
     signs: [],
   },
   lastSpeaker: null,
+  laps: {},
   ledger: [],
   played: {},
   evening: null,

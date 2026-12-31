@@ -84,6 +84,22 @@
   line-height: 1.2;
 }
 
+.wait {
+  padding: 0 calc(var(--u) * 10);
+  border: calc(var(--u) * 3) dashed var(--ink-soft);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 26);
+  font-weight: 800;
+}
+
+.note {
+  padding-top: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 25);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 .rest {
   padding-top: calc(var(--u) * 12);
   color: var(--ink-soft);

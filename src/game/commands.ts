@@ -102,6 +102,8 @@ const PlayerCommandSchema = v.variant("type", [
 
 const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("segment"), segment: segmentSchema }),
+  v.object({ type: v.literal("resume"), segment: segmentSchema }),
+  v.object({ type: v.literal("excuse"), segment: segmentSchema, person: idSchema }),
   v.object({ type: v.literal("plan"), rest: v.pipe(v.array(segmentSchema), v.maxLength(LONGEST_PLAN)) }),
   v.object({ type: v.literal("draw"), after: v.nullable(idSchema) }),
   v.object({ type: v.literal("judge"), turn: idSchema, value: v.nullable(ratingSchema) }),
@@ -148,6 +150,7 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("writeLie"), game: idSchema, no: turnSchema, person: idSchema, text: lieSchema }),
   v.object({ type: v.literal("pickAnswer"), game: idSchema, person: idSchema, answer: idSchema }),
   v.object({ type: v.literal("dropAnswer"), game: idSchema, answer: idSchema }),
+  v.object({ type: v.literal("swap"), game: idSchema, no: turnSchema }),
   v.object({ type: v.literal("writeEnding"), game: idSchema, no: turnSchema, person: idSchema, text: endingSchema }),
   v.object({ type: v.literal("chooseTale"), game: idSchema, no: turnSchema, isTrue: v.boolean() }),
   v.object({ type: v.literal("changeTale"), game: idSchema, no: turnSchema }),

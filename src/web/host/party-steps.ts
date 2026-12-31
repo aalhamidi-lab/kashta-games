@@ -81,7 +81,18 @@ const bluffSteps = ({ kind, id: game, step, no, total }: BluffView | FunnyView):
     case "checking":
       return { main: { label: "اعرضها للكل", command: push }, stop };
     case "choosing":
-      return { main: { label: "اقفل الاختيار", command: push, isAsked: true }, stop };
+      return {
+        main: { label: "اقفل الاختيار", command: push, isAsked: true },
+        others: [
+          {
+            label: kind === "bluff" ? "فيه جواب ما يناسب" : "فيه تكملة ما تناسب",
+            question: kind === "bluff" ? "نبدّل السؤال للكل؟" : "نبدّل الموقف للكل؟",
+            command: { type: "swap", game, no },
+            isAsked: true,
+          },
+        ],
+        stop,
+      };
     case "shown":
       return { main: { label: no < total ? following : "النتائج", command: push }, stop };
     case "over":

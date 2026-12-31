@@ -17,6 +17,7 @@ import {
   type TurnView,
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
+import { isLapOn } from "#web/copy/laps.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 import { partySteps } from "#web/host/party-steps.ts";
 import { withPlan } from "#web/host/planned-step.ts";
@@ -184,5 +185,13 @@ const stepsOf = (view: GameView, isOpen: boolean): Steps => {
   return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
 };
 
+// why: a lap that was cut goes on from here, and the button that begins a new one must not say so.
+const withLap = (steps: Steps, view: GameView): Steps => {
+  const { main } = steps;
+  const isCut = view.laps.some(lap => lap.segment === view.segment && !isLapOn(view, lap));
+  return main === null || !isCut ? steps : { ...steps, main: { ...main, label: "كمّلوا اللفّة" } };
+};
+
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.
-export const stepsFor = (view: GameView, isOpen: boolean): Steps => withPlan(stepsOf(view, isOpen), view);
+export const stepsFor = (view: GameView, isOpen: boolean): Steps =>
+  withPlan(withLap(stepsOf(view, isOpen), view), view);

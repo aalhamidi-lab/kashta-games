@@ -12,6 +12,7 @@ const person = (name: string, points: number, change: Partial<PersonView> = {}):
   isHere: true,
   hasPhone: true,
   isHost: false,
+  held: 0,
   isGone: false,
   ...change,
 });

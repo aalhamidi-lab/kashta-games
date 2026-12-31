@@ -1,9 +1,8 @@
-import { endOf } from "#game/bluff.ts";
-import { drawFresh, shuffle } from "#game/chance.ts";
+import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { partsAs, withFewest } from "#game/parts.ts";
+import { countIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import type { Tale } from "#game/party-types.ts";
-import { atTable, award, personAt, withoutEmptySeats } from "#game/people.ts";
+import { atTable, personAt, withoutEmptySeats } from "#game/people.ts";
 import {
   BELIEVED_POINTS,
   FEWEST_AT_PARTY,
@@ -13,7 +12,7 @@ import {
   TELL_SECONDS,
 } from "#game/rules.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
-import { withPart } from "#game/whose-turn.ts";
+import { endOf } from "#game/writers.ts";
 
 const onStage = (game: Game, stage: Tale, change: Partial<Tale>): Game => ({
   ...game,
@@ -44,8 +43,7 @@ export const startTale = (game: Game, context: Context): Outcome => {
   const table = withoutEmptySeats(game);
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   // why: whoever missed their turn when a round was stopped has it in the next one.
-  const due = withFewest(atTable(table), partsAs("tale")).map(({ id }) => id);
-  const next = { id: context.newId(), no: 1, queue: shuffle(due, context.random), gains: {} };
+  const next = { id: context.newId(), no: 1, queue: queueFor(table, "tale", context.random), gains: {} };
   return readyFor(table, next, context) ?? "nothingLeft";
 };
 
@@ -57,7 +55,7 @@ export const changeTale = (game: Game, stage: Tale, context: Context): Outcome =
 
 export const chooseTale = (game: Game, stage: Tale, isTrue: boolean, context: Context): Outcome => {
   if (stage.step !== "ready") return "movedOn";
-  const counted = notePlayed(withPart(game, stage.teller, "tale"), "tale", context);
+  const counted = notePlayed(spendTurn(game, "tale", stage.teller), "tale", context);
   return onStage(counted, stage, { step: "telling", isTrue, endsAt: context.now + TELL_SECONDS * 1000 });
 };
 
@@ -91,7 +89,7 @@ const awardsOf = (game: Game, { votes, isTrue, teller }: Tale): Award[] => {
 };
 
 const show = (game: Game, stage: Tale): Game =>
-  award(onStage(game, stage, { step: "shown", endsAt: null }), awardsOf(game, stage));
+  pay(onStage(game, stage, { step: "shown", endsAt: null }), "tale", awardsOf(game, stage));
 
 // what: the host goes on without waiting for the rest.
 export const pushTale = (game: Game, stage: Tale, context: Context): Outcome => {
@@ -111,11 +109,16 @@ export const pushTale = (game: Game, stage: Tale, context: Context): Outcome => 
 // why: whoever stepped out has their turn at the end of the round.
 export const passTeller = (game: Game, stage: Tale, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
-  return readyFor(game, { ...stage, queue: [...stage.queue, stage.teller] }, context) ?? "movedOn";
+  const passed = countIn(game, "tale", stage.teller);
+  return readyFor(passed, { ...stage, queue: [...stage.queue, stage.teller] }, context) ?? "movedOn";
 };
 
-export const stopTale = (game: Game, stage: Tale): Game =>
-  stage.no > 1 || stage.step === "shown" ? over(game, stage) : { ...game, stage: null };
+export const stopTale = (game: Game, stage: Tale): Game => {
+  const { step, no, teller } = stage;
+  const isCut = step === "telling" || step === "voting";
+  const left = isCut ? returnTurn(game, "tale", teller) : game;
+  return no > 1 || step === "shown" ? over(left, stage) : { ...left, stage: null };
+};
 
 const whenLate = (game: Game, stage: Tale, context: Context): Game =>
   stage.step === "telling" ? toVoting(game, stage, context) : show(game, stage);

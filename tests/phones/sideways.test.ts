@@ -194,8 +194,6 @@ test("whoever looks for the true answer sees them all, and the button once one i
   await press(host, "ابدأ الجولة");
   await host.waitForTimeout(500);
   await pressAndConfirm(dock(host).getByRole("button", { name: "اقفل الكتابة" }));
-  await host.waitForTimeout(500);
-  await press(host, "اعرضها للكل");
   const answers = noura.getByRole("group", { name: "الأجوبة" }).getByRole("button");
   await expect(answers).toHaveCount(4);
   await expect(answers.last()).toBeInViewport({ ratio: 1 });

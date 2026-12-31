@@ -12,7 +12,7 @@ export const isWinner = ({ place, person }: Standing) => place === 1 && person.p
 export const standings = (people: PersonView[]): Standing[] => {
   const sorted = [...people].sort((a, b) => b.points - a.points);
   const here = sorted.filter(({ isGone }) => !isGone);
-  const left = sorted.filter(({ isGone, points }) => isGone && points > 0);
+  const left = sorted.filter(({ isGone, points, held }) => isGone && (points > 0 || held > 0));
   const amounts = [...new Set(here.map(({ points }) => points))];
   return [
     ...here.map(person => ({ place: amounts.indexOf(person.points) + 1, person })),

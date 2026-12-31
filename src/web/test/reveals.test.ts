@@ -15,6 +15,7 @@ const person = (name: string, points: number): PersonView => ({
   hasPhone: true,
   isHere: true,
   isHost: false,
+  held: 0,
 });
 
 describe("the winner of the evening", () => {

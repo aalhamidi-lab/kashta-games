@@ -13,6 +13,7 @@ const person = (name: string, points: number, isGone = false): PersonView => ({
   hasPhone: true,
   isHere: true,
   isHost: false,
+  held: 0,
 });
 
 const stepsFor = (...people: PersonView[]) =>

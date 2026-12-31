@@ -39,7 +39,7 @@ import {
   TRAVEL_MS,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
-import { leftInLap } from "#game/whose-turn.ts";
+import { cutTurn, leftInLap } from "#game/whose-turn.ts";
 
 type Progress = Omit<Round, "ask">;
 
@@ -279,7 +279,9 @@ export const passTurn = (game: Game, id: string, context: Context): Outcome => {
 
 export const stopRound = (game: Game, id: string): Outcome => {
   const { stage } = game;
-  if (stage?.kind === "turn" && stage.round?.id === id) return { ...game, stage: { ...stage.round, isOver: true } };
+  if (stage?.kind === "turn" && stage.round?.id === id) {
+    return { ...cutTurn(game, stage), stage: { ...stage.round, isOver: true } };
+  }
   const round = runningRound(game);
   if (round?.id !== id) return "movedOn";
   const hasResults = round.no > 1 || round.ask.isRevealed;

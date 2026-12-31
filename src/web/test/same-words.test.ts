@@ -11,6 +11,7 @@ const person = (name: string): PersonView => ({
   hasPhone: true,
   isHere: true,
   isHost: false,
+  held: 0,
   isGone: false,
 });
 const people = ["خالد", "نورة", "سعد", "منيرة"].map(person);

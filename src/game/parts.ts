@@ -1,4 +1,4 @@
-import type { Part, Person } from "#game/types.ts";
+import type { Game, Part, Person } from "#game/types.ts";
 
 export const NO_PARTS: Record<Part, number> = {
   hello: 0,
@@ -13,6 +13,13 @@ export const NO_PARTS: Record<Part, number> = {
   judge: 0,
   tale: 0,
 };
+
+export const withPart = (game: Game, id: string, part: Part, more = 1): Game => ({
+  ...game,
+  people: game.people.map(person =>
+    person.id === id ? { ...person, parts: { ...person.parts, [part]: person.parts[part] + more } } : person
+  ),
+});
 
 type Count = (person: Person) => number;
 

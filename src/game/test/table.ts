@@ -117,6 +117,9 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
     },
     view: (device: string): GameView => viewFor(table.game, actor(device), context()),
     points: () => table.game.people.map(({ points }) => points),
+    // why: the points of a lap that others still wait for are not among the points of a person yet.
+    earned: (id: string) =>
+      table.game.ledger.filter(({ person }) => person === id).reduce((sum, { points }) => sum + points, 0),
   };
 };
 

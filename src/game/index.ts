@@ -33,6 +33,7 @@ export type { Pair, PartyKind, Said, TabooCard } from "#game/party-types.ts";
 export type { OutsiderView, SecretCard, TabooView } from "#game/party-view.ts";
 export { isPartyOver, isPartyStage } from "#game/party-stage.ts";
 export { atTable, personOn } from "#game/people.ts";
+export { type OpenLap } from "#game/lap.ts";
 export { LONGEST_PLAN, minutesOf, mixEvening, planMinutes, swapFor, type Mood, type Plan } from "#game/plan.ts";
 export { play } from "#game/play.ts";
 export { bombPoints } from "#game/bomb.ts";

@@ -63,7 +63,10 @@ test("one phone rates together, and the round can stop in the middle", async ({ 
   await nine.click();
   await expect(page.getByText("متوسط تقييم")).toBeVisible();
   await press(page, "أوقف");
+  const sheet = page.getByRole("dialog", { name: "اللفّة ما كملت" });
+  await expect(sheet.getByText(/باقي واحد ما أخذ دوره/)).toBeVisible();
   await page.waitForTimeout(500);
-  await press(page, "أكيد؟");
-  await expect(page.getByText("المركز الأول في الجولة: ٩ نقاط")).toBeVisible();
+  await sheet.getByRole("button", { name: "وقّفها" }).click();
+  await expect(page.getByRole("heading", { name: "اللفّة ما كملت" })).toBeVisible();
+  await expect(page.getByText(/نقاط «وش تسوي لو؟» محفوظة/)).toBeVisible();
 });

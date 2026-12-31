@@ -33,6 +33,16 @@ export type CalledFor = TalkDeck | "poll";
 // what: what falls to one person at a time: a talk, being the friend in the kind deck, picking a letter, and so on.
 export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale";
 
+export type LapPart = "talk" | "story" | "wisdom" | "poll" | "describe" | "tale";
+
+// why: the points of a lap count only once every member who is here has had their chance.
+export interface Lap {
+  members: string[];
+  had: string[];
+  // why: whoever was cut off in the middle of their turn is called before the others.
+  first: string | null;
+}
+
 export interface Person {
   id: string;
   name: string;
@@ -51,6 +61,8 @@ export interface Award {
   points: number;
   // why: whoever has no phone answers out loud and is paid by the host, and they too got this question right.
   ask?: string | undefined;
+  // why: these do not count yet, because the lap they were earned in is not over.
+  lap?: LapPart | undefined;
 }
 
 export type Topic =
@@ -271,6 +283,7 @@ export interface Game {
   stage: Turn | Round | Closing | PartyStage | null;
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
+  laps: Partial<Record<LapPart, Lap | undefined>>;
   ledger: Award[];
   // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
   played: Partial<Record<Segment, number>>;

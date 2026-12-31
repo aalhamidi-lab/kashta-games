@@ -54,6 +54,11 @@ export const useUnveiledPeople = (): PersonView[] => {
   const seen = useSyncExternalStore(told.subscribe, told.get);
   const hidden = unveiling(view);
   if (hidden === null || seen === hidden.of) return view.people;
-  const before = (person: PersonView) => ({ ...person, points: person.points - hidden.paid(person.id) });
+  // why: in a lap that is not over, what was just earned is not among the points that count.
+  const isHeld = view.laps.some(({ segment }) => segment === view.segment);
+  const before = (person: PersonView) => {
+    const paid = hidden.paid(person.id);
+    return isHeld ? { ...person, held: person.held - paid } : { ...person, points: person.points - paid };
+  };
   return view.people.map(before);
 };

@@ -151,11 +151,11 @@ describe("saying why", () => {
     table.host({ type: "reveal", ask: askOn(table).id });
     table.wait(60_000);
     expect(table.host({ type: "next", ask: askOn(table).id })).toBeNull();
-    const { id } = turnOn(table);
+    const { id, speaker } = turnOn(table);
     table.host({ type: "begin", turn: id });
     table.host({ type: "finish", turn: id });
     table.host({ type: "judge", turn: id, value: 9 });
-    expect([...table.points()].sort((a, b) => a - b)).toEqual([0, 9]);
+    expect(table.earned(speaker)).toBe(9);
   });
 
   it("goes straight to the next one for somebody alone", () => {

@@ -1,0 +1,72 @@
+import { expect, type Page } from "@playwright/test";
+
+import { addGuests, addPeople, choose, openGame, press, pressAndConfirm } from "./game.ts";
+import { test } from "./phone-test.ts";
+
+const talkOn = async (page: Page, mark: string) => {
+  await press(page, /^ابدأ/);
+  await press(page, "انتهى الكلام");
+  await page.getByRole("group", { name: "التقييم" }).getByRole("button", { name: mark, exact: true }).click();
+  await expect(page.getByText("متوسط تقييم")).toBeVisible();
+};
+
+const cut = (page: Page) => page.getByRole("dialog", { name: "اللفّة ما كملت" });
+
+test("a lap that is cut keeps its points for later, says so to everyone, and goes on with the rest", async ({
+  browser,
+}) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await addGuests(host, ["فهد", "هيا"]);
+  await choose(host, "اسحب وسولف");
+  await press(host, "اسحب");
+  await press(host, /^ابدأ/);
+  await press(host, "انتهى الكلام");
+  const marks = [host, noura].map(page => page.getByRole("group", { name: "التقييم" }));
+  await expect.poll(async () => (await Promise.all(marks.map(async one => one.isVisible()))).some(Boolean)).toBe(true);
+  const rated = await Promise.all(marks.map(async one => one.isVisible()));
+  await Promise.all(
+    marks
+      .filter((_, place) => rated[place])
+      .map(async one => one.getByRole("button", { name: "٨", exact: true }).click())
+  );
+  await expect(host.getByText("متوسط تقييم")).toBeVisible();
+
+  await choose(host, "المسابقة");
+  await expect(cut(host).getByText("«اسحب وسولف»: باقي ٣ ما أخذوا دورهم")).toBeVisible();
+  await cut(host).getByRole("button", { name: "وقّفها" }).click();
+  await expect(host.getByRole("heading", { name: "المسابقة" })).toBeVisible();
+  await expect(noura.getByText(/نقاط «اسحب وسولف» محفوظة لين تكمّلون اللفّة/)).toBeVisible();
+  await expect(noura.getByText("+٨")).toBeVisible();
+
+  await press(host, "الفقرات");
+  await host
+    .getByRole("dialog")
+    .getByRole("button", { name: /كمّلوا «اسحب وسولف»/ })
+    .click();
+  await expect(noura.getByText(/جاك الدور يا|الدور على/)).toBeVisible();
+});
+
+test("the host is told before the crowning, and may say who is not here", async ({ page }) => {
+  await page.goto("/solo");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await addPeople(page, ["سعد", "نورة", "فهد"]);
+  await choose(page, "اسحب وسولف");
+  await press(page, "اسحب");
+  await talkOn(page, "٨");
+  await choose(page, "التتويج");
+  const sheet = page.getByRole("dialog", { name: "قبل التتويج" });
+  await expect(sheet.getByText("«اسحب وسولف»: باقي اثنين ما أخذوا دورهم")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "كمّلوها" })).toBeInViewport({ ratio: 1 });
+  await sheet.getByRole("button", { name: "كمّلوها" }).click();
+  await press(page, "اللي بعده");
+  await talkOn(page, "٦");
+
+  await choose(page, "التتويج");
+  await expect(sheet.getByText("«اسحب وسولف»: باقي واحد ما أخذ دوره")).toBeVisible();
+  await pressAndConfirm(sheet.getByRole("button", { name: "مو موجود" }));
+  await expect(page.getByText("ما بقى أحد ما أخذ دوره، وثبتت النقاط للكل.")).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "تمام" }).click();
+  await expect(page.getByText(/ما انحسبت/)).toHaveCount(0);
+  await expect(page.getByRole("list").getByText("٨", { exact: true })).toBeVisible({ timeout: 15_000 });
+});

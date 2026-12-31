@@ -19,10 +19,13 @@ const HINT = {
   shown: "ومين كتبها؟",
 } as const;
 
+const hintFor = (step: keyof typeof HINT, isSwapped: boolean) =>
+  isSwapped && step === "writing" ? "تبدّل الموقف للكل، اكتبوا من جديد" : HINT[step];
+
 // why: the host may have this page open in their own browser, so what they still have to check never shows here.
 export const TvFunny = ({ funny }: { funny: FunnyView }) => {
   const { people } = useView();
-  const { step, opening, answers, gains, order, written, voted } = funny;
+  const { step, opening, isSwapped, answers, gains, order, written, voted } = funny;
   if (step === "over") return <TvPartyEnd title={wonTitle(funny, people)} details={[]} gains={gains} />;
   const clock = partyClock(funny);
   const done = step === "writing" ? written : voted;
@@ -33,7 +36,7 @@ export const TvFunny = ({ funny }: { funny: FunnyView }) => {
       <Fit>
         <div className={round.card}>
           <h2 className={round.question}>{opening}</h2>
-          <p className={round.category}>{HINT[step]}</p>
+          <p className={round.category}>{hintFor(step, isSwapped)}</p>
         </div>
         {step === "choosing" && (
           <ul className={styles.answers} aria-label="التكملات">

@@ -1,0 +1,34 @@
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: var(--round-s);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 2px solid var(--mist);
+}
+
+.name {
+  composes: wholeWords from "../styles/type.module.css";
+  flex: 1;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.note {
+  font-size: 17px;
+  font-weight: 700;
+}

@@ -12,6 +12,7 @@ const person = (name: string, points: number, isGone = false): PersonView => ({
   hasPhone: true,
   isHere: !isGone,
   isHost: false,
+  held: 0,
 });
 
 const placesOf = (...people: PersonView[]) => standings(people).map(({ place, person: { name } }) => [place, name]);

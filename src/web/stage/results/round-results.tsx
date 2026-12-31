@@ -2,7 +2,7 @@ import { isScored, type RoundView } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AgainLevel } from "#web/host/again-level.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
-import { roundWords } from "#web/stage/results/round-words.ts";
+import { endWords } from "#web/stage/results/round-words.ts";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { Shared } from "#web/stage/results/shared.tsx";
 import { Twins } from "#web/stage/results/twins.tsx";
@@ -19,10 +19,11 @@ import styles from "#web/stage/results/round-results.module.css";
 const isScoredNow = ({ segment }: RoundView, isWon: boolean) => isScored(segment) && (isWon || segment !== "poll");
 
 export const RoundResults = ({ round }: { round: RoundView }) => {
-  const { people, isHost } = useView();
-  const { title, detail, isWon } = roundWords(round, people, isHost);
+  const view = useView();
+  const { people, isHost } = view;
+  const { title, detail, isWon, isCut } = endWords(view, round, isHost);
   const twins = round.ask.kind === "same" ? twinsToShow(round.ask, people) : NOBODY;
-  const hasScores = isScoredNow(round, isWon);
+  const hasScores = isScoredNow(round, isWon || isCut);
   useVerdictSound(isWon ? "win" : "hello");
   return (
     <section className={cx(styles.results, !hasScores && styles.alone)}>

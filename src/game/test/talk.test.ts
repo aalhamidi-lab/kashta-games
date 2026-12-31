@@ -33,7 +33,7 @@ describe("a turn to talk", () => {
     expect(turnOn(table).phase).toBe("rating");
     table.act(other, { type: "rate", turn, value: 7 });
     expect(turnOn(table)).toMatchObject({ phase: "done", average: 7.5 });
-    expect(table.game.people.filter(({ points }) => points > 0)).toMatchObject([{ name: speaker, points: 7.5 }]);
+    expect(table.game.ledger).toMatchObject([{ person: turnOn(table).speaker, points: 7.5 }]);
   });
 
   it("moves on by itself when nobody presses anything", () => {
@@ -69,7 +69,7 @@ describe("a turn to talk", () => {
     table.host({ type: "finish", turn });
     expect(turnOn(table).endsAt).toBeNull();
     table.host({ type: "judge", turn, value: 9 });
-    expect(table.points().sort((one, other) => one - other)).toEqual([0, 9]);
+    expect(table.earned(turnOn(table).speaker)).toBe(9);
   });
 
   it("names a friend in the kind-word segment and gives no points", () => {

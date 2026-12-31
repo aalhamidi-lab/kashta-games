@@ -1,12 +1,12 @@
-import { drawFresh, pickOne, shuffle } from "#game/chance.ts";
+import { drawFresh, pickOne } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { partsAs, withFewest } from "#game/parts.ts";
+import { countIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import type { Said, Taboo } from "#game/party-types.ts";
-import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
+import { atTable, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { DESCRIBE_SECONDS, DESCRIBED_POINTS, FEWEST_AT_PARTY, LATE_BAN_MS, SETTLE_MS } from "#game/rules.ts";
 import { tapTime } from "#game/tap-time.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
-import { withPart } from "#game/whose-turn.ts";
 
 const onStage = (game: Game, stage: Taboo, change: Partial<Taboo>): Game => ({
   ...game,
@@ -60,8 +60,7 @@ export const startTaboo = (game: Game, context: Context): Outcome => {
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   if (context.bank.taboos.length === 0) return "nothingLeft";
   // why: whoever missed their turn when a round was stopped has it in the next one.
-  const due = withFewest(atTable(table), partsAs("describe")).map(({ id }) => id);
-  const next = { id: context.newId(), no: 1, queue: shuffle(due, context.random), gains: {} };
+  const next = { id: context.newId(), no: 1, queue: queueFor(table, "describe", context.random), gains: {} };
   return readyFor(table, next, context) ?? "needsThreePlayers";
 };
 
@@ -76,7 +75,7 @@ const withNewCard = (game: Game, stage: Taboo, { bank, random, now }: Context): 
 
 export const describe = (game: Game, stage: Taboo, holder: string | null, context: Context): Outcome => {
   if (stage.step !== "ready") return "movedOn";
-  const counted = withPart(withPart(game, stage.speaker, "describe"), stage.judge, "judge");
+  const counted = withPart(spendTurn(game, "describe", stage.speaker), stage.judge, "judge");
   const endsAt = context.now + DESCRIBE_SECONDS * 1000;
   return withNewCard(notePlayed(counted, "taboo", context), { ...stage, step: "talking", holder, endsAt }, context);
 };
@@ -118,8 +117,9 @@ const takeBack = (game: Game, stage: Taboo, given: Said): Game => {
   const changed = onStage(game, stage, { said });
   if (stage.step === "talking") return changed;
   const paid = [given.by, stage.speaker].filter(id => id !== null && personAt(game, id) !== undefined);
-  return award(
+  return pay(
     changed,
+    "describe",
     paid.flatMap(person => (person === null ? [] : [{ person, points: -DESCRIBED_POINTS }]))
   );
 };
@@ -147,7 +147,7 @@ const endTurn = (game: Game, stage: Taboo): Game => {
   const left: Said[] = card === null ? [] : [{ card: card.id, word: card.word, result: "left", by: null }];
   const done: Taboo = { ...stage, step: "said", card: null, endsAt: null, said: [...said, ...left] };
   const awards = awardsOf(done).filter(({ person }) => personAt(game, person) !== undefined);
-  return award({ ...game, stage: done }, awards);
+  return pay({ ...game, stage: done }, "describe", awards);
 };
 
 // what: the host goes on without waiting for the clock.
@@ -159,14 +159,15 @@ export const pushTaboo = (game: Game, stage: Taboo, context: Context): Outcome =
 // why: whoever stepped out has their turn at the end of the round.
 export const passSpeaker = (game: Game, stage: Taboo, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
-  return readyFor(game, { ...stage, queue: [...stage.queue, stage.speaker] }, context) ?? "movedOn";
+  const passed = countIn(game, "describe", stage.speaker);
+  return readyFor(passed, { ...stage, queue: [...stage.queue, stage.speaker] }, context) ?? "movedOn";
 };
 
 export const stopTaboo = (game: Game, stage: Taboo): Game => {
-  const hasBegun = stage.no > 1 || stage.step !== "ready";
-  if (!hasBegun) return { ...game, stage: null };
-  const ended = stage.step === "talking" ? endTurn(game, stage) : game;
-  return over(ended, ended.stage?.kind === "taboo" ? ended.stage : stage);
+  const { step, no, speaker, judge } = stage;
+  // why: the words of a turn that was cut off count for nobody, because it is played again from its beginning.
+  const left = step === "talking" ? withPart(returnTurn(game, "describe", speaker), judge, "judge", -1) : game;
+  return no > 1 || step === "said" ? over(left, stage) : { ...left, stage: null };
 };
 
 export const stepTaboo = (game: Game, stage: Taboo, context: Context): Game => {
