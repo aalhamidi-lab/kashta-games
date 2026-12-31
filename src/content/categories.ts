@@ -15,3 +15,7 @@ export const activeCategories = (questions: Question[], chosen: string[]) => {
 // why: an empty list means every category, so one that the owner adds later is played without choosing it.
 export const chosenOrEvery = (all: string[], chosen: string[]) =>
   all.every(category => chosen.includes(category)) ? [] : chosen;
+
+const RELIGIOUS = new Set(["القرآن الكريم", "السيرة والصحابة", "فقه وعبادات", VERSE_CATEGORY]);
+
+export const isReligious = (category: string) => RELIGIOUS.has(category);

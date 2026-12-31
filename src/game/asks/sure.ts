@@ -5,7 +5,7 @@ import { CHOSEN_ALONE_MS, CHOSEN_MS, LEAST_SURE, START_PURSE, SURE_MS } from "#g
 import type { Award, Context, Game, Person, Round, SureAsk } from "#game/types.ts";
 
 export const newSure = (game: Game, { player }: Slot, context: Context): NewAsk | null => {
-  const dealt = dealQuestion(game, "quiz", context);
+  const dealt = dealQuestion(game, "sure", context);
   return (
     dealt && {
       used: dealt.used,

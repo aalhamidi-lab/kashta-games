@@ -1,4 +1,4 @@
-import { activeCategories, VERSE_CATEGORY } from "#content/categories.ts";
+import { activeCategories, isReligious, VERSE_CATEGORY } from "#content/categories.ts";
 import type { Question } from "#content/schema.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle, type Random } from "#game/chance.ts";
@@ -10,12 +10,22 @@ const UNGRADED = 2;
 const optionsOf = ({ answer, wrong }: Question, count: number, random: Random) =>
   shuffle([answer, ...shuffle(wrong, random).slice(0, count - 1)], random);
 
-const drawQuestion = (game: Game, segment: ChoiceKind, { bank, random }: Context) => {
+// why: nobody stakes points on a verse, on the Prophet or on worship. A host who chose only these gets the others.
+const worldly = (questions: Question[], chosen: string[]) => {
+  const all = questions.filter(({ category }) => !isReligious(category));
+  const fitting = all.filter(({ category }) => chosen.includes(category));
+  return fitting.length === 0 ? all : fitting;
+};
+
+const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }: Context) => {
   const { level, categories } = game.settings;
   const isVerse = segment === "verse";
   const allowed = isVerse ? [VERSE_CATEGORY] : activeCategories(bank.questions, categories);
   return drawFresh({
-    items: bank.questions.filter(({ category }) => allowed.includes(category)),
+    items:
+      segment === "sure"
+        ? worldly(bank.questions, allowed)
+        : bank.questions.filter(({ category }) => allowed.includes(category)),
     used: game.used.questions,
     prefer: question => isVerse || level === null || (question.level ?? UNGRADED) === level,
     random,
@@ -23,7 +33,7 @@ const drawQuestion = (game: Game, segment: ChoiceKind, { bank, random }: Context
 };
 
 // what: a question out of the bank, with its options in an order of their own.
-export const dealQuestion = (game: Game, segment: ChoiceKind, context: Context) => {
+export const dealQuestion = (game: Game, segment: ChoiceKind | "sure", context: Context) => {
   const drawn = drawQuestion(game, segment, context);
   if (drawn === null) return null;
 

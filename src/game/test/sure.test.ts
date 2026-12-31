@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { isReligious } from "#content/categories.ts";
 import { CHOSEN_ALONE_MS, CHOSEN_MS, PUZZLES_PER_ROUND, SURE_MS, type RoundView, TRAVEL_MS } from "#game/index.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -52,6 +53,26 @@ describe("how sure are you, and then the question", () => {
     table.wait(CHOSEN_MS);
     expect(sureOn(table)).toMatchObject({ step: "out", opensAt: table.now, endsAt: table.now + 30_000 });
   });
+
+  it.each([[["القرآن الكريم"]], [["تاريخ", "فقه وعبادات"]], [[]]])(
+    "never lets anyone stake points on a religious question, whatever the host chose: %j",
+    categories => {
+      const table = setTable({ settings: { categories, quizCount: 20 } });
+      table.join("أ", "ب");
+      openRound(table, "sure");
+      for (let turn = 1; turn <= PUZZLES_PER_ROUND; turn += 1) {
+        const { category } = sureOn(table);
+        expect(isReligious(category)).toBe(false);
+        if (categories.length === 2) expect(category).toBe("تاريخ");
+        say(table, "أ", 5);
+        say(table, "ب", 5);
+        table.wait(CHOSEN_MS);
+        answer(table, "أ", true);
+        answer(table, "ب", true);
+        nextQuestion(table);
+      }
+    }
+  );
 
   it("lets whoever said nothing play for the least when the time is up", () => {
     const table = pair();
