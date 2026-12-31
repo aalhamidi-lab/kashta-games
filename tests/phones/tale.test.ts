@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, choose, openGame, press } from "./game.ts";
+import { addPeople, choose, openGame, pageWhere, press } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const judge = (page: Page, isTrue: boolean) =>
@@ -11,21 +11,13 @@ const judge = (page: Page, isTrue: boolean) =>
 
 const choice = (page: Page) => page.getByRole("group", { name: "وش بتكون السالفة؟" });
 
-// why: every phone hears of the turn in its own time, and the slowest one may be the one that tells.
-const tellerIn = async (pages: Page[]): Promise<Page> => {
-  const isAsked = async () => Promise.all(pages.map(async page => choice(page).isVisible()));
-  await expect.poll(async () => (await isAsked()).some(Boolean), "nobody was asked to tell").toBe(true);
-  const asked = await isAsked();
-  return pages.find((_, place) => asked[place]) ?? tellerIn(pages);
-};
-
 test("one tells a tale in secret true or not, the others judge it, and then it is stamped", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
   const all = [host, ...players];
   await choose(host, "صدق ولا هياط؟");
   await press(host, "ابدأ الجولة");
   await expect(host.getByRole("heading", { level: 2 })).toBeVisible();
-  const teller = await tellerIn(all);
+  const teller = await pageWhere(all, async page => choice(page).isVisible());
   const [first = host, second = host] = all.filter(page => page !== teller);
   await expect(first.getByText("الاختيار بالسر: صدق ولا هياط")).toBeVisible();
   await choice(teller).getByRole("button", { name: /هياط/ }).click();

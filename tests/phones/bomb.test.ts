@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, bank, choose, dock, openGame, optionsOf, press, pressAndConfirm } from "./game.ts";
+import { addPeople, bank, choose, dock, openGame, optionsOf, pageWhere, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const questionOf = async (page: Page) => page.getByRole("heading", { level: 2 }).last().innerText();
@@ -15,12 +15,8 @@ const answer = async (page: Page, isRight: boolean) => {
   await options.nth(isRight ? place : (place + 1) % letters.length).click();
 };
 
-const holderAmong = async (pages: Page[]) => {
-  const held = await Promise.all(pages.map(page => page.getByText("القنبلة عندك!").isVisible()));
-  const page = pages[held.indexOf(true)];
-  if (page === undefined) throw new Error("nobody holds the bomb");
-  return page;
-};
+const holderAmong = async (pages: Page[]) =>
+  pageWhere(pages, async page => page.getByText("القنبلة عندك!").isVisible());
 
 test("a right answer passes the bomb on, and a wrong one keeps it for two seconds", async ({ browser }) => {
   // why: a bomb keeps its secret for most of a minute.

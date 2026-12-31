@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { keyFor, LETTERS } from "#game/index.ts";
 
-import { addGuests, addPeople, bank, choose, newPhone, openGame, press, questionOn } from "./game.ts";
+import { addGuests, addPeople, bank, choose, newPhone, openGame, pageWhere, press, questionOn } from "./game.ts";
 import { brokenWords, roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -23,11 +23,8 @@ const dishOn = async (page: Page) => {
   return { word, good, bad: LETTERS.filter(letter => !good.includes(letter)) };
 };
 
-const cookAmong = async (pages: Page[]) => {
-  const isMine = async (page: Page) => page.getByRole("heading", { name: "دورك!" }).isVisible();
-  const found = await Promise.all(pages.map(isMine));
-  return pages[found.indexOf(true)];
-};
+const cookAmong = async (pages: Page[]) =>
+  pageWhere(pages, async page => page.getByRole("heading", { name: "دورك!" }).isVisible());
 
 test("the letters go around, and everyone sees what each one did", async ({ browser }) => {
   const { host, players, link } = await openGame(browser, ["سعد", "منيرة"]);
@@ -41,7 +38,7 @@ test("the letters go around, and everyone sees what each one did", async ({ brow
   const { good, bad } = await dishOn(host);
   const [right = ""] = good;
   const [wrong = ""] = bad;
-  const cook = (await cookAmong(everyone)) ?? host;
+  const cook = await cookAmong(everyone);
   const other = everyone.find(page => page !== cook) ?? host;
   await expect(key(other, right)).toBeDisabled();
   await key(cook, right).click();

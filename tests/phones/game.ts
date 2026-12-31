@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-import type { Browser, Locator, Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import * as v from "valibot";
 
 import { BankSchema, type Bank } from "#content/schema.ts";
@@ -115,4 +115,12 @@ export const answersOn = async (page: Page) => {
   // why: each option starts with its letter.
   const right = texts.findIndex(text => plain(text.slice(1)) === plain(answer));
   return { right: optionsOf(page).nth(right), wrong: optionsOf(page).nth(right === 0 ? 1 : 0) };
+};
+
+// why: every phone hears of a turn in its own time, and the slowest one may be the one that is looked for.
+export const pageWhere = async (pages: Page[], isIt: (page: Page) => Promise<boolean>): Promise<Page> => {
+  const look = async () => Promise.all(pages.map(isIt));
+  await expect.poll(async () => (await look()).filter(Boolean).length, "exactly one phone has it").toBe(1);
+  const found = await look();
+  return pages.find((_, place) => found[place]) ?? pageWhere(pages, isIt);
 };
