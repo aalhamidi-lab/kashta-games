@@ -2,15 +2,15 @@ import { activeCategories, isReligious, VERSE_CATEGORY } from "#content/categori
 import type { Question } from "#content/schema.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle, type Random } from "#game/chance.ts";
-import { stepOf, type Ladder } from "#game/ladder.ts";
 import { FAST_OPTIONS, FULL_POINTS, QUIZ_OPTIONS } from "#game/rules.ts";
 import type { Award, ChoiceAsk, ChoiceKind, Context, Game, Pick } from "#game/types.ts";
 
-// why: every verse is one that people know, so what makes it hard is how many endings there are to choose from.
-const VERSE_OPTIONS: Ladder<number> = { mixed: [QUIZ_OPTIONS], easy: [3], medium: [5], hard: [6] };
+// why: the wrong endings of a verse are written closest first, and the way it goes on in another surah has to be there.
+const wrongOnes = ({ category, wrong }: Question, random: Random) =>
+  category === VERSE_CATEGORY ? wrong : shuffle(wrong, random);
 
-const optionsOf = ({ answer, wrong }: Question, count: number, random: Random) =>
-  shuffle([answer, ...shuffle(wrong, random).slice(0, count - 1)], random);
+const optionsOf = (question: Question, count: number, random: Random) =>
+  shuffle([question.answer, ...wrongOnes(question, random).slice(0, count - 1)], random);
 
 // why: nobody stakes points on a verse, on the Prophet or on worship. A host who chose only these gets the others.
 const worldly = (questions: Question[], chosen: string[]) => {
@@ -29,14 +29,9 @@ const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }
         ? worldly(bank.questions, allowed)
         : bank.questions.filter(({ category }) => allowed.includes(category)),
     used: game.used.questions,
-    level: isVerse ? null : level,
+    level,
     random,
   });
-};
-
-const optionsIn = (game: Game, segment: ChoiceKind | "sure") => {
-  if (segment === "verse") return stepOf(VERSE_OPTIONS, game.settings.level, 0);
-  return segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS;
 };
 
 // what: a question out of the bank, with its options in an order of their own.
@@ -45,7 +40,7 @@ export const dealQuestion = (game: Game, segment: ChoiceKind | "sure", context: 
   if (drawn === null) return null;
 
   const { category, text, answer, reference } = drawn.item;
-  const options = optionsOf(drawn.item, optionsIn(game, segment), context.random);
+  const options = optionsOf(drawn.item, segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS, context.random);
   return {
     used: { ...game.used, questions: drawn.used },
     question: { category, text, options, right: options.indexOf(answer), reference },

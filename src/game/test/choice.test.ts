@@ -103,7 +103,7 @@ describe("the quiz", () => {
   });
 
   it("asks only for verses in the verse segment, whatever the level", () => {
-    const table = setTable({ settings: { level: 3, quizCount: 28 } });
+    const table = setTable({ settings: { level: 3, quizCount: 30 } });
     table.join("أ");
     openRound(table, "verse");
     const seen = new Set<string>();
@@ -113,7 +113,16 @@ describe("the quiz", () => {
       seen.add(text);
       table.untilNext();
     }
-    expect(seen.size).toBe(28);
+    expect(seen.size).toBe(30);
+  });
+
+  it("offers the closest endings of a verse, whatever the order they stand in", () => {
+    const table = setTable({ settings: { level: 3, quizCount: 10 } });
+    table.join("أ");
+    openRound(table, "verse");
+    const { text, options } = choiceOn(table);
+    const verse = table.bank.questions.find(question => question.text === text);
+    expect(new Set(options)).toEqual(new Set([verse?.answer, ...(verse?.wrong.slice(0, 3) ?? [])]));
   });
 
   it("prefers the chosen level and stays inside the chosen categories", () => {

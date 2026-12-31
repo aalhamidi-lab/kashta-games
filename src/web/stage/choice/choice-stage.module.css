@@ -83,38 +83,46 @@
   }
 }
 
-/* why: the end of a verse is longer than other answers, and five or six of them have to stand above the host's bar. */
-@media (max-height: 740px) {
-  .verses {
-    gap: 7px;
-  }
+/* why: a verse and its endings are longer than other questions, and all of them have to stand above the host's bar. */
+@media (max-height: 700px) {
+  .verse {
+    --mushaf-leading: 1.65;
 
-  .verses button {
-    font-size: 16.5px;
+    font-size: 22px;
   }
 }
 
 @media (max-height: 600px) {
-  .verses {
-    --letter-low: 26px;
-
-    gap: 6px;
+  .verse {
+    font-size: 19px;
   }
 
-  .verses button {
-    gap: 6px;
-    padding-inline: 5px;
-    font-size: 15.5px;
+  .endings {
+    --letter-low: 28px;
+
+    gap: 7px;
+  }
+
+  .endings button {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 16px;
   }
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
-  .verses {
-    --mushaf-leading: 1.55;
+  .verse {
+    font-size: 18px;
   }
 
-  .verses button {
-    font-size: 14px;
+  .endings {
+    --mushaf-leading: 1.5;
+
+    gap: 5px;
+  }
+
+  .endings button {
+    font-size: 15px;
     line-height: 1.2;
   }
 }

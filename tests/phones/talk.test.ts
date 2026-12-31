@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import { choose, openGame, press } from "./game.ts";
+import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
 // what: a finger that comes down just as the button under it has turned into something else.
@@ -77,4 +78,15 @@ test("a talk goes on when the host and the speaker press start together", async 
   await expect(noura.getByRole("timer")).toBeVisible();
   await noura.waitForTimeout(700);
   await expect(noura.getByText(isHostSpeaking ? "اسمعوا لـ" : "تكلّم، الكل يسمعك")).toBeVisible();
+});
+
+test("a kind word asks for more when the host makes it harder, and all of it shows sideways", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await choose(host, "كلمة طيبة");
+  await host.getByRole("group", { name: "مستوى الصعوبة" }).getByRole("button", { name: "متوسط" }).click();
+  await press(host, "اسحب");
+  const extra = host.getByRole("main").getByText("ومعها موقف صار بينكم");
+  await expect(extra).toBeVisible();
+  await host.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(async () => roomAboveBar(host, extra)).toBeGreaterThanOrEqual(0);
 });

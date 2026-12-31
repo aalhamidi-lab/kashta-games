@@ -28,12 +28,12 @@ export const ChoiceStage = ({ ask, isVerse = false }: ChoiceStageProps) => {
     <>
       <div className={stage.card}>
         {category !== "" && !isVerse && <p className={styles.category}>{category}</p>}
-        <h2 className={styles.question}>
+        <h2 className={cx(styles.question, isVerse && styles.verse)}>
           <Scripture text={text} isVerse={isVerse} />
         </h2>
       </div>
       <div
-        className={cx(styles.options, isMany && styles.many, isMany && isVerse && styles.verses)}
+        className={cx(styles.options, isMany && styles.many, isVerse && styles.endings)}
         role="group"
         aria-label="الخيارات"
       >

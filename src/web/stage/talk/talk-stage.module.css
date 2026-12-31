@@ -73,6 +73,8 @@
 }
 
 .friend {
+  --face-size: 92px;
+
   display: grid;
   justify-items: center;
   gap: 8px;
@@ -195,6 +197,13 @@
   .topic {
     font-size: 21px;
     line-height: 1.45;
+  }
+
+  .friend {
+    --display-size: 27px;
+    --face-size: 64px;
+
+    gap: 2px;
   }
 
   .score {

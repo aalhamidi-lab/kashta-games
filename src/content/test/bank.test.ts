@@ -44,6 +44,17 @@ describe("the bundled bank", () => {
     expect(unsourced).toEqual([]);
   });
 
+  it("names the surah of every hard verse, and of no easy one", () => {
+    const verses = bundledBank.questions.filter(({ category }) => category === VERSE_CATEGORY);
+    const named = (wanted: number) =>
+      verses.filter(({ level, text }) => level === wanted && text.startsWith("أكمل من سورة")).length;
+    const count = (wanted: number) => verses.filter(({ level }) => level === wanted).length;
+    expect(count(3)).toBeGreaterThanOrEqual(20);
+    expect(named(3)).toBe(count(3));
+    expect(named(1)).toBe(0);
+    expect(new Set(verses.map(({ text }) => text)).size).toBe(verses.length);
+  });
+
   it("keeps verses out of the quiz", () => {
     expect(quizCategories(bundledBank.questions)).not.toContain(VERSE_CATEGORY);
     expect(activeCategories(bundledBank.questions, [])).toHaveLength(9);
