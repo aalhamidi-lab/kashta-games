@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { TaleView } from "#game/index.ts";
+import { DeclineButton } from "#web/stage/decline-button.tsx";
 import { PassPhone } from "#web/stage/party/pass-phone.tsx";
 import { TrueOrNot } from "#web/stage/party/true-or-not.tsx";
 import { useTale } from "#web/stage/party/use-tale.ts";
@@ -33,6 +34,7 @@ export const TaleChoice = ({ tale }: { tale: TaleView }) => {
       <Button tone="plain" onClick={change}>
         غيّر الموضوع
       </Button>
+      <DeclineButton person={tale.teller} command={{ type: "declineTurn", game: tale.id, no: tale.no }} />
     </>
   );
 };

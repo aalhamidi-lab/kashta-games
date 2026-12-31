@@ -1,6 +1,7 @@
 import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { countIn, heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { isExcused, withoutAbsent } from "#game/excused.ts";
+import { heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import type { Tale } from "#game/party-types.ts";
 import { atTable, personAt, withoutEmptySeats } from "#game/people.ts";
 import {
@@ -40,7 +41,7 @@ const readyFor = (game: Game, next: Pick<Tale, "id" | "no" | "queue" | "gains">,
 };
 
 export const startTale = (game: Game, context: Context): Outcome => {
-  const table = withoutEmptySeats(game);
+  const table = withoutAbsent(withoutEmptySeats(game), "tale", context);
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   // why: whoever missed their turn when a round was stopped has it in the next one.
   const next = {
@@ -114,9 +115,14 @@ export const pushTale = (game: Game, stage: Tale, context: Context): Outcome => 
 // why: whoever stepped out has their turn at the end of the round.
 export const passTeller = (game: Game, stage: Tale, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
-  const passed = countIn(game, "tale", stage.teller);
-  return readyFor(passed, { ...stage, queue: [...stage.queue, stage.teller] }, context) ?? "movedOn";
+  const queue = isExcused(game, "tale", stage.teller) ? stage.queue : [...stage.queue, stage.teller];
+  return readyFor(game, { ...stage, queue }, context) ?? "movedOn";
 };
+
+export const declineToTell = (game: Game, stage: Tale, context: Context): Outcome =>
+  stage.step === "ready"
+    ? goOn(spendTurn(game, "tale", stage.teller), { ...stage, no: stage.no - 1 }, context)
+    : "movedOn";
 
 export const stopTale = (game: Game, stage: Tale): Game => {
   const { step, no, teller } = stage;

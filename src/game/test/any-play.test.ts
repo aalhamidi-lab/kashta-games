@@ -100,6 +100,8 @@ const playerMoves = (table: Table, name: string, random: (count: number) => numb
     { type: "vote", game: stage?.id ?? "none", person: "id1", suspect: "id2" },
     { type: "guessTopic", game: stage?.id ?? "none", option: random(6) },
     { type: "banWord", game: stage?.id ?? "none", card: "none", at },
+    { type: "decline", turn: stage?.id ?? "none" },
+    { type: "declineTurn", game: stage?.id ?? "none", no: 1 },
     { type: "leave" },
   ];
 };

@@ -1,4 +1,5 @@
 import type { TabooView } from "#game/index.ts";
+import { DeclineButton } from "#web/stage/decline-button.tsx";
 import { gotText, nameOf } from "#web/stage/party/party-words.ts";
 import { SaidWords } from "#web/stage/party/said-words.tsx";
 import { TabooTalk } from "#web/stage/party/taboo-talk.tsx";
@@ -13,7 +14,7 @@ import styles from "#web/stage/party/party.module.css";
 export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
   const { people, me, isHost } = useView();
   const { start } = useTaboo(taboo);
-  const { step, speaker, next, said } = taboo;
+  const { id, no, step, speaker, next, said } = taboo;
   if (step === "talking") return <TabooTalk taboo={taboo} />;
   if (step === "ready") {
     return (
@@ -24,6 +25,7 @@ export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
             ابدأ
           </Button>
         )}
+        <DeclineButton person={speaker} command={{ type: "declineTurn", game: id, no }} />
       </>
     );
   }

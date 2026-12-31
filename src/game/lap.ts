@@ -2,10 +2,10 @@ import { shuffle, type Random } from "#game/chance.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, award, personAt } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
-import type { Award, Context, Game, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
+import type { Award, Game, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
 
 // why: in each of these segments one person at a time has a chance to earn that the others do not have.
-const LAPS: readonly { segment: Segment; part: LapPart }[] = [
+export const LAPS: readonly { segment: Segment; part: LapPart }[] = [
   { segment: "talk", part: "talk" },
   { segment: "story", part: "story" },
   { segment: "wisdom", part: "wisdom" },
@@ -17,9 +17,9 @@ const LAPS: readonly { segment: Segment; part: LapPart }[] = [
 
 export const lapPartIn = (segment: Segment) => LAPS.find(lap => lap.segment === segment)?.part ?? null;
 
-const isLapPart = (part: Part): part is LapPart => LAPS.some(lap => lap.part === part);
+export const isLapPart = (part: Part): part is LapPart => LAPS.some(lap => lap.part === part);
 
-const withLap = (game: Game, part: LapPart, lap: Lap | undefined): Game => ({
+export const withLap = (game: Game, part: LapPart, lap: Lap | undefined): Game => ({
   ...game,
   laps: { ...game.laps, [part]: lap },
 });
@@ -31,7 +31,7 @@ const newLap = (game: Game, part: LapPart, opener: string): Lap => {
   return { members: members.map(({ id }) => id), had: [], first: null };
 };
 
-// what: this person has had their chance in the lap: they took it, passed it on, or are not here.
+// what: this person has had their chance in the lap: they took it, did not want it, or are not here.
 export const countIn = (game: Game, part: Part, person: string): Game => {
   if (!isLapPart(part)) return game;
   const { members, had, first } = game.laps[part] ?? newLap(game, part, person);
@@ -39,33 +39,13 @@ export const countIn = (game: Game, part: Part, person: string): Game => {
   return withLap(game, part, lap);
 };
 
-const notExcused = (game: Game, part: Part, person: string): Game =>
+export const notExcused = (game: Game, part: Part, person: string): Game =>
   game.excused.some(one => one.part === part && one.person === person)
     ? { ...game, excused: game.excused.filter(one => one.part !== part || one.person !== person) }
     : game;
 
 export const spendTurn = (game: Game, part: Part, person: string): Game =>
   withPart(countIn(notExcused(game, part, person), part, person), person, part);
-
-// why: whoever is not here cannot take their turn, but a phone that is open says they are, whatever the host presses.
-export const excuse = (game: Game, segment: Segment, id: string, { present }: Context): Outcome => {
-  const part = lapPartIn(segment);
-  const person = personAt(game, id);
-  if (part === null || game.laps[part] === undefined) return "movedOn";
-  if (person === undefined) return "unknownPerson";
-  if (person.device !== null && present.has(person.device)) return "phoneIsHere";
-  const counted = countIn(notExcused(game, part, id), part, id);
-  return { ...counted, excused: [...counted.excused, { person: id, part }] };
-};
-
-// why: whoever opens the game again while the lap is still on is here after all, and is waited for like the others.
-export const welcomeBack = (game: Game, { present }: Context): Game =>
-  game.excused.reduce((now, { person: id, part }) => {
-    const lap = now.laps[part];
-    const device = personAt(now, id)?.device ?? null;
-    if (lap === undefined || device === null || !present.has(device)) return now;
-    return withLap(notExcused(now, part, id), part, { ...lap, had: lap.had.filter(one => one !== id) });
-  }, game);
 
 // why: whoever was cut off while they talked or were rated has not had their turn, and is the first to be called again.
 export const returnTurn = (game: Game, part: Part, person: string): Game => {
@@ -158,19 +138,6 @@ export const openLaps = (game: Game): OpenLap[] =>
     segment,
     waiting: waitingIn(game, part),
   }));
-
-export interface ExcusedIn {
-  segment: Segment;
-  people: string[];
-}
-
-export const excusedIn = (game: Game): ExcusedIn[] =>
-  LAPS.map(({ segment, part }) => ({
-    segment,
-    people: game.excused
-      .filter(one => one.part === part && personAt(game, one.person) !== undefined)
-      .map(({ person }) => person),
-  })).filter(({ people }) => people.length > 0);
 
 export const queueFor = (game: Game, part: LapPart, random: Random) => {
   const { had = [], first = null } = game.laps[part] ?? {};

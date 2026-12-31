@@ -1,5 +1,5 @@
 import type { ExcusedIn, GameView, OpenLap } from "#game/index.ts";
-import { counted, PLAYERS, type CountedNoun } from "#web/copy/arabic.ts";
+import { arabicNumber, counted, PLAYERS, SEGMENTS, type CountedNoun } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 import { hasEnded } from "#web/table/has-ended.ts";
@@ -38,13 +38,26 @@ export const excusedText = ({ people, me }: GameView, { segment, people: away }:
   return `المدير كتب إن ${inWords(namesOf(people, away))} ${absent} نقاط ${name}`;
 };
 
-// why: a television is read from the sofa, so its lines are fewer words in larger letters.
-export const shortHeldText = (view: GameView, lap: OpenLap) =>
-  view.stage?.kind === "closing" ? heldText(view, lap) : `النقاط اللي عليها + محفوظة. ${leftText(lap)}`;
+const shortHeldText = (view: GameView, lap: OpenLap, isAlone: boolean) => {
+  const isClosing = view.stage?.kind === "closing";
+  if (view.laps.length > 1) {
+    const cut = `${counted(view.laps.length, SEGMENTS)} ما كملت`;
+    const held = isClosing ? "، ونقاطها ما انحسبت" : ". النقاط اللي عليها + محفوظة";
+    return isAlone ? `${cut}${held}` : cut;
+  }
+  if (isClosing) return heldText(view, lap);
+  return isAlone
+    ? `النقاط اللي عليها + محفوظة. ${leftText(lap)}`
+    : `النقاط + محفوظة، باقي ${arabicNumber(lap.waiting.length)}`;
+};
 
-export const shortExcusedText = ({ people }: GameView, { people: away }: ExcusedIn) => {
-  const names = away.length > FEW ? counted(away.length, PLAYERS) : inWords(namesOf(people, away));
-  return `المدير كتب: ${names} ${away.length === 1 ? "مو موجود" : "مو موجودين"}`;
+// why: every line here is taken from the names above it, so two short lines have to say it all from the sofa.
+export const shortNotes = (view: GameView): string[] => {
+  const away = [...new Set(view.excused.flatMap(({ people }) => people))];
+  const [name = ""] = namesOf(view.people, away);
+  const passed = away.length === 0 ? [] : [`المدير خطّى ${away.length === 1 ? name : counted(away.length, PLAYERS)}`];
+  const [lap] = view.laps;
+  return lap === undefined ? passed : [shortHeldText(view, lap, passed.length === 0), ...passed];
 };
 
 // why: nobody has won yet while some have not had their turn, so the end of the round must not cheer for anyone.

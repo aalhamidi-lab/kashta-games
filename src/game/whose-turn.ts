@@ -1,8 +1,9 @@
 import { pickOne, type Random } from "#game/chance.ts";
-import { countIn, returnTurn, spendTurn } from "#game/lap.ts";
+import { isExcused, isHereNow, missTurn } from "#game/excused.ts";
+import { isLapPart, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, personAt, withPerson } from "#game/people.ts";
-import type { CalledFor, Game, Lap, Person, Turn } from "#game/types.ts";
+import type { CalledFor, Context, Game, Lap, Person, Turn } from "#game/types.ts";
 
 const allTalks = ({ parts: { friend, letter, describe, judge, tale, mates, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
@@ -25,8 +26,8 @@ const lapOf = ({ laps }: Game, deck: CalledFor): Partial<Lap> =>
 // what: everyone talks once in a deck before anyone talks twice in it, and chance makes a new order for every lap.
 export const nextSpeaker = (game: Game, deck: CalledFor, { passed, random, isReady = () => true }: Calling) => {
   const { had = [], first } = lapOf(game, deck);
-  const isWaiting = ({ id, isPassed }: Person) => !isPassed && !had.includes(id);
-  const waiting = orAllOf(withFewest(atTable(game), partsAs(deck)), isWaiting);
+  const owed = orAllOf(withFewest(atTable(game), partsAs(deck)), ({ id }) => !had.includes(id));
+  const waiting = orAllOf(owed, ({ isPassed }) => !isPassed);
   const due = orAllOf(waiting, isReady);
   const cutOff = due.find(({ id }) => id === first);
   if (cutOff !== undefined) return cutOff;
@@ -48,7 +49,7 @@ export const nextFriend = (game: Game, speaker: Person, random: Random, instead:
   );
 };
 
-const spend = (game: Game, { speaker, deck }: Turn): Game =>
+export const spend = (game: Game, { speaker, deck }: Turn): Game =>
   spendTurn(withPerson(game, speaker, { isPassed: false }), deck, speaker);
 
 // why: a turn counts from the moment the talk begins, so a turn that is left before that is still owed.
@@ -64,26 +65,31 @@ export const cutTurn = (game: Game, { phase, deck, speaker, topic }: Turn): Game
   return topic.kind === "friend" ? withPart(back, topic.person, "friend", -1) : back;
 };
 
-// why: whoever stepped out gets their turn at the end of the lap, but a lap that waits for them there would never end.
-export const passOver = (game: Game, turn: Turn): Game => {
-  const due = withFewest(atTable(game), partsAs(turn.deck));
-  const hasPassed = lapOf(game, turn.deck).had?.includes(turn.speaker) ?? false;
-  const isAtEnd = due.length === 1 || due.some(({ id, isPassed }) => id === turn.speaker && (isPassed || hasPassed));
-  return isAtEnd
-    ? spend(game, turn)
-    : countIn(withPerson(game, turn.speaker, { isPassed: true }), turn.deck, turn.speaker);
+const dueIn = (game: Game, deck: CalledFor) =>
+  withFewest(atTable(game), partsAs(deck)).filter(({ id }) => !isExcused(game, deck, id));
+
+export const isLastCalled = (game: Game, { deck, speaker }: Pick<Turn, "deck" | "speaker">) =>
+  dueIn(game, deck).every(({ id }) => id === speaker);
+
+// why: whoever stepped out plays at the end of the lap, and the host cannot take that turn from a phone that is open.
+export const passOver = (game: Game, turn: Turn, context: Context): Game => {
+  const { deck, speaker } = turn;
+  const isAtEnd = isLastCalled(game, turn) || personAt(game, speaker)?.isPassed === true;
+  const later = withPerson(game, speaker, { isPassed: true });
+  if (!isAtEnd) return later;
+  if (!isLapPart(deck)) return spend(game, turn);
+  if (isHereNow(game, speaker, context)) return later;
+  return missTurn(withPerson(game, speaker, { isPassed: false }), deck, speaker);
 };
 
 export const leftInLap = (game: Game, deck: CalledFor) => {
-  const people = atTable(game);
-  const due = withFewest(people, partsAs(deck));
-  return due.length === people.length ? 0 : due.length;
+  const isNew = withFewest(atTable(game), partsAs(deck)).length === atTable(game).length;
+  return isNew ? 0 : dueIn(game, deck).length;
 };
 
 // why: the lap waits neither for whoever came late nor for whoever is not here, and one screen must not give two counts.
 export const turnsLeft = (game: Game, deck: CalledFor) => {
-  const lap = deck === "hello" || deck === "kind" ? undefined : game.laps[deck];
-  if (lap !== undefined) return lap.members.filter(id => personAt(game, id) && !lap.had.includes(id)).length;
-  const away = game.excused.filter(({ part, person }) => part === deck && personAt(game, person)).length;
-  return Math.max(0, leftInLap(game, deck) - away);
+  const lap = isLapPart(deck) ? game.laps[deck] : undefined;
+  if (lap === undefined) return leftInLap(game, deck);
+  return lap.members.filter(id => personAt(game, id) && !lap.had.includes(id)).length;
 };

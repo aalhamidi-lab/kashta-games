@@ -3,8 +3,9 @@ import { askView, type AskView } from "#game/ask-view.ts";
 import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
+import { excusedIn, type ExcusedIn } from "#game/excused.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
-import { excusedIn, heldBy, openLaps, type ExcusedIn, type OpenLap } from "#game/lap.ts";
+import { heldBy, openLaps, type OpenLap } from "#game/lap.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
@@ -14,7 +15,7 @@ import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
 import { ratersOf } from "#game/talk.ts";
 import type { Actor, Award, Context, Game, Person, RoundKind, Segment, Turn } from "#game/types.ts";
-import { turnsLeft } from "#game/whose-turn.ts";
+import { isLastCalled, turnsLeft } from "#game/whose-turn.ts";
 
 export interface PersonView {
   id: string;
@@ -36,6 +37,7 @@ export interface TurnView extends Omit<Turn, "ratings" | "round"> {
   myRating: number | null;
   // what: how many have not had their turn in this lap.
   left: number;
+  isLast: boolean;
 }
 
 export interface RoundView {
@@ -105,6 +107,7 @@ const turnView = (game: Game, turn: Turn, me: string | null, context: Context): 
     rated: Object.keys(ratings),
     myRating: me === null ? null : (ratings[me] ?? null),
     left: turnsLeft(game, turn.deck),
+    isLast: isLastCalled(game, turn),
   };
 };
 

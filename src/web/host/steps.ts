@@ -40,11 +40,17 @@ const TOPIC = {
 // why: everyone speaks once in these, so nobody is called a second time, neither after the last one nor in their place.
 const ONCE_EACH: ReadonlySet<TurnView["deck"]> = new Set(["hello", "kind"]);
 
-const skipStep = ({ id, deck, left, round }: TurnView): Step => {
-  if (round !== null) return drawStep(left === 1 ? "خلّصنا" : "غيّر المتكلم", id);
-  return ONCE_EACH.has(deck) && left === 1
-    ? { label: "خلّصنا", command: { type: "segment", segment: deck } }
-    : drawStep("غيّر المتكلم", id);
+const isPhoneOpen = ({ people }: GameView, person: string) => people.some(({ id, isHere }) => id === person && isHere);
+
+// why: the last one has nobody to change places with, and only somebody who is not here can lose the turn that way.
+const skipSteps = (turn: TurnView, view: GameView): Step[] => {
+  const { id, deck, left, isLast, speaker } = turn;
+  if (peopleAt(view) < 2) return [];
+  if (ONCE_EACH.has(deck) && left === 1) {
+    return [{ label: "خلّصنا", command: { type: "segment", segment: deck } }];
+  }
+  if (!isLast) return [drawStep("غيّر المتكلم", id)];
+  return isPhoneOpen(view, speaker) ? [] : [{ ...drawStep("مو موجود", id), isAsked: true }];
 };
 
 const nextTurnStep = ({ id, deck, left, round }: TurnView): Step | null => {
@@ -60,10 +66,9 @@ const readySteps = (turn: TurnView, view: GameView): Steps => {
   const isStuck = deck === "hello" && isChanged;
   const topics: Step[] =
     isStuck || deck === "poll" ? [] : [{ label: TOPIC[deck], command: { type: "changeTopic", turn: id } }];
-  const hasOthers = peopleAt(view) > 1;
   return {
     main: { label: "ابدأ", command: { type: "begin", turn: id } },
-    others: hasOthers ? [...topics, skipStep(turn)] : topics,
+    others: [...topics, ...skipSteps(turn, view)],
   };
 };
 

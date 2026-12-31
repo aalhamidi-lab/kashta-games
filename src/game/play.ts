@@ -16,7 +16,8 @@ import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
-import { excuse, payByHand } from "#game/lap.ts";
+import { excuse } from "#game/excused.ts";
+import { payByHand } from "#game/lap.ts";
 import { newGame } from "#game/new-game.ts";
 import { isPartyOver, isPartyStage, startParty, stopParty } from "#game/party-stage.ts";
 import { playParty } from "#game/party.ts";
@@ -38,10 +39,10 @@ import { openBox, withPrizesIn } from "#game/prize.ts";
 import { nextAsk, passTurn, reveal, revealNow, runningRound, startRound, stopRound } from "#game/round.ts";
 import { isPartyKind, isTalkDeck } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
-import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
+import { changeTopic, declineTurn, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
 import { cutTurn } from "#game/whose-turn.ts";
-import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
+import { afterAsk, afterWhy, declineWhy, passWhy } from "#game/why.ts";
 
 // why: whoever is in the middle of their turn when the host goes somewhere else gets it back.
 const leaveStage = (game: Game): Game => {
@@ -73,7 +74,7 @@ const moveOn = (game: Game, ask: string, context: Context): Outcome => {
 const callNext = (game: Game, after: string | null, context: Context): Outcome => {
   const { stage } = game;
   if (stage?.kind !== "turn" || stage.round === null) return drawTurn(game, after, context);
-  return stage.id === after ? passWhy(game, stage, stage.round, context) : "movedOn";
+  return stage.id === after ? passWhy(game, stage, context) : "movedOn";
 };
 
 const promote = (game: Game, person: string): Outcome => {
@@ -185,6 +186,14 @@ const playSeat = (game: Game, person: Person, command: PlayerCommand, context: C
   }
 };
 
+// why: a host who gives up the turn of somebody else would settle the points without them, so only its owner can.
+const decline = (game: Game, { device }: Actor, id: string, context: Context): Outcome => {
+  const turn = game.stage?.kind === "turn" ? game.stage : null;
+  if (turn === null || turn.id !== id) return "movedOn";
+  if (personOn(game, device)?.id !== turn.speaker) return "notYourTurn";
+  return turn.round === null ? declineTurn(game, id, context) : declineWhy(game, turn, context);
+};
+
 const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   const turn = game.stage?.kind === "turn" ? game.stage : null;
   const isSpeaker = turn !== null && personOn(game, actor.device)?.id === turn.speaker;
@@ -231,6 +240,8 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
       return giveMark(game, actor, command, context);
     case "openBox":
       return openBox(game, actor, command);
+    case "decline":
+      return decline(game, actor, command.turn, context);
     case "changeTopic":
     case "begin":
     case "finish":

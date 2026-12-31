@@ -54,7 +54,7 @@ describe("the host's bar where everyone speaks once", () => {
     expect(stepsOn(table), "everyone has had their turn").toEqual({ main: null, others: [] });
   });
 
-  it("still changes the last speaker where a new lap follows by itself", () => {
+  it("cannot pass over the last one while their phone is open, and says when it is closed", () => {
     const table = setTable();
     table.join("أ", "ب");
     table.host({ type: "segment", segment: "story" });
@@ -64,8 +64,10 @@ describe("the host's bar where everyone speaks once", () => {
     table.host({ type: "finish", turn: id });
     table.host({ type: "judge", turn: id, value: null });
     table.host({ type: "draw", after: id });
-    expect(stepsOn(table).others).toContain("غيّر المتكلم");
-    const { id: last } = turnOn(table);
+    const { id: last, speaker } = turnOn(table);
+    expect(stepsOn(table).others).toEqual(["غيّر الموضوع"]);
+    table.drop(table.game.people.find(({ id: one }) => one === speaker)?.device ?? "");
+    expect(stepsOn(table).others).toEqual(["غيّر الموضوع", "مو موجود"]);
     table.host({ type: "begin", turn: last });
     table.host({ type: "finish", turn: last });
     table.host({ type: "judge", turn: last, value: null });

@@ -113,7 +113,7 @@ describe("saying why", () => {
     expect(toWhy(table).speaker).not.toBe(speaker);
   });
 
-  it("keeps the turn of whoever stepped out for the end of the lap, and then ends without them", () => {
+  it("keeps the turn of whoever stepped out for the end of the lap, and ends without them once their phone is closed", () => {
     const table = pollFor(["أ", "ب"]);
     const { id, speaker } = toWhy(table);
     table.host({ type: "draw", after: id });
@@ -123,6 +123,11 @@ describe("saying why", () => {
     const last = toWhy(table);
     expect(last.speaker).toBe(speaker);
     table.host({ type: "draw", after: last.id });
+    table.wait(askOn(table).opensAt - table.now);
+    const again = toWhy(table);
+    expect(again.speaker, "about the next question").toBe(speaker);
+    table.drop(table.game.people.find(({ id: one }) => one === speaker)?.device ?? "");
+    table.host({ type: "draw", after: again.id });
     expect(table.game.stage).toMatchObject({ kind: "round", isOver: true });
   });
 

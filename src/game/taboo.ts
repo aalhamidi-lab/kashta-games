@@ -1,6 +1,7 @@
 import { drawFresh, pickOne } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { countIn, heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { isExcused, withoutAbsent } from "#game/excused.ts";
+import { heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import type { Said, Taboo } from "#game/party-types.ts";
 import { atTable, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
@@ -56,7 +57,7 @@ const readyFor = (game: Game, { id, no, queue, gains }: Next, context: Context):
 };
 
 export const startTaboo = (game: Game, context: Context): Outcome => {
-  const table = withoutEmptySeats(game);
+  const table = withoutAbsent(withoutEmptySeats(game), "taboo", context);
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   if (context.bank.taboos.length === 0) return "nothingLeft";
   // why: whoever missed their turn when a round was stopped has it in the next one.
@@ -164,9 +165,14 @@ export const pushTaboo = (game: Game, stage: Taboo, context: Context): Outcome =
 // why: whoever stepped out has their turn at the end of the round.
 export const passSpeaker = (game: Game, stage: Taboo, context: Context): Outcome => {
   if (stage.step !== "ready" || stage.queue.length === 0) return "movedOn";
-  const passed = countIn(game, "describe", stage.speaker);
-  return readyFor(passed, { ...stage, queue: [...stage.queue, stage.speaker] }, context) ?? "movedOn";
+  const queue = isExcused(game, "describe", stage.speaker) ? stage.queue : [...stage.queue, stage.speaker];
+  return readyFor(game, { ...stage, queue }, context) ?? "movedOn";
 };
+
+export const declineToDescribe = (game: Game, stage: Taboo, context: Context): Outcome =>
+  stage.step === "ready"
+    ? goOn(spendTurn(game, "describe", stage.speaker), { ...stage, no: stage.no - 1 }, context)
+    : "movedOn";
 
 export const stopTaboo = (game: Game, stage: Taboo): Game => {
   const { step, no, speaker, judge } = stage;

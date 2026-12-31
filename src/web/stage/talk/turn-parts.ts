@@ -39,3 +39,6 @@ export const ratersIn = (turn: TurnView, people: PersonView[]) => {
 
 // what: what to do with the card, for the decks where the card alone does not say it.
 export const leadOf = ({ deck }: TurnView) => (deck === "hello" ? "قل اسمك، وجاوب بجملة" : null);
+
+// why: in the other two decks nobody earns anything, so nothing waits for whoever would rather not speak.
+export const isInLap = ({ deck }: TurnView) => deck !== "hello" && deck !== "kind";

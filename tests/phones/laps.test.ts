@@ -72,3 +72,19 @@ test("the host is told before the crowning, and may say who is not here", async 
   await expect(page.getByText(/المدير كتب إن .* مو موجود/)).toBeVisible();
   await expect(page.getByRole("list").getByText("٨", { exact: true })).toBeVisible({ timeout: 15_000 });
 });
+
+test("the host can put a turn off but not take it, and whoever has it may give it up", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "اسحب وسولف");
+  await press(host, "اسحب");
+  const isUp = async (page: Page) => page.getByText("جاك الدور يا").isVisible();
+  await expect.poll(async () => (await isUp(host)) || isUp(noura)).toBe(true);
+  if (await isUp(host)) await press(host, "غيّر المتكلم");
+  await expect(noura.getByText("جاك الدور يا")).toBeVisible();
+  await expect(host.getByRole("button", { name: "ما أبي دوري" })).toBeHidden();
+  await pressAndConfirm(noura.getByRole("button", { name: "ما أبي دوري" }));
+  await expect(host.getByText("جاك الدور يا")).toBeVisible();
+  await expect(host.getByRole("button", { name: "غيّر المتكلم" }), "nobody else is left").toBeHidden();
+  await expect(host.getByRole("button", { name: "ما أبي دوري" })).toBeVisible();
+});

@@ -62,6 +62,7 @@ const PlayerCommandSchema = v.variant("type", [
   v.object({ type: v.literal("changeTopic"), turn: idSchema }),
   v.object({ type: v.literal("begin"), turn: idSchema }),
   v.object({ type: v.literal("finish"), turn: idSchema }),
+  v.object({ type: v.literal("decline"), turn: idSchema }),
   v.object({ type: v.literal("rate"), turn: idSchema, value: ratingSchema }),
   v.object({ type: v.literal("answer"), ask: idSchema, option: placeSchema(MOST_OPTIONS), at: momentSchema }),
   v.object({ type: v.literal("tell"), ask: idSchema, option: placeSchema(MOST_OPTIONS) }),
@@ -139,6 +140,7 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("passWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("banWord"), game: idSchema, card: idSchema, at: momentSchema }),
   v.object({ type: v.literal("passSpeaker"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
+  v.object({ type: v.literal("declineTurn"), game: idSchema, no: placeSchema(MOST_PAIRS) }),
   v.object({
     type: v.literal("answerBomb"),
     game: idSchema,

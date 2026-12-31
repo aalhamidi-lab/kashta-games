@@ -34,6 +34,7 @@ export const HITS: CountedNoun = { one: "جلدة وحدة", two: "جلدتين"
 export const PINCHES: CountedNoun = { one: "رشة وحدة", two: "رشتين", few: "رشات", many: "رشة" };
 export const TIMES: CountedNoun = { one: "مرة وحدة", two: "مرتين", few: "مرات", many: "مرة" };
 export const TURNS: CountedNoun = { one: "دور واحد", two: "دورين", few: "أدوار", many: "دور" };
+export const SEGMENTS: CountedNoun = { one: "فقرة وحدة", two: "فقرتين", few: "فقرات", many: "فقرة" };
 export const VOTES: CountedNoun = { one: "صوت واحد", two: "صوتين", few: "أصوات", many: "صوت" };
 export const REVIEWS: CountedNoun = { one: "تقييم واحد", two: "تقييمين", few: "تقييمات", many: "تقييم" };
 export const EVENINGS: CountedNoun = { one: "سهرة وحدة", two: "سهرتين", few: "سهرات", many: "سهرة" };

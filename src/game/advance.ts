@@ -1,5 +1,6 @@
 import { stepClosing } from "#game/closing.ts";
-import { settleLaps, welcomeBack } from "#game/lap.ts";
+import { welcomeBack } from "#game/excused.ts";
+import { settleLaps } from "#game/lap.ts";
 import { isPartyStage, partyWake, stepParty } from "#game/party-stage.ts";
 import { roundWake, stepRound } from "#game/round-clock.ts";
 import { stepTurn, turnWake } from "#game/talk.ts";

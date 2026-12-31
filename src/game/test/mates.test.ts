@@ -99,7 +99,7 @@ describe("«تعرّف على ربعك»", () => {
     expect(ids.map(table.earned)).toEqual([(before[0] ?? 0) + 10, before[1], before[2]]);
   });
 
-  it("lets whoever was too slow say it late from their own phone, or the host go on without it", () => {
+  it("lets whoever was too slow say it late from their own phone, or the host ask about them again at the end", () => {
     const table = open(["أ", "ب", "ج"]);
     const about = aboutOn(table);
     table.wait(60_000);
@@ -107,12 +107,17 @@ describe("«تعرّف على ربعك»", () => {
     expect(tell(table, 0, about)).toBeNull();
     goOn(table);
     const second = askOn(table).id;
+    const skipped = aboutOn(table);
     table.wait(60_000);
     expect(table.host({ type: "passTurn", ask: second })).toBeNull();
-    expect(aboutOn(table)).not.toBe(about);
+    const third = aboutOn(table);
+    expect([about, skipped]).not.toContain(third);
     table.wait(60_000);
-    expect(table.host({ type: "passTurn", ask: askOn(table).id })).toBeNull();
-    expect(isOver(table)).toBe(true);
+    expect(tell(table, 0, third)).toBeNull();
+    goOn(table);
+    expect(aboutOn(table), "the one whose question was passed").toBe(skipped);
+    expect(askOn(table).id).not.toBe(second);
+    expect(isOver(table)).toBe(false);
   });
 
   it("is played out loud with one phone, and the host presses the answer and then who guessed it", () => {

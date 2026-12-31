@@ -104,7 +104,7 @@ describe("whose turn it is", () => {
     }
   });
 
-  it("does not wait for them at the end of the lap for ever", () => {
+  it("calls them again while their phone is open, and does not wait for ever once it is closed", () => {
     for (const seed of SEEDS) {
       const table = tableIn("story", { size: 3, seed });
       const { speaker: away } = draw(table);
@@ -112,7 +112,11 @@ describe("whose turn it is", () => {
       talk(table);
       speakers(table, 1);
       expect(draw(table).speaker).toBe(away);
-      expect(draw(table).speaker).not.toBe(away);
+      expect(draw(table).speaker).toBe(away);
+      table.drop(away);
+      table.host({ type: "draw", after: turnOn(table).id });
+      expect(table.game.stage).toBeNull();
+      table.host({ type: "draw", after: null });
       talk(table);
       expect(table.view("أ").stage).toMatchObject({ left: 2 });
     }

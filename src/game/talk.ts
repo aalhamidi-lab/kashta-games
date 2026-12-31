@@ -1,10 +1,11 @@
 import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { pay } from "#game/lap.ts";
+import { withoutAbsent } from "#game/excused.ts";
+import { isLapPart, pay } from "#game/lap.ts";
 import { atTable, average, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { isScored, isTalkDeck, secondsToTalk, SETTLE_MS } from "#game/rules.ts";
 import type { Context, Game, Outcome, Person, Pool, TalkDeck, Topic, Turn } from "#game/types.ts";
-import { nextFriend, nextSpeaker, passOver, takeTurn } from "#game/whose-turn.ts";
+import { isLastCalled, leftInLap, nextFriend, nextSpeaker, passOver, spend, takeTurn } from "#game/whose-turn.ts";
 
 interface Draw {
   used: Game["used"];
@@ -64,20 +65,10 @@ const drawTopic = (game: Game, wanted: Wanted, context: Context): Draw | null =>
 
 const isBusy = ({ stage }: Game) => stage?.kind === "turn" && (stage.phase === "talking" || stage.phase === "rating");
 
-export const drawTurn = (game: Game, after: string | null, context: Context): Outcome => {
-  if (!isTalkDeck(game.segment)) return "noSegment";
-  if ((game.stage?.id ?? null) !== after || isBusy(game)) return "movedOn";
-
-  const { stage, segment: deck } = game;
-  const passed = stage?.kind === "turn" && stage.phase === "ready" ? stage : null;
-  const table = withoutEmptySeats(passed === null ? game : passOver(game, passed));
-  const speaker = nextSpeaker(table, deck, { passed: passed?.speaker ?? null, random: context.random });
-  if (speaker === undefined) return "noPlayers";
-  if (deck === "kind" && atTable(table).length < 2) return "needsTwoPlayers";
-
-  const drawn = drawTopic(table, { deck, speaker, passed: passed?.topic }, context);
+const newTurn = (game: Game, wanted: Omit<Wanted, "instead">, context: Context): Outcome => {
+  const { deck, speaker } = wanted;
+  const drawn = drawTopic(game, wanted, context);
   if (drawn === null) return "nothingLeft";
-
   const turn: Turn = {
     kind: "turn",
     id: context.newId(),
@@ -91,11 +82,41 @@ export const drawTurn = (game: Game, after: string | null, context: Context): Ou
     average: null,
     round: null,
   };
-  return { ...table, used: drawn.used, stage: turn };
+  return { ...game, used: drawn.used, stage: turn };
+};
+
+const callSpeaker = (game: Game, deck: TalkDeck, passed: Turn | null, context: Context): Outcome => {
+  const table = withoutEmptySeats(game);
+  const speaker = nextSpeaker(table, deck, { passed: passed?.speaker ?? null, random: context.random });
+  if (speaker === undefined) return "noPlayers";
+  if (deck === "kind" && atTable(table).length < 2) return "needsTwoPlayers";
+  return newTurn(table, { deck, speaker, passed: passed?.topic }, context);
+};
+
+// why: once the last one is passed over the lap is done, and the host opens the next one when everyone is ready.
+const callAfter = (before: Game, turn: Turn, after: Game, context: Context): Outcome => {
+  const isDone = isLapPart(turn.deck) && isLastCalled(before, turn) && leftInLap(after, turn.deck) === 0;
+  if (isDone || !isTalkDeck(turn.deck)) return { ...after, stage: null };
+  return callSpeaker(after, turn.deck, turn, context);
+};
+
+export const drawTurn = (game: Game, after: string | null, context: Context): Outcome => {
+  const { stage, segment } = game;
+  if (!isTalkDeck(segment)) return "noSegment";
+  if ((stage?.id ?? null) !== after || isBusy(game)) return "movedOn";
+  return stage?.kind === "turn" && stage.phase === "ready"
+    ? callAfter(game, stage, passOver(game, stage, context), context)
+    : callSpeaker(withoutAbsent(game, segment, context), segment, null, context);
 };
 
 const onStage = ({ stage }: Game, id: string, phase: Turn["phase"]) =>
   stage?.kind === "turn" && stage.id === id && stage.phase === phase ? stage : null;
+
+// what: whoever is called says on their own phone that they do not want this turn.
+export const declineTurn = (game: Game, id: string, context: Context): Outcome => {
+  const turn = onStage(game, id, "ready");
+  return turn === null || !isLapPart(turn.deck) ? "movedOn" : callAfter(game, turn, spend(game, turn), context);
+};
 
 export const changeTopic = (game: Game, id: string, context: Context): Outcome => {
   const turn = onStage(game, id, "ready");

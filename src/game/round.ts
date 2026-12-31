@@ -16,31 +16,26 @@ import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/a
 import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { notePlayed } from "#game/closing.ts";
+import { isExcused, withoutAbsent } from "#game/excused.ts";
 import { heldIn, lapPartIn, pay, queueFor, spendTurn } from "#game/lap.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { playersOf } from "#game/players.ts";
+import { roundLength } from "#game/round-length.ts";
 import {
   COUNTDOWN_MS,
-  DISHES_PER_ROUND,
   HANDOVER_MS,
-  HUNTS_PER_ROUND,
   isChoiceKind,
-  isHuntKind,
   isPuzzleKind,
   isRoundKind,
   LEAD_MS,
-  POLLS_ALONE,
   needsFingers,
-  PUZZLES_PER_ROUND,
   revealPause,
-  SAMES_PER_ROUND,
-  SEARCHES_PER_ROUND,
   SETTLE_MS,
   SURE_MS,
   TRAVEL_MS,
 } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, Outcome, Round, RoundKind } from "#game/types.ts";
-import { cutTurn, leftInLap } from "#game/whose-turn.ts";
+import { cutTurn } from "#game/whose-turn.ts";
 
 type Progress = Omit<Round, "ask">;
 
@@ -103,23 +98,6 @@ const askNext = (game: Game, progress: Progress, context: Context): Game | null 
   return { ...game, used: drawn.used, stage: { ...progress, no: no + 1, queue: queue.slice(1), ask } };
 };
 
-// why: everyone says why once, and a lap that was stopped before its end goes on where it was.
-const pollsToCome = (game: Game) => {
-  const people = atTable(game).length;
-  return people > 1 ? leftInLap(game, "poll") || people : POLLS_ALONE;
-};
-
-const roundLength = (game: Game, segment: RoundKind) => {
-  const { settings } = game;
-  if (segment === "poll") return pollsToCome(game);
-  if (isHuntKind(segment)) return HUNTS_PER_ROUND;
-  if (segment === "dish") return DISHES_PER_ROUND;
-  if (segment === "search") return SEARCHES_PER_ROUND;
-  if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
-  if (segment === "same") return SAMES_PER_ROUND;
-  return segment === "fast" ? settings.fastCount : settings.quizCount;
-};
-
 const turnsFor = (game: Game, segment: RoundKind, context: Context) => {
   if (segment === "mates") return queueFor(game, "mates", context.random);
   return needsFingers(segment) ? turnsOnOnePhone(game, context) : [];
@@ -132,11 +110,12 @@ export const startRound = (game: Game, context: Context): Outcome => {
   if ((needsFingers(segment) || segment === "dish") && atTable(game).length === 0) return "noPlayers";
   if ((segment === "mates" || segment === "same") && atTable(game).length < 2) return "needsTwoPlayers";
 
-  const queue = turnsFor(game, segment, context);
-  const total = queue.length > 0 ? queue.length : roundLength(game, segment);
-  const gains = heldIn(game, lapPartIn(segment));
+  const table = withoutAbsent(withoutEmptySeats(game), segment, context);
+  const queue = turnsFor(table, segment, context);
+  const total = queue.length > 0 ? queue.length : roundLength(table, segment);
+  const gains = heldIn(table, lapPartIn(segment));
   const start = { kind: "round", id: context.newId(), segment, no: 0, total, isOver: false, gains, queue } as const;
-  return askNext(withoutEmptySeats(game), start, context) ?? "nothingLeft";
+  return askNext(table, start, context) ?? "nothingLeft";
 };
 
 export const runningRound = ({ stage }: Game) => (stage?.kind === "round" && !stage.isOver ? stage : null);
@@ -272,9 +251,11 @@ export const dropTurn = (game: Game, round: Round, context: Context) =>
 // why: whoever stepped out plays at the end of the round, the way it is with a talk, and loses nothing.
 export const passTurn = (game: Game, id: string, context: Context): Outcome => {
   const round = runningRound(game);
-  // why: whoever does not say it has been guessed about all the same, and the table goes on without the answer.
+  // why: whoever does not say it gets another question at the end, or the others would be paid for one turn too many.
   if (round?.ask.id === id && isUntold(round.ask)) {
-    return dropTurn(spendTurn(game, "mates", round.ask.about), round, context);
+    const { about } = round.ask;
+    const isAway = isExcused(game, "mates", about);
+    return dropTurn(game, { ...round, queue: isAway ? round.queue : [...round.queue, about] }, context);
   }
   if (round?.ask.id !== id || !isHandedAround(round.ask)) return "movedOn";
   if (context.now >= round.ask.opensAt || round.queue.length === 0) return "movedOn";

@@ -1,11 +1,12 @@
 import type { TurnView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
+import { DeclineButton } from "#web/stage/decline-button.tsx";
 import { RatingPart } from "#web/stage/talk/rating-part.tsx";
 import { SpeakerControls } from "#web/stage/talk/speaker-controls.tsx";
 import { Speaker } from "#web/stage/talk/speaker.tsx";
 import { TopicCard } from "#web/stage/talk/topic-card.tsx";
-import { lapText, leadOf, turnClock } from "#web/stage/talk/turn-parts.ts";
+import { isInLap, lapText, leadOf, turnClock } from "#web/stage/talk/turn-parts.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -44,6 +45,9 @@ export const TalkStage = ({ turn }: { turn: TurnView }) => {
         <TopicCard topic={topic} lead={leadOf(turn)} />
       </div>
       {phase !== "rating" && <SpeakerControls turn={turn} />}
+      {phase === "ready" && isInLap(turn) && (
+        <DeclineButton person={turn.speaker} command={{ type: "decline", turn: turn.id }} />
+      )}
     </section>
   );
 };
