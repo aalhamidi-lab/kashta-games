@@ -16,6 +16,11 @@
   --dock: calc(88px + env(safe-area-inset-bottom, 0px));
 }
 
+/* why: with a second row of buttons the bar is taller, and what sticks above it has to stand clear of that as well. */
+.hosting:has(> nav[data-tall]) {
+  --dock: calc(142px + env(safe-area-inset-bottom, 0px));
+}
+
 .hostless {
   --dock: calc(64px + env(safe-area-inset-bottom, 0px));
 }
@@ -92,7 +97,8 @@
 
 /* what: the host's bar is lower on a phone held sideways. */
 @media (max-height: 480px) and (min-width: 520px) {
-  .hosting {
+  .hosting,
+  .hosting:has(> nav[data-tall]) {
     --dock: calc(62px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -104,7 +110,7 @@
 /* why: over a keyboard a bar would hide the place to write in. Without one, the page of a host who has two apps open may be
    as short as this too, and the bar has to stay. */
 @media (max-height: 400px) and (max-width: 519px), (max-height: 200px) {
-  .hosting:has(input:focus),
+  .hosting:has(> nav):has(input:focus),
   .hostless:has(input:focus) {
     --dock: 0px;
   }

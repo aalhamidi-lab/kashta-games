@@ -31,7 +31,7 @@ import type {
 } from "#game/types.ts";
 
 const PHONES = ["أ", "ب", "ج", "د"];
-const LAP_SEGMENTS: Segment[] = ["talk", "story", "wisdom", "poll", "taboo", "tale"];
+const LAP_SEGMENTS: Segment[] = ["talk", "story", "wisdom", "poll", "taboo", "tale", "mates"];
 const MOVES = 400;
 const GAMES = Array.from({ length: 60 }, (_, place) => place + 1);
 // why: chance reaches some segments in one game out of sixty, so finding them all takes many more games.

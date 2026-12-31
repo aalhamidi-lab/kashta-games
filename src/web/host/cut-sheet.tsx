@@ -1,4 +1,4 @@
-import type { Command } from "#game/index.ts";
+import type { Command, OpenLap } from "#game/index.ts";
 import { isLapOn } from "#web/copy/laps.ts";
 import { LapCard } from "#web/host/lap-card.tsx";
 import { lapsCutBy } from "#web/host/laps-cut.ts";
@@ -37,19 +37,27 @@ export const CutSheet = ({ command, onStay, onGone }: CutSheetProps) => {
     void act(next);
     onGone();
   };
-  return (
-    <Sheet title={title} onClose={onStay}>
-      <p className={styles.note}>{note}</p>
-      {laps.map(lap => (
-        <LapCard
-          key={lap.segment}
-          lap={lap}
-          onResume={() => (isLapOn(view, lap) ? onGone() : goOn({ type: "resume", segment: lap.segment }))}
-        />
-      ))}
+  const resume = (lap: OpenLap) => (isLapOn(view, lap) ? onGone() : goOn({ type: "resume", segment: lap.segment }));
+  const [only, ...rest] = laps;
+  const isOne = only !== undefined && rest.length === 0;
+  const foot = (
+    <div className={styles.foot}>
+      {isOne && (
+        <Button tone="sun" onClick={() => resume(only)}>
+          كمّلوها
+        </Button>
+      )}
       <Button tone={laps.length === 0 ? "sun" : "mist"} onClick={() => goOn(command)}>
         {go}
       </Button>
+    </div>
+  );
+  return (
+    <Sheet title={title} foot={foot} onClose={onStay}>
+      <p className={styles.note}>{note}</p>
+      {laps.map(lap => (
+        <LapCard key={lap.segment} lap={lap} onResume={isOne ? null : () => resume(lap)} />
+      ))}
     </Sheet>
   );
 };

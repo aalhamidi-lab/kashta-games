@@ -1,5 +1,5 @@
-import type { GameView, OpenLap } from "#game/index.ts";
-import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import type { ExcusedIn, GameView, OpenLap } from "#game/index.ts";
+import { counted, PLAYERS, type CountedNoun } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 import { hasEnded } from "#web/table/has-ended.ts";
@@ -28,6 +28,23 @@ export const heldText = (view: GameView, lap: OpenLap) => {
   return isLapOn(view, lap)
     ? `الزيادة اللي عليها + تثبت إذا كملت اللفّة. ${left}`
     : `نقاط ${name} محفوظة لين تكمّلون اللفّة. ${left}`;
+};
+
+// why: a host can settle the points this way, so whoever it is said of, and everyone else, gets to read it.
+export const excusedText = ({ people, me }: GameView, { segment, people: away }: ExcusedIn) => {
+  const name = `«${SEGMENT_NAME[segment]}»`;
+  if (me !== null && away.includes(me)) return `المدير كتب إنك مو موجود. ويجيك دورك إذا رجعتوا لفقرة ${name}`;
+  const absent = away.length === 1 ? "مو موجود، فما انتظرته" : "مو موجودين، فما انتظرتهم";
+  return `المدير كتب إن ${inWords(namesOf(people, away))} ${absent} نقاط ${name}`;
+};
+
+// why: a television is read from the sofa, so its lines are fewer words in larger letters.
+export const shortHeldText = (view: GameView, lap: OpenLap) =>
+  view.stage?.kind === "closing" ? heldText(view, lap) : `النقاط اللي عليها + محفوظة. ${leftText(lap)}`;
+
+export const shortExcusedText = ({ people }: GameView, { people: away }: ExcusedIn) => {
+  const names = away.length > FEW ? counted(away.length, PLAYERS) : inWords(namesOf(people, away));
+  return `المدير كتب: ${names} ${away.length === 1 ? "مو موجود" : "مو موجودين"}`;
 };
 
 // why: nobody has won yet while some have not had their turn, so the end of the round must not cheer for anyone.

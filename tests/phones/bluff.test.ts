@@ -37,6 +37,10 @@ test("three write lies, all see them at once, and each is paid for who believed 
   // why: the host plays too, so what the others wrote comes to every phone at once.
   await expect(answers(host).getByRole("button")).toHaveCount(4);
   await expect(answers(noura).getByRole("button", { name: "جواب نورة" })).toBeDisabled();
+  await answers(host).getByRole("button", { name: "جواب نورة" }).click();
+  const send = await host.getByRole("button", { name: "هذا هو الصحيح" }).boundingBox();
+  const bar = await host.getByRole("navigation", { name: "أدوات المدير" }).boundingBox();
+  expect((send?.y ?? 0) + (send?.height ?? 0), "the bar does not lie over the button").toBeLessThanOrEqual(bar?.y ?? 0);
   await pick(noura, truth);
   await pick(host, "جواب نورة");
   await pick(fahd, "جواب نورة");

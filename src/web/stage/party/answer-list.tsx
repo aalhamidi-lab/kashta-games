@@ -5,7 +5,7 @@ import { Button } from "#web/ui/button.tsx";
 import styles from "#web/stage/party/bluff.module.css";
 
 interface AnswerListProps {
-  bluff: Pick<BluffView, "id" | "answers" | "own">;
+  bluff: Pick<BluffView, "id" | "answers" | "own" | "written">;
   person: string;
   ask?: string;
   confirm?: string;
@@ -20,8 +20,10 @@ export const AnswerList = ({
   mine = "جوابك",
 }: AnswerListProps) => {
   const { picked, choose, send } = usePickAnswer(bluff, person);
+  const isTakenAway = bluff.written.includes(person) && bluff.own[person] === undefined;
   return (
     <>
+      {isTakenAway && <p className={styles.note}>{`المدير شال ${mine} من القائمة`}</p>}
       <div className={styles.answers} role="group" aria-label="الأجوبة">
         {bluff.answers.map(({ id, text }) => {
           const isOwn = bluff.own[person] === id;

@@ -7,7 +7,7 @@ import { huntAwards } from "#game/asks/hunt.ts";
 import { isHandedAround, slotFor, turnsOnOnePhone } from "#game/asks/in-turn.ts";
 import { landAwards, newLand } from "#game/asks/land.ts";
 import { lineAwards, newLine } from "#game/asks/line.ts";
-import { isUntold, matesAwards, newMates, turnsToBeGuessed, withTruth } from "#game/asks/mates.ts";
+import { isStillToBeGuessed, isUntold, matesAwards, newMates, withTruth } from "#game/asks/mates.ts";
 import type { NewAsk } from "#game/asks/new-ask.ts";
 import { newRecall, recallAwards } from "#game/asks/recall.ts";
 import { newSame } from "#game/asks/same.ts";
@@ -16,6 +16,7 @@ import { choosesAt, newSure, startPurses, sureAwards, withChosen } from "#game/a
 import { newWhack } from "#game/asks/whack.ts";
 import { newWord, wordAwards } from "#game/asks/word.ts";
 import { notePlayed } from "#game/closing.ts";
+import { heldIn, lapPartIn, pay, queueFor, spendTurn } from "#game/lap.ts";
 import { atTable, award, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
 import { playersOf } from "#game/players.ts";
 import {
@@ -120,7 +121,7 @@ const roundLength = (game: Game, segment: RoundKind) => {
 };
 
 const turnsFor = (game: Game, segment: RoundKind, context: Context) => {
-  if (segment === "mates") return turnsToBeGuessed(game, context);
+  if (segment === "mates") return queueFor(game, "mates", context.random);
   return needsFingers(segment) ? turnsOnOnePhone(game, context) : [];
 };
 
@@ -133,7 +134,8 @@ export const startRound = (game: Game, context: Context): Outcome => {
 
   const queue = turnsFor(game, segment, context);
   const total = queue.length > 0 ? queue.length : roundLength(game, segment);
-  const start = { kind: "round", id: context.newId(), segment, no: 0, total, isOver: false, gains: {}, queue } as const;
+  const gains = heldIn(game, lapPartIn(segment));
+  const start = { kind: "round", id: context.newId(), segment, no: 0, total, isOver: false, gains, queue } as const;
   return askNext(withoutEmptySeats(game), start, context) ?? "nothingLeft";
 };
 
@@ -195,10 +197,10 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
   // why: whoever played and took nothing has had their turn as well.
   const taken = isHandedAround(ask) ? { [ask.player]: 0, ...gains } : gains;
-  return award(withAsk(notePlayed(game, segment, context), { ...round, gains: taken }, revealed), [
-    ...purses,
-    ...awards,
-  ]);
+  const shown = withAsk(notePlayed(game, segment, context), { ...round, gains: taken }, revealed);
+  // why: whoever is asked about cannot guess, so the points of the others wait until everyone has been asked about.
+  if (ask.kind === "mates") return pay(spendTurn(shown, "mates", ask.about), "mates", awards);
+  return award(shown, [...purses, ...awards]);
 };
 
 // what: later taps are late from here on. The answer itself shows once taps already on their way have landed.
@@ -228,7 +230,8 @@ const ownerOf = (ask: Ask) => {
   return isHandedAround(ask) ? ask.player : null;
 };
 
-const hadTurn = ({ ask, gains }: Round) => (ask.kind === "mates" ? ask.before : Object.keys(gains));
+const isOwedTurn = (game: Game, { ask, gains }: Round, id: string) =>
+  ask.kind === "mates" ? isStillToBeGuessed(game, ask, id) : !(id in gains);
 
 // why: everyone gets one turn. Whoever comes in the middle plays at the end, and whoever has left is passed over.
 export const withEveryTurn = (game: Game, round: Round): Round => {
@@ -237,8 +240,7 @@ export const withEveryTurn = (game: Game, round: Round): Round => {
   if (owner === null) return round;
   const here = atTable(game).map(({ id }) => id);
   const waiting = queue.filter(id => here.includes(id));
-  const done = hadTurn(round);
-  const late = here.filter(id => id !== owner && !done.includes(id) && !queue.includes(id));
+  const late = here.filter(id => id !== owner && !queue.includes(id) && isOwedTurn(game, round, id));
   const isSame = late.length === 0 && waiting.length === queue.length;
   return isSame ? round : withQueue(round, [...waiting, ...late]);
 };
@@ -271,7 +273,9 @@ export const dropTurn = (game: Game, round: Round, context: Context) =>
 export const passTurn = (game: Game, id: string, context: Context): Outcome => {
   const round = runningRound(game);
   // why: whoever does not say it has been guessed about all the same, and the table goes on without the answer.
-  if (round?.ask.id === id && isUntold(round.ask)) return dropTurn(game, round, context);
+  if (round?.ask.id === id && isUntold(round.ask)) {
+    return dropTurn(spendTurn(game, "mates", round.ask.about), round, context);
+  }
   if (round?.ask.id !== id || !isHandedAround(round.ask)) return "movedOn";
   if (context.now >= round.ask.opensAt || round.queue.length === 0) return "movedOn";
   return dropTurn(game, { ...round, queue: [...round.queue, round.ask.player] }, context);

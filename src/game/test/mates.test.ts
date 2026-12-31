@@ -84,7 +84,8 @@ describe("«تعرّف على ربعك»", () => {
       table.wait(1000);
       goOn(table);
     }
-    const before = table.points();
+    const ids = table.game.people.map(({ id }) => id);
+    const before = ids.map(table.earned);
     expect(tell(table, 2), "nobody has guessed yet").toBe("movedOn");
     pick(table, "أ", 2);
     pick(table, "ب", 0);
@@ -95,7 +96,7 @@ describe("«تعرّف على ربعك»", () => {
     expect(tell(table, 2, "أ")).toBe("notHost");
     expect(tell(table, 2)).toBeNull();
     expect(seenBy(table, "أ")).toMatchObject({ right: 2, isMineRight: true });
-    expect(table.points()).toEqual([(before[0] ?? 0) + 10, before[1], before[2]]);
+    expect(ids.map(table.earned)).toEqual([(before[0] ?? 0) + 10, before[1], before[2]]);
   });
 
   it("lets whoever was too slow say it late from their own phone, or the host go on without it", () => {
@@ -122,7 +123,36 @@ describe("«تعرّف على ربعك»", () => {
     expect(tell(table, 1)).toBeNull();
     const guest = table.game.people.find(person => person.id !== about)?.id ?? "";
     expect(table.host({ type: "award", person: guest, ask: id })).toBeNull();
-    expect(table.points().filter(points => points === 10)).toHaveLength(1);
+    expect(table.earned(guest)).toBe(10);
+    expect(table.points(), "two are still to be asked about").toEqual([0, 0, 0]);
+  });
+
+  it("keeps the points when it is cut, and goes on with whoever was not asked about yet", () => {
+    const table = open(["أ", "ب", "ج"]);
+    const seen: string[] = [];
+    const guessAll = () => {
+      seen.push(aboutOn(table));
+      for (const name of ["أ", "ب", "ج"]) pick(table, name, 0);
+      table.wait(1000);
+    };
+    guessAll();
+    const { stage } = table.game;
+    table.host({ type: "stopRound", round: stage?.id ?? "" });
+    expect(table.points()).toEqual([0, 0, 0]);
+    expect(table.view("أ").laps).toMatchObject([{ segment: "mates", waiting: [{}, {}] }]);
+
+    expect(table.host({ type: "resume", segment: "mates" })).toBeNull();
+    table.wait(askOn(table).opensAt - table.now);
+    guessAll();
+    expect(table.points()).toEqual([0, 0, 0]);
+    goOn(table);
+    guessAll();
+    expect(seen.sort()).toEqual(["أ", "ب", "ج"]);
+    expect(table.points()).toEqual([20, 20, 20]);
+    goOn(table);
+    expect(isOver(table)).toBe(true);
+    const after = table.view("أ").stage;
+    expect(Object.values(after?.kind === "round" ? after.gains : {})).toEqual([20, 20, 20]);
   });
 
   it("passes over whoever leaves, and needs two people", () => {

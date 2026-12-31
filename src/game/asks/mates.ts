@@ -1,26 +1,12 @@
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
-import { drawFresh, shuffle } from "#game/chance.ts";
-import { atTable, phonesHere, withoutPhone } from "#game/people.ts";
+import { drawFresh } from "#game/chance.ts";
+import { phonesHere, withoutPhone } from "#game/people.ts";
 import { FULL_POINTS, takesTurns } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, MatesAsk } from "#game/types.ts";
 
 const HOUR = 3600;
 
-// what: everyone at the table in an order of its own, so that each of them is guessed about once in a round.
-export const turnsToBeGuessed = (game: Game, { random }: Context) =>
-  shuffle(
-    atTable(game).map(({ id }) => id),
-    random
-  );
-
-const earlierIn = ({ stage }: Game, no: number) =>
-  no > 0 && stage?.kind === "round" && stage.ask.kind === "mates" ? [...stage.ask.before, stage.ask.about] : [];
-
-export const newMates = (
-  game: Game,
-  { no, queue }: { no: number; queue: string[] },
-  context: Context
-): NewAsk | null => {
+export const newMates = (game: Game, { queue }: { queue: string[] }, context: Context): NewAsk | null => {
   const { bank, random, newId } = context;
   const [about] = queue;
   const drawn = drawFresh({ items: bank.tastes, used: game.used.tastes, level: game.settings.level, random });
@@ -43,10 +29,15 @@ export const newMates = (
       picks: {},
       about,
       isAloud,
-      before: earlierIn(game, no),
     },
     seconds: isAloud ? HOUR : game.settings.answerSeconds,
   };
+};
+
+// why: who was asked about before the round was cut is not asked about again, and whoever comes late still is.
+export const isStillToBeGuessed = (game: Game, { about, isRevealed }: MatesAsk, id: string) => {
+  const asked = (person: string) => game.people.find(one => one.id === person)?.parts.mates ?? 0;
+  return id !== about && asked(id) <= asked(about) - (isRevealed ? 1 : 0);
 };
 
 // what: the guesses are in, and the one they are about still has to say it, on their phone or out loud.

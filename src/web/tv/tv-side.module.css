@@ -89,13 +89,13 @@
   border: calc(var(--u) * 3) dashed var(--ink-soft);
   border-radius: 999px;
   color: var(--ink-soft);
-  font-size: calc(var(--u) * 26);
+  font-size: calc(var(--u) * 34);
   font-weight: 800;
 }
 
 .note {
   padding-top: calc(var(--u) * 12);
-  font-size: calc(var(--u) * 25);
+  font-size: calc(var(--u) * 33);
   font-weight: 700;
   line-height: 1.45;
 }

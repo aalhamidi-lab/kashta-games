@@ -16,12 +16,11 @@ import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
-import { countIn, lapPartIn } from "#game/lap.ts";
+import { excuse, payByHand } from "#game/lap.ts";
 import { newGame } from "#game/new-game.ts";
 import { isPartyOver, isPartyStage, startParty, stopParty } from "#game/party-stage.ts";
 import { playParty } from "#game/party.ts";
 import {
-  awardByHand,
   chooseFace,
   clearPoints,
   dismiss,
@@ -97,13 +96,6 @@ const resume = (game: Game, segment: Segment, context: Context): Outcome => {
   return typeof begun === "string" ? there : begun;
 };
 
-// why: whoever is not here cannot take their turn, and the points of the others must not wait for them.
-const excuse = (game: Game, segment: Segment, person: string): Outcome => {
-  const part = lapPartIn(segment);
-  if (part === null || game.laps[part] === undefined) return "movedOn";
-  return personAt(game, person) === undefined ? "unknownPerson" : countIn(game, part, person);
-};
-
 const stop = (game: Game, id: string): Outcome => {
   const { stage } = game;
   if (!isPartyStage(stage)) return stopRound(game, id);
@@ -117,7 +109,7 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
     case "resume":
       return resume(game, command.segment, context);
     case "excuse":
-      return excuse(game, command.segment, command.person);
+      return excuse(game, command.segment, command.person, context);
     case "draw":
       return callNext(game, command.after, context);
     case "judge":
@@ -148,7 +140,7 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
     case "plan":
       return { ...game, plan: { done: command.rest.length === 0 ? [] : game.plan.done, rest: command.rest } };
     case "award":
-      return awardByHand(game, command.person, command.ask);
+      return payByHand(game, command.person, command.ask);
     case "undo":
       return undoAward(game);
     case "clearPoints":

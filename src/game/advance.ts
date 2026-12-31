@@ -1,5 +1,5 @@
 import { stepClosing } from "#game/closing.ts";
-import { settleLaps } from "#game/lap.ts";
+import { settleLaps, welcomeBack } from "#game/lap.ts";
 import { isPartyStage, partyWake, stepParty } from "#game/party-stage.ts";
 import { roundWake, stepRound } from "#game/round-clock.ts";
 import { stepTurn, turnWake } from "#game/talk.ts";
@@ -24,7 +24,7 @@ const step = (game: Game, context: Context): Game => {
 
 // what: moves the game to where it should be at this moment. Running it twice changes nothing.
 export const advance = (game: Game, context: Context, left = MOST_STEPS): Game => {
-  const next = settleLaps(step(game, context));
+  const next = settleLaps(welcomeBack(step(game, context), context));
   return next === game || left === 0 ? next : advance(next, context, left - 1);
 };
 

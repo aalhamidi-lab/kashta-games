@@ -1,4 +1,5 @@
 import type { Bank } from "#content/schema.ts";
+import type { Excused, Lap, LapPart } from "#game/lap-types.ts";
 import type { Pick, WithOptions } from "#game/option-types.ts";
 import type { PartyKind, PartyStage } from "#game/party-types.ts";
 import type { Plan } from "#game/plan.ts";
@@ -8,7 +9,7 @@ import type { Refusal } from "#game/refusal.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Settled } from "#game/settled.ts";
 
-export type { ClueAsk, LandAsk, Pick, Pool, RecallAsk, Refusal, SearchAsk, WithOptions };
+export type { ClueAsk, Excused, LandAsk, Lap, LapPart, Pick, Pool, RecallAsk, Refusal, SearchAsk, WithOptions };
 
 export type TalkDeck = "hello" | "talk" | "story" | "wisdom" | "kind";
 export type ChoiceKind = "quiz" | "verse" | "poll" | "fast";
@@ -31,17 +32,7 @@ export type Segment = "idle" | "closing" | TalkDeck | RoundKind | PartyKind;
 export type CalledFor = TalkDeck | "poll";
 
 // what: what falls to one person at a time: a talk, being the friend in the kind deck, picking a letter, and so on.
-export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale";
-
-export type LapPart = "talk" | "story" | "wisdom" | "poll" | "describe" | "tale";
-
-// why: the points of a lap count only once every member who is here has had their chance.
-export interface Lap {
-  members: string[];
-  had: string[];
-  // why: whoever was cut off in the middle of their turn is called before the others.
-  first: string | null;
-}
+export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale" | "mates";
 
 export interface Person {
   id: string;
@@ -219,7 +210,6 @@ export interface MatesAsk extends WithOptions {
   about: string;
   // why: with one phone there is no way to answer in secret, so everyone speaks and the host presses what was said.
   isAloud: boolean;
-  before: string[];
 }
 
 export type Ask =
@@ -284,6 +274,8 @@ export interface Game {
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   laps: Partial<Record<LapPart, Lap | undefined>>;
+  // why: a host who says that someone is not here settles points that way, so everyone gets to see whom they said it of.
+  excused: Excused[];
   ledger: Award[];
   // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
   played: Partial<Record<Segment, number>>;

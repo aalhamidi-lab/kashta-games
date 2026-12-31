@@ -1,6 +1,6 @@
 import { drawFresh, pickOne } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { countIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { countIn, heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import type { Said, Taboo } from "#game/party-types.ts";
 import { atTable, personAt, phonesHere, withoutEmptySeats } from "#game/people.ts";
@@ -60,7 +60,12 @@ export const startTaboo = (game: Game, context: Context): Outcome => {
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   if (context.bank.taboos.length === 0) return "nothingLeft";
   // why: whoever missed their turn when a round was stopped has it in the next one.
-  const next = { id: context.newId(), no: 1, queue: queueFor(table, "describe", context.random), gains: {} };
+  const next = {
+    id: context.newId(),
+    no: 1,
+    queue: queueFor(table, "describe", context.random),
+    gains: heldIn(table, "describe"),
+  };
   return readyFor(table, next, context) ?? "needsThreePlayers";
 };
 

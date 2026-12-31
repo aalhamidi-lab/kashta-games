@@ -21,7 +21,7 @@ export const Dock = () => {
   const close = () => setOpen(null);
   const pick = () => setOpen("segments");
   return (
-    <nav className={styles.dock} aria-label="أدوات المدير">
+    <nav className={styles.dock} aria-label="أدوات المدير" data-tall={others.length > 0 || undefined}>
       {others.length > 0 && (
         <div className={styles.others}>
           {others.map(({ label, meaning, isAsked, question, run }) =>

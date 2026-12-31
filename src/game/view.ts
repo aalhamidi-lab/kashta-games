@@ -4,7 +4,7 @@ import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
-import { heldBy, openLaps, type OpenLap } from "#game/lap.ts";
+import { excusedIn, heldBy, openLaps, type ExcusedIn, type OpenLap } from "#game/lap.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
@@ -14,7 +14,7 @@ import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
 import { ratersOf } from "#game/talk.ts";
 import type { Actor, Award, Context, Game, Person, RoundKind, Segment, Turn } from "#game/types.ts";
-import { leftInLap } from "#game/whose-turn.ts";
+import { turnsLeft } from "#game/whose-turn.ts";
 
 export interface PersonView {
   id: string;
@@ -72,6 +72,7 @@ export interface GameView {
   isDismissed: boolean;
   plan: Plan;
   laps: OpenLap[];
+  excused: ExcusedIn[];
   lastAward: Award | null;
   // what: what only a host needs, to choose from.
   categories: string[];
@@ -103,7 +104,7 @@ const turnView = (game: Game, turn: Turn, me: string | null, context: Context): 
     raters: ratersOf(game, turn, context).map(({ id }) => id),
     rated: Object.keys(ratings),
     myRating: me === null ? null : (ratings[me] ?? null),
-    left: leftInLap(game, turn.deck),
+    left: turnsLeft(game, turn.deck),
   };
 };
 
@@ -135,6 +136,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isDismissed: isDismissed(game, actor.device),
     plan: game.plan,
     laps: openLaps(game),
+    excused: excusedIn(game),
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],
     removed: actor.isHost ? context.bank.removed : [],

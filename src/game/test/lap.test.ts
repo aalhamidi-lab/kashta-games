@@ -80,7 +80,7 @@ describe("a lap in which everyone gets a turn", () => {
     expect(turnOn(table).speaker).toBe(speaker);
   });
 
-  it("does not wait for whoever left, passed or is marked as not here", () => {
+  it("does not wait for whoever left, passed or is marked as not here with no phone open", () => {
     const table = talkFor(["أ", "ب", "ج", "د"]);
     const [first = ""] = talkInTurn(table, [8]);
     drawNext(table);
@@ -92,8 +92,39 @@ describe("a lap in which everyone gets a turn", () => {
     table.host({ type: "unseat", person: gone });
     expect(pointsOf(table, first)).toBe(0);
     expect(table.act(phoneOf(table, first), { type: "excuse", segment: "talk", person: absent })).toBe("notHost");
+    expect(table.host({ type: "excuse", segment: "talk", person: absent }), "their phone is open").toBe("phoneIsHere");
+    table.drop(phoneOf(table, absent));
     expect(table.host({ type: "excuse", segment: "talk", person: absent })).toBeNull();
     expect(pointsOf(table, first)).toBe(8);
+    expect(table.view(phoneOf(table, first)).excused).toEqual([{ segment: "talk", people: [absent] }]);
+  });
+
+  it("waits again for whoever opens the game after the host said they are not here", () => {
+    const table = talkFor(["أ", "ب", "ج"]);
+    const [first = ""] = talkInTurn(table, [8]);
+    const [back = "", other = ""] = lapOn(table)?.waiting ?? [];
+    const phone = phoneOf(table, back);
+    table.drop(phone);
+    table.host({ type: "excuse", segment: "talk", person: back });
+    expect(lapOn(table)?.waiting).toEqual([other]);
+    table.present.add(phone);
+    table.settle();
+    expect(lapOn(table)?.waiting).toHaveLength(2);
+    expect(table.view("host-phone").excused).toEqual([]);
+    drawNext(table);
+    talkNow(table, 7);
+    drawNext(table);
+    talkNow(table, 7);
+    expect(pointsOf(table, first)).toBe(8);
+  });
+
+  it("counts the turns that are left the way the points wait for them", () => {
+    const table = talkFor(["أ", "ب", "ج", "د"]);
+    talkInTurn(table, [8]);
+    table.join("هـ");
+    const seen = table.view("host-phone");
+    expect(seen.stage).toMatchObject({ left: seen.laps[0]?.waiting.length });
+    expect(seen.stage).toMatchObject({ left: 3 });
   });
 
   it("gives whoever comes late a turn, but does not keep the others waiting for it", () => {

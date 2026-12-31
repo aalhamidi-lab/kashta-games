@@ -1,6 +1,6 @@
 import { drawFresh } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
-import { countIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { countIn, heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
 import type { Tale } from "#game/party-types.ts";
 import { atTable, personAt, withoutEmptySeats } from "#game/people.ts";
 import {
@@ -43,7 +43,12 @@ export const startTale = (game: Game, context: Context): Outcome => {
   const table = withoutEmptySeats(game);
   if (atTable(table).length < FEWEST_AT_PARTY) return "needsThreePlayers";
   // why: whoever missed their turn when a round was stopped has it in the next one.
-  const next = { id: context.newId(), no: 1, queue: queueFor(table, "tale", context.random), gains: {} };
+  const next = {
+    id: context.newId(),
+    no: 1,
+    queue: queueFor(table, "tale", context.random),
+    gains: heldIn(table, "tale"),
+  };
   return readyFor(table, next, context) ?? "nothingLeft";
 };
 

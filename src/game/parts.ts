@@ -12,6 +12,7 @@ export const NO_PARTS: Record<Part, number> = {
   describe: 0,
   judge: 0,
   tale: 0,
+  mates: 0,
 };
 
 export const withPart = (game: Game, id: string, part: Part, more = 1): Game => ({
@@ -57,5 +58,6 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     describe: level("describe"),
     judge: level("judge"),
     tale: level("tale"),
+    mates: level("mates"),
   };
 };

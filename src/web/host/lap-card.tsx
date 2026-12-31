@@ -10,7 +10,8 @@ import styles from "#web/host/lap-card.module.css";
 
 interface LapCardProps {
   lap: OpenLap;
-  onResume: () => void;
+  // why: with only one lap in the sheet, the way on is at the foot of it, where it is always in sight.
+  onResume: (() => void) | null;
 }
 
 export const LapCard = ({ lap, onResume }: LapCardProps) => {
@@ -27,19 +28,25 @@ export const LapCard = ({ lap, onResume }: LapCardProps) => {
             <li key={id} className={styles.person}>
               <Face face={face} size={40} isAway={hasPhone && !isHere} />
               <span className={styles.name}>{name}</span>
-              <ConfirmButton
-                size="small"
-                question="أكيد؟"
-                onConfirm={() => void act({ type: "excuse", segment, person: id })}
-              >
-                مو موجود
-              </ConfirmButton>
+              {isHere ? (
+                <span className={styles.here}>جواله مفتوح</span>
+              ) : (
+                <ConfirmButton
+                  size="small"
+                  question="أكيد؟"
+                  onConfirm={() => void act({ type: "excuse", segment, person: id })}
+                >
+                  مو موجود
+                </ConfirmButton>
+              )}
             </li>
           ))}
       </ul>
-      <Button tone="sun" onClick={onResume}>
-        كمّلوها
-      </Button>
+      {onResume !== null && (
+        <Button tone="sun" onClick={onResume}>
+          كمّلوها
+        </Button>
+      )}
     </section>
   );
 };

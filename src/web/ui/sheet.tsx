@@ -9,11 +9,13 @@ interface SheetProps {
   title: string;
   // why: a stray tap beside a half-written form must not throw the writing away.
   isForm?: boolean;
+  // why: what the sheet asks for stays in sight, however long the list above it is.
+  foot?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }
 
-export const Sheet = ({ title, isForm = false, onClose, children }: SheetProps) => {
+export const Sheet = ({ title, isForm = false, foot, onClose, children }: SheetProps) => {
   const ref = useModal();
   const closeFromOutside = ({ target, currentTarget }: MouseEvent) => {
     if (target === currentTarget && !isForm) onClose();
@@ -25,6 +27,7 @@ export const Sheet = ({ title, isForm = false, onClose, children }: SheetProps) 
         <IconButton icon="close" label="إغلاق" tone="mist" onClick={onClose} />
       </div>
       <div className={styles.body}>{children}</div>
+      {foot !== undefined && <div className={styles.foot}>{foot}</div>}
     </dialog>
   );
 };

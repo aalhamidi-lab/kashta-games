@@ -34,6 +34,7 @@ test("a lap that is cut keeps its points for later, says so to everyone, and goe
 
   await choose(host, "المسابقة");
   await expect(cut(host).getByText("«اسحب وسولف»: باقي ٣ ما أخذوا دورهم")).toBeVisible();
+  await expect(cut(host).getByText("جواله مفتوح").first(), "whoever has the game open is here").toBeVisible();
   await cut(host).getByRole("button", { name: "وقّفها" }).click();
   await expect(host.getByRole("heading", { name: "المسابقة" })).toBeVisible();
   await expect(noura.getByText(/نقاط «اسحب وسولف» محفوظة لين تكمّلون اللفّة/)).toBeVisible();
@@ -68,5 +69,6 @@ test("the host is told before the crowning, and may say who is not here", async 
   await expect(page.getByText("ما بقى أحد ما أخذ دوره، وثبتت النقاط للكل.")).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "تمام" }).click();
   await expect(page.getByText(/ما انحسبت/)).toHaveCount(0);
+  await expect(page.getByText(/المدير كتب إن .* مو موجود/)).toBeVisible();
   await expect(page.getByRole("list").getByText("٨", { exact: true })).toBeVisible({ timeout: 15_000 });
 });

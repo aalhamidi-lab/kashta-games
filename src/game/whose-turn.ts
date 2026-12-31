@@ -1,10 +1,10 @@
 import { pickOne, type Random } from "#game/chance.ts";
 import { countIn, returnTurn, spendTurn } from "#game/lap.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
-import { atTable, withPerson } from "#game/people.ts";
+import { atTable, personAt, withPerson } from "#game/people.ts";
 import type { CalledFor, Game, Lap, Person, Turn } from "#game/types.ts";
 
-const allTalks = ({ parts: { friend, letter, describe, judge, tale, ...talks } }: Person) =>
+const allTalks = ({ parts: { friend, letter, describe, judge, tale, mates, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
 
 const orAllOf = (people: Person[], suits: (person: Person) => boolean) => {
@@ -78,4 +78,12 @@ export const leftInLap = (game: Game, deck: CalledFor) => {
   const people = atTable(game);
   const due = withFewest(people, partsAs(deck));
   return due.length === people.length ? 0 : due.length;
+};
+
+// why: the lap waits neither for whoever came late nor for whoever is not here, and one screen must not give two counts.
+export const turnsLeft = (game: Game, deck: CalledFor) => {
+  const lap = deck === "hello" || deck === "kind" ? undefined : game.laps[deck];
+  if (lap !== undefined) return lap.members.filter(id => personAt(game, id) && !lap.had.includes(id)).length;
+  const away = game.excused.filter(({ part, person }) => part === deck && personAt(game, person)).length;
+  return Math.max(0, leftInLap(game, deck) - away);
 };

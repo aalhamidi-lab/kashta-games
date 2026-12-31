@@ -51,6 +51,15 @@
   padding: 4px 22px calc(26px + env(safe-area-inset-bottom));
 }
 
+.foot {
+  padding: 12px 22px calc(18px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--mist);
+}
+
+.body:not(:last-child) {
+  padding-bottom: 14px;
+}
+
 /* why: over the keyboard of a small phone, the title would leave no room for the box and the button that sends it. */
 @media (max-height: 310px) {
   .sheet:has(input:focus) {

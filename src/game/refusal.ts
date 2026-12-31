@@ -26,4 +26,5 @@ export type Refusal =
   | "ownAnswer"
   | "notNice"
   | "hostIsHere"
+  | "phoneIsHere"
   | "unreadable";

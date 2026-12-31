@@ -2,10 +2,10 @@ import { counted, PLAYERS } from "#web/copy/arabic.ts";
 import { useCalling } from "#web/stage/closing/ceremony.ts";
 import { useUnveiledPeople } from "#web/stage/party/use-unveiled.ts";
 import { hidesFaces } from "#web/stage/plain-faces.ts";
-import { HeldNote } from "#web/stage/results/held-note.tsx";
 import { standings } from "#web/stage/results/standings.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
+import { TvHeldNote } from "#web/tv/tv-held-note.tsx";
 import { TvStandingRow } from "#web/tv/tv-standing-row.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { useSlide } from "#web/ui/use-slide.ts";
@@ -34,8 +34,8 @@ export const TvStanding = () => {
           ))}
           {rest > 0 && <li className={styles.rest}>{`و${counted(rest, PLAYERS)} غيرهم`}</li>}
         </ol>
-        <HeldNote className={styles.note} />
       </Fit>
+      <TvHeldNote />
     </section>
   );
 };
