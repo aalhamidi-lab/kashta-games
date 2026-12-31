@@ -195,7 +195,8 @@ test("the choice of level stands above the host's bar on small phones, whatever 
     await check(rest);
   };
   // what: the longest ways to play of every kind, and the shortest.
-  await check(["المسابقة", "تعرّف على ربعك", "مشّها عليهم.", "صدق ولا هياط.", "برا السالفة", "اجلد ربعك", "كلمة طيبة"]);
+  const long = ["المسابقة", "تعرّف على ربعك", "مشّها عليهم.", "صدق ولا هياط.", "برا السالفة", "قول بس لا تقول"];
+  await check([...long, "القنبلة", "لا تملّحها.", "اجلد ربعك", "كلمة طيبة"]);
 });
 
 test("a host who found a round too hard makes the next one easier where it ended", async ({ browser }) => {

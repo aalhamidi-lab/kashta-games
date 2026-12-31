@@ -39,7 +39,7 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   if (noura === undefined) throw new Error("the player did not arrive");
   const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
   await playOne(host);
-  await host.getByRole("button", { name: "النقاط" }).click();
+  await host.getByRole("button", { name: "النقاط", exact: true }).click();
   await host.getByRole("button", { name: "اختم السهرة وتوّج الفايز" }).click();
 
   await expect(noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" })).toBeVisible();
@@ -166,7 +166,7 @@ test("two taps in one place answer one question, and an answer can be changed", 
 
 // why: a PNG tells its width and height in its first bytes.
 const sharedPicture = async (page: Page) => {
-  await page.getByRole("button", { name: "النقاط" }).click();
+  await page.getByRole("button", { name: "النقاط", exact: true }).click();
   const [picture] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "شارك النتائج صورة" }).click(),
@@ -268,7 +268,7 @@ test("whoever shares a place is called in full, and the points stay hidden until
         : lines.map(line => ({ text: line.textContent, isWhole: line.scrollWidth <= line.clientWidth }));
     });
   // why: the points are open before the call begins, so that no press has to land within it.
-  await player.getByRole("button", { name: "النقاط" }).click();
+  await player.getByRole("button", { name: "النقاط", exact: true }).click();
   const points = player.getByRole("dialog", { name: "النقاط" });
   await expect(points.getByText("سعد")).toBeVisible();
   const kept = player.waitForFunction(() => {
