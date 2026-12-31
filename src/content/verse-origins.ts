@@ -1,5 +1,5 @@
 import type { Question } from "#content/schema.ts";
-import written from "#content/verse-origins.json";
+import written from "#content/verse-origins.json" with { type: "json" };
 
 const ORIGINS = new Map(Object.entries(written).map(([id, endings]) => [id, new Map(Object.entries(endings))]));
 

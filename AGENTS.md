@@ -72,7 +72,9 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 ## Recipes
 
 **Add or fix a question.** Edit `src/content/bank.json`. An id never changes and is never used again, because the owner's
-edits and removals point to it. Religious content also needs a line in `docs/religious-review.csv`.
+edits and removals point to it. Religious content also needs a line in `docs/religious-review.csv`. Anything
+with a right answer needs a line in `docs/sources.csv`: the page that was opened, and the words in it that prove the answer.
+Every ending of a new verse needs its surah in `src/content/verse-origins.json`, taken from the text of the Mushaf by a script.
 
 **Add a setting.** `src/game/settings.ts` (schema, `withPatch`, default), then a row in `src/web/host/setting-chips.ts`, under
 `contests` or `shares`. It shows up in the host's sheet and in the owner's page by itself. A room saved before it needs a
