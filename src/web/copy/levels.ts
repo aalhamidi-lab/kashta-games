@@ -48,7 +48,7 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "صعبة وسريعة، للوحوش!",
   },
   verse: {
-    mixed: "من المشهور إلى ما يتشابه",
+    mixed: "المشهور، ومعه ما يتشابه",
     easy: "آيات يحفظها الصغار والكبار",
     medium: "آيات يعرفها أهل الوِرد",
     hard: "آيات تتشابه يتأنّى فيها الحفّاظ",
