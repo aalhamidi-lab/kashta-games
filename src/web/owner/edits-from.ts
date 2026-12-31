@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 import { EditSchema, type Deck, type Edit } from "#content/edits.ts";
 import { newKey } from "#web/new-key.ts";
-import { DECK_FORMS, type Draft } from "#web/owner/decks.ts";
+import { formOf, type Draft } from "#web/owner/decks.ts";
 
 const linesOf = ({ text = "" }: Draft): Draft[] =>
   text
@@ -15,7 +15,7 @@ export type FormIssue = v.InferIssue<typeof EditSchema>;
 
 // what: a filled form, one item at a time, with what breaks the rules of its kind.
 export const readForm = (deck: Deck, draft: Draft, id: string | null) => {
-  const { letter, item, isOnePerLine = false } = DECK_FORMS[deck];
+  const { letter, item, isOnePerLine = false } = formOf(deck);
   const drafts = id === null && isOnePerLine ? linesOf(draft) : [draft];
   return drafts.map(each =>
     v.safeParse(EditSchema, { deck, item: { id: id ?? `${letter}-${newKey()}`, ...item(each) } })

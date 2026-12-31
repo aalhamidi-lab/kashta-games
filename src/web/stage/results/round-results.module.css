@@ -48,6 +48,12 @@
     width: 112px;
     height: 116px;
   }
+
+  /* why: the host has the choice of level here too, and the scores still have to show under it. */
+  .results:has([data-level]) .mascot {
+    width: 78px;
+    height: 81px;
+  }
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
@@ -56,13 +62,17 @@
     grid-template-columns: 2fr 3fr;
   }
 
-  .hero:only-child {
+  .alone .hero {
     grid-column: 1 / -1;
   }
 
   .mascot {
     width: 84px;
     height: 87px;
+  }
+
+  .results:has([data-level]) .mascot {
+    display: none;
   }
 
   .title {

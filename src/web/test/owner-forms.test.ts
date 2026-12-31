@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
 import { DECKS } from "#content/edits.ts";
-import { DECK_FORMS } from "#web/owner/decks.ts";
+import { formOf } from "#web/owner/decks.ts";
 import { editsFrom } from "#web/owner/edits-from.ts";
 import { faultIn } from "#web/owner/fault-in.ts";
 import { twinIn } from "#web/owner/twin-in.ts";
 
 describe("the owner's forms", () => {
   it.each(DECKS)("reads every item of %s back exactly as it was", deck => {
-    const rows = DECK_FORMS[deck].rows(bundledBank);
+    const rows = formOf(deck).rows(bundledBank);
     const items = rows.map(({ id, draft }) => editsFrom(deck, draft, id)?.[0]?.item);
     expect(items).toEqual(bundledBank[deck]);
   });
@@ -25,7 +25,7 @@ describe("the owner's forms", () => {
   });
 
   it("refuses a repeated option and an empty form", () => {
-    const draft = DECK_FORMS.questions.rows(bundledBank)[0]?.draft ?? {};
+    const draft = formOf("questions").rows(bundledBank)[0]?.draft ?? {};
     expect(editsFrom("questions", { ...draft, wrong1: draft.answer ?? "" }, null)).toBeNull();
     expect(editsFrom("polls", { text: "موقف", option1: "خيار واحد" }, null)).toBeNull();
     expect(editsFrom("topics", { text: " \n " }, null)).toBeNull();
@@ -33,8 +33,9 @@ describe("the owner's forms", () => {
 
   it("reads the words of the balloons from lines or commas, and refuses too few, too long or repeated", () => {
     const draft = { topic: "فواكه", right: "تفاح\nموز\n\nتين\nعنب", wrong: "جزر، خس، ثوم, بصل" };
-    expect(editsFrom("balloons", draft, "b-aaaa")?.[0]?.item).toEqual({
+    expect(editsFrom("balloons", { ...draft, level: "3" }, "b-aaaa")?.[0]?.item).toEqual({
       id: "b-aaaa",
+      level: 3,
       topic: "فواكه",
       right: ["تفاح", "موز", "تين", "عنب"],
       wrong: ["جزر", "خس", "ثوم", "بصل"],
@@ -69,7 +70,7 @@ describe("the owner's forms", () => {
   });
 
   it("names the option that is there twice, and the line of a list that is too long", () => {
-    const draft = DECK_FORMS.questions.rows(bundledBank)[0]?.draft ?? {};
+    const draft = formOf("questions").rows(bundledBank)[0]?.draft ?? {};
     const { answer = "" } = draft;
     expect(faultIn("questions", { ...draft, wrong2: ` ${answer} ` })).toBe(`«${answer}» مكررة، خلّها مرة وحدة`);
     expect(faultIn("polls", { text: "موقف", option1: "نعم" })).toBe("خانة «خيار ٢» فاضية");
@@ -83,7 +84,7 @@ describe("the owner's forms", () => {
     expect(twinOf("places", { text: "وين المغرب", country: "DZ" }, null)).toBe("وين المغرب");
     expect(twinOf("topics", { text: "موضوع جديد تمامًا\nموضوع جديد تماما" }, null)).toBe("موضوع جديد تمامًا");
     expect(twinOf("topics", { text: "موضوع جديد تمامًا\nوموضوع غيره" }, null)).toBeNull();
-    const { id = "", draft = {} } = DECK_FORMS.places.rows(bundledBank)[0] ?? {};
+    const { id = "", draft = {} } = formOf("places").rows(bundledBank)[0] ?? {};
     expect(twinOf("places", { ...draft, level: "3" }, id)).toBeNull();
   });
 

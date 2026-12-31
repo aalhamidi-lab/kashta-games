@@ -2,6 +2,7 @@ import type { BalloonTopic } from "#content/schema.ts";
 import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
+import { stepOf, type Ladder } from "#game/ladder.ts";
 import { LANES } from "#game/rules.ts";
 import type { Balloon, Context, Game } from "#game/types.ts";
 
@@ -14,12 +15,30 @@ interface Pace {
 }
 
 // why: each topic of a round is faster than the one before, so that the last is as exciting as the first.
-const PACES: readonly Pace[] = [
-  { gap: 1350, flight: 7000 },
-  { gap: 1200, flight: 6300 },
-  { gap: 1050, flight: 5600 },
-];
-const SAME_FOR_ALL: Pace = { gap: 1200, flight: 6300 };
+const PACES: Ladder<Pace> = {
+  mixed: [
+    { gap: 1350, flight: 7000 },
+    { gap: 1200, flight: 6300 },
+    { gap: 1050, flight: 5600 },
+  ],
+  easy: [
+    { gap: 1650, flight: 8500 },
+    { gap: 1550, flight: 8000 },
+    { gap: 1450, flight: 7500 },
+  ],
+  medium: [
+    { gap: 1200, flight: 6300 },
+    { gap: 1125, flight: 5900 },
+    { gap: 1050, flight: 5600 },
+  ],
+  hard: [
+    { gap: 1000, flight: 5200 },
+    { gap: 900, flight: 4700 },
+    { gap: 800, flight: 4200 },
+  ],
+};
+// why: when one phone goes around it is as fast for everyone, whoever came first.
+const IN_TURN = 1;
 const JITTER = 0.25;
 
 const wordsFor = ({ right, wrong }: BalloonTopic, random: Random) => {
@@ -49,11 +68,11 @@ const launched = (topic: BalloonTopic, { gap }: Pace, random: Random) => {
 };
 
 export const newBalloons = (game: Game, slot: Slot, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.balloons, used: game.used.balloons, random });
+  const drawn = drawFresh({ items: bank.balloons, used: game.used.balloons, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { no, player, isTurn } = slot;
-  const pace = (isTurn ? null : PACES[Math.min(no, PACES.length - 1)]) ?? SAME_FOR_ALL;
+  const pace = stepOf(PACES, game.settings.level, isTurn ? IN_TURN : no);
   const targets = launched(drawn.item, pace, random);
   const { flight: lasts } = pace;
   return {

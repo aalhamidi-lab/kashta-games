@@ -26,7 +26,7 @@ export const newDish = (game: Game, context: Context): NewAsk | null => {
   const { bank, random, newId } = context;
   // why: a word of two letters is over before the turn has gone around.
   const items = bank.words.filter(({ word }) => keysOf(word).size >= FEWEST_KEYS);
-  const drawn = drawFresh({ items, used: game.used.words, random });
+  const drawn = drawFresh({ items, used: game.used.words, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { hint, word } = drawn.item;

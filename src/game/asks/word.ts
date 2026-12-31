@@ -15,7 +15,7 @@ export const mostLetters = (word: string) => {
 };
 
 export const newWord = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.words, used: game.used.words, random });
+  const drawn = drawFresh({ items: bank.words, used: game.used.words, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { hint, word } = drawn.item;

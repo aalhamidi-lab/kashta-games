@@ -14,7 +14,7 @@ const SIZES = [
 const revealPictures = async (page: Page) => {
   await expect(async () => {
     await page.clock.fastForward(2000);
-    await expect(page.getByText("وش الصور اللي شفتها؟")).toBeVisible({ timeout: 300 });
+    await expect(page.getByText(/طلعت . صور، وشهي/)).toBeVisible({ timeout: 300 });
   }).toPass();
   await press(page, "اكشف الجواب");
   await expect(page.getByText("هذي اللي طلعت")).toBeVisible();

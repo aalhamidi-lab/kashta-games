@@ -17,7 +17,7 @@ const outOfOrder = (words: string[], random: Random, left = MAX_SHUFFLES): strin
 };
 
 export const newLine = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.lines, used: game.used.lines, random });
+  const drawn = drawFresh({ items: bank.lines, used: game.used.lines, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { halves, poet } = drawn.item;

@@ -23,7 +23,7 @@ export const SegmentIntro = ({ segment }: { segment: Segment }) => {
         <p className={styles.guide}>{guideFor(segment, view, isSolo)}</p>
         {hasLevel && (
           <div className={styles.level}>
-            <LevelChoice />
+            <LevelChoice segment={segment} />
           </div>
         )}
       </div>

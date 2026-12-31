@@ -44,7 +44,6 @@ export interface DeckForm {
   item: (draft: Draft) => Record<string, unknown>;
   // why: short texts come in lists, so a list pasted into an empty form becomes many items at once.
   isOnePerLine?: boolean;
-  hasLevels?: boolean;
 }
 
 const COUNTRY_CHOICES = [...COUNTRIES.values()]
@@ -97,7 +96,7 @@ const promptDeck = (
 });
 
 // what: how each kind of content is listed, filled in and read back. A new kind of content is one more entry here.
-export const DECK_FORMS: Record<Deck, DeckForm> = {
+const FORMS: Record<Deck, DeckForm> = {
   questions: {
     title: "الأسئلة",
     one: "سؤال",
@@ -110,11 +109,11 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       { name: "reference", label: "المرجع أو التوضيح", max: MAX_TEXT, isLong: true, isOptional: true },
     ],
     rows: ({ questions }) =>
-      questions.map(({ id, category, text, answer, wrong, reference, level }) => ({
+      questions.map(({ id, category, text, answer, wrong, reference }) => ({
         id,
         title: text,
-        note: [category, LEVELS[level ?? ""], answer].filter(Boolean).join("، "),
-        draft: { category, text, answer, reference, level: String(level ?? ""), ...spread(WRONG, wrong) },
+        note: [category, answer].join("، "),
+        draft: { category, text, answer, reference, ...spread(WRONG, wrong) },
       })),
     item: draft => ({
       category: draft.category,
@@ -122,9 +121,7 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       answer: draft.answer,
       wrong: filled(draft, WRONG),
       reference: draft.reference ?? "",
-      level: Number(draft.level) || null,
     }),
-    hasLevels: true,
   },
   places: {
     title: "أسئلة الدول",
@@ -135,14 +132,13 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
       { name: "country", label: "الدولة اللي هي الجواب", max: MAX_SHORT, choices: COUNTRY_CHOICES },
     ],
     rows: ({ places }) =>
-      places.map(({ id, text, country, level }) => ({
+      places.map(({ id, text, country }) => ({
         id,
         title: text,
-        note: [countryName(country), LEVELS[level ?? ""]].filter(Boolean).join("، "),
-        draft: { text, country, level: String(level ?? "") },
+        note: countryName(country),
+        draft: { text, country },
       })),
-    item: ({ text, country, level }) => ({ text, country, level: Number(level) || null }),
-    hasLevels: true,
+    item: ({ text, country }) => ({ text, country }),
   },
   topics: promptDeck("المواضيع", "موضوع", "t", "topics"),
   stories: promptDeck("القصص", "قصة", "s", "stories"),
@@ -243,6 +239,22 @@ export const DECK_FORMS: Record<Deck, DeckForm> = {
     item: ({ topic, right, wrong }) => ({ topic, right: listed(right), wrong: listed(wrong) }),
   },
   ...NEW_DECK_FORMS,
+};
+
+// what: the form of a deck with the level that every item of it carries.
+export const formOf = (deck: Deck): DeckForm => {
+  const form = FORMS[deck];
+  return {
+    ...form,
+    rows: bank => {
+      const levels = new Map(bank[deck].map(({ id, level }) => [id, String(level ?? "")]));
+      return form.rows(bank).map(({ id, title, note, draft }) => {
+        const level = levels.get(id) ?? "";
+        return { id, title, note: [LEVELS[level], note].filter(Boolean).join("، "), draft: { ...draft, level } };
+      });
+    },
+    item: draft => ({ ...form.item(draft), level: Number(draft.level) || null }),
+  };
 };
 
 export const LEVEL_CHOICES = [

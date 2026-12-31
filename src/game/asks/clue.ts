@@ -8,7 +8,7 @@ const SECONDS_AFTER_LAST_CLUE = 12;
 export const PROPHET_QUESTION = "من النبي؟";
 
 export const newClue = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.prophets, used: game.used.prophets, random });
+  const drawn = drawFresh({ items: bank.prophets, used: game.used.prophets, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { name, clues, reference } = drawn.item;

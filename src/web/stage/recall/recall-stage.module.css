@@ -51,6 +51,35 @@
   }
 }
 
+/* why: a picture in the last row that lies under the button is one that nobody knows is there. */
+@media (max-height: 740px) and (max-width: 519px) {
+  .packed {
+    --sight-size: 28px;
+    --sight-pad: 2px;
+
+    gap: 6px;
+  }
+
+  .packed .topic {
+    display: none;
+  }
+
+  .packed .grid {
+    gap: 5px;
+  }
+
+  .packed .confirm {
+    min-height: 46px;
+    padding-block: 5px 3px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 519px) {
+  .packed {
+    --sight-size: 24px;
+  }
+}
+
 @media (max-height: 480px) and (min-width: 520px) {
   .recall {
     gap: 6px;

@@ -125,12 +125,17 @@
 }
 
 @media (max-width: 379px) {
-  .face {
+  .face .art {
     display: none;
   }
 
+  .face .sign {
+    position: static;
+  }
+
   .about {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .row {

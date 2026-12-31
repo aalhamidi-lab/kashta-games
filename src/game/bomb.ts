@@ -64,7 +64,7 @@ export const startBomb = (game: Game, context: Context): Outcome => {
 };
 
 const withQuestion = (game: Game, stage: Bomb, { bank, random }: Context): Game => {
-  const drawn = drawFresh({ items: bank.bombs, used: game.used.bombs, random });
+  const drawn = drawFresh({ items: bank.bombs, used: game.used.bombs, level: game.settings.level, random });
   if (drawn === null) return onStage(game, stage, { step: "over", question: null, explodesAt: null });
   const { id, text, answer, wrong } = drawn.item;
   const options = shuffle([answer, ...wrong], random);

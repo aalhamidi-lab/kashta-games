@@ -25,7 +25,7 @@ export const RecallPicking = ({ ask }: { ask: RecallView }) => {
   const marked = ask.isRevealed ? null : (ask.mine ?? chosen);
   return (
     <>
-      <p className={styles.order}>{ask.isRevealed ? "هذي اللي طلعت" : "وش الصور اللي شفتها؟"}</p>
+      <p className={styles.order}>{ask.isRevealed ? "هذي اللي طلعت" : `طلعت ${arabicNumber(ask.count)} صور، وشهي؟`}</p>
       <div className={styles.grid} role="group" aria-label="الصور">
         {ask.options.map((item, option) =>
           isLeftOut(ask, option) ? null : (

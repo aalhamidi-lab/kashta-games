@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, answersOn, bank, choose, openGame, optionsOf, press, questionOn } from "./game.ts";
+import { addPeople, answersOn, bank, choose, openGame, optionsOf, press, questionOn, stopRound } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -157,7 +157,7 @@ test("a host on a tall phone sees every option above the bar, under a long quest
   await expect.poll(async () => roomAboveBar(host, optionsOf(host).last())).toBeGreaterThanOrEqual(0);
 });
 
-const levels = (page: Page) => page.getByRole("group", { name: "مستوى الأسئلة" });
+const levels = (page: Page) => page.getByRole("group", { name: "مستوى الصعوبة" });
 
 const levelOf = (question: string) => bank.questions.find(({ text }) => question.includes(text))?.level;
 
@@ -173,14 +173,12 @@ test("the host chooses how hard it is before the round, and the questions keep t
   await press(host, /ابدأ/);
   expect(levelOf(await questionOn(noura))).toBe(3);
   // why: it stays as it was chosen for the other segments of the evening too.
-  await press(host, "أوقف");
-  await host.waitForTimeout(500);
-  await press(host, /أكيد/);
+  await stopRound(host);
   await choose(host, "وين الدولة.");
   await expect(levels(host).getByRole("button", { name: "صعب" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the choice of level stands above the host's bar on small phones", async ({ page }) => {
+test("the choice of level stands above the host's bar on small phones, whatever the segment", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["سعد", "نورة"]);
   const fits = async ([size, ...rest]: readonly Size[]): Promise<void> => {
@@ -196,5 +194,23 @@ test("the choice of level stands above the host's bar on small phones", async ({
     await fits(SMALL);
     await check(rest);
   };
-  await check(["المسابقة", "أسرع إجابة", "من الرابح الأكبر.", "وين الدولة."]);
+  // what: the longest ways to play of every kind, and the shortest.
+  await check(["المسابقة", "تعرّف على ربعك", "مشّها عليهم.", "صدق ولا هياط.", "برا السالفة", "اجلد ربعك"]);
+  await choose(page, "كلمة طيبة");
+  await expect(levels(page)).toHaveCount(0);
+});
+
+test("a host who found a round too hard makes the next one easier where it ended", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await choose(host, "أكمل الآية");
+  await levels(host).getByRole("button", { name: "صعب" }).click();
+  await press(host, /ابدأ/);
+  await expect(optionsOf(noura)).toHaveCount(6);
+  await press(host, "اكشف الجواب");
+  await stopRound(host);
+  await expect(levels(noura)).toHaveCount(0);
+  await levels(host).getByRole("button", { name: "سهل" }).click();
+  await press(host, "جولة ثانية");
+  await expect(optionsOf(noura)).toHaveCount(3);
 });

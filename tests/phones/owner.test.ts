@@ -69,7 +69,7 @@ test("the owner asks for a country of their own, and cannot forget which one it 
   await form.getByRole("button", { name: "ضيف", exact: true }).click();
   await expect(form).toBeHidden();
   await page.getByRole("searchbox", { name: "ابحث" }).fill("كتبها الاختبار");
-  await expect(page.getByRole("listitem").filter({ hasText: "كتبها الاختبار" })).toContainText("المغرب، صعب");
+  await expect(page.getByRole("listitem").filter({ hasText: "كتبها الاختبار" })).toContainText("صعب، المغرب");
 });
 
 test("an open menu follows the owner's page: a segment that is taken out leaves it, and comes back to it", async ({

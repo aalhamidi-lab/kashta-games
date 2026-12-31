@@ -24,7 +24,12 @@ const onStage = (game: Game, stage: Funny, change: Partial<Funny>): Game => ({
 const FEWEST_TO_CHOOSE = 2;
 
 const withOpening = (game: Game, { id, no, gains }: Pick<Funny, "id" | "no" | "gains">, context: Context) => {
-  const drawn = drawFresh({ items: context.bank.openings, used: game.used.openings, random: context.random });
+  const drawn = drawFresh({
+    items: context.bank.openings,
+    used: game.used.openings,
+    level: game.settings.level,
+    random: context.random,
+  });
   if (drawn === null) return null;
   const order = atTable(game).map(person => person.id);
   const stage: Funny = {

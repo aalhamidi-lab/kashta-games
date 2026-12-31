@@ -3,7 +3,7 @@ import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import { hasEnded } from "#web/table/has-ended.ts";
 
-const nextIn = ({ plan, removed }: GameView) => plan.rest.find(segment => !removed.includes(segment));
+export const nextIn = ({ plan, removed }: GameView) => plan.rest.find(segment => !removed.includes(segment));
 
 const openStep = (segment: Segment): Step => ({
   label: `الجاي: ${SEGMENT_NAME[segment]}`,

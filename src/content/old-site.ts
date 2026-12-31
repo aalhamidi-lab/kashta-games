@@ -111,14 +111,15 @@ const READ: Record<OldDeck, (raw: unknown) => object> = {
 };
 
 const readDeck = (deck: OldDeck, raws: unknown[], bank: Bank) => {
-  const bundled = new Map<string, { id: string }>(bank[deck].map(item => [labelOf(item), item]));
+  const bundled = new Map<string, { id: string; level: number | null }>(bank[deck].map(item => [labelOf(item), item]));
   const rows = raws.map(raw => {
     const item = READ[deck](raw);
     const label = labelOf(item);
     const known = bundled.get(label);
     const parsed = v.safeParse(EditSchema, {
       deck,
-      item: { id: known?.id ?? `${LETTER[deck]}-${nameFor(label)}`, ...item },
+      // why: the old site gave a level to its questions only, and what it says nothing of is not a change.
+      item: { id: known?.id ?? `${LETTER[deck]}-${nameFor(label)}`, level: known?.level ?? null, ...item },
     });
     const edit = parsed.success ? parsed.output : null;
     return { label, edit, isSame: edit !== null && JSON.stringify(edit.item) === JSON.stringify(known) };

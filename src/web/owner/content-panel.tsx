@@ -4,7 +4,7 @@ import type { Bank } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { GROUP_NAME } from "#web/copy/segments.ts";
 import { deckGroups, whereShown } from "#web/owner/deck-groups.ts";
-import { DECK_FORMS, type Row } from "#web/owner/decks.ts";
+import { formOf, type Row } from "#web/owner/decks.ts";
 import { ItemSheet } from "#web/owner/item-sheet.tsx";
 import type { Change } from "#web/owner/use-owner.ts";
 import { useRows } from "#web/owner/use-rows.ts";
@@ -26,7 +26,7 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
   const { deck, chooseDeck, category, chooseCategory, wanted, lookFor, total, rows, showMore } = useRows(bank);
   const [open, setOpen] = useState<Row | "new" | null>(null);
   const categories = [...new Set(bank.questions.map(question => question.category))];
-  const { one } = DECK_FORMS[deck];
+  const { one } = formOf(deck);
   return (
     <section className={styles.panel}>
       {deckGroups(bank.removed).map(({ group, decks }) => (
@@ -37,7 +37,7 @@ export const ContentPanel = ({ bank, change }: ContentPanelProps) => {
             isLabelHidden
             chips={decks.map(name => ({
               key: name,
-              label: `${DECK_FORMS[name].title} (${arabicNumber(bank[name].length)})`,
+              label: `${formOf(name).title} (${arabicNumber(bank[name].length)})`,
               isOn: name === deck,
               onPress: () => chooseDeck(name),
             }))}

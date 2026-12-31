@@ -2,10 +2,12 @@ import { activeCategories, isReligious, VERSE_CATEGORY } from "#content/categori
 import type { Question } from "#content/schema.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, shuffle, type Random } from "#game/chance.ts";
+import { stepOf, type Ladder } from "#game/ladder.ts";
 import { FAST_OPTIONS, FULL_POINTS, QUIZ_OPTIONS } from "#game/rules.ts";
 import type { Award, ChoiceAsk, ChoiceKind, Context, Game, Pick } from "#game/types.ts";
 
-const UNGRADED = 2;
+// why: every verse is one that people know, so what makes it hard is how many endings there are to choose from.
+const VERSE_OPTIONS: Ladder<number> = { mixed: [QUIZ_OPTIONS], easy: [3], medium: [5], hard: [6] };
 
 const optionsOf = ({ answer, wrong }: Question, count: number, random: Random) =>
   shuffle([answer, ...shuffle(wrong, random).slice(0, count - 1)], random);
@@ -27,9 +29,14 @@ const drawQuestion = (game: Game, segment: ChoiceKind | "sure", { bank, random }
         ? worldly(bank.questions, allowed)
         : bank.questions.filter(({ category }) => allowed.includes(category)),
     used: game.used.questions,
-    prefer: question => isVerse || level === null || (question.level ?? UNGRADED) === level,
+    level: isVerse ? null : level,
     random,
   });
+};
+
+const optionsIn = (game: Game, segment: ChoiceKind | "sure") => {
+  if (segment === "verse") return stepOf(VERSE_OPTIONS, game.settings.level, 0);
+  return segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS;
 };
 
 // what: a question out of the bank, with its options in an order of their own.
@@ -38,7 +45,7 @@ export const dealQuestion = (game: Game, segment: ChoiceKind | "sure", context: 
   if (drawn === null) return null;
 
   const { category, text, answer, reference } = drawn.item;
-  const options = optionsOf(drawn.item, segment === "fast" ? FAST_OPTIONS : QUIZ_OPTIONS, context.random);
+  const options = optionsOf(drawn.item, optionsIn(game, segment), context.random);
   return {
     used: { ...game.used, questions: drawn.used },
     question: { category, text, options, right: options.indexOf(answer), reference },
@@ -57,7 +64,7 @@ const newQuestion = (game: Game, segment: ChoiceKind, context: Context): NewAsk 
 };
 
 const newPoll = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.polls, used: game.used.polls, random });
+  const drawn = drawFresh({ items: bank.polls, used: game.used.polls, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { text, options } = drawn.item;

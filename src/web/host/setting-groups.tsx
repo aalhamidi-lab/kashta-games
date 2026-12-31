@@ -1,6 +1,6 @@
 import type { Segment, Settings, SettingsPatch } from "#game/index.ts";
 import { GROUPS } from "#web/copy/segments.ts";
-import { settingChips } from "#web/host/setting-chips.ts";
+import { levelRow, settingChips } from "#web/host/setting-chips.ts";
 import { Chips } from "#web/ui/chips.tsx";
 import { GroupHead } from "#web/ui/group-head.tsx";
 
@@ -15,7 +15,8 @@ interface SettingGroupsProps {
 
 export const SettingGroups = ({ settings, categories, removed, onChange }: SettingGroupsProps) => {
   const chipsOf = settingChips(settings, { categories, removed }, onChange);
-  return GROUPS.filter(group => chipsOf[group].length > 0).map(group => (
+  const level = levelRow(settings, onChange);
+  const groups = GROUPS.filter(group => chipsOf[group].length > 0).map(group => (
     <section key={group} className={styles.group}>
       <GroupHead group={group} />
       {chipsOf[group].map(({ label, chips }) => (
@@ -26,4 +27,10 @@ export const SettingGroups = ({ settings, categories, removed, onChange }: Setti
       )}
     </section>
   ));
+  return (
+    <>
+      <Chips label={level.label} chips={level.chips} />
+      {groups}
+    </>
+  );
 };

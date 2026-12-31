@@ -171,8 +171,8 @@
   }
 
   .letter {
-    width: 34px;
-    height: 34px;
+    width: var(--letter-low, 34px);
+    height: var(--letter-low, 34px);
     font-size: 18px;
   }
 }
@@ -184,7 +184,7 @@
   }
 
   .letter {
-    width: 32px;
-    height: 32px;
+    width: var(--letter-low, 32px);
+    height: var(--letter-low, 32px);
   }
 }

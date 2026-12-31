@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Deck } from "#content/edits.ts";
 import type { Bank } from "#content/schema.ts";
 import { holdsText } from "#game/index.ts";
-import { DECK_FORMS, type Row } from "#web/owner/decks.ts";
+import { formOf, type Row } from "#web/owner/decks.ts";
 
 const PAGE = 30;
 
@@ -15,7 +15,7 @@ export const useRows = (bank: Bank) => {
   const [wanted, setWanted] = useState("");
   const [most, setMost] = useState(PAGE);
 
-  const all = DECK_FORMS[deck].rows(bank);
+  const all = formOf(deck).rows(bank);
   const inCategory = category === "" ? all : all.filter(({ draft }) => draft.category === category);
   const found = wanted.trim() === "" ? inCategory : inCategory.filter(row => holds(row, wanted));
 

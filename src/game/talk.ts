@@ -10,18 +10,22 @@ interface Draw {
   topic: Topic;
 }
 
-const drawFrom = <T extends { id: string }>(
-  { used }: Game,
+const drawFrom = <T extends { id: string; level?: number | null }>(
+  { used, settings }: Game,
   { pool, items, topicOf }: { pool: Pool; items: T[]; topicOf: (item: T) => Topic },
   { random }: Context
 ): Draw | null => {
-  const drawn = drawFresh({ items, used: used[pool], random });
+  const drawn = drawFresh({ items, used: used[pool], level: settings.level, random });
   return drawn === null ? null : { used: { ...used, [pool]: drawn.used }, topic: topicOf(drawn.item) };
 };
 
 const talkTopics = ({ settings }: Game, { bank }: Context) => {
   const images = bank.images.map(id => ({ id, topic: { kind: "image", image: id } satisfies Topic }));
-  const texts = bank.topics.map(({ id, text }) => ({ id, topic: { kind: "text", text } satisfies Topic }));
+  const texts = bank.topics.map(({ id, text, level }) => ({
+    id,
+    level,
+    topic: { kind: "text", text } satisfies Topic,
+  }));
   if (settings.topics === "texts" && texts.length > 0) return texts;
   return settings.topics === "images" && images.length > 0 ? images : [...images, ...texts];
 };

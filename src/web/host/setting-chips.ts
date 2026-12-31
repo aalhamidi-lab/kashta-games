@@ -1,7 +1,7 @@
 import { chosenOrEvery } from "#content/categories.ts";
 import type { Segment, Settings, SettingsPatch } from "#game/index.ts";
 import { arabicNumber, counted, SECONDS } from "#web/copy/arabic.ts";
-import { LEVELED, LEVELS } from "#web/host/levels.ts";
+import { LEVEL_LABEL, LEVELED, LEVELS } from "#web/host/levels.ts";
 
 type Change = (patch: SettingsPatch) => void;
 
@@ -69,9 +69,13 @@ interface Choices {
   removed: Segment[];
 }
 
-// what: every setting the host can change with one tap, as long as a segment that it serves is in the game.
+// what: the one setting that serves nearly every segment, so it stands above the groups.
+export const levelRow = ({ level }: Settings, change: Change) =>
+  group(LEVEL_LABEL, LEVELED, LEVELS, { current: level, choose: v => change({ level: v }) });
+
+// what: every other setting the host can change with one tap, as long as a segment that it serves is in the game.
 export const settingChips = (settings: Settings, { categories, removed }: Choices, change: Change) => {
-  const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount, level } = settings;
+  const { talkSeconds, rateSeconds, answerSeconds, quizCount, fastCount } = settings;
   const isUseful = ({ serves }: Row) => serves.some(segment => !removed.includes(segment));
   const contests = [
     group("وقت كل سؤال", ["quiz", "fast", "sure", "globe", "verse", "poll", "mates"], seconds(20, 30, 45), {
@@ -86,7 +90,6 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       current: fastCount,
       choose: v => change({ fastCount: v }),
     }),
-    group("مستوى الأسئلة", LEVELED, LEVELS, { current: level, choose: v => change({ level: v }) }),
     categoryGroup(settings, categories, change),
   ];
   // why: the owner took the choice between pictures and topics away until the site has pictures.

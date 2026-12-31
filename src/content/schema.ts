@@ -21,6 +21,8 @@ const line = (max: number) => v.pipe(v.string(), v.trim(), v.minLength(1), v.max
 export const ItemIdSchema = v.pipe(v.string(), v.regex(/^[a-z]-[\da-z]{4,40}$/));
 
 const levelSchema = v.nullable(v.picklist([1, 2, 3]));
+// why: what an owner wrote before everything had a level has to stay readable.
+const level = v.optional(levelSchema, null);
 
 const distinct = (texts: string[]) => new Set(texts).size === texts.length;
 
@@ -37,17 +39,18 @@ export const QuestionSchema = v.pipe(
   v.check(({ answer, wrong }) => distinct([answer, ...wrong]), "repeatedOption")
 );
 
-export const PromptSchema = v.object({ id: ItemIdSchema, text: line(MAX_TEXT) });
+export const PromptSchema = v.object({ id: ItemIdSchema, text: line(MAX_TEXT), level });
 
 // why: a sentence that fits some at the table and not others has to be read in one look.
-export const HabitSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
+export const HabitSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT), level });
 
-export const HelloSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT) });
+export const HelloSchema = v.object({ id: ItemIdSchema, text: line(MAX_SHORT), level });
 
 // why: several of these have to stand in one row on the television, with the faces of whoever guessed them.
 export const TasteSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     text: line(MAX_TOPIC),
     options: v.pipe(v.array(line(MAX_TOPIC)), v.minLength(2), v.maxLength(MAX_TASTES)),
   }),
@@ -57,19 +60,21 @@ export const TasteSchema = v.pipe(
 export const PollSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     text: line(MAX_TEXT),
     options: v.pipe(v.array(line(MAX_TEXT)), v.minLength(2), v.maxLength(MAX_POLL_OPTIONS)),
   }),
   v.check(({ options }) => distinct(options), "repeatedOption")
 );
 
-export const WordSchema = v.object({ id: ItemIdSchema, hint: line(MAX_SHORT), word: line(MAX_SHORT) });
+export const WordSchema = v.object({ id: ItemIdSchema, hint: line(MAX_SHORT), word: line(MAX_SHORT), level });
 
 export const wordsOf = (halves: [string, string]) => halves.join(" ").split(/\s+/).filter(Boolean);
 
 export const LineSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     halves: v.tuple([line(MAX_TEXT), line(MAX_TEXT)]),
     poet: v.pipe(v.string(), v.trim(), v.maxLength(MAX_SHORT)),
   }),
@@ -80,7 +85,7 @@ const balloonWords = v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(FEWEST_BA
 
 // what: a topic with the words that belong to it, and others to stay away from.
 export const BalloonsSchema = v.pipe(
-  v.object({ id: ItemIdSchema, topic: line(MAX_TOPIC), right: balloonWords, wrong: balloonWords }),
+  v.object({ id: ItemIdSchema, topic: line(MAX_TOPIC), right: balloonWords, wrong: balloonWords, level }),
   v.check(({ right, wrong }) => distinct([...right, ...wrong]), "repeatedOption")
 );
 
@@ -91,7 +96,7 @@ export const PlaceSchema = v.object({
   level: levelSchema,
 });
 
-export const TownSchema = v.object({ id: ItemIdSchema, place: line(MAX_TOPIC), hint: line(MAX_SHORT) });
+export const TownSchema = v.object({ id: ItemIdSchema, place: line(MAX_TOPIC), hint: line(MAX_SHORT), level });
 
 export const FEWEST_CLUES = 3;
 export const MAX_CLUES = 5;
@@ -99,6 +104,7 @@ export const MAX_CLUES = 5;
 // why: the clues go from the hardest to the easiest, and every one of them has its source.
 export const ProphetSchema = v.object({
   id: ItemIdSchema,
+  level,
   name: line(MAX_ON_BALLOON),
   clues: v.pipe(v.array(line(MAX_TEXT)), v.minLength(FEWEST_CLUES), v.maxLength(MAX_CLUES)),
   reference: line(MAX_TEXT),
@@ -111,6 +117,7 @@ export const MAX_SIGHTS = 30;
 export const SightsSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     topic: line(MAX_TOPIC),
     items: v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(MIN_SIGHTS), v.maxLength(MAX_SIGHTS)),
   }),
@@ -127,6 +134,7 @@ const searchedWord = v.pipe(v.string(), v.trim(), v.regex(/^[ء-غف-ي]{3,7}$/u
 export const SearchSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     topic: line(MAX_TOPIC),
     words: v.pipe(v.array(searchedWord), v.minLength(FEWEST_SEARCHED), v.maxLength(MOST_SEARCHED)),
   }),
@@ -140,6 +148,7 @@ export const MOST_SECRETS = 30;
 export const OutsiderSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     topic: line(MAX_TOPIC),
     words: v.pipe(v.array(line(MAX_ON_BALLOON)), v.minLength(FEWEST_SECRETS), v.maxLength(MOST_SECRETS)),
   }),
@@ -151,6 +160,7 @@ export const BANNED_WORDS = 4;
 export const TabooSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     word: line(MAX_TOPIC),
     banned: v.pipe(v.array(line(MAX_TOPIC)), v.length(BANNED_WORDS)),
   }),
@@ -163,6 +173,7 @@ export const BOMB_WRONG = 3;
 export const BombSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     text: line(MAX_SHORT),
     answer: line(MAX_ON_BALLOON),
     wrong: v.pipe(v.array(line(MAX_ON_BALLOON)), v.length(BOMB_WRONG)),
@@ -177,6 +188,7 @@ export const MOST_ALIKE = 20;
 export const BluffSchema = v.pipe(
   v.object({
     id: ItemIdSchema,
+    level,
     text: line(MAX_TEXT),
     answer: line(MAX_TOPIC),
     alike: v.optional(v.pipe(v.array(line(MAX_TOPIC)), v.maxLength(MOST_ALIKE)), []),

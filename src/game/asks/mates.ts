@@ -23,7 +23,7 @@ export const newMates = (
 ): NewAsk | null => {
   const { bank, random, newId } = context;
   const [about] = queue;
-  const drawn = drawFresh({ items: bank.tastes, used: game.used.tastes, random });
+  const drawn = drawFresh({ items: bank.tastes, used: game.used.tastes, level: game.settings.level, random });
   if (drawn === null || about === undefined) return null;
 
   const { text, options } = drawn.item;

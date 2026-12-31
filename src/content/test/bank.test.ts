@@ -18,6 +18,15 @@ describe("the bundled bank", () => {
     expect(images).toEqual([]);
   });
 
+  it("has something of every level in every deck", () => {
+    const levelsOf = (items: { level: number | null }[]) => new Set(items.map(({ level }) => level));
+    // why: pictures to remember are made hard by their number, so few of them need to be hard themselves.
+    const { sights: _sights, ...others } = decks;
+    const lacking = Object.entries(others).filter(([, items]) => ![1, 2, 3].every(level => levelsOf(items).has(level)));
+    expect(lacking.map(([deck]) => deck)).toEqual([]);
+    expect(Object.values(decks).every(items => !levelsOf(items).has(null))).toBe(true);
+  });
+
   it("starts with every segment in the game", () => {
     expect(removed).toEqual([]);
   });
@@ -51,8 +60,8 @@ describe("the owner's edits", () => {
       { id: "t-mine", deck: "topics", item: JSON.stringify({ id: "t-mine", text: "موضوع جديد" }) },
     ]);
     expect(edited.topics).toHaveLength(bundledBank.topics.length);
-    expect(edited.topics[0]).toEqual({ id: second?.id, text: "موضوع معدّل" });
-    expect(edited.topics.at(-1)).toEqual({ id: "t-mine", text: "موضوع جديد" });
+    expect(edited.topics[0]).toEqual({ id: second?.id, level: null, text: "موضوع معدّل" });
+    expect(edited.topics.at(-1)).toEqual({ id: "t-mine", level: null, text: "موضوع جديد" });
     expect(edited.questions).toEqual(bundledBank.questions);
   });
 

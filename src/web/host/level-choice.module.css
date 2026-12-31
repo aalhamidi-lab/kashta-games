@@ -10,8 +10,33 @@
   font-weight: 700;
 }
 
+@media (max-height: 600px) {
+  .level {
+    gap: 3px;
+  }
+
+  .level legend {
+    padding-bottom: 4px;
+  }
+}
+
 @media (max-height: 480px) and (min-width: 520px) {
+  .level {
+    position: relative;
+    max-width: 520px;
+    gap: 0;
+  }
+
+  .level legend {
+    padding-bottom: 3px;
+    font-size: 15px;
+  }
+
+  /* why: there is no room under the choice, and there is some beside its name. */
   .hint {
-    display: none;
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    font-size: 15px;
   }
 }

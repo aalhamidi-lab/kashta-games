@@ -34,10 +34,10 @@ export const startOutsider = (game: Game, context: Context): Outcome => {
   if (order.length < FEWEST_AT_PARTY) return "needsThreePlayers";
 
   const { bank, random, newId } = context;
-  const words = bank.outsiders.flatMap(({ id, topic, words: all }) =>
-    all.map((word, place) => ({ id: `${id}:${place}`, topic, word, all }))
+  const words = bank.outsiders.flatMap(({ id, topic, words: all, level }) =>
+    all.map((word, place) => ({ id: `${id}:${place}`, topic, word, all, level }))
   );
-  const drawn = drawFresh({ items: words, used: game.used.outsiders, random });
+  const drawn = drawFresh({ items: words, used: game.used.outsiders, level: game.settings.level, random });
   // why: here chance is the whole game. If everyone had to be it once, the last one would be known to all.
   const outsider = pickOne(order, random);
   if (drawn === null || outsider === undefined) return "nothingLeft";

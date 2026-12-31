@@ -21,7 +21,7 @@ const earlierIn = ({ stage }: Game, no: number) =>
 
 export const newSame = (game: Game, no: number, context: Context): NewAsk | null => {
   const { bank, random, newId } = context;
-  const drawn = drawFresh({ items: bank.habits, used: game.used.habits, random });
+  const drawn = drawFresh({ items: bank.habits, used: game.used.habits, level: game.settings.level, random });
   if (drawn === null) return null;
 
   return {

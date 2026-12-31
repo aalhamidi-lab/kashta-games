@@ -23,7 +23,7 @@ const onStage = (game: Game, stage: Tale, change: Partial<Tale>): Game => ({
 const over = (game: Game, stage: Tale): Game => onStage(game, stage, { step: "over", endsAt: null });
 
 const withTopic = (game: Game, stage: Omit<Tale, "topic">, { bank, random }: Context): Game | null => {
-  const drawn = drawFresh({ items: bank.tales, used: game.used.tales, random });
+  const drawn = drawFresh({ items: bank.tales, used: game.used.tales, level: game.settings.level, random });
   if (drawn === null) return null;
   return {
     ...game,

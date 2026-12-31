@@ -19,7 +19,7 @@ const outOfOrder = (letters: string[], random: Random, left = MAX_SHUFFLES): str
 };
 
 export const newLand = (game: Game, { bank, random, newId }: Context): NewAsk | null => {
-  const drawn = drawFresh({ items: bank.towns, used: game.used.towns, random });
+  const drawn = drawFresh({ items: bank.towns, used: game.used.towns, level: game.settings.level, random });
   if (drawn === null) return null;
 
   const { place, hint } = drawn.item;

@@ -1,6 +1,6 @@
 import type { Deck } from "#content/edits.ts";
 import type { Bank } from "#content/schema.ts";
-import { DECK_FORMS, LEVEL_CHOICES, type Row } from "#web/owner/decks.ts";
+import { formOf, LEVEL_CHOICES, type Row } from "#web/owner/decks.ts";
 import { DraftField } from "#web/owner/draft-field.tsx";
 import { useItem } from "#web/owner/use-item.ts";
 import type { Change } from "#web/owner/use-owner.ts";
@@ -24,7 +24,7 @@ interface ItemSheetProps {
 
 export const ItemSheet = ({ bank, deck, row, categories, change, onClose }: ItemSheetProps) => {
   const { draft, fill, submit, remove, isSending } = useItem({ bank, deck, row, change, onClose });
-  const { one, fields, isOnePerLine = false, hasLevels = false } = DECK_FORMS[deck];
+  const { one, fields, isOnePerLine = false } = formOf(deck);
   const isNew = row === null;
   return (
     <Sheet title={isNew ? `إضافة ${one}` : `تعديل ${one}`} isForm onClose={onClose}>
@@ -39,17 +39,15 @@ export const ItemSheet = ({ bank, deck, row, categories, change, onClose }: Item
             onFill={value => fill(field.name, value)}
           />
         ))}
-        {hasLevels && (
-          <Chips
-            label="المستوى"
-            chips={LEVEL_CHOICES.map(({ value, label }) => ({
-              key: value,
-              label,
-              isOn: (draft.level ?? "") === value,
-              onPress: () => fill("level", value),
-            }))}
-          />
-        )}
+        <Chips
+          label="المستوى"
+          chips={LEVEL_CHOICES.map(({ value, label }) => ({
+            key: value,
+            label,
+            isOn: (draft.level ?? "") === value,
+            onPress: () => fill("level", value),
+          }))}
+        />
         <datalist id={CATEGORY_LIST}>
           {categories.map(category => (
             <option key={category} value={category} />

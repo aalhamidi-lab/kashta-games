@@ -1,0 +1,12 @@
+.again {
+  display: grid;
+  justify-items: center;
+}
+
+/* why: held sideways the scores stand beside the winner, and the choice has the whole width above them. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .again {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+}

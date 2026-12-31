@@ -2,6 +2,7 @@ import type { Slot } from "#game/asks/in-turn.ts";
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh, pickOne, shuffle, type Random } from "#game/chance.ts";
 import { FACE_NAMES } from "#game/face-names.ts";
+import { stepOf, type Ladder } from "#game/ladder.ts";
 import { atTable } from "#game/people.ts";
 import { CALL_MS, POTS } from "#game/rules.ts";
 import { isSameText } from "#game/same-text.ts";
@@ -17,12 +18,30 @@ interface Pace {
   lasts: number;
 }
 
-const PACES: readonly Pace[] = [
-  { gap: 900, lasts: 1800 },
-  { gap: 780, lasts: 1550 },
-  { gap: 660, lasts: 1300 },
-];
-const SAME_FOR_ALL: Pace = { gap: 780, lasts: 1550 };
+const PACES: Ladder<Pace> = {
+  mixed: [
+    { gap: 900, lasts: 1800 },
+    { gap: 780, lasts: 1550 },
+    { gap: 660, lasts: 1300 },
+  ],
+  easy: [
+    { gap: 1200, lasts: 2400 },
+    { gap: 1100, lasts: 2200 },
+    { gap: 1000, lasts: 2000 },
+  ],
+  medium: [
+    { gap: 780, lasts: 1550 },
+    { gap: 720, lasts: 1430 },
+    { gap: 660, lasts: 1300 },
+  ],
+  hard: [
+    { gap: 620, lasts: 1200 },
+    { gap: 570, lasts: 1100 },
+    { gap: 520, lasts: 1000 },
+  ],
+};
+// why: when one phone goes around it is as fast for everyone, whoever came first.
+const IN_TURN = 1;
 const JITTER = 0.25;
 const REST_MS = 250;
 
@@ -95,7 +114,7 @@ export const newWhack = (game: Game, { no, player, isTurn }: Slot, { random, new
   const { signed, used } = drawSigned(game, random);
   if (signed.length === 0) return null;
 
-  const pace = (isTurn ? null : PACES[Math.min(no, PACES.length - 1)]) ?? SAME_FOR_ALL;
+  const pace = stepOf(PACES, game.settings.level, isTurn ? IN_TURN : no);
   const heads = headsAround(game, signed, random);
   const places = numbers(RIGHT_UNDER_SIGNS.length);
   // why: a table that fills the signs has its order from the lap, and in a smaller one everyone is on every board.

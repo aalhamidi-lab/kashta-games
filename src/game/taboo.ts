@@ -69,7 +69,7 @@ const goOn = (game: Game, stage: Taboo, context: Context): Game =>
   readyFor(game, { ...stage, no: stage.no + 1 }, context) ?? over(game, stage);
 
 const withNewCard = (game: Game, stage: Taboo, { bank, random, now }: Context): Game => {
-  const drawn = drawFresh({ items: bank.taboos, used: game.used.taboos, random });
+  const drawn = drawFresh({ items: bank.taboos, used: game.used.taboos, level: game.settings.level, random });
   if (drawn === null) return onStage(game, stage, { card: null });
   return onStage({ ...game, used: { ...game.used, taboos: drawn.used } }, stage, { card: drawn.item, cardAt: now });
 };

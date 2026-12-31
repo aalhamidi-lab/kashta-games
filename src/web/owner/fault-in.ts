@@ -1,6 +1,6 @@
 import type { Deck } from "#content/edits.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { DECK_FORMS, type Draft } from "#web/owner/decks.ts";
+import { formOf, type Draft } from "#web/owner/decks.ts";
 import { readForm, type FormIssue } from "#web/owner/edits-from.ts";
 
 const UNKNOWN = "فيه خانة تحتاج مراجعة";
@@ -23,7 +23,7 @@ const lengthFault = ({ type, input }: FormIssue, limit: string, label: string) =
 
 // what: says what keeps a form from being saved, and where, so that the owner does not have to search for it.
 export const faultIn = (deck: Deck, draft: Draft) => {
-  const { fields, item } = DECK_FORMS[deck];
+  const { fields, item } = formOf(deck);
   const empty = fields.find(({ name, isOptional = false }) => !isOptional && (draft[name] ?? "").trim() === "");
   if (empty !== undefined) return `خانة «${empty.label}» فاضية`;
 

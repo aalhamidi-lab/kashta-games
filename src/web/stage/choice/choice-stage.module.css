@@ -82,3 +82,39 @@
     line-height: 1.35;
   }
 }
+
+/* why: the end of a verse is longer than other answers, and five or six of them have to stand above the host's bar. */
+@media (max-height: 740px) {
+  .verses {
+    gap: 7px;
+  }
+
+  .verses button {
+    font-size: 16.5px;
+  }
+}
+
+@media (max-height: 600px) {
+  .verses {
+    --letter-low: 26px;
+
+    gap: 6px;
+  }
+
+  .verses button {
+    gap: 6px;
+    padding-inline: 5px;
+    font-size: 15.5px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .verses {
+    --mushaf-leading: 1.55;
+  }
+
+  .verses button {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+}

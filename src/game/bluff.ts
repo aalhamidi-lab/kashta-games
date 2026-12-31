@@ -31,7 +31,12 @@ export const endOf = (game: Game, people: string[], seconds: number, context: Co
 };
 
 const withQuestion = (game: Game, stage: Omit<Bluff, "question">, context: Context): Game | null => {
-  const drawn = drawFresh({ items: context.bank.bluffs, used: game.used.bluffs, random: context.random });
+  const drawn = drawFresh({
+    items: context.bank.bluffs,
+    used: game.used.bluffs,
+    level: game.settings.level,
+    random: context.random,
+  });
   if (drawn === null) return null;
   const order = atTable(game).map(({ id }) => id);
   const next: Bluff = {

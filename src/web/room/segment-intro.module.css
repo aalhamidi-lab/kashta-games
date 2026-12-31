@@ -143,11 +143,25 @@
   .withLevel .sort {
     display: none;
   }
+
+  .withLevel .guide {
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
 }
 
 @media (max-height: 600px) and (max-width: 519px) {
   .withLevel .art {
-    width: 116px;
+    width: 78px;
+  }
+
+  .withLevel .guide {
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .withLevel .level {
+    margin-top: 0;
   }
 }
 
@@ -177,5 +191,20 @@
     grid-column: 2;
     justify-items: start;
     margin-top: 0;
+  }
+}
+
+@media (max-height: 340px) and (min-width: 520px) {
+  .withLevel .hero {
+    column-gap: 14px;
+  }
+
+  .withLevel .art {
+    width: 104px;
+  }
+
+  .withLevel .guide {
+    font-size: 14.5px;
+    line-height: 1.35;
   }
 }
