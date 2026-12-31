@@ -1,11 +1,11 @@
 .prizes {
   display: grid;
   grid-column: 1 / -1;
-  gap: calc(var(--u) * 14);
+  gap: calc(var(--u) * 10);
 }
 
 .call {
-  font-size: calc(var(--u) * 48);
+  font-size: calc(var(--u) * 54);
   font-weight: 800;
   line-height: 1.4;
   text-align: center;
@@ -14,75 +14,135 @@
 .row {
   display: grid;
   align-items: start;
-  gap: calc(var(--u) * 24);
+  gap: calc(var(--u) * 30);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* why: the prize comes out over the front of its box, so the boxes may stand large and nothing moves when they open. */
 .box {
-  display: flex;
+  display: grid;
   min-width: 0;
-  min-height: calc(var(--u) * 190);
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--u) * 14);
+  grid-template-rows: auto minmax(calc(var(--u) * 56), auto);
+  justify-items: center;
 }
 
 .pack {
   display: grid;
-  width: calc(var(--u) * 150);
-  flex: none;
-  padding-top: calc(var(--u) * 34);
+  width: calc(var(--u) * 340);
+  padding-top: calc(var(--u) * 56);
+  transform-origin: 50% 100%;
+  transition: opacity 500ms;
 }
 
 .lid {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: calc(var(--u) * 50);
-  transition: transform 500ms var(--bounce);
+  height: calc(var(--u) * 142);
+  transition: transform 900ms var(--bounce);
 }
 
 .body {
   width: 100%;
-  height: calc(var(--u) * 92);
+  height: calc(var(--u) * 255);
 }
 
 .open .lid {
-  transform: translateY(calc(var(--u) * -34)) rotate(-14deg);
+  transform: translateY(calc(var(--u) * -56)) rotate(-14deg);
+}
+
+.shaking .pack {
+  animation: shake 2000ms ease-in-out both;
+}
+
+.waiting .pack {
+  opacity: 0.55;
 }
 
 .prize {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
   min-width: 0;
-  flex: 1;
-  padding: calc(var(--u) * 14) calc(var(--u) * 16) calc(var(--u) * 10);
-  border-radius: calc(var(--u) * 24);
+  padding: calc(var(--u) * 12) calc(var(--u) * 18) calc(var(--u) * 8);
+  min-height: calc(var(--u) * 146);
+  margin-top: calc(var(--u) * -100);
+  border-radius: calc(var(--u) * 28);
   background: var(--salt);
   color: var(--ink);
-  font-size: calc(var(--u) * 34);
+  font-size: calc(var(--u) * 42);
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.35;
   text-align: center;
-  animation: pop 450ms var(--bounce) both;
+  animation: pop 700ms 500ms var(--bounce) both;
+  place-items: center;
 }
 
 .chosen .prize {
   background: var(--sun);
   box-shadow: 0 0 0 calc(var(--u) * 6) var(--ink);
-  font-size: calc(var(--u) * 42);
+  font-size: calc(var(--u) * 50);
 }
 
 /* why: the room sees what was won before it sees what was missed. */
 .open:not(.chosen) .lid {
-  transition-delay: 1400ms;
+  transition-delay: 2200ms;
 }
 
 .open:not(.chosen) .prize {
-  animation-delay: 1600ms;
+  animation-delay: 2700ms;
+}
+
+@keyframes shake {
+  8% {
+    transform: rotate(-3deg) scale(1.01);
+  }
+
+  18% {
+    transform: rotate(3deg) scale(1.02);
+  }
+
+  28% {
+    transform: rotate(-4deg) scale(1.04);
+  }
+
+  38% {
+    transform: rotate(4deg) scale(1.05);
+  }
+
+  48% {
+    transform: rotate(-5deg) scale(1.07);
+  }
+
+  58% {
+    transform: rotate(5deg) scale(1.08);
+  }
+
+  68% {
+    transform: rotate(-6deg) scale(1.1);
+  }
+
+  76% {
+    transform: rotate(6deg) scale(1.11);
+  }
+
+  84% {
+    transform: rotate(-7deg) scale(1.12);
+  }
+
+  92% {
+    transform: rotate(7deg) scale(1.13);
+  }
+
+  100% {
+    transform: scale(1.14);
+  }
 }
 
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: translateY(calc(var(--u) * -160)) scale(0.5);
   }
 }

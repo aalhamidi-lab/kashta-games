@@ -2,7 +2,6 @@ import type { ClosingView, PersonView, Segment } from "#game/index.ts";
 import type { Trouble } from "#protocol/review.ts";
 import { arabicNumber, counted, PLAYERS, POINTS } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
-import type { Step } from "#web/poster/podium.ts";
 import { inWords } from "#web/stage/awards.ts";
 import { isWinner, standings } from "#web/stage/results/standings.ts";
 
@@ -40,22 +39,6 @@ export const winnerWords = (people: PersonView[], mostNamed = Infinity) => {
     : { winners, caption: "المركز الأول بالتعادل", title: names, detail: `لكل واحد ${points}` };
 };
 
-const PLACE_NAME = new Map([
-  [2, "المركز الثاني"],
-  [3, "المركز الثالث"],
-]);
-
-export const placeWords = (place: number, step: Step | undefined) => {
-  if (place === 1 || step === undefined) return { caption: "والمركز الأول…", title: "من الفايز؟", detail: "" };
-  const names = inWords(step.people.map(({ name }) => name));
-  const points = counted(step.points, POINTS);
-  return {
-    caption: PLACE_NAME.get(place) ?? "",
-    title: names,
-    detail: step.people.length === 1 ? points : `لكل واحد ${points}`,
-  };
-};
-
 const MOST_FAVOURITES = 2;
 
 const favouriteText = (favourites: Segment[]) => {
@@ -75,8 +58,10 @@ export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingV
   return { mark: "؟", title, note: "والمتوسط يطلع إذا قيّم الكل" };
 };
 
+export const OPENING_CALL = "وش بيطلع؟";
+
 export const boxCall = ({ box, canOpen }: ClosingView, people: PersonView[], me: string | null) => {
-  if (box !== null) return "انفتحت الصناديق!";
+  if (box !== null) return "جائزة الفايز!";
   const { winners } = winnerWords(people);
   if (!canOpen) return winners.length === 0 ? "مدير اللعبة يختار لكم صندوق" : "ننتظر الفايز يختار صندوقه";
   if (winners.length === 0 || winners.some(({ id }) => id === me)) return "اختر صندوق من الثلاثة!";

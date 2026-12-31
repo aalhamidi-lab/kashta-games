@@ -199,8 +199,7 @@ the one (`isSpeaker`). A device whose line is weak falls silent by itself, and o
 the page (`tests/note-nasheed.js`).
 
 **Hold a result back.** Points come with the view before the screen has told them. `useUnveiling` runs once for each screen and says
-when they are out, and every list of points reads `useUnveiledPeople` in the place of `people`. The calling of the winners follows
-`calledAt` on the clock of the server (`ceremony.ts`), so every screen says the same name at the same time.
+when they are out, and every list of points reads `useUnveiledPeople` in the place of `people`.
 
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
 `src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.

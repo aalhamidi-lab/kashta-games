@@ -17,10 +17,6 @@
 }
 
 /* why: the order of the names would tell who won before the winner is called. */
-.held {
-  visibility: hidden;
-}
-
 .title {
   padding-bottom: calc(var(--u) * 4);
   border-bottom: calc(var(--u) * 18) solid var(--ink);

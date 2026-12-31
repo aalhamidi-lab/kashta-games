@@ -203,123 +203,23 @@ test("the results go out as a light picture, with room for the title and the lin
   expect((await sharedPicture(host)).height).toBeGreaterThan(withLine.height);
 });
 
-test("the third and the second are called before the winner, and nothing on the page moves", async ({ page }) => {
-  await page.goto("/solo");
-  await addPeople(page, ["سعد", "نورة", "خالد"]);
-  await press(page, "الإدارة");
-  const sheet = page.getByRole("dialog");
-  const give = async (name: string, times: number): Promise<void> => {
-    if (times === 0) return;
-    await sheet.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "+١٠" }).click();
-    await page.waitForTimeout(450);
-    await give(name, times - 1);
-  };
-  await give("نورة", 3);
-  await give("خالد", 2);
-  await give("سعد", 1);
-  await sheet.getByRole("button", { name: "إغلاق" }).click();
-  await page.clock.install();
-  await choose(page, "التتويج");
-  const stage = page.getByRole("main");
-  await expect(stage.getByText("المركز الثالث")).toBeVisible();
-  await expect(stage.getByRole("heading", { name: "نورة" })).toBeHidden();
-  const before = await marksOn(page).first().boundingBox();
-  await page.clock.runFor(2000);
-  await expect(stage.getByText("المركز الثاني")).toBeVisible();
-  await page.clock.runFor(2000);
-  await expect(stage.getByText("من الفايز؟")).toBeVisible();
-  await page.clock.runFor(1100);
-  await expect(stage.getByRole("heading", { name: "نورة" })).toBeVisible();
-  expect((await marksOn(page).first().boundingBox())?.y).toBe(before?.y);
-});
-
-test("whoever shares a place is called in full, and the points stay hidden until the winner is out", async ({
-  browser,
-}) => {
-  const names = ["نورة", "أبو عبدالرحمن", "جدي", "سعد"];
-  const { host, players, link } = await openGame(browser, names);
+test("the winner is out at once on every screen, with the points of everyone below", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["نورة", "سعد"]);
   const [player = host] = players;
   const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  const give = async ([name, ...rest]: string[]): Promise<void> => {
-    if (name === undefined) return;
-    const row = sheet.getByRole("listitem").filter({ has: host.getByText(name, { exact: true }) });
-    await row.getByRole("button", { name: "+١٠" }).click();
-    await expect(row).toContainText("١٠");
-    await give(rest);
-  };
-  await give(["أبو عبدالرحمن", "جدي", "سعد"]);
-  const third = sheet.getByRole("listitem").filter({ has: host.getByText("سعد", { exact: true }) });
-  await third.getByRole("button", { name: "+١٠" }).click();
-  await expect(third).toContainText("٢٠");
+  const row = sheet.getByRole("listitem").filter({ has: host.getByText("سعد", { exact: true }) });
+  await row.getByRole("button", { name: "+١٠" }).click();
+  await expect(row).toContainText("١٠");
   await sheet.getByRole("button", { name: "إغلاق" }).click();
-  await player.setViewportSize({ width: 320, height: 568 });
-  await screen.setViewportSize({ width: 1280, height: 720 });
-  // why: the call lasts a few seconds, and a slow machine that starts to look after it has begun may miss it.
-  const linesOfCall = async (page: Page) =>
-    page.waitForFunction(() => {
-      const box = [...document.querySelectorAll('[role="status"]')].find(one =>
-        one.textContent.includes("المركز الثاني")
-      );
-      const lines = [...(box?.querySelectorAll("p") ?? [])];
-      return lines.length === 0
-        ? null
-        : lines.map(line => ({ text: line.textContent, isWhole: line.scrollWidth <= line.clientWidth }));
-    });
-  // why: the points are open before the call begins, so that no press has to land within it.
-  await player.getByRole("button", { name: "النقاط", exact: true }).click();
-  const points = player.getByRole("dialog", { name: "النقاط" });
-  await expect(points.getByText("سعد")).toBeVisible();
-  const kept = player.waitForFunction(() => {
-    const words = document.querySelector('dialog[open], [role="dialog"]')?.textContent ?? "";
-    return words.includes("النقاط تطلع بعد ما ينعرف الفايز") ? words : null;
-  });
-  const calls = Promise.all([player, screen].map(async page => (await linesOfCall(page)).jsonValue()));
   await choose(host, "التتويج");
-  for (const lines of await calls) {
-    expect(lines?.map(({ text }) => text).join(" ")).toContain("جدي");
-    expect(lines?.every(({ isWhole }) => isWhole)).toBe(true);
-  }
-  expect(await (await kept).jsonValue()).not.toContain("سعد");
-  await screen.reload();
-  await expect(screen.getByText("المركز الأول في السهرة")).toBeVisible();
-  await expect(points.getByText("سعد")).toBeVisible();
-});
-
-test("three who share the second place are called whole on a small phone held sideways", async ({ page }) => {
-  await page.goto("/solo");
-  await addPeople(page, ["نورة", "فهد", "أبو عبدالرحمن", "جدي"]);
-  await press(page, "الإدارة");
-  const sheet = page.getByRole("dialog");
-  const give = async ([name, ...rest]: string[], points: string): Promise<void> => {
-    if (name === undefined) return;
-    const row = sheet.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
-    // why: two presses within 400 ms count as one.
-    await page.waitForTimeout(420);
-    await row.getByRole("button", { name: "+١٠" }).click();
-    await expect(row).toContainText(points);
-    await give(rest, points);
-  };
-  await give(["نورة", "فهد", "أبو عبدالرحمن", "جدي"], "١٠");
-  await give(["نورة"], "٢٠");
-  await sheet.getByRole("button", { name: "إغلاق" }).click();
-  await page.setViewportSize({ width: 568, height: 320 });
-  await choose(page, "التتويج");
-  const called = page.getByRole("status").filter({ hasText: "المركز الثاني" });
-  await expect(called).toContainText("جدي");
-  const wordOf = async (word: string) =>
-    called.getByText(word).evaluate((line, part) => {
-      const [node] = line.childNodes;
-      const at = line.textContent.indexOf(part);
-      const range = document.createRange();
-      if (node === undefined) return 0;
-      range.setStart(node, at);
-      range.setEnd(node, at + part.length);
-      return range.getClientRects().length;
-    }, word);
-  expect(await wordOf("عبدالرحمن")).toBe(1);
-  const words = await called.locator("p").last().boundingBox();
-  const mark = await page.getByText("تقييمكم للعبة").boundingBox();
-  expect((words?.y ?? 0) + (words?.height ?? 0)).toBeLessThanOrEqual(mark?.y ?? 0);
+  await Promise.all(
+    [host, player, screen].map(async page =>
+      // why: nothing may stand between the choice and the winner, and a call of the others took six seconds.
+      expect(page.getByRole("main").getByRole("heading", { name: "سعد" })).toBeVisible({ timeout: 2500 })
+    )
+  );
+  await expect(player.getByRole("main").getByRole("listitem").filter({ hasText: "نورة" })).toBeVisible();
+  await expect(player.getByRole("button", { name: "شارك النتائج صورة" })).toBeVisible();
 });

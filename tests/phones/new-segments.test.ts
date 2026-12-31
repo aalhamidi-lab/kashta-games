@@ -110,10 +110,14 @@ test("choosing the closing again keeps the boxes ready to open, on phones and on
   await choose(host, "التتويج");
   await choose(host, "التتويج");
   await host.getByRole("button", { name: "الصندوق ٢" }).click();
-  await expect(noura.getByText("انفتحت الصناديق!")).toBeVisible();
   const boxes = tv.getByRole("region", { name: "صناديق الجائزة" });
+  const prizes = boxes.getByRole("listitem").filter({ hasText: /\S/ });
+  // why: the box shakes for a while first, and nobody may read the prize before the lid is off.
+  await expect(boxes.getByText("وش بيطلع؟")).toBeVisible();
+  expect(await prizes.count()).toBe(0);
+  await expect(noura.getByText("جائزة الفايز!")).toBeVisible();
   await expect(boxes.getByText("جائزة الفايز!")).toBeVisible();
-  await expect(boxes.getByRole("listitem")).toHaveCount(3);
+  await expect(prizes).toHaveCount(3);
 });
 
 test("the closing has three boxes, and once one is opened the others open too", async ({ page }) => {
@@ -122,5 +126,5 @@ test("the closing has three boxes, and once one is opened the others open too", 
   await choose(page, "التتويج");
   await expect(page.getByText("اختر صندوق من الثلاثة!")).toBeVisible();
   await page.getByRole("button", { name: "الصندوق ٢" }).click();
-  await expect(page.getByText("انفتحت الصناديق!")).toBeVisible();
+  await expect(page.getByText("جائزة الفايز!")).toBeVisible();
 });

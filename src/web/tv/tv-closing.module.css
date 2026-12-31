@@ -5,7 +5,16 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-.winner,
+/* why: the winner and the marks lie flat over the boxes, which are what the room looks at from here on. */
+.winner {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 28);
+}
+
 .table {
   display: grid;
   min-width: 0;
@@ -13,13 +22,19 @@
   text-align: center;
 }
 
+/* why: a screen that stands upright has no room beside the mark, and there the words go under it. */
+.words {
+  min-width: calc(var(--u) * 260);
+}
+
 .mascot {
-  width: calc(var(--u) * 230);
-  height: calc(var(--u) * 240);
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 198);
+  flex: none;
 }
 
 .caption {
-  font-size: calc(var(--u) * 48);
+  font-size: calc(var(--u) * 40);
   font-weight: 800;
   line-height: 1.45;
 }
@@ -35,41 +50,42 @@
 }
 
 .stand {
-  --winner-face: calc(var(--u) * 200);
+  --winner-face: calc(var(--u) * 170);
   --face-edge: calc(var(--u) * 12);
 }
 
 .table {
-  min-height: calc(var(--u) * 400);
+  min-height: calc(var(--u) * 230);
   align-content: center;
   gap: calc(var(--u) * 14);
-  padding: calc(var(--u) * 26) calc(var(--u) * 40);
+  padding: calc(var(--u) * 18) calc(var(--u) * 32);
   border-radius: calc(var(--u) * 48);
   background: var(--salt);
   color: var(--ink);
 }
 
-/* why: while a place is called out the room looks at nothing else. */
-.alone {
-  --winner-face: calc(var(--u) * 340);
-  --called-caption: calc(var(--u) * 76);
-  --called-name: calc(var(--u) * 150);
-  --called-many: calc(var(--u) * 104);
-  --called-gap: calc(var(--u) * 24) calc(var(--u) * 60);
+.marked .words,
+.winner .words {
+  flex: 1 1 calc(var(--u) * 260);
+}
 
-  min-height: calc(var(--u) * 620);
-  flex: 1;
+.marked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 26);
 }
 
 .question {
-  font-size: calc(var(--u) * 72);
+  font-size: calc(var(--u) * 58);
   font-weight: 800;
   line-height: 1.5;
   text-wrap: balance;
 }
 
 .note {
-  font-size: calc(var(--u) * 46);
+  font-size: calc(var(--u) * 40);
   font-weight: 800;
   line-height: 1.45;
   text-wrap: balance;
@@ -78,8 +94,9 @@
 .score {
   position: relative;
   display: grid;
-  width: calc(var(--u) * 250);
-  height: calc(var(--u) * 250);
+  width: calc(var(--u) * 190);
+  height: calc(var(--u) * 190);
+  flex: none;
   place-items: center;
   animation: stamp 560ms var(--bounce);
 }
@@ -96,7 +113,7 @@
 .score span {
   position: relative;
   color: #fff;
-  font-size: calc(var(--u) * 90);
+  font-size: calc(var(--u) * 72);
   font-weight: 800;
   line-height: 1;
 }

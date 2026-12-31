@@ -28,10 +28,11 @@
   border: 0;
   background: none;
   color: inherit;
+  align-content: start;
   justify-items: center;
 }
 
-.box:not(:disabled) {
+.box:not(:disabled, .shaking) {
   animation: wobble 1.6s ease-in-out infinite;
 }
 
@@ -40,7 +41,7 @@
   z-index: 1;
   width: 100%;
   height: 40px;
-  transition: transform 500ms var(--bounce);
+  transition: transform 900ms var(--bounce);
 }
 
 .body {
@@ -59,12 +60,12 @@
   font-size: 14px;
   font-weight: 800;
   line-height: 1.35;
-  animation: pop 450ms var(--bounce) both;
+  animation: pop 700ms 500ms var(--bounce) both;
   place-items: center;
 }
 
 .shaking {
-  animation: shake 300ms ease-in-out infinite;
+  animation: shake 2000ms ease-in-out both;
 }
 
 .open .lid {
@@ -79,12 +80,12 @@
 
 /* why: what the winner did not choose comes out after what they did, so the table hears one thing at a time. */
 .missed .lid {
-  transition-delay: 1400ms;
+  transition-delay: 2200ms;
 }
 
 .missed .prize {
   opacity: 0.85;
-  animation-delay: 1600ms;
+  animation-delay: 2700ms;
 }
 
 @keyframes wobble {
@@ -104,12 +105,48 @@
 }
 
 @keyframes shake {
-  25% {
-    transform: rotate(-6deg);
+  8% {
+    transform: rotate(-3deg) scale(1.01);
   }
 
-  75% {
-    transform: rotate(6deg);
+  18% {
+    transform: rotate(3deg) scale(1.02);
+  }
+
+  28% {
+    transform: rotate(-4deg) scale(1.04);
+  }
+
+  38% {
+    transform: rotate(4deg) scale(1.05);
+  }
+
+  48% {
+    transform: rotate(-5deg) scale(1.07);
+  }
+
+  58% {
+    transform: rotate(5deg) scale(1.08);
+  }
+
+  68% {
+    transform: rotate(-6deg) scale(1.1);
+  }
+
+  76% {
+    transform: rotate(6deg) scale(1.11);
+  }
+
+  84% {
+    transform: rotate(-7deg) scale(1.12);
+  }
+
+  92% {
+    transform: rotate(7deg) scale(1.13);
+  }
+
+  100% {
+    transform: scale(1.14);
   }
 }
 
