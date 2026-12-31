@@ -19,7 +19,7 @@ const GUEST_ANSWERS: Partial<Record<Segment, string>> = {
   word: SAYS_IT,
   line: SAYS_IT,
   land: SAYS_IT,
-  recall: SAYS_IT,
+  recall: "اللي بدون جوال يقول الصور اللي يتذكرها قبل الكشف",
   sure: SAYS_IT,
   globe: "اللي بدون جوال يأشّر على الدولة في جوال غيره",
 };
@@ -31,6 +31,9 @@ const forGuests = (segment: Segment, guide: string, isHost: boolean) => {
   }
   const answer = GUEST_ANSWERS[segment];
   if (answer === undefined) return guide;
+  // why: the others are paid for each picture, so whoever gives the points has to know when these ten are due.
+  if (segment === "recall")
+    return `${guide} ${answer}، ${isHost ? "وإذا جابها كلها اضغط اسمه ياخذ ١٠" : "وكلها بـ١٠"}.`;
   return `${guide} ${answer}، ${isHost ? "وإذا صح اضغط اسمه ياخذ ١٠" : "والصح بـ١٠"}.`;
 };
 

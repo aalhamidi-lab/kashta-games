@@ -90,6 +90,7 @@ describe("balloons with one phone", () => {
       expect(guide).not.toContain("أول واحد يلقاها");
     }
     expect(guideFor("globe", table.view(HOST), false)).toContain("وإذا صح اضغط اسمه ياخذ ١٠");
+    expect(guideFor("recall", table.view(HOST), false)).toContain("وإذا جابها كلها اضغط اسمه ياخذ ١٠");
     expect(roomGuideFor("sure", table.view("television"))).toContain("اللي بدون جوال يقول جوابه قبل الكشف، والصح بـ١٠");
     expect(guideFor("quiz", table.view(HOST), false)).toContain(HOST_GUIDE.quiz);
     expect(PLAYER_GUIDE.search).toContain("وأول واحد يلقاها كلها");
