@@ -1,0 +1,39 @@
+.done {
+  display: grid;
+  align-items: center;
+  align-self: center;
+  gap: 0 10px;
+  grid-template-columns: auto auto;
+  justify-self: center;
+  margin-top: 4px;
+  padding: 10px 20px 8px;
+  border-radius: var(--round);
+  background: var(--ink);
+  color: #fff;
+  animation: land 460ms 260ms var(--bounce) backwards;
+}
+
+.done svg {
+  width: 26px;
+  height: 26px;
+  color: var(--sun);
+}
+
+.done strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.done span {
+  font-size: 16px;
+  font-weight: 700;
+  grid-column: 2;
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}

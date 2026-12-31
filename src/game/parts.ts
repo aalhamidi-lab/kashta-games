@@ -34,9 +34,9 @@ export const withFewest = (people: Person[], count: Count) => {
   return people.filter(person => count(person) === fewest);
 };
 
-// why: whoever comes after everyone has said who they are still gets their turn to say it.
-const helloOnArrival = (people: Person[], before: number) => {
-  const counts = people.length === 0 ? [0] : people.map(partsAs("hello"));
+// why: where people are called one by one, whoever comes after the last of them still gets their turn.
+const calledOnArrival = (people: Person[], part: Part, before: number) => {
+  const counts = people.length === 0 ? [0] : people.map(partsAs(part));
   return Math.min(Math.max(before, Math.max(...counts) - 1, 0), Math.min(...counts) + 1);
 };
 
@@ -47,10 +47,10 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     return Math.min(Math.max(before[part], fewest), fewest + 1);
   };
   return {
-    hello: helloOnArrival(people, before.hello),
-    talk: level("talk"),
-    story: level("story"),
-    wisdom: level("wisdom"),
+    hello: calledOnArrival(people, "hello", before.hello),
+    talk: calledOnArrival(people, "talk", before.talk),
+    story: calledOnArrival(people, "story", before.story),
+    wisdom: calledOnArrival(people, "wisdom", before.wisdom),
     poll: level("poll"),
     kind: level("kind"),
     friend: level("friend"),

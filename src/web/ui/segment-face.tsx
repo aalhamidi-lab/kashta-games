@@ -5,7 +5,7 @@ import { Art } from "#web/ui/art.tsx";
 
 import styles from "#web/ui/segment-card.module.css";
 
-export const SegmentFace = ({ segment }: { segment: Segment }) => (
+export const SegmentFace = ({ segment, mark = null }: { segment: Segment; mark?: string | null }) => (
   <>
     <Art name={`segment-${segment}`} className={styles.art} />
     <span className={styles.words}>
@@ -13,6 +13,7 @@ export const SegmentFace = ({ segment }: { segment: Segment }) => (
       <span className={styles.teaser}>{SEGMENT_TEASER[segment]}</span>
       {PLAYABLE.includes(segment) && !isScored(segment) && <span className={styles.tag}>{UNSCORED}</span>}
     </span>
-    {isNewSegment(segment) && <span className={styles.fresh}>جديدة</span>}
+    {mark !== null && <span className={styles.mark}>{mark}</span>}
+    {mark === null && isNewSegment(segment) && <span className={styles.fresh}>جديدة</span>}
   </>
 );

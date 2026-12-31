@@ -35,6 +35,7 @@ export { isPartyOver, isPartyStage } from "#game/party-stage.ts";
 export { atTable, personOn } from "#game/people.ts";
 export { type ExcusedIn } from "#game/excused.ts";
 export { type OpenLap } from "#game/lap.ts";
+export { type LapEnd } from "#game/lap-end.ts";
 export { LONGEST_PLAN, minutesOf, mixEvening, planMinutes, swapFor, type Mood, type Plan } from "#game/plan.ts";
 export { play } from "#game/play.ts";
 export { bombPoints } from "#game/bomb.ts";

@@ -91,6 +91,11 @@
     order: 1;
   }
 
+  /* why: the question is longer than the name of the button, and the big one beside it must not move when it comes. */
+  .asked:first-child {
+    min-width: 124px;
+  }
+
   .others:has(> :nth-child(3)) > * {
     font-size: 14px;
   }

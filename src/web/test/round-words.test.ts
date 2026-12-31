@@ -14,7 +14,7 @@ describe("the end of a round", () => {
     table.wait(TRAVEL_MS);
     table.host({ type: "stopRound", round: table.game.stage?.id ?? "" });
     const view = table.view("screen");
-    const label = stepsFor(view, true).main?.label ?? "";
+    const label = stepsFor(view, true).others?.[0]?.label ?? "";
     if (view.stage?.kind !== "round") throw new Error("the round is gone");
     expect(label).toBe("جولة ثانية");
     expect(roundWords(view.stage, view.people, true).detail).toContain(label);

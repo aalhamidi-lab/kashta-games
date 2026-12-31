@@ -10,6 +10,11 @@ const talkOn = async (page: Page, mark: string) => {
   await expect(page.getByText("متوسط تقييم")).toBeVisible();
 };
 
+const rateIfAsked = async (page: Page) => {
+  const mark = page.getByRole("group", { name: "التقييم" }).getByRole("button", { name: "٨", exact: true });
+  if (await mark.isVisible()) await mark.click({ timeout: 1000 }).catch(() => undefined);
+};
+
 const cut = (page: Page) => page.getByRole("dialog", { name: "اللفّة ما كملت" });
 
 test("a lap that is cut keeps its points for later, says so to everyone, and goes on with the rest", async ({
@@ -22,15 +27,11 @@ test("a lap that is cut keeps its points for later, says so to everyone, and goe
   await press(host, "اسحب");
   await press(host, /^ابدأ/);
   await press(host, "انتهى الكلام");
-  const marks = [host, noura].map(page => page.getByRole("group", { name: "التقييم" }));
-  await expect.poll(async () => (await Promise.all(marks.map(async one => one.isVisible()))).some(Boolean)).toBe(true);
-  const rated = await Promise.all(marks.map(async one => one.isVisible()));
-  await Promise.all(
-    marks
-      .filter((_, place) => rated[place])
-      .map(async one => one.getByRole("button", { name: "٨", exact: true }).click())
-  );
-  await expect(host.getByText("متوسط تقييم")).toBeVisible();
+  // why: whoever speaks has no marks to give, and the others get theirs a moment after each other.
+  await expect(async () => {
+    await Promise.all([host, noura].map(rateIfAsked));
+    await expect(host.getByText("متوسط تقييم")).toBeVisible({ timeout: 700 });
+  }).toPass();
 
   await choose(host, "المسابقة");
   await expect(cut(host).getByText("«اسحب وسولف»: باقي ٣ ما أخذوا دورهم")).toBeVisible();
@@ -110,4 +111,34 @@ test("a question about one person is gone when the button is about somebody else
   await change.click();
   await expect(miss, "nobody has asked about the next one yet").toBeVisible({ timeout: 1500 });
   await expect(bar.getByRole("button", { name: "أكيد؟" })).toHaveCount(0);
+});
+
+test("the end of a lap is said out loud, and one press never opens another", async ({ page }) => {
+  await page.goto("/solo");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await addPeople(page, ["سعد", "نورة"]);
+  await choose(page, "اسحب وسولف");
+  await press(page, "اسحب");
+  await talkOn(page, "٨");
+  await expect(page.getByText(/^كملت اللفّة/)).toHaveCount(0);
+
+  await choose(page, "المسابقة");
+  await cut(page).getByRole("button", { name: "وقّفها" }).click();
+  await press(page, "الفقرات");
+  const tile = page.getByRole("dialog").locator('[data-segment="talk"]');
+  await expect(tile.getByText("باقي دور واحد")).toBeVisible();
+  await tile.getByRole("button").click();
+  await expect(page.getByText(/^باقي من اللفّة: /)).toBeInViewport({ ratio: 1 });
+
+  await press(page, "كمّلوا اللفّة");
+  await talkOn(page, "٦");
+  await expect(page.getByText("كملت اللفّة! وثبتت النقاط")).toBeVisible();
+  const again = page.getByRole("navigation").getByRole("button", { name: "لفّة ثانية" });
+  await again.click();
+  await expect(page.getByRole("navigation").getByRole("button", { name: "لفّة جديدة للكل؟" })).toBeVisible();
+  await expect(page.getByText("كملت اللفّة! وثبتت النقاط")).toBeVisible();
+  // why: two presses that come right after each other count as one.
+  await page.waitForTimeout(500);
+  await page.getByRole("navigation").getByRole("button", { name: "لفّة جديدة للكل؟" }).click();
+  await expect(page.getByText("الدور على")).toBeVisible();
 });

@@ -8,6 +8,7 @@ import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvGains } from "#web/tv/tv-gains.tsx";
+import { TvLapDone } from "#web/tv/tv-lap-done.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Grains } from "#web/ui/grains.tsx";
 
@@ -31,6 +32,7 @@ export const TvResults = ({ round }: { round: RoundView }) => {
           )}
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.detail}>{detail}</p>
+          <TvLapDone />
           {twins.shared.length > 0 && <Shared texts={twins.shared} />}
           {!isCut && <TvGains gains={round.gains} />}
         </section>

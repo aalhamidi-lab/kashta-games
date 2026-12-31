@@ -5,6 +5,7 @@ import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
 import { TvHead } from "#web/tv/tv-head.tsx";
+import { TvLapDone } from "#web/tv/tv-lap-done.tsx";
 import { TvTopic } from "#web/tv/tv-topic.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Face } from "#web/ui/face.tsx";
@@ -14,7 +15,7 @@ import styles from "#web/tv/tv-talk.module.css";
 
 const noteOn = (turn: TurnView) => {
   if (turn.phase === "rating") return "قيّموا من جوالاتكم";
-  return turn.phase === "done" && lapText(turn);
+  return lapText(turn) ?? false;
 };
 
 export const TvTalk = ({ turn }: { turn: TurnView }) => {
@@ -43,6 +44,7 @@ export const TvTalk = ({ turn }: { turn: TurnView }) => {
             <TvTopic topic={topic} lead={leadOf(turn)} />
           )}
         </div>
+        <TvLapDone />
       </Fit>
       {phase === "rating" && (
         <TvFaces

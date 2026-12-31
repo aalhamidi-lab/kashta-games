@@ -5,6 +5,7 @@ import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
 import { excusedIn, mayMiss, type ExcusedIn } from "#game/excused.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
+import { lapEnd, type LapEnd } from "#game/lap-end.ts";
 import { heldBy, isLapPart, openLaps, type OpenLap } from "#game/lap.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
@@ -76,6 +77,7 @@ export interface GameView {
   isDismissed: boolean;
   plan: Plan;
   laps: OpenLap[];
+  lapEnd: LapEnd | null;
   excused: ExcusedIn[];
   lastAward: Award | null;
   // what: what only a host needs, to choose from.
@@ -143,6 +145,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
     isDismissed: isDismissed(game, actor.device),
     plan: game.plan,
     laps: openLaps(game),
+    lapEnd: lapEnd(game),
     excused: excusedIn(game),
     lastAward: actor.isHost ? (game.ledger.at(-1) ?? null) : null,
     categories: actor.isHost ? quizCategories(context.bank.questions) : [],

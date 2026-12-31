@@ -2,6 +2,7 @@ import { PLAYABLE, type Segment } from "#game/index.ts";
 import { guideFor } from "#web/copy/guide.ts";
 import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
 import { LevelChoice } from "#web/host/level-choice.tsx";
+import { GuideText } from "#web/room/guide-text.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -19,7 +20,12 @@ export const SegmentIntro = ({ segment }: { segment: Segment }) => {
         <Art name={`segment-${segment}`} className={cx(styles.art, !isSacred(segment) && styles.lively)} />
         <p className={styles.sort}>{segmentSort(segment)}</p>
         <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
-        <p className={styles.guide}>{guideFor(segment, view, isSolo)}</p>
+        <GuideText
+          segment={segment}
+          guide={guideFor(segment, view, isSolo)}
+          className={styles.guide}
+          leftClass={styles.left}
+        />
         {hasLevel && (
           <div className={styles.level}>
             <LevelChoice segment={segment} />

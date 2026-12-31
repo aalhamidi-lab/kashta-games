@@ -36,6 +36,23 @@
   line-height: 1.6;
 }
 
+.left {
+  display: grid;
+  max-width: calc(var(--u) * 1160);
+  padding: calc(var(--u) * 26) calc(var(--u) * 56) calc(var(--u) * 20);
+  border-radius: calc(var(--u) * 48);
+  background: var(--ink);
+  color: #fff;
+  font-size: calc(var(--u) * 40);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.left strong {
+  font-size: calc(var(--u) * 54);
+  font-weight: 800;
+}
+
 @keyframes float {
   50% {
     transform: translateY(-4%) rotate(1.5deg);

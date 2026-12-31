@@ -1,5 +1,5 @@
-import type { ExcusedIn, GameView, OpenLap } from "#game/index.ts";
-import { arabicNumber, counted, PLAYERS, SEGMENTS, type CountedNoun } from "#web/copy/arabic.ts";
+import type { ExcusedIn, GameView, LapEnd, OpenLap } from "#game/index.ts";
+import { arabicNumber, counted, LAPS_NOUN, PLAYERS, SEGMENTS, TURNS, type CountedNoun } from "#web/copy/arabic.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 import { hasEnded } from "#web/table/has-ended.ts";
@@ -15,6 +15,43 @@ const MOST_NAMES = 4;
 
 export const leftText = ({ waiting }: OpenLap) =>
   waiting.length <= FEW ? counted(waiting.length, LEFT) : `باقي ${counted(waiting.length, LEFT)}`;
+
+const shortNames = (names: string[]) =>
+  names.length > MOST_NAMES - 1
+    ? inWords([...names.slice(0, FEW), `${arabicNumber(names.length - FEW)} غيرهم`])
+    : inWords(names);
+
+// what: on the picture of a segment, how much is left of its lap.
+export const markText = ({ waiting }: OpenLap) => `باقي ${counted(waiting.length, TURNS)}`;
+
+export const manyLeftText = (laps: OpenLap[]) => `باقي ${counted(laps.length, LAPS_NOUN)} ما كملت`;
+
+// what: how a segment greets everyone when its lap was cut, and whoever is still to play reads it of themselves.
+export const leftWords = ({ people, me }: GameView, { waiting }: OpenLap) => {
+  const held = "نقاط اللي لعبوا محفوظة، وتثبت إذا كملت.";
+  if (me === null || !waiting.includes(me)) {
+    return { title: `باقي من اللفّة: ${shortNames(namesOf(people, waiting))}`, detail: held };
+  }
+  const others = waiting.filter(id => id !== me);
+  const beside = others.length === 0 ? "" : `ومعك ${shortNames(namesOf(people, others))}. `;
+  return { title: "باقي دورك", detail: `${beside}${held}` };
+};
+
+export const endTitle = ({ hasPoints }: Pick<LapEnd, "hasPoints">) =>
+  hasPoints ? "كملت اللفّة! وثبتت النقاط" : "كملت اللفّة!";
+
+// why: whoever came too late reads when their turn is, and does not wonder why everyone else has points.
+export const lateText = ({ people }: GameView, late: string[], isCalledNext: boolean) => {
+  if (late.length === 0) return null;
+  const names = shortNames(namesOf(people, late));
+  return isCalledNext ? `باقي دور ${names}` : `دور ${names} في اللفّة الجاية`;
+};
+
+// why: a lap can end while something else is being played, and nobody would know why the points have changed.
+export const endedElsewhere = ({ lapEnd, segment }: GameView) =>
+  lapEnd !== null && lapEnd.hasPoints && lapEnd.segment !== segment
+    ? `كملت لفّة «${SEGMENT_NAME[lapEnd.segment]}» وثبتت نقاطها`
+    : null;
 
 export const isLapOn = ({ segment, stage }: GameView, lap: OpenLap) =>
   lap.segment === segment && stage !== null && !hasEnded(stage);
@@ -56,6 +93,8 @@ export const shortNotes = (view: GameView): string[] => {
   const away = [...new Set(view.excused.flatMap(({ people }) => people))];
   const names = away.length > FEW ? counted(away.length, PLAYERS) : inWords(namesOf(view.people, away));
   const passed = away.length === 0 ? [] : [`المدير خطّى ${names}`];
+  const ended = endedElsewhere(view);
+  if (ended !== null) return [ended, ...passed];
   const [lap] = view.laps;
   return lap === undefined ? passed : [shortHeldText(view, lap, passed.length === 0), ...passed];
 };

@@ -263,6 +263,14 @@ export interface Closing {
   box: number | null;
 }
 
+// why: everyone is told that a lap has ended, but only for as long as what was on at that moment.
+export interface FinishedLap {
+  part: LapPart;
+  hasPoints: boolean;
+  here: string[];
+  during: string;
+}
+
 export interface Game {
   settings: Settings;
   hosts: string[];
@@ -274,6 +282,7 @@ export interface Game {
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   laps: Partial<Record<LapPart, Lap | undefined>>;
+  finishedLap: FinishedLap | null;
   // why: a host who says that someone is not here settles points that way, so everyone gets to see whom they said it of.
   excused: Excused[];
   ledger: Award[];

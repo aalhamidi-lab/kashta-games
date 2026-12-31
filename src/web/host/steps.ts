@@ -17,8 +17,8 @@ import {
   type TurnView,
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
-import { isLapOn } from "#web/copy/laps.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
+import { againSteps, isCutHere } from "#web/host/again-steps.ts";
 import { partySteps } from "#web/host/party-steps.ts";
 import { withPlan } from "#web/host/planned-step.ts";
 import { skipSteps } from "#web/host/skip-steps.ts";
@@ -50,11 +50,18 @@ const otherSpeaker = (turn: TurnView, view: GameView): Step[] => {
   return skipSteps(drawStep("غيّر المتكلم", id), { stage: id, person: speaker, mayMiss, isLast });
 };
 
-const nextTurnStep = ({ id, deck, left, round }: TurnView): Step | null => {
+const nextTurnStep = ({ id, left, round }: TurnView): Step | null => {
   if (round !== null)
     return { label: left > 0 ? "الموقف الجاي" : "النتائج", command: { type: "next", ask: round.ask } };
   if (left > 0) return drawStep("اللي بعده", id);
-  return ONCE_EACH.has(deck) ? null : drawStep("لفّة ثانية", id);
+  return null;
+};
+
+const doneSteps = (turn: TurnView, view: GameView): Steps => {
+  const main = nextTurnStep(turn);
+  if (main !== null || ONCE_EACH.has(turn.deck)) return { main };
+  const { label, command } = drawStep("لفّة ثانية", turn.id);
+  return againSteps(view, label, command);
 };
 
 const readySteps = (turn: TurnView, view: GameView): Steps => {
@@ -87,7 +94,7 @@ const phaseSteps = (turn: TurnView, view: GameView): Steps => {
         },
       };
     case "done":
-      return { main: nextTurnStep(turn) };
+      return doneSteps(turn, view);
   }
 };
 
@@ -113,10 +120,12 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
   return counted(isPuzzleKind(segment) ? PUZZLES_PER_ROUND : count, ROUND_ITEM[segment]);
 };
 
-const startStep = (segment: RoundKind, view: GameView, isAgain: boolean): Step => ({
-  label: isAgain ? "جولة ثانية" : `ابدأ ${itemsIn(segment, view)}`,
-  command: { type: "startRound" },
-});
+const startSteps = (segment: RoundKind, view: GameView): Steps => {
+  const command = { type: "startRound" } as const;
+  if (view.stage === null) return { main: { label: `ابدأ ${itemsIn(segment, view)}`, command } };
+  const isLap = segment === "poll" || segment === "mates";
+  return isLap ? againSteps(view, "جولة ثانية", command) : { main: { label: "جولة ثانية", command } };
+};
 
 const HUNTING = { balloons: "البالونات طايرة…", whack: "الجلد شغّال…" } as const;
 
@@ -187,14 +196,13 @@ const stepsOf = (view: GameView, isOpen: boolean): Steps => {
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };
   if (isPartyKind(segment)) return { main: { label: "ابدأ الجولة", command: { type: "startRound" } } };
-  return { main: isRoundKind(segment) ? startStep(segment, view, stage !== null) : null };
+  return isRoundKind(segment) ? startSteps(segment, view) : { main: null };
 };
 
 // why: a lap that was cut goes on from here, and the button that begins a new one must not say so.
 const withLap = (steps: Steps, view: GameView): Steps => {
   const { main } = steps;
-  const isCut = view.laps.some(lap => lap.segment === view.segment && !isLapOn(view, lap));
-  return main === null || !isCut ? steps : { ...steps, main: { ...main, label: "كمّلوا اللفّة" } };
+  return main === null || !isCutHere(view) ? steps : { ...steps, main: { ...main, label: "كمّلوا اللفّة" } };
 };
 
 // what: the next thing the host can do from here, with one smaller choice, and a way to stop a round.

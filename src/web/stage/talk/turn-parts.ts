@@ -23,7 +23,8 @@ export const turnCaption = (turn: TurnView, isMine: boolean) => {
 };
 
 // why: everyone sees that turns are shared equally, and whoever still waits knows theirs is coming.
-export const lapText = ({ left }: TurnView) => (left === 0 ? "الكل أخذ دوره" : `باقي ${counted(left, TURNS)}`);
+export const lapText = ({ phase, left }: TurnView) =>
+  phase === "done" && left > 0 ? `باقي ${counted(left, TURNS)}` : null;
 
 export const turnClock = ({ deck, phase, endsAt }: TurnView, settings: GameView["settings"]) => {
   const seconds = phase === "talking" ? secondsToTalk(deck, settings) : settings.rateSeconds;

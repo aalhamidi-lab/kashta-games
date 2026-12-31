@@ -74,6 +74,9 @@ describe("the host's bar where everyone speaks once", () => {
     table.present.add(gone);
     for (const name of ["أ", "ب"]) table.act(name, { type: "rate", turn: last, value: 5 });
     table.settle();
-    expect(stepsOn(table).main, "everyone has spoken, and the button says what comes").toBe("لفّة ثانية");
+    const [again, ...rest] = stepsFor(table.view("screen"), true).others ?? [];
+    expect(stepsOn(table).main, "everyone has spoken, and the big button opens no lap").toBeNull();
+    expect(again).toMatchObject({ label: "لفّة ثانية", isAsked: true, question: "لفّة جديدة للكل؟" });
+    expect(rest).toEqual([]);
   });
 });

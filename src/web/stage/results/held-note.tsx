@@ -1,11 +1,15 @@
-import { excusedText, heldText } from "#web/copy/laps.ts";
+import { endedElsewhere, excusedText, heldText } from "#web/copy/laps.ts";
 import { useView } from "#web/table/use-table.ts";
 
 export const HeldNote = ({ className }: { className: string | undefined }) => {
   const view = useView();
-  const { laps, excused } = view;
+  const { excused, segment, stage } = view;
+  // why: the page of a segment whose lap was cut says the same thing at the top.
+  const laps = view.laps.filter(lap => stage !== null || lap.segment !== segment);
+  const ended = endedElsewhere(view);
   return (
     <>
+      {ended !== null && <p className={className}>{ended}</p>}
       {laps.map(lap => (
         <p key={lap.segment} className={className}>
           {heldText(view, lap)}

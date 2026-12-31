@@ -40,7 +40,7 @@ test("everyone says who they are once, with one change of card, and the segment 
   await pressNext(host, "اللي بعده");
   await pressNext(host, "ابدأ");
   await pressNext(host, "انتهى الكلام");
-  await expect(host.getByText("الكل أخذ دوره")).toBeVisible();
+  await expect(host.getByText("كملت اللفّة!")).toBeVisible();
   await expect(host.getByRole("navigation").getByRole("button", { name: "اختر فقرة" })).toBeVisible();
 });
 

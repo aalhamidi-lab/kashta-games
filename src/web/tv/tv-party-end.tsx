@@ -5,6 +5,7 @@ import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvGains } from "#web/tv/tv-gains.tsx";
+import { TvLapDone } from "#web/tv/tv-lap-done.tsx";
 import { Art } from "#web/ui/art.tsx";
 
 import styles from "#web/tv/tv-results.module.css";
@@ -30,6 +31,7 @@ export const TvPartyEnd = ({ title, details, gains, children }: TvPartyEndProps)
             {detail}
           </p>
         ))}
+        <TvLapDone />
         {children}
         {cut === null && <TvGains gains={gains} />}
       </section>

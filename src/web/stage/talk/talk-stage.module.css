@@ -163,6 +163,7 @@
   .rating {
     display: grid;
     grid-area: 1 / 2 / span 2;
+    gap: 10px;
   }
 
   .judged .about {

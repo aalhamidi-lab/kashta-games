@@ -1,4 +1,5 @@
 import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TabooView, TaleView } from "#game/index.ts";
+import { againSteps } from "#web/host/again-steps.ts";
 import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
@@ -31,7 +32,7 @@ const outsiderSteps = (view: OutsiderView): Steps => {
   return { main: { label: PUSH[step], command: { type: "push", game, step }, isAsked: true }, stop };
 };
 
-const tabooSteps = ({ id: game, step, no, next, speaker, mayMiss }: TabooView): Steps => {
+const tabooSteps = ({ id: game, step, no, next, speaker, mayMiss }: TabooView, view: GameView): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
@@ -48,7 +49,7 @@ const tabooSteps = ({ id: game, step, no, next, speaker, mayMiss }: TabooView): 
     case "said":
       return { main: { label: next === null ? "النتائج" : "اللي بعده", command: push }, stop };
     case "over":
-      return again;
+      return againSteps(view, "جولة ثانية", { type: "startRound" });
   }
 };
 
@@ -105,7 +106,7 @@ const bluffSteps = ({ kind, id: game, step, no, total }: BluffView | FunnyView):
   }
 };
 
-const taleSteps = ({ id: game, step, no, next, teller, mayMiss, mayClose }: TaleView): Steps => {
+const taleSteps = ({ id: game, step, no, next, teller, mayMiss, mayClose }: TaleView, view: GameView): Steps => {
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
@@ -124,22 +125,22 @@ const taleSteps = ({ id: game, step, no, next, teller, mayMiss, mayClose }: Tale
     case "shown":
       return { main: { label: next === null ? "النتائج" : "السالفة الجاية", command: push }, stop };
     case "over":
-      return again;
+      return againSteps(view, "جولة ثانية", { type: "startRound" });
   }
 };
 
-export const partySteps = (view: PartyView, { me }: Pick<GameView, "me">): Steps => {
-  switch (view.kind) {
+export const partySteps = (stage: PartyView, view: GameView): Steps => {
+  switch (stage.kind) {
     case "outsider":
-      return outsiderSteps(view);
+      return outsiderSteps(stage);
     case "taboo":
-      return tabooSteps(view);
+      return tabooSteps(stage, view);
     case "bomb":
-      return bombSteps(view, me);
+      return bombSteps(stage, view.me);
     case "bluff":
     case "funny":
-      return bluffSteps(view);
+      return bluffSteps(stage);
     case "tale":
-      return taleSteps(view);
+      return taleSteps(stage, view);
   }
 };

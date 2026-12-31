@@ -4,6 +4,7 @@ import type { PartyKind } from "#game/index.ts";
 import { cutWords } from "#web/copy/laps.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AgainLevel } from "#web/host/again-level.tsx";
+import { LapDone } from "#web/stage/results/lap-done.tsx";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -33,6 +34,7 @@ export const PartyEnd = ({ segment, title, details, gains, children }: PartyEndP
             {detail}
           </p>
         ))}
+        <LapDone />
       </div>
       <AgainLevel segment={segment} />
       <ScoreLabel title="النتائج" subtitle={`بعد «${SEGMENT_NAME[segment]}»`} gains={gains} />

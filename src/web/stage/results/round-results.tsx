@@ -2,6 +2,7 @@ import { isScored, type RoundView } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 import { AgainLevel } from "#web/host/again-level.tsx";
 import { isSacred } from "#web/stage/closing/review-steps.ts";
+import { LapDone } from "#web/stage/results/lap-done.tsx";
 import { endWords } from "#web/stage/results/round-words.ts";
 import { ScoreLabel } from "#web/stage/results/score-label.tsx";
 import { Shared } from "#web/stage/results/shared.tsx";
@@ -36,6 +37,7 @@ export const RoundResults = ({ round }: { round: RoundView }) => {
         )}
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.detail}>{detail}</p>
+        <LapDone />
         {twins.shared.length > 0 && <Shared texts={twins.shared} />}
       </div>
       <AgainLevel segment={round.segment} />

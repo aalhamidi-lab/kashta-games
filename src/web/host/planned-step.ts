@@ -15,19 +15,24 @@ const skipStep = ({ plan }: GameView, segment: Segment): Step => ({
   command: { type: "plan", rest: plan.rest.filter(one => one !== segment) },
 });
 
+// why: once everyone has had their turn, what comes next is the next segment and not one more lap.
+const isOver = ({ stage }: GameView, { main }: Steps) =>
+  hasEnded(stage) || (stage?.kind === "turn" && stage.phase === "done" && main === null);
+
+// why: whoever opened a segment and does not feel like it goes on without looking for the list.
+const mayLeave = ({ stage, segment }: GameView) =>
+  stage === null ? segment !== "idle" : stage.kind === "turn" && stage.phase === "done";
+
 // what: where an evening was mixed, its next segment is one press away as soon as nothing is being played.
 export const withPlan = (steps: Steps, view: GameView): Steps => {
-  const { stage, segment } = view;
   const next = nextIn(view);
-  if (next === undefined || stage?.kind === "closing") return steps;
+  if (next === undefined || view.stage?.kind === "closing") return steps;
   const others = steps.others ?? [];
-  // why: whoever opened a segment and does not feel like it goes on without looking for the list.
-  const isOnlyOpen = stage === null && segment !== "idle";
-  if (isOnlyOpen || (stage?.kind === "turn" && stage.phase === "done")) {
-    return { ...steps, others: [...others, openStep(next)] };
+  if (isOver(view, steps) || (view.stage === null && view.segment === "idle")) {
+    // why: the crowning ends the evening, and there is nothing to skip to after it.
+    const skip = next === "closing" ? [] : [skipStep(view, next)];
+    const again = steps.main === null ? [] : [steps.main];
+    return { ...steps, main: openStep(next), others: [...others, ...again, ...skip] };
   }
-  if (stage !== null && !hasEnded(stage)) return steps;
-  // why: the crowning ends the evening, and there is nothing to skip to after it.
-  const skip = next === "closing" ? [] : [skipStep(view, next)];
-  return { ...steps, main: openStep(next), others: [...(steps.main === null ? [] : [steps.main]), ...skip] };
+  return mayLeave(view) ? { ...steps, others: [...others, openStep(next)] } : steps;
 };

@@ -118,6 +118,12 @@ export const heldIn = ({ ledger }: Game, part: LapPart | null) =>
       return sums;
     }, {});
 
+// why: a round has one name from its first question to its results, whoever is being rated in between.
+export const playName = ({ segment, stage }: Game) => {
+  const id = stage?.kind === "turn" ? (stage.round?.id ?? stage.id) : stage?.id;
+  return `${segment} ${id ?? ""}`;
+};
+
 const settle = (game: Game, part: LapPart): Game => {
   const fixed = game.ledger.filter(({ lap }) => lap === part);
   const people = game.people.map(person => {
@@ -125,7 +131,13 @@ const settle = (game: Game, part: LapPart): Game => {
     return points === 0 ? person : { ...person, points: Math.round((person.points + points) * 10) / 10 };
   });
   const ledger = game.ledger.map(({ lap, ...one }) => (lap === undefined || lap === part ? one : { ...one, lap }));
-  return withLap({ ...game, people, ledger }, part, undefined);
+  const finishedLap = {
+    part,
+    hasPoints: fixed.length > 0,
+    here: atTable(game).map(({ id }) => id),
+    during: playName(game),
+  };
+  return withLap({ ...game, people, ledger, finishedLap }, part, undefined);
 };
 
 export const settleLaps = (game: Game): Game =>
