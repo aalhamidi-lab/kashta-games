@@ -44,6 +44,41 @@ const tellVersion = (): Plugin => ({
   },
 });
 
+const SOON = `
+    <main>
+      <img src="/icon-512.png" alt="ملح اللمّة" width="168" height="168" />
+      <h1>جاري نشر إصدار جديد<br />وبنعود لكم خلال دقائق</h1>
+      <p>خلّ الصفحة مفتوحة، وبتفتح لك اللعبة لحالها.</p>
+    </main>
+  `;
+
+const SOON_LOOK = `
+  body { margin: 0; background: #ffc414; color: #0e1b2c; }
+  main { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px; text-align: center; }
+  img { border-radius: 36px; }
+  h1 { margin: 24px 0 12px; font: 700 clamp(28px, 5vw, 64px) / 1.5 "Playpen Sans Arabic", sans-serif; }
+  p { margin: 0; font: 800 clamp(17px, 2.4vw, 32px) / 1.6 "Baloo Bhaijaan 2", sans-serif; }
+  @media (max-height: 480px) { img { width: 96px; height: 96px; border-radius: 22px; } h1 { margin: 12px 0 6px; } }
+`;
+
+// why: the page asks again by itself, so whoever waits on it lands in the new version at the address they opened.
+const publishingSoon = (): Plugin => ({
+  name: "publishing-soon",
+  enforce: "post",
+  generateBundle(_options, bundle) {
+    this.emitFile({ type: "asset", fileName: "soon.css", source: SOON_LOOK });
+    for (const file of ["index.html", ...PAGES]) {
+      const page = bundle[file];
+      if (page?.type !== "asset") throw new Error("the page was not built");
+      page.source = String(page.source)
+        .replace(/<script[^>]*><\/script>/, '<meta http-equiv="refresh" content="15" />')
+        .replace("</head>", '  <link rel="stylesheet" href="/soon.css">\n  </head>')
+        .replace(/<body>[^]*<\/body>/, `<body>${SOON}</body>`);
+    }
+  },
+});
+
 const listFiles = (): Plugin => ({
   name: "list-files",
   generateBundle(_options, bundle) {
@@ -57,7 +92,7 @@ const listFiles = (): Plugin => ({
 
 export default defineConfig({
   root: "src/web",
-  plugins: [react(), siteAddress(), copyPage(), tellVersion(), listFiles()],
+  plugins: [react(), siteAddress(), copyPage(), tellVersion(), listFiles(), publishingSoon()],
   build: {
     outDir: "../../dist",
     emptyOutDir: true,
