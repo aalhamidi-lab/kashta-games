@@ -45,7 +45,8 @@ test("one draws, the lines grow on every screen, and only whoever draws reads th
   await Promise.all(
     [...others, screen].map(async page => {
       await expect(paperOn(page)).toBeVisible();
-      await expect(page.locator("body")).not.toContainText(word);
+      // why: a word such as «جوال» is also a part of what the page says anyway.
+      await expect(page.getByText(word, { exact: true })).toHaveCount(0);
     })
   );
 
