@@ -161,6 +161,11 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await cardOn(page).getByRole("button", { name: "ما عندي" }).click();
   await cardOn(page).getByRole("button", { name: "غيّر رأيك" }).click();
   await rate(page, "٨");
+  // why: on a small phone the way to the boxes stands where the average will, until one of them is open.
+  await page
+    .getByRole("button", { name: /^الصندوق/ })
+    .first()
+    .dispatchEvent("click");
   await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
 });
 
@@ -286,4 +291,15 @@ test("the way to the boxes stays above the host's bar, however long the names of
     { width: 360, height: 640 },
     { width: 390, height: 664 },
   ]);
+  // why: one mark is enough for the average of a table with one phone, and the boxes are still shut then.
+  await ten.click();
+  await expect(cardOn(page).getByRole("heading")).not.toHaveText("كم تستاهل اللعبة من ١٠؟");
+  await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
+  await lead.click();
+  const box = page.getByRole("button", { name: /^الصندوق/ }).first();
+  await expect(box).toBeInViewport({ ratio: 1 });
+  await expect(lead).toHaveCount(0);
+  await box.dispatchEvent("click");
+  await expect(page.getByText("جائزة الفايز!")).toBeVisible();
+  await expect(page.getByText("عطيتوها ١٠ من ١٠")).toBeVisible();
 });

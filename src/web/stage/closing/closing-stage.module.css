@@ -9,7 +9,7 @@
   gap: 14px;
 }
 
-/* why: the way to the boxes takes the place of the mark that is still awaited, so names of any length leave it in sight.
+/* why: the way to the boxes takes the place of the mark until a box is open, so names of any length leave it in sight.
    Both keep the one height, or the page would jump whenever one gives way to the other. */
 .slot {
   display: grid;

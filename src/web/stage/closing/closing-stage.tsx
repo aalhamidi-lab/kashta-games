@@ -22,7 +22,8 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
   const { people, settings, me } = useView();
   const boxesRef = useRef<HTMLDivElement>(null);
   const areUnder = useIsUnder(boxesRef);
-  const isLed = closing.canOpen && areUnder && closing.average === null;
+  // why: the average can wait for the box, and the question that follows it would push the boxes further down.
+  const isLed = closing.canOpen && areUnder;
   return (
     <section className={styles.closing}>
       <Grains kind="rain" />
