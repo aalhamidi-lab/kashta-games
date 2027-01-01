@@ -1,6 +1,7 @@
 import {
   CONTESTS,
   FAREWELLS,
+  GAMES,
   isPartyKind,
   isScored,
   SHARES,
@@ -10,8 +11,8 @@ import {
 } from "#game/index.ts";
 import type { CountedNoun } from "#web/copy/arabic.ts";
 
-export type Group = "warmups" | "contests" | "shares";
-export const GROUPS: readonly Group[] = ["warmups", "contests", "shares"];
+export type Group = "warmups" | "contests" | "games" | "shares";
+export const GROUPS: readonly Group[] = ["warmups", "contests", "games", "shares"];
 
 // what: where a list of segments may put one. The newest stand apart, and the others go as an evening does.
 export type Shelf = Group | "new" | "ending";
@@ -26,6 +27,7 @@ const SHELVES: { group: Shelf; all: readonly Segment[] }[] = [
   { group: "new", all: NEW_SEGMENTS },
   { group: "warmups", all: without(WARMUPS, NEW_SEGMENTS) },
   { group: "contests", all: without(CONTESTS, NEW_SEGMENTS) },
+  { group: "games", all: without(GAMES, NEW_SEGMENTS) },
   { group: "shares", all: without(SHARES, NEW_SEGMENTS) },
   { group: "ending", all: [...FAREWELLS, "closing"] },
 ];
@@ -38,6 +40,7 @@ export const groupsWithout = (removed: readonly Segment[]) =>
 export const groupOf = (segment: Segment): Group | "ending" => {
   if (WARMUPS.includes(segment)) return "warmups";
   if (CONTESTS.includes(segment)) return "contests";
+  if (GAMES.includes(segment)) return "games";
   return SHARES.includes(segment) ? "shares" : "ending";
 };
 
@@ -45,6 +48,7 @@ export const GROUP_NAME: Record<Shelf | "removed", string> = {
   new: "فقرات جديدة",
   warmups: "تعارف",
   contests: "مسابقات",
+  games: "ألعاب",
   shares: "سوالف",
   ending: "ختام",
   removed: "فقرات محذوفة",
@@ -53,7 +57,8 @@ export const GROUP_NAME: Record<Shelf | "removed", string> = {
 export const GROUP_NOTE: Record<Shelf, string> = {
   new: "آخر ما انضاف للعبة، جرّبوها",
   warmups: "للي توّهم يعرفون بعض، وللي يحسبون إنهم يعرفون بعض",
-  contests: "لها جواب صح، واللي يجيبه ياخذ النقاط",
+  contests: "اللي يعرف الجواب ياخذ النقاط",
+  games: "ما تبي معلومات، تبي ربعك أو سرعتك",
   shares: "كل واحد بكلامه، والنقاط من تقييم الربع أو تصويتهم",
   ending: "آخر السهرة، قبل ما تقومون",
 };
@@ -63,6 +68,7 @@ export const UNSCORED = "بدون نقاط";
 // what: tells everyone, before a segment starts, what sort it is and where its points come from.
 export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
+  if (GAMES.includes(segment)) return "لعبة";
   if (FAREWELLS.includes(segment)) return "ختام السهرة";
   if (WARMUPS.includes(segment)) return isScored(segment) ? "تعارف بنقاط" : `تعارف ${UNSCORED}`;
   if (!isScored(segment)) return `سوالف ${UNSCORED}`;

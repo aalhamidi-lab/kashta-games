@@ -63,7 +63,7 @@ describe("what is new", () => {
     const { headline, missedReleases } = await visit();
     expect(headline(missedReleases("٢٫٠٣", []))).toBe("«ارسمها!»، و«قرّبت!»، وغيرها");
     const played: Segment[] = ["sketch", "dial", "titles", "outsider", "taboo", "bomb", "bluff", "funny", "tale"];
-    expect(headline(missedReleases("٢٫٠٣", played))).toContain("بجوالاتكم أو من جوال واحد");
+    expect(headline(missedReleases("٢٫٠٣", played))).toContain("قسم جديد: ألعاب");
     expect(headline(missedReleases(null, ["sketch"]))).not.toContain("ارسمها");
   });
 

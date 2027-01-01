@@ -1,7 +1,20 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "lock" | "eye" | "mix" | "sound" | "trophy" | "edit" | "install" | "grow" | "talk" | "new" | "tv" | "phone";
+type Sign =
+  | "lock"
+  | "eye"
+  | "mix"
+  | "sound"
+  | "trophy"
+  | "dice"
+  | "edit"
+  | "install"
+  | "grow"
+  | "talk"
+  | "new"
+  | "tv"
+  | "phone";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -20,6 +33,11 @@ const NEWEST: Release = {
     { segment: "sketch", text: "واحد يرسم بإصبعه، والباقين يكتبون وش يرسم. والأسرع ياخذ أكثر." },
     { segment: "dial", text: "كلمة وحدة تدلّهم على مكان النجمة، واللي يقرّب أكثر ياخذ أكثر." },
     { segment: "titles", text: "قبل التتويج: لقب لكل واحد منكم على اللي سوّاه الليلة، ومعه السبب." },
+    {
+      title: "قسم جديد: ألعاب",
+      icon: "dice",
+      text: "المسابقات للي يعرف، والألعاب للي يلعب مع ربعه. وفي «خلطة اللمّة» صار «ألعاب» مزاج تختارونه.",
+    },
     {
       title: "بجوالاتكم أو من جوال واحد",
       icon: "phone",

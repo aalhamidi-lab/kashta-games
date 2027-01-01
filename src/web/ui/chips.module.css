@@ -32,13 +32,15 @@
   background: var(--sun);
 }
 
+/* why: a narrow phone gives a long word more room than a short one, and never breaks it in two. */
 .even {
   display: grid;
   gap: 7px;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(min-content, 1fr);
   grid-auto-flow: column;
 }
 
 .even .chip {
+  overflow-wrap: break-word;
   padding-inline: 4px;
 }

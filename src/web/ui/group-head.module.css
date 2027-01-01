@@ -21,6 +21,10 @@
   color: #ffb59e;
 }
 
+.head[data-group="games"] .mark {
+  color: #8fe6bd;
+}
+
 .head[data-group="shares"] .mark {
   color: #ff8fb8;
 }

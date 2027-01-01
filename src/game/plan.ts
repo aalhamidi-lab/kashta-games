@@ -2,10 +2,12 @@ import { pickOne, type Random } from "#game/chance.ts";
 import {
   BOMBS_PER_ROUND,
   BLUFFS_PER_ROUND,
+  CONTESTS,
   DISHES_PER_ROUND,
   FAREWELLS,
   FEWEST_AT_PARTY,
   FUNNIES_PER_ROUND,
+  GAMES,
   HUNTS_PER_ROUND,
   isPartyKind,
   PLAYABLE,
@@ -13,11 +15,12 @@ import {
   SAMES_PER_ROUND,
   SEARCHES_PER_ROUND,
   secondsToTalk,
+  SHARES,
 } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Game, Segment } from "#game/types.ts";
 
-export type Mood = "calm" | "lively" | "mixed";
+export type Mood = "calm" | "lively" | "games" | "mixed";
 
 export interface Plan {
   done: Segment[];
@@ -42,6 +45,8 @@ const CALM: ReadonlySet<Segment> = new Set([
   "story",
   "wisdom",
   "tale",
+  "search",
+  "sketch",
   "dial",
   "kind",
   "titles",
@@ -128,7 +133,7 @@ export const planMinutes = (segments: readonly Segment[], table: Table) =>
 
 const suits = (segment: Segment, mood: Mood) => {
   if (mood === "calm") return CALM.has(segment);
-  return mood === "mixed" || LIVELY.has(segment);
+  return mood === "mixed" || LIVELY.has(segment) || (mood === "games" && GAMES.includes(segment));
 };
 
 const fits = (segment: Segment, people: number) => {
@@ -156,18 +161,47 @@ interface Mixing {
   left: number;
 }
 
+const orAll = (some: Segment[], all: Segment[]) => (some.length > 0 ? some : all);
+
+// why: those that ask for games want one each time, and get something else only when no game is left.
+const gamesFirst = (choices: Segment[], mood: Mood) =>
+  mood === "games"
+    ? orAll(
+        choices.filter(segment => GAMES.includes(segment)),
+        choices
+      )
+    : choices;
+
+const KINDS = [CONTESTS, GAMES, SHARES];
+
+// why: left to chance, an evening could pass without a single game, or without anyone telling a story.
+const leastHad = (picked: Segment[], choices: Segment[]) => {
+  const kinds = KINDS.map(kind => ({
+    open: choices.filter(segment => kind.includes(segment)),
+    had: picked.filter(segment => kind.includes(segment)).length,
+  })).filter(({ open }) => open.length > 0);
+  const least = Math.min(...kinds.map(({ had }) => had));
+  return kinds.filter(({ had }) => had === least).flatMap(({ open }) => open);
+};
+
 // why: after a lively one people want to sit back, and after a calm one they want to be woken up.
-const nextFor = (picked: Segment[], choices: Segment[], random: Random) => {
+const nextFor = (picked: Segment[], all: Segment[], { mood, random }: Wish) => {
+  const choices = mood === "games" ? gamesFirst(all, mood) : leastHad(picked, all);
   const last = picked.at(-1);
   const wasLively = last !== undefined && LIVELY.has(last);
-  const other = choices.filter(segment => LIVELY.has(segment) !== wasLively);
-  return pickOne(other.length > 0 ? other : choices, random);
+  return pickOne(
+    orAll(
+      choices.filter(segment => LIVELY.has(segment) !== wasLively),
+      choices
+    ),
+    random
+  );
 };
 
 const fill = (mixing: Mixing, choices: Segment[], wish: Wish): Segment[] => {
   const { picked, left } = mixing;
   const open = choices.filter(segment => !picked.includes(segment) && minutesOf(segment, wish) <= left);
-  const next = nextFor(picked, open, wish.random);
+  const next = nextFor(picked, open, wish);
   if (next === undefined || picked.length >= LONGEST_PLAN) return picked;
   return fill({ picked: [...picked, next], left: left - minutesOf(next, wish) }, choices, wish);
 };
@@ -189,10 +223,11 @@ export const mixEvening = (wish: Wish): Segment[] => {
 };
 
 export const swapFor = (segment: Segment, plan: readonly Segment[], wish: Omit<Wish, "minutes">) => {
-  const free = choicesFor(wish).filter(other => other !== segment && other !== "titles" && !plan.includes(other));
+  const isFree = (other: Segment) => other !== segment && other !== "titles" && !plan.includes(other);
+  const free = gamesFirst(choicesFor(wish).filter(isFree), wish.mood);
   const wanted = minutesOf(segment, wish);
   const alike = free.filter(other => Math.abs(minutesOf(other, wish) - wanted) <= 2);
-  return pickOne(alike.length > 0 ? alike : free, wish.random) ?? null;
+  return pickOne(orAll(alike, free), wish.random) ?? null;
 };
 
 // what: the evening's list goes on by itself, whichever way the host got to a segment.

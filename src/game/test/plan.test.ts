@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SETTINGS, minutesOf, mixEvening, planMinutes, swapFor, type Mood } from "#game/index.ts";
+import {
+  CONTESTS,
+  DEFAULT_SETTINGS,
+  GAMES,
+  minutesOf,
+  mixEvening,
+  planMinutes,
+  SHARES,
+  swapFor,
+  type Mood,
+} from "#game/index.ts";
 import { seededRandom, setTable } from "#game/test/table.ts";
 
 const wish = (minutes: number, mood: Mood = "mixed", people = 6, seed = 5) => ({
@@ -13,7 +23,9 @@ const wish = (minutes: number, mood: Mood = "mixed", people = 6, seed = 5) => ({
 });
 
 const EVENINGS = [15, 20, 30, 45, 60, 90, 120].flatMap(minutes =>
-  (["calm", "lively", "mixed"] as const).flatMap(mood => [2, 3, 6, 12].map(people => ({ minutes, mood, people })))
+  (["calm", "lively", "games", "mixed"] as const).flatMap(mood =>
+    [2, 3, 6, 12].map(people => ({ minutes, mood, people }))
+  )
 );
 
 describe("«خلطة اللمّة»", () => {
@@ -45,6 +57,36 @@ describe("«خلطة اللمّة»", () => {
   it("is not the same evening every time", () => {
     const evenings = [1, 2, 3, 4, 5, 6].map(seed => mixEvening(wish(60, "mixed", 6, seed)).join(" "));
     expect(new Set(evenings).size).toBeGreaterThan(3);
+  });
+
+  const SEEDS = Array.from({ length: 60 }, (_, seed) => seed + 1);
+  const middleOf = (wanted: ReturnType<typeof wish>) =>
+    mixEvening(wanted).filter(segment => [...CONTESTS, ...GAMES, ...SHARES].includes(segment));
+
+  it("gives an hour some contests, some games and some talk, whoever is there", () => {
+    for (const seed of SEEDS) {
+      const evening = middleOf(wish(60, "mixed", 5, seed));
+      for (const kind of [CONTESTS, GAMES, SHARES]) expect(evening.some(one => kind.includes(one))).toBe(true);
+    }
+  });
+
+  it("brings games to every mood, and nothing before them to those that asked for games", () => {
+    for (const mood of ["lively", "calm"] as const) {
+      expect(SEEDS.some(seed => middleOf(wish(60, mood, 5, seed)).some(one => GAMES.includes(one)))).toBe(true);
+    }
+    for (const seed of SEEDS) {
+      const evening = middleOf(wish(30, "games", 5, seed));
+      const firstOther = evening.findIndex(one => !GAMES.includes(one));
+      const games = firstOther === -1 ? evening : evening.slice(0, firstOther);
+      expect(games.length).toBeGreaterThan(1);
+      expect(evening.filter(one => GAMES.includes(one))).toEqual(games);
+    }
+  });
+
+  it("swaps a game for a game while there is one, for those that asked for games", () => {
+    const wanted = wish(30, "games", 5);
+    const other = swapFor("whack", mixEvening(wanted), wanted);
+    expect(GAMES).toContain(other);
   });
 
   it("swaps one for another that is not in the evening yet", () => {

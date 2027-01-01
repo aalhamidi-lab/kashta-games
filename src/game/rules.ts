@@ -3,7 +3,7 @@ import type { CalledFor, ChoiceKind, HuntKind, PuzzleKind, RoundKind, Segment, T
 
 export const WARMUPS: readonly Segment[] = ["hello", "same", "mates"];
 
-// what: a contest has a right answer to find. In a share everyone brings something of their own.
+// what: a contest asks what one knows, a game how one plays with the others, and a share for something of one's own.
 export const CONTESTS: readonly Segment[] = [
   "quiz",
   "fast",
@@ -11,24 +11,17 @@ export const CONTESTS: readonly Segment[] = [
   "prophet",
   "dish",
   "sure",
-  "balloons",
-  "whack",
   "globe",
   "land",
-  "recall",
-  "search",
   "word",
   "line",
-  "outsider",
-  "taboo",
+  "balloons",
   "bomb",
-  "bluff",
-  "sketch",
-  "dial",
 ];
+export const GAMES: readonly Segment[] = ["whack", "bluff", "recall", "search", "outsider", "taboo", "sketch", "dial"];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom", "funny", "tale"];
 export const FAREWELLS: readonly Segment[] = ["kind", "titles"];
-export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...SHARES, ...FAREWELLS];
+export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...GAMES, ...SHARES, ...FAREWELLS];
 // why: the titles are for what was played before, and there is nothing in them to be easy or hard.
 export const LEVELLED: readonly Segment[] = PLAYABLE.filter(segment => segment !== "titles");
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];

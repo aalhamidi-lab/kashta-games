@@ -19,7 +19,7 @@ test("the host mixes an evening, changes it, and goes through it with one button
   const [first, second] = [await name(0), await name(1)];
   await sheet.getByRole("button", { name: `قدّم «${second}»` }).click();
   expect([await name(0), await name(1)]).toEqual([second, first]);
-  await expect(rows.nth(1)).toContainText(/تعارف|مسابقات|سوالف/);
+  await expect(rows.nth(1)).toContainText(/تعارف|مسابقات|ألعاب|سوالف/);
   await sheet.getByRole("button", { name: `وش هي «${first}»؟` }).click();
   const about = host.getByRole("dialog", { name: first });
   await expect(about.getByRole("heading", { name: "طريقتها" })).toBeVisible();
@@ -71,6 +71,7 @@ test("two people are given only what two can play, and add another from the list
 
   const list = sheet.getByRole("combobox", { name: "أضف فقرة" });
   await expect(list.locator("optgroup[label='مسابقات'] option")).not.toHaveCount(0);
+  await expect(list.locator("optgroup[label='ألعاب'] option")).not.toHaveCount(0);
   await expect(list.locator("optgroup[label='سوالف'] option", { hasText: "ضحّكنا!" })).toHaveCount(1);
   await list.selectOption({ label: "ضحّكنا!" });
   await expect(rows).toContainText("ضحّكنا!");

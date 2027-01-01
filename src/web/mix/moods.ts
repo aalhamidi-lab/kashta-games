@@ -6,6 +6,7 @@ export const MOODS: { mood: Mood; label: string }[] = [
   { mood: "mixed", label: "مشكّل" },
   { mood: "lively", label: "متحمسين" },
   { mood: "calm", label: "رايقين" },
+  { mood: "games", label: "ألعاب" },
 ];
 
 export const TIMES: { minutes: number; label: string }[] = [

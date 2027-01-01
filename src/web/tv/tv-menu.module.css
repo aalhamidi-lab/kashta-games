@@ -1,10 +1,11 @@
-/* what: every segment at once, so the room can choose. The contests are the most, and take the first row for themselves. */
+/* what: every segment at once, so the room can choose. The contests and the games are the most, and each take a row for themselves. */
 .menu {
   display: grid;
   width: 100%;
   gap: calc(var(--u) * 14);
   grid-template-areas:
     "contests contests contests contests"
+    "games games games games"
     "warmups shares shares ending";
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -21,6 +22,12 @@
   --across: 4;
 
   grid-area: contests;
+}
+
+.group[data-group="games"] {
+  --across: 4;
+
+  grid-area: games;
 }
 
 .group[data-group="warmups"] {
@@ -42,7 +49,7 @@
   --across: 4;
 
   grid-column: 1 / -1;
-  grid-row: 3;
+  grid-row: 4;
 }
 
 .title {

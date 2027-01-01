@@ -110,7 +110,10 @@ test("whoever waits sees every segment, on the television and on a player's phon
   const [noura = host] = players;
   const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
   const contests = screen.getByRole("list", { name: "مسابقات" });
-  await expect(contests.getByRole("listitem")).toHaveCount(20);
+  await expect(contests.getByRole("listitem")).toHaveCount(12);
+  const games = screen.getByRole("list", { name: "ألعاب" });
+  await expect(games.getByRole("listitem")).toHaveCount(8);
+  await expect(games).toContainText("قرّبت!");
   await expect(screen.getByRole("list", { name: "سوالف" })).toContainText("ضحّكنا!");
 
   await noura.getByRole("button", { name: /^لا تملّحها!/ }).click();

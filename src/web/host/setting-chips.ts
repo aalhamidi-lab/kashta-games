@@ -103,5 +103,5 @@ export const settingChips = (settings: Settings, { categories, removed }: Choice
       choose: v => change({ rateSeconds: v }),
     }),
   ];
-  return { warmups: [], contests: contests.filter(isUseful), shares: shares.filter(isUseful) };
+  return { warmups: [], contests: contests.filter(isUseful), games: [], shares: shares.filter(isUseful) };
 };
