@@ -28,7 +28,7 @@ export interface Release {
 // why: the number on the page comes from here, so no release can go out without saying what is new in it.
 const NEWEST: Release = {
   no: "٢٫٠٦",
-  day: null,
+  day: "2027-01-01",
   news: [
     { title: "قسم جديد: ألعاب", icon: "dice", text: "المسابقات لمعلوماتكم، والألعاب لحيلتكم وسرعتكم." },
     {
