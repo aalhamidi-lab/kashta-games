@@ -9,7 +9,9 @@ const titlesOf = (page: Page) => page.getByRole("list", { name: "ألقاب ال
 const answerOnce = async (host: Page, phones: Page[]) => {
   await choose(host, "المسابقة");
   await press(host, /^ابدأ/);
-  await Promise.all(phones.map(async page => optionsOf(page).first().click({ timeout: 15_000 })));
+  // why: a question ends soon after the first answers, and a slow phone would answer the next one instead.
+  await Promise.all(phones.map(async page => expect(optionsOf(page).first()).toBeEnabled({ timeout: 15_000 })));
+  await Promise.all(phones.map(async page => optionsOf(page).first().click()));
   await expect(dock(host).getByRole("button", { name: /التالي/ })).toBeVisible();
 };
 

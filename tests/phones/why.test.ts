@@ -19,6 +19,7 @@ test("after the votes one person says why, and the others rate it", async ({ bro
   const first = optionsOf(host).first();
   await expect(first).toBeEnabled();
   const chosen = await first.innerText();
+  await Promise.all(phones.map(async page => expect(optionsOf(page).first()).toBeEnabled()));
   await Promise.all(phones.map(async page => optionsOf(page).first().click()));
   await expect(host.getByText("هذي آراءكم")).toBeVisible();
 
