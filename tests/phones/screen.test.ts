@@ -174,7 +174,8 @@ test("the globe fits on the smallest phone held sideways, with the answer and wh
   await choose(host, "وين الدولة");
   await press(host, /ابدأ/);
   await expect(globeOn(noura)).toBeVisible();
-  await expect(globeOn(screen)).toBeInViewport({ ratio: 1 });
+  // why: Safari rounds the edge of the frame around the globe to a whole pixel, and then counts a hair as out of sight.
+  await expect(globeOn(screen)).toBeInViewport({ ratio: 0.99 });
   await expect.poll(() => cutOff(screen)).toEqual([]);
   const { country, near } = await askedOn(noura);
   await answerWith(noura, near);

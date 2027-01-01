@@ -260,11 +260,11 @@
 
   .withLevel .points {
     max-width: none;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .withLevel .name {
-    --display-size: 21px;
+    --display-size: 19px;
   }
 
   /* why: five short steps under each other are taller than such a phone, and side by side they are not. */
@@ -274,7 +274,7 @@
     column-gap: 22px;
     columns: 2;
     font-size: 14px;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .withLevel .hero > :not(.art) {
@@ -282,7 +282,7 @@
   }
 
   .withLevel .guide > li {
-    margin-bottom: 3px;
+    margin-bottom: 1px;
     break-inside: avoid;
   }
 }
