@@ -243,7 +243,7 @@ test("whoever is to choose a box is led to the boxes, and a page that loads mean
   await lead.click();
   await expect(boxes.first()).toBeInViewport({ ratio: 1 });
   await expect(lead).toHaveCount(0);
-  await expect(host.getByText("اختر صندوق من الثلاثة!")).toBeVisible();
+  await expect(host.getByText("اختر صندوق من الثلاثة!")).toBeInViewport();
   // why: the boxes swing until one is chosen, and the finger does not wait for them to stand still.
   await boxes.first().dispatchEvent("click");
   await expect(screen.getByText("وش بيطلع؟")).toBeVisible();
@@ -251,4 +251,39 @@ test("whoever is to choose a box is led to the boxes, and a page that loads mean
   await expect(screen.getByText("وش بيطلع؟")).toBeVisible({ timeout: 1900 });
   await expect(screen.getByText("جائزة الفايز!")).toBeVisible();
   await expect(host.getByText("جائزة الفايز!")).toBeVisible();
+});
+
+test("the way to the boxes stays above the host's bar, however long the names of the winners are", async ({ page }) => {
+  await page.goto("/solo");
+  const names = ["أم عبدالرحمن الطويلة", "أبو عبدالعزيز الكبير", "أم تركي"];
+  await addPeople(page, names);
+  await press(page, "الإدارة");
+  const sheet = page.getByRole("dialog");
+  // why: the list puts whoever is ahead first, so a place in it is not the same person after a press.
+  const give = async ([name, ...rest]: string[]): Promise<void> => {
+    if (name === undefined) return;
+    const row = sheet.getByRole("listitem").filter({ hasText: name });
+    await row.getByRole("button", { name: "+١٠" }).click();
+    await expect(row).toContainText("١٠");
+    await give(rest);
+  };
+  await give(names);
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+  await choose(page, "التتويج");
+  await expect(page.getByRole("heading", { name: "تعادل!" })).toBeVisible();
+  const lead = page.getByRole("main").getByRole("button", { name: /صندوق$|صندوق!$/ });
+  const ten = marksOn(page).filter({ hasText: "١٠" });
+  const check = async ([size, ...rest]: { width: number; height: number }[]): Promise<void> => {
+    if (size === undefined) return;
+    await page.setViewportSize(size);
+    await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
+    await expect.poll(() => roomAboveBar(page, ten)).toBeGreaterThan(0);
+    await check(rest);
+  };
+  await check([
+    { width: 320, height: 568 },
+    { width: 568, height: 320 },
+    { width: 360, height: 640 },
+    { width: 390, height: 664 },
+  ]);
 });

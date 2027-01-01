@@ -9,6 +9,22 @@
   gap: 14px;
 }
 
+/* why: the way to the boxes takes the place of the mark that is still awaited, so names of any length leave it in sight.
+   Both keep the one height, or the page would jump whenever one gives way to the other. */
+.slot {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.slot > * {
+  grid-area: 1 / 1;
+}
+
+.led > :first-child {
+  visibility: hidden;
+}
+
 .standing {
   display: grid;
   gap: 16px;
@@ -36,11 +52,5 @@
   .head:nth-last-child(3),
   .standing {
     grid-column: 1 / -1;
-  }
-}
-
-@media (max-height: 340px) and (min-width: 520px) {
-  .closing {
-    gap: 4px 12px;
   }
 }

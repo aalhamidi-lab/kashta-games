@@ -78,20 +78,3 @@
     grid-row: 2;
   }
 }
-
-/* why: on the smallest phone held sideways, the way to the boxes has to show under the marks, above the bar. */
-@media (max-height: 340px) and (min-width: 520px) {
-  .card {
-    min-height: 154px;
-    gap: 4px;
-    padding: 5px 14px 2px;
-  }
-
-  .question {
-    font-size: 18px;
-  }
-
-  .note {
-    font-size: 14px;
-  }
-}

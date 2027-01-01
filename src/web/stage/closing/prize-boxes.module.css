@@ -10,7 +10,6 @@
   font-weight: 800;
 }
 
-/* why: the line keeps its height when it turns into a button, or the boxes would jump under the finger. */
 .choose {
   display: inline-flex;
   min-height: 46px;
@@ -19,18 +18,14 @@
   gap: 8px;
   padding: 6px 18px 4px;
   border: 0;
-  background: none;
-  color: inherit;
-  font-size: 19px;
-  font-weight: 800;
-  justify-self: center;
-}
-
-button.choose {
   border-radius: 999px;
   background: var(--sun);
   color: var(--ink);
   box-shadow: 0 4px 0 var(--sun-shade);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  justify-self: center;
 }
 
 .row {
@@ -191,13 +186,6 @@ button.choose {
 
   .body {
     height: 56px;
-  }
-}
-
-@media (max-height: 340px) and (min-width: 520px) {
-  .choose {
-    min-height: 38px;
-    font-size: 17px;
   }
 }
 

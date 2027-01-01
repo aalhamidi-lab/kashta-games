@@ -50,3 +50,13 @@
     --display-size: 26px;
   }
 }
+
+/* why: on the smallest phones the names of a tie pushed what comes after them under the host's bar, and the list has them whole. */
+@media (max-height: 340px), (max-width: 340px) {
+  .detail {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
