@@ -89,6 +89,18 @@ test("the ten marks show above the host's bar on the smallest phones, upright an
   await expectInSight(568, 320);
 });
 
+test("the way to the boxes stays above the bar beside a question with many answers", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["خالد", "منيرة"]);
+  await playOne(page);
+  await page.setViewportSize({ width: 568, height: 320 });
+  await choose(page, "التتويج");
+  await rate(page, "٨");
+  await expect(cardOn(page).getByRole("heading", { name: "وش أكثر شي أتعبك في الإدارة؟" })).toBeVisible();
+  const way = page.getByRole("button", { name: /صندوق/ }).first();
+  await expect.poll(async () => roomAboveBar(page, way)).toBeGreaterThanOrEqual(0);
+});
+
 test("everyone who shares the first place is crowned, and the ten marks stay in sight", async ({ page }) => {
   await page.goto("/solo");
   const names = ["سعد", "نورة", "خالد", "أم خالد", "عبدالمحسن", "ريم"];

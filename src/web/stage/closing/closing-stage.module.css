@@ -43,8 +43,9 @@
 
 /* why: held sideways there is room for the marks beside the winner, and not under. */
 @media (max-height: 480px) and (min-width: 520px) {
+  /* why: a question with many answers is taller than the screen, and centred beside it the winner went under the bar. */
   .closing {
-    align-items: center;
+    align-items: start;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
