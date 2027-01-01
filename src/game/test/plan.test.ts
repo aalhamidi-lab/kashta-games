@@ -89,6 +89,21 @@ describe("«خلطة اللمّة»", () => {
     expect(GAMES).toContain(other);
   });
 
+  it("finds two segments for a quarter of an hour, whatever the mood and however many they are", () => {
+    for (const mood of ["calm", "lively", "games", "mixed"] as const) {
+      for (const people of [2, 5, 8, 12]) {
+        for (const seed of SEEDS) expect(mixEvening(wish(15, mood, people, seed)).length).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it("never swaps in a beginning or an ending for what is played in between", () => {
+    for (const mood of ["calm", "lively", "games", "mixed"] as const) {
+      const others = SEEDS.map(seed => swapFor("recall", ["recall"], wish(60, mood, 2, seed)));
+      for (const edge of ["hello", "same", "mates", "kind", "titles"]) expect(others).not.toContain(edge);
+    }
+  });
+
   it("swaps one for another that is not in the evening yet", () => {
     const wanted = wish(60);
     const evening = mixEvening(wanted);

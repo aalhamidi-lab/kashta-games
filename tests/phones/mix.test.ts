@@ -8,6 +8,10 @@ test("the host mixes an evening, changes it, and goes through it with one button
   const [noura = host] = players;
   await host.getByRole("button", { name: /^خلطة اللمّة/ }).click();
   const sheet = host.getByRole("dialog", { name: "خلطة اللمّة" });
+  // why: a second tap in the same place and at once is taken for a slip of the finger.
+  await host.waitForTimeout(700);
+  await sheet.getByRole("button", { name: "نص ساعة" }).click();
+  await expect(sheet.getByRole("button", { name: "نص ساعة" })).toHaveAttribute("aria-pressed", "true");
   await sheet.getByRole("button", { name: "متحمسين" }).click();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
   const rows = sheet.getByRole("list", { name: "ترتيب الفقرات" }).getByRole("listitem");
@@ -38,7 +42,6 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await sheet.getByRole("button", { name: "اعتمد الخلطة" }).click();
 
   await expect(noura.getByRole("list", { name: "فقرات لمّتكم" }).getByRole("listitem")).toHaveCount(count - 1);
-  // why: a second tap in the same place and at once is taken for a slip of the finger.
   await host.waitForTimeout(500);
   await press(host, `الجاي: ${start}`);
   await expect(noura.getByRole("heading", { level: 1, name: start })).toBeVisible();
@@ -49,6 +52,23 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await press(host, `تخطّ «${next}»`);
   await expect(dock(host).getByRole("button", { name: `الجاي: ${next}` })).toBeHidden();
   await expect(dock(host).getByRole("button", { name: /^الجاي:/ })).toBeVisible();
+
+  await press(host, "الفقرات");
+  const list = host.getByRole("dialog", { name: "اختر الفقرة" });
+  await list.getByRole("button", { name: /^خلطة اللمّة/ }).click();
+  await sheet.getByRole("button", { name: "خلطة ثانية" }).click();
+  await expect(sheet.getByRole("button", { name: "نص ساعة" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("button", { name: "متحمسين" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("two who ask for games are told that the rest of them need a third", async ({ page }) => {
+  await page.goto("/solo");
+  await addPeople(page, ["سعد", "نورة"]);
+  await page.getByRole("button", { name: /^خلطة اللمّة/ }).click();
+  const sheet = page.getByRole("dialog", { name: "خلطة اللمّة" });
+  await sheet.getByRole("button", { name: "نبي ألعاب" }).click();
+  await sheet.getByRole("button", { name: "اخلطها" }).click();
+  await expect(sheet.getByText("باقي الألعاب تحتاج ٣ لاعبين أو أكثر")).toBeVisible();
 });
 
 test("two people are given only what two can play, and add another from the list of its group", async ({ page }) => {

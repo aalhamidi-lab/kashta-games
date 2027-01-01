@@ -1,7 +1,9 @@
 import { useState } from "react";
+import * as v from "valibot";
 
-import { LIMITS, mixEvening, planMinutes, swapFor, type Mood, type Segment } from "#game/index.ts";
-import { USUAL_MINUTES } from "#web/mix/moods.ts";
+import { FEWEST_AT_PARTY, LIMITS, mixEvening, planMinutes, swapFor, type Mood, type Segment } from "#game/index.ts";
+import { MOODS, TIMES, USUAL_MINUTES } from "#web/mix/moods.ts";
+import { readSaved, save } from "#web/saved.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
 const FEWEST = 2;
@@ -10,6 +12,12 @@ const [, MOST] = LIMITS.seats;
 const isMuchShorter = (minutes: number, wanted: number) => minutes < wanted - Math.min(10, wanted / 3);
 // why: people are still on their way when the evening is planned, so it starts from a usual gathering.
 const USUAL_PEOPLE = 6;
+
+const WISH = "mix-wish";
+const WishSchema = v.object({
+  minutes: v.picklist(TIMES.map(({ minutes }) => minutes)),
+  mood: v.picklist(MOODS.map(({ mood }) => mood)),
+});
 
 const moved = (segments: Segment[], place: number): Segment[] =>
   segments.map((segment, at) => {
@@ -32,10 +40,13 @@ export const useMix = (onDone: () => void) => {
   const act = useAct();
   const { plan, people, settings, removed } = useView();
   const seated = people.filter(({ isGone }) => !isGone).length;
-  const [minutes, setMinutes] = useState(USUAL_MINUTES);
-  const [mood, setMood] = useState<Mood>("mixed");
+  const isKept = plan.rest.length > 0;
+  // why: a host who comes back to their mix swaps in the mood that they mixed it in.
+  const [kept] = useState(() => (isKept ? readSaved(WISH, WishSchema) : null));
+  const [minutes, setMinutes] = useState(kept?.minutes ?? USUAL_MINUTES);
+  const [mood, setMood] = useState<Mood>(kept?.mood ?? "mixed");
   const [count, setCount] = useState(seated > 1 ? seated : USUAL_PEOPLE);
-  const [draft, setDraft] = useState<Segment[] | null>(plan.rest.length > 0 ? plan.rest : null);
+  const [draft, setDraft] = useState<Segment[] | null>(isKept ? plan.rest : null);
   const [isShort, setIsShort] = useState(false);
   const [asked, setAsked] = useState<Segment | null>(null);
   const table = { people: count, settings };
@@ -43,6 +54,7 @@ export const useMix = (onDone: () => void) => {
 
   const change = (edit: (segments: Segment[]) => Segment[]) => setDraft(now => now && edit(now));
   const keep = (rest: Segment[]) => {
+    save(WISH, { minutes, mood });
     void act({ type: "plan", rest });
     onDone();
   };
@@ -62,6 +74,7 @@ export const useMix = (onDone: () => void) => {
     table,
     total: planMinutes(draft ?? [], table),
     isShort,
+    hasFewGames: mood === "games" && count < FEWEST_AT_PARTY,
     // what: the segment that the host wants to know more about.
     asked,
     ask: setAsked,
@@ -76,7 +89,7 @@ export const useMix = (onDone: () => void) => {
       }),
     add: (segment: Segment) => change(segments => withAdded(segments, segment)),
     keep,
-    isKept: plan.rest.length > 0,
+    isKept,
   };
 };
 

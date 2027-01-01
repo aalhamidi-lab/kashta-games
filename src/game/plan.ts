@@ -198,10 +198,17 @@ const nextFor = (picked: Segment[], all: Segment[], { mood, random }: Wish) => {
   );
 };
 
+// why: one segment and a crowning is no mix, so the first leaves room for another whenever it can.
+const withRoom = (open: Segment[], left: number, wish: Wish) => {
+  const isRoomy = (first: Segment) =>
+    open.some(other => other !== first && minutesOf(first, wish) + minutesOf(other, wish) <= left);
+  return orAll(open.filter(isRoomy), open);
+};
+
 const fill = (mixing: Mixing, choices: Segment[], wish: Wish): Segment[] => {
   const { picked, left } = mixing;
   const open = choices.filter(segment => !picked.includes(segment) && minutesOf(segment, wish) <= left);
-  const next = nextFor(picked, open, wish);
+  const next = nextFor(picked, picked.length === 0 ? withRoom(open, left, wish) : open, wish);
   if (next === undefined || picked.length >= LONGEST_PLAN) return picked;
   return fill({ picked: [...picked, next], left: left - minutesOf(next, wish) }, choices, wish);
 };
@@ -223,7 +230,9 @@ export const mixEvening = (wish: Wish): Segment[] => {
 };
 
 export const swapFor = (segment: Segment, plan: readonly Segment[], wish: Omit<Wish, "minutes">) => {
-  const isFree = (other: Segment) => other !== segment && other !== "titles" && !plan.includes(other);
+  // why: nobody gets to know each other in the middle of an evening, or says farewell there.
+  const isAtEdge = (other: Segment) => FAREWELLS.includes(other) || (OPENERS.has(other) && !OPENERS.has(segment));
+  const isFree = (other: Segment) => other !== segment && !isAtEdge(other) && !plan.includes(other);
   const free = gamesFirst(choicesFor(wish).filter(isFree), wish.mood);
   const wanted = minutesOf(segment, wish);
   const alike = free.filter(other => Math.abs(minutesOf(other, wish) - wanted) <= 2);

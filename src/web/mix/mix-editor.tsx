@@ -18,7 +18,7 @@ interface MixEditorProps {
 export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
   const top = useFromTop();
   const { removed } = useView();
-  const { total, isShort, add, keep, startOver, isKept } = mixing;
+  const { total, isShort, hasFewGames, add, keep, startOver, isKept } = mixing;
   const free = groupsWithout([...removed, ...segments]);
   const pick = (value: string) => {
     const segment = free.flatMap(group => group.segments).find(one => one === value);
@@ -28,6 +28,7 @@ export const MixEditor = ({ mixing, segments }: MixEditorProps) => {
     <div ref={top} className={styles.form}>
       <p className={styles.total}>{`${counted(total, MINUTES)} تقريبًا`}</p>
       {isShort && <p className={styles.short}>هذا كل اللي يناسب مزاجكم وعددكم. تقدر تزيد من «أضف فقرة»</p>}
+      {hasFewGames && <p className={styles.short}>باقي الألعاب تحتاج ٣ لاعبين أو أكثر</p>}
       <p className={styles.hint}>اضغط أي فقرة تعرف طريقتها وتشوف شكلها</p>
       <ol className={styles.rows} aria-label="ترتيب الفقرات">
         {segments.map((segment, place) => (
