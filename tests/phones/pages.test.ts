@@ -71,7 +71,7 @@ test("the start button does not move when the count of players arrives late", as
     await route.fulfill({ json: { online: 7, title, tagline, removed: [] } });
   });
   await page.goto("/");
-  const start = page.getByRole("button", { name: "ابدأ لعبة جديدة" });
+  const start = page.getByRole("button", { name: "ابدأ لمّة جديدة" });
   await page.evaluate(() => document.fonts.ready);
   const before = await start.boundingBox();
   await expect(page.getByText("٧ يلعبون الحين")).toBeVisible();

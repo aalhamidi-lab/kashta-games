@@ -60,7 +60,7 @@ test("the screen shows the way in, then the question, then who got it right", as
   const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
   await expect(crowdOn(screen)).toHaveCount(3);
   await expect(screen.getByText(codeIn(link), { exact: true })).toBeVisible();
-  await expect(screen.getByRole("img", { name: "باركود رابط اللعبة" })).toBeVisible();
+  await expect(screen.getByRole("img", { name: "باركود رابط اللمّة" })).toBeVisible();
   await expect.poll(() => cutOff(screen)).toEqual([]);
   // why: the smallest iPhone has the least room beside the code to scan.
   await screen.setViewportSize(SMALLEST);
@@ -206,8 +206,8 @@ test("a television without a link asks for the code", async ({ browser }) => {
   const { link } = await openGame(browser, ["سعد"]);
   const screen = await openScreen(browser, "/tv");
   const enter = async (code: string) => {
-    await screen.getByRole("textbox", { name: "رمز اللعبة" }).fill(code);
-    await screen.getByRole("button", { name: "اعرض اللعبة" }).click();
+    await screen.getByRole("textbox", { name: "رمز اللمّة" }).fill(code);
+    await screen.getByRole("button", { name: "اعرض اللمّة" }).click();
   };
   await enter("ZZZZZ");
   await expect(screen.getByRole("heading", { name: "وين راحت؟" })).toBeVisible();
@@ -230,6 +230,6 @@ test("a host who shows the screen from their own phone runs the game from it", a
   await press(host, /ابدأ/);
   await expect(optionsOf(noura).first()).toBeEnabled();
   await expect(choicesOn(host).first()).toBeVisible();
-  await host.getByRole("button", { name: "ارجع للعبة" }).click();
+  await host.getByRole("button", { name: "ارجع للمّة" }).click();
   await expect(optionsOf(host).first()).toBeEnabled();
 });

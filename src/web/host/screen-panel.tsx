@@ -35,7 +35,7 @@ export const ScreenPanel = () => {
         <Icon name="tv" />
         اعرضها من هذا الجوال
       </Button>
-      <p className={styles.note}>لو عرضتها من جوالك، المس الشاشة وتطلع لك أزرار اللعبة.</p>
+      <p className={styles.note}>لو عرضتها من جوالك، المس الشاشة وتطلع لك الأزرار.</p>
       <p className={styles.note}>
         التلفزيون أو الكمبيوتر فيه متصفح؟ افتح فيه <bdi>{siteName()}/tv</bdi> واكتب الرمز <bdi>{code}</bdi>
         {key !== null && (

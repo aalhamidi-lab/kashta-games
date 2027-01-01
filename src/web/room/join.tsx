@@ -17,7 +17,7 @@ export const Join = ({ onWatch }: { onWatch: () => void }) => {
       <div className={styles.hero}>
         <Art name="mascot-hello" className={styles.mascot} />
         <h1 className={styles.title}>{isHost ? "أنت المدير!" : settings.title}</h1>
-        {!isHost && host !== undefined && <p className={styles.host}>{`سهرة ${host.name}`}</p>}
+        {!isHost && host !== undefined && <p className={styles.host}>{`لمّة ${host.name}`}</p>}
         <p className={styles.note}>{isHost ? "تبي تلعب معهم؟ اكتب اسمك" : "اكتب اسمك وادخل مع الربع"}</p>
       </div>
       {isDismissed && <p className={styles.same}>{REFUSAL_TEXT.dismissed}</p>}
@@ -34,7 +34,7 @@ export const Join = ({ onWatch }: { onWatch: () => void }) => {
             enterKeyHint="go"
           />
           <Button type="submit" tone="chili" size="big" isWide disabled={isSending || isDismissed}>
-            ادخل اللعبة
+            ادخل اللمّة
           </Button>
           <Button tone="plain" onClick={onWatch}>
             {isHost ? "أدير بس، ما ألعب" : "أتفرج بس"}

@@ -15,7 +15,7 @@ export const TitlePanel = () => {
     <>
       <form className={styles.form} onSubmit={submit}>
         <Field
-          label="عنوان اللعبة"
+          label="عنوان اللمّة"
           value={title}
           maxLength={MAX_TITLE}
           onChange={({ target }) => setTitle(target.value)}
@@ -32,9 +32,9 @@ export const TitlePanel = () => {
       </form>
       <PrizesPanel />
       <div className={styles.fresh}>
-        <p>لعبة جديدة: يطلع كل اللاعبين وتنمسح النقاط، ويسجّلون من جديد. والأسئلة اللي مرت عليكم ما تتكرر.</p>
-        <ConfirmButton question="أكيد؟ تبدأ من جديد" onConfirm={() => void act({ type: "newGame" })}>
-          ابدأ لعبة جديدة
+        <p>لمّة جديدة: يطلع كل اللاعبين وتنمسح النقاط، ويسجّلون من جديد. والأسئلة اللي مرت عليكم ما تتكرر.</p>
+        <ConfirmButton question="أكيد؟ يطلع الكل وتنمسح النقاط" onConfirm={() => void act({ type: "newGame" })}>
+          ابدأ لمّة جديدة
         </ConfirmButton>
       </div>
     </>

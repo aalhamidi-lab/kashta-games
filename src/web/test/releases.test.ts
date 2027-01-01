@@ -41,7 +41,7 @@ describe("what is new", () => {
 
   it("tells whoever played before, once", async () => {
     const news = await visit({ "my-name": "سعد" });
-    expect(missedBy(news)).toEqual(["٢٫٠٥", "٢٫٠٤", "٢٫٠٣"]);
+    expect(missedBy(news)).toEqual(["٢٫٠٦", "٢٫٠٥", "٢٫٠٤", "٢٫٠٣"]);
     news.markNewsSeen();
     expect(missedBy(news)).toEqual([]);
   });
@@ -52,11 +52,11 @@ describe("what is new", () => {
 
   it("leaves a newcomer alone until the next release", async () => {
     expect(missedBy(await visit())).toEqual([]);
-    expect(missedBy(await visit({ "seen-news": "٢٫٠٤" }))).toEqual(["٢٫٠٥"]);
+    expect(missedBy(await visit({ "seen-news": "٢٫٠٥" }))).toEqual(["٢٫٠٦"]);
   });
 
   it("tells a phone that knows a number which is gone about the newest release alone", async () => {
-    expect(missedBy(await visit({ "seen-news": "٩٫٩٩" }))).toEqual(["٢٫٠٥"]);
+    expect(missedBy(await visit({ "seen-news": "٩٫٩٩" }))).toEqual(["٢٫٠٦"]);
   });
 
   it("names what came since the last visit and nothing older, with the segments first", async () => {
@@ -74,7 +74,7 @@ describe("what is new", () => {
   });
 
   it("marks the segments of the last releases in the menu, and no old one", () => {
-    expect(["outsider", "taboo", "quiz", "idle"].map(name => isNewSegment(name as Segment))).toEqual([
+    expect(["sketch", "dial", "quiz", "idle"].map(name => isNewSegment(name as Segment))).toEqual([
       true,
       true,
       false,

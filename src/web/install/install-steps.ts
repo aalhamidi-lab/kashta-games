@@ -31,7 +31,7 @@ export const INSTALL_STEPS: Record<Device, InstallStep[]> = {
 };
 
 export const INSTALL_NOTES: Record<Device, string> = {
-  iphone: "ما لقيت الخيار؟ افتح الموقع في سفاري. وإذا أنت في لعبة الحين، كمّلها من المتصفح وابدأ الجاية من التطبيق.",
+  iphone: "ما لقيت الخيار؟ افتح الموقع في سفاري. وإذا أنت في لمّة الحين، كمّلها من المتصفح وابدأ الجاية من التطبيق.",
   android: "ما لقيت الخيار؟ افتح الموقع في كروم.",
   computer: "",
 };

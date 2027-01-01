@@ -11,7 +11,7 @@ export const StatsPanel = ({ stats: { online, days, plays } }: { stats: Overview
   const tiles = [
     { label: "في الموقع الحين", value: online },
     { label: "لاعبين اليوم", value: today?.players ?? 0 },
-    { label: "ألعاب اليوم", value: today?.games ?? 0 },
+    { label: "لمّات اليوم", value: today?.games ?? 0 },
     { label: "زوار اليوم", value: today?.visitors ?? 0 },
   ];
   return (
@@ -28,7 +28,7 @@ export const StatsPanel = ({ stats: { online, days, plays } }: { stats: Overview
         href="/tv"
         icon="tv"
         title="شاشة العرض"
-        text="اكتب رمز أي لعبة، وتطلع كبيرة على التلفزيون أو البروجيكتور"
+        text="اكتب رمز أي لمّة، وتطلع كبيرة على التلفزيون أو البروجيكتور"
       />
       <PlaysPanel plays={plays} />
       <table className={styles.table}>
@@ -37,7 +37,7 @@ export const StatsPanel = ({ stats: { online, days, plays } }: { stats: Overview
           <tr>
             <th scope="col">اليوم</th>
             <th scope="col">لاعبين</th>
-            <th scope="col">ألعاب</th>
+            <th scope="col">لمّات</th>
             <th scope="col">زوار</th>
           </tr>
         </thead>

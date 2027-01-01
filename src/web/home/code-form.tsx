@@ -11,14 +11,14 @@ export const CodeForm = () => {
   const { code, setCode, submit, games } = useCodeForm("/");
   return (
     <section className={styles.join}>
-      <h2 className={styles.joinTitle}>عندك رمز لعبة؟</h2>
+      <h2 className={styles.joinTitle}>عندك رمز لمّة؟</h2>
       <form className={styles.joinRow} onSubmit={submit}>
         <input
           className={cx(styles.code, code.length > SHORT && styles.long)}
           value={code}
           onChange={({ target }) => setCode(target.value)}
           maxLength={LONGEST_CODE}
-          aria-label="رمز اللعبة"
+          aria-label="رمز اللمّة"
           placeholder="ABC23"
           autoComplete="off"
           autoCapitalize="characters"

@@ -72,12 +72,12 @@ test("the button that lets a player in stays in sight above the keyboard", async
   await page.setViewportSize({ width: SMALL.width, height: 640 });
   await page.goto(link);
   await writeOn(page, page.getByRole("textbox", { name: "اسمك" }), SMALL);
-  await expect(page.getByRole("button", { name: "ادخل اللعبة" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "ادخل اللمّة" })).toBeInViewport({ ratio: 1 });
 });
 
 test("whoever pulls the page past the box to a button is left there", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await page.getByRole("button", { name: "ابدأ لمّة جديدة" }).click();
   await writeOn(page, page.getByRole("textbox", { name: "اسمك" }), SIDEWAYS);
   const last = page.getByRole("button", { name: "أدير بس، ما ألعب" });
   await last.scrollIntoViewIfNeeded();
@@ -109,7 +109,7 @@ test("the button that saves the name of the game shows above the keyboard of the
   await host.setViewportSize({ width: SMALLEST.width, height: 568 });
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  await sheet.getByRole("button", { name: "اللعبة", exact: true }).click();
-  await writeOn(host, sheet.getByRole("textbox", { name: "عنوان اللعبة" }), SMALLEST);
+  await sheet.getByRole("button", { name: "اللمّة", exact: true }).click();
+  await writeOn(host, sheet.getByRole("textbox", { name: "عنوان اللمّة" }), SMALLEST);
   await expect(sheet.getByRole("button", { name: "احفظ" })).toBeInViewport({ ratio: 1 });
 });

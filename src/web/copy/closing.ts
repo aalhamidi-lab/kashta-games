@@ -52,7 +52,7 @@ export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingV
     const mark = arabicNumber(average);
     return { mark, title: `عطيتوها ${mark} من ١٠`, note: favouriteText(favourites) };
   }
-  if (isOnePhone) return { mark: "؟", title: "تقييمكم للعبة", note: "اتفقوا على رقم واحد من ١٠" };
+  if (isOnePhone) return { mark: "؟", title: "تقييمكم لـ«ملح اللمّة»", note: "اتفقوا على رقم واحد من ١٠" };
   const total = rated.length + waiting.length;
   const title = rated.length === 0 ? "ننتظر تقييمكم" : `قيّم ${arabicNumber(rated.length)} من ${arabicNumber(total)}`;
   return { mark: "؟", title, note: "والمتوسط يطلع إذا قيّم الكل" };
@@ -61,7 +61,7 @@ export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingV
 export const OPENING_CALL = "وش بيطلع؟";
 
 const CALLS = {
-  nobody: { phone: "مدير اللعبة يختار لكم صندوق", screen: "وش في الصندوق؟ مدير اللعبة يختار واحد" },
+  nobody: { phone: "مدير اللمّة يختار لكم صندوق", screen: "وش في الصندوق؟ مدير اللمّة يختار واحد" },
   one: { phone: "ننتظر اختيار الفايز", screen: "وش في الصندوق؟ الاختيار للفايز" },
   several: { phone: "ننتظر واحد من الفايزين يختار", screen: "وش في الصندوق؟ أول فايز يضغط يختار عن الباقين" },
 };

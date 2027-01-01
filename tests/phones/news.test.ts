@@ -43,7 +43,7 @@ test("whoever played an older release is shown what is new by itself, and only o
   await sheet(phone).getByRole("button", { name: "إغلاق" }).click();
   await expect(sheet(phone)).toHaveCount(0);
   await phone.reload();
-  await expect(phone.getByRole("button", { name: "ابدأ لعبة جديدة" })).toBeVisible();
+  await expect(phone.getByRole("button", { name: "ابدأ لمّة جديدة" })).toBeVisible();
   await expect(sheet(phone)).toHaveCount(0);
 });
 
@@ -58,7 +58,7 @@ test("the number of the version leads to a page with every release", async ({ br
   );
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await phone.getByRole("link", { name: "الصفحة الرئيسية" }).click();
-  await expect(phone.getByRole("button", { name: "ابدأ لعبة جديدة" })).toBeVisible();
+  await expect(phone.getByRole("button", { name: "ابدأ لمّة جديدة" })).toBeVisible();
 });
 
 test("a newcomer is not told about changes, a player who waits is, and a host is only offered them", async ({
@@ -88,10 +88,10 @@ test("a page that stays open hears of a new release, and can put it off or take 
     phone.evaluate(() => performance.getEntriesByName(`${location.origin}/version.json`).length);
   await expect.poll(looks).toBeGreaterThan(0);
   await publish(phone);
-  await phone.getByLabel(/رمز اللعبة/).focus();
+  await phone.getByLabel(/رمز اللمّة/).focus();
   await comeBack(phone);
   await expect(update(phone)).toHaveCount(0);
-  await phone.getByLabel(/رمز اللعبة/).blur();
+  await phone.getByLabel(/رمز اللمّة/).blur();
   await comeBack(phone);
   await expect(update(phone)).toContainText("لعبة للتجربة");
   await update(phone).getByRole("button", { name: "بعدين" }).click();

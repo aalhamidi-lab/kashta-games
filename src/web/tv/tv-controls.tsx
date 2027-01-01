@@ -25,7 +25,7 @@ export const TvControls = () => {
       {hasBars && <p className={styles.hint}>اسحب الشاشة لفوق وتختفي أشرطة المتصفح</p>}
       <div className={styles.row}>
         <button type="button" className={styles.button} onClick={() => goTo(`/?g=${code}`)}>
-          ارجع للعبة
+          ارجع للمّة
         </button>
         {canFill && !isFilled && (
           <button type="button" className={cx(styles.button, styles.first)} onClick={toggle}>

@@ -30,7 +30,7 @@ export const ChangeCodeSheet = ({ onClose }: { onClose: () => void }) => {
           {answer?.kind === "taken" && (
             <>
               <p className={styles.problem}>
-                <bdi>{answer.code}</bdi> مستخدم الحين في سهرة ثانية
+                <bdi>{answer.code}</bdi> مستخدم الحين في لمّة ثانية
               </p>
               <Button tone="sun" size="small" disabled={isSending} onClick={() => void ask(answer.other, false)}>
                 خلّه <bdi>{answer.other}</bdi>
@@ -39,7 +39,7 @@ export const ChangeCodeSheet = ({ onClose }: { onClose: () => void }) => {
           )}
           {answer?.kind === "yours" && (
             <>
-              <p className={styles.problem}>هذي سهرتك القديمة، تقفلها وتبدأ جديدة؟</p>
+              <p className={styles.problem}>الرمز عند لمّتك القديمة. تقفلها وتاخذ الرمز؟</p>
               <Button tone="sun" size="small" disabled={isSending} onClick={() => void ask(text, true)}>
                 إيه، اقفل القديمة
               </Button>

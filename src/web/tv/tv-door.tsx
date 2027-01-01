@@ -9,7 +9,7 @@ import { cx } from "#web/ui/cx.ts";
 import styles from "#web/tv/tv-door.module.css";
 import tv from "#web/tv/tv.module.css";
 
-const ASKING = { title: "شاشة العرض", text: "اكتب رمز اللعبة اللي في جوال المدير، وتطلع هنا كبيرة قدام الكل" };
+const ASKING = { title: "شاشة العرض", text: "اكتب رمز اللمّة اللي في جوال المدير، وتطلع هنا كبيرة قدام الكل" };
 
 // what: where a television asks for a code, because a remote is too slow to write a whole link with.
 export const TvDoor = ({ problem }: { problem?: Problem }) => {
@@ -26,7 +26,7 @@ export const TvDoor = ({ problem }: { problem?: Problem }) => {
           value={code}
           onChange={({ target }) => setCode(target.value)}
           maxLength={LONGEST_CODE}
-          aria-label="رمز اللعبة"
+          aria-label="رمز اللمّة"
           placeholder="ABC23"
           autoComplete="off"
           autoCapitalize="characters"
@@ -35,11 +35,11 @@ export const TvDoor = ({ problem }: { problem?: Problem }) => {
           enterKeyHint="go"
         />
         <button type="submit" className={styles.go}>
-          اعرض اللعبة
+          اعرض اللمّة
         </button>
       </form>
       {games.length > 0 && (
-        <ul className={styles.recent} aria-label="آخر ألعابك">
+        <ul className={styles.recent} aria-label="آخر لمّاتك">
           {games.map(game => (
             <li key={game.code}>
               <a href={`/tv?g=${game.code}`}>

@@ -12,7 +12,7 @@ const TABS = [
   { value: "people", label: "اللاعبين" },
   { value: "settings", label: "الإعدادات" },
   { value: "screen", label: "الشاشة" },
-  { value: "title", label: "اللعبة" },
+  { value: "title", label: "اللمّة" },
 ] as const;
 
 type Tab = (typeof TABS)[number]["value"];
@@ -28,7 +28,7 @@ export const ManageSheet = ({ first = "people", onClose }: ManageSheetProps) => 
   // why: a game on one phone alone has no link, so no other screen can open it.
   const tabs = TABS.filter(({ value }) => !isSolo || value !== "screen");
   return (
-    <Sheet title="إدارة اللعبة" onClose={onClose}>
+    <Sheet title="إدارة اللمّة" onClose={onClose}>
       <Tabs label="أقسام الإدارة" tabs={tabs} current={tab} onChange={setTab} />
       {tab === "people" && <PeoplePanel />}
       {tab === "settings" && <SettingsPanel />}

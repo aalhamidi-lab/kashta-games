@@ -23,13 +23,13 @@ export const DefaultsPanel = ({ settings, categories, removed, change }: Default
   const patch = (part: SettingsPatch) => setDraft(withPatch(draft, part));
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
-    void change(() => saveSettings(draft), "انحفظ، ويطلع في كل لعبة جديدة");
+    void change(() => saveSettings(draft), "انحفظ، ويطلع في كل لمّة جديدة");
   };
   return (
     <form className={styles.panel} onSubmit={submit}>
-      <p>هذي بداية كل لعبة جديدة، وكل مدير لعبة يقدر يغيّرها في لعبته.</p>
+      <p>هذي بداية كل لمّة جديدة، وكل مدير يقدر يغيّرها في لمّته.</p>
       <Field
-        label="عنوان اللعبة"
+        label="عنوان اللمّة"
         value={draft.title}
         required
         maxLength={MAX_TITLE}

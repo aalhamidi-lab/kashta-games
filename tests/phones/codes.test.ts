@@ -21,18 +21,18 @@ test("a host gives the game a code of their own, and friends come in by typing i
   await write(host, "أهلي");
   await expect(host.getByText("اكتبه بالإنجليزي، مثل AHLY1")).toBeVisible();
   await write(host, code.toLowerCase());
-  await expect(host.getByRole("img", { name: `رمز اللعبة ${code}` })).toBeVisible();
-  await expect(screen.getByLabel(`رمز اللعبة ${code}`)).toBeVisible();
+  await expect(host.getByRole("img", { name: `رمز اللمّة ${code}` })).toBeVisible();
+  await expect(screen.getByLabel(`رمز اللمّة ${code}`)).toBeVisible();
 
   const friend = await newPhone(browser);
-  await friend.getByRole("textbox", { name: "رمز اللعبة" }).fill(code.toLowerCase());
+  await friend.getByRole("textbox", { name: "رمز اللمّة" }).fill(code.toLowerCase());
   await friend.getByRole("button", { name: "ادخل" }).click();
-  await expect(friend.getByText("سهرة بدر")).toBeVisible();
+  await expect(friend.getByText("لمّة بدر")).toBeVisible();
   await sitDown(friend, "نورة");
   await expect(host.getByRole("button", { name: "غيّر الرمز" })).toBeHidden();
 
   const late = await newPhone(browser, link);
-  await expect(late.getByText("سهرة بدر")).toBeVisible();
+  await expect(late.getByText("لمّة بدر")).toBeVisible();
   await host.goto("/");
   await expect(host.getByRole("link", { name: new RegExp(code) })).toHaveCount(1);
   await expect(host.getByText("كنت تلعب في").locator("..").getByRole("listitem")).toHaveCount(1);
@@ -43,21 +43,21 @@ test("a taken code offers another one, and the host's own old evening asks first
   const code = ownCode("NASR");
   await host.getByRole("button", { name: "غيّر الرمز" }).click();
   await write(host, code);
-  await expect(host.getByRole("img", { name: `رمز اللعبة ${code}` })).toBeVisible();
+  await expect(host.getByRole("img", { name: `رمز اللمّة ${code}` })).toBeVisible();
 
   const { host: other } = await openGame(browser, ["سعد"]);
   await other.getByRole("button", { name: "غيّر الرمز" }).click();
   await write(other, code);
-  await expect(other.getByText("مستخدم الحين في سهرة ثانية")).toBeVisible();
+  await expect(other.getByText("مستخدم الحين في لمّة ثانية")).toBeVisible();
   await expect(other.getByRole("textbox", { name: "الرمز الجديد" })).toHaveValue(code);
   await other.getByRole("button", { name: /خلّه/ }).click();
-  await expect(other.getByRole("img", { name: /رمز اللعبة NASR\d\d$/ })).toBeVisible();
+  await expect(other.getByRole("img", { name: /رمز اللمّة NASR\d\d$/ })).toBeVisible();
 
   await host.goto("/");
-  await host.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await host.getByRole("button", { name: "ابدأ لمّة جديدة" }).click();
   await sitDown(host, "بدر");
   await host.getByRole("button", { name: "غيّر الرمز" }).click();
   await write(host, code);
   await host.getByRole("button", { name: "إيه، اقفل القديمة" }).click();
-  await expect(host.getByRole("img", { name: `رمز اللعبة ${code}` })).toBeVisible();
+  await expect(host.getByRole("img", { name: `رمز اللمّة ${code}` })).toBeVisible();
 });

@@ -18,14 +18,14 @@ interface SegmentsPanelProps {
 export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
   const groups = groupsWithout(removed);
   const isLast = removed.length === PLAYABLE.length - 1;
-  const restore = (segment: Segment) => void change(() => bringBack(segment), `رجعت «${SEGMENT_NAME[segment]}» للعبة`);
+  const restore = (segment: Segment) => void change(() => bringBack(segment), `رجعت فقرة «${SEGMENT_NAME[segment]}»`);
   const remove = (segment: Segment) =>
     void change(() => removeSegment(segment), `انحذفت «${SEGMENT_NAME[segment]}»، وتلقاها في الفقرات المحذوفة`);
   return (
     <section className={page.panel}>
       {removed.length > 0 && (
         <section aria-label={GROUP_NAME.removed} className={styles.group}>
-          <GroupHead group="removed" note="ما تطلع في أي لعبة، وكلامها محفوظ. رجّعها متى ما تبي" />
+          <GroupHead group="removed" note="ما تطلع في أي لمّة، وكلامها محفوظ. رجّعها متى ما تبي" />
           <ul>
             {removed.map(segment => (
               <SegmentRow key={segment} segment={segment}>
@@ -39,7 +39,7 @@ export const SegmentsPanel = ({ removed, change }: SegmentsPanelProps) => {
       )}
       {groups.map(({ group, segments }) => (
         <section key={group} aria-label={GROUP_NAME[group]} className={styles.group}>
-          <GroupHead group={group} note={isLast ? "آخر فقرة في اللعبة، فما تنحذف" : "تطلع في اللعبة الحين"} />
+          <GroupHead group={group} note={isLast ? "آخر فقرة باقية، فما تنحذف" : "تطلع الحين في كل لمّة"} />
           <ul>
             {segments.map(segment => (
               <SegmentRow key={segment} segment={segment}>

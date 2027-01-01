@@ -32,7 +32,7 @@ export const TvKey = ({ link, enter }: TvKeyProps) => {
           enterKeyHint="go"
         />
         <button type="submit" className={styles.go}>
-          اعرض اللعبة
+          اعرض اللمّة
         </button>
       </form>
     </main>

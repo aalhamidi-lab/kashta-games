@@ -43,7 +43,7 @@ export const ScoreRow = ({ standing, gain, story, turn }: ScoreRowProps) => {
         {name}
         {id === me && <small>أنت</small>}
         {story !== null && <small>{story}</small>}
-        {isGone && <small>خارج اللعبة</small>}
+        {isGone && <small>برا اللمّة</small>}
       </span>
       <span className={styles.score}>
         <span className={styles.points}>{scoreText(counted)}</span>

@@ -14,7 +14,7 @@ export const RemarkRow = ({ remark: { day, score, isHost, text }, onRemove }: Re
   <li className={styles.remark}>
     <p className={styles.text}>{text}</p>
     <p className={styles.from}>
-      {isHost ? "مدير لعبة" : "لاعب"} عطاها {arabicNumber(score)} من ١٠، {dayName(day)}
+      {isHost ? "مدير لمّة" : "لاعب"} عطاه {arabicNumber(score)} من ١٠، {dayName(day)}
     </p>
     <ConfirmButton size="small" question="أكيد؟" onConfirm={onRemove}>
       احذف

@@ -30,7 +30,7 @@ export const TvSide = ({ isWide, isSlim }: TvSideProps) => {
       {!isOnePhone && (
         <div className={styles.join}>
           <p className={styles.call}>{callFor(isWide, isSlim, key)}</p>
-          <QrCode text={linkTo({ code, key })} label="باركود رابط اللعبة" className={styles.qr} />
+          <QrCode text={linkTo({ code, key })} label="باركود رابط اللمّة" className={styles.qr} />
           {isWide && (
             <p className={styles.or}>
               أو افتح <bdi>{siteName()}</bdi> واكتب الرمز
@@ -42,7 +42,7 @@ export const TvSide = ({ isWide, isSlim }: TvSideProps) => {
               )}
             </p>
           )}
-          <p className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
+          <p className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللمّة ${code}`}>
             {code}
           </p>
         </div>

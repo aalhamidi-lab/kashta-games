@@ -62,8 +62,8 @@ export const MeSheet = ({ me, onClose }: MeSheetProps) => {
           </button>
         ))}
       </div>
-      <ConfirmButton question="أكيد؟ تطلع من اللعبة" onConfirm={leave}>
-        اطلع من اللعبة
+      <ConfirmButton question="أكيد؟ تطلع من اللمّة" onConfirm={leave}>
+        اطلع
       </ConfirmButton>
     </Sheet>
   );

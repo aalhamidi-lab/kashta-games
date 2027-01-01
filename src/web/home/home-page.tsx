@@ -36,7 +36,7 @@ export const HomePage = () => {
       </header>
       <section className={styles.start}>
         <StartButton />
-        <p className={styles.under}>تصير مدير اللعبة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
+        <p className={styles.under}>تصير مدير اللمّة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
       </section>
       <CodeForm />
       <LinkStrip

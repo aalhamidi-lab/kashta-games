@@ -39,7 +39,7 @@ export const Lobby = () => {
         <MyCharacter />
         {!isOnePhone && <Invite besideCode={isHost && <ChangeCode />}>{isHost && <HostWays />}</Invite>}
         <MixCard />
-        {isSolo && <p className={styles.aside}>تبونها على التلفزيون؟ ابدأ لعبة جديدة واختر «من جوال واحد».</p>}
+        {isSolo && <p className={styles.aside}>تبونها على التلفزيون؟ ابدأ لمّة جديدة واختر «من جوال واحد».</p>}
         {isHost && !isSolo && <NewsStrip removed={removed} />}
       </div>
       {!isHost && <WelcomeBack removed={removed} />}

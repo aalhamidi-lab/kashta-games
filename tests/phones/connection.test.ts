@@ -89,7 +89,7 @@ test("a player who reloads or changes phones keeps the seat", async ({ browser }
   await noura.close();
   const other = await newPhone(browser, link);
   await other.getByRole("textbox", { name: "اسمك" }).fill("نورة");
-  await other.getByRole("button", { name: "ادخل اللعبة" }).click();
+  await other.getByRole("button", { name: "ادخل اللمّة" }).click();
   await other.getByRole("button", { name: "إيه، هذا أنا" }).click();
   await expect(optionsOf(other).first()).toBeEnabled();
 });

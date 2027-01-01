@@ -10,7 +10,7 @@ import { test } from "./phone-test.ts";
 import { OWNER_PIN } from "./start.ts";
 
 const marksOn = (page: Page) => page.getByRole("group", { name: "التقييم" }).getByRole("button");
-const cardOn = (page: Page) => page.getByRole("group", { name: "رأيك في اللعبة" });
+const cardOn = (page: Page) => page.getByRole("group", { name: "رأيك في «ملح اللمّة»" });
 const rate = async (page: Page, mark: string) => marksOn(page).filter({ hasText: mark }).last().click();
 
 // why: the boxes swing until one is chosen, and the finger does not wait for them to stand still.
@@ -54,20 +54,20 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   await host.getByRole("button", { name: "النقاط", exact: true }).click();
   await host.getByRole("button", { name: "اختم السهرة وتوّج الفايز" }).click();
 
-  const question = noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" });
+  const question = noura.getByRole("heading", { name: "كم يستاهل «ملح اللمّة» من ١٠؟" });
   await expect(screen.getByText("وش في الصندوق؟")).toBeVisible();
   await openBox(host);
   // why: the prize has the eyes of everyone first, and only then are they asked about the game.
   await expect(question).toHaveCount(0);
-  await expect(screen.getByText("كم تستاهل اللعبة من ١٠؟")).toHaveCount(0);
+  await expect(screen.getByText("كم يستاهل «ملح اللمّة» من ١٠؟")).toHaveCount(0);
   await expect(question).toBeVisible({ timeout: 9000 });
   await expect(screen.getByText("قيّموا من جوالاتكم")).toBeVisible();
   await rate(noura, "٩");
   await expect(host.getByText("قيّم ١ من ٢")).toBeVisible();
   const remark = `أبي أسئلة أكثر ${Date.now()}`;
-  await noura.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
+  await noura.getByRole("textbox", { name: "عندك ملاحظة لصاحب «ملح اللمّة»؟" }).fill(remark);
   await noura.getByRole("button", { name: "أرسل" }).click();
-  await expect(noura.getByText("وصل لصاحب اللعبة بدون أسماء")).toBeVisible();
+  await expect(noura.getByText("وصل لصاحب «ملح اللمّة» بدون أسماء")).toBeVisible();
 
   await rate(host, "٦");
   await cardOn(host).getByRole("button", { name: "توزيع النقاط" }).click();
@@ -76,7 +76,7 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
 
   await openOwnersTab(page);
   const row = page.getByRole("listitem").filter({ hasText: remark });
-  await expect(row).toContainText("لاعب عطاها ٩ من ١٠");
+  await expect(row).toContainText("لاعب عطاه ٩ من ١٠");
   await expect(page.getByRole("button", { name: VERSION })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "كل الإصدارات" }).click();
   await expect(row).toBeVisible();
@@ -151,14 +151,14 @@ test("a mark that was given without a connection reaches the owner once it is ba
   await rate(page, "٤");
   await cardOn(page).getByRole("button", { name: "تخطّ" }).click();
   const remark = `بدون نت ${Date.now()}`;
-  await page.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
+  await page.getByRole("textbox", { name: "عندك ملاحظة لصاحب «ملح اللمّة»؟" }).fill(remark);
   await page.getByRole("button", { name: "أرسل" }).click();
   await expect(page.getByText("يوصل أول ما يرجع")).toBeVisible();
   await page.context().setOffline(false);
-  await expect(page.getByText("وصل لصاحب اللعبة بدون أسماء")).toBeVisible();
+  await expect(page.getByText("وصل لصاحب «ملح اللمّة» بدون أسماء")).toBeVisible();
   const owner = await newPhone(browser);
   await openOwnersTab(owner);
-  await expect(owner.getByRole("listitem").filter({ hasText: remark })).toContainText("مدير لعبة عطاها ٤ من ١٠");
+  await expect(owner.getByRole("listitem").filter({ hasText: remark })).toContainText("مدير لمّة عطاه ٤ من ١٠");
 });
 
 test("whoever played three segments also names the one they liked least, and the owner sees both", async ({
@@ -219,7 +219,7 @@ const sharedPicture = async (page: Page) => {
 const rename = async (host: Page, box: string, text: string) => {
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  await sheet.getByRole("button", { name: "اللعبة", exact: true }).click();
+  await sheet.getByRole("button", { name: "اللمّة", exact: true }).click();
   await sheet.getByRole("textbox", { name: box }).fill(text);
   await sheet.getByRole("button", { name: "احفظ" }).click();
   await expect(sheet.getByRole("button", { name: "احفظ" })).toBeDisabled();
@@ -239,7 +239,7 @@ test("the results go out as a light picture, with room for the title and the lin
   const withLine = await sharedPicture(host);
   expect(withLine.height).toBeGreaterThan(plain.height);
 
-  await rename(host, "عنوان اللعبة", "اجتماع العايلة السنوي في استراحة الوادي بحضور الجميع");
+  await rename(host, "عنوان اللمّة", "اجتماع العايلة السنوي في استراحة الوادي بحضور الجميع");
   expect((await sharedPicture(host)).height).toBeGreaterThan(withLine.height);
 });
 
@@ -280,7 +280,7 @@ test("whoever is to choose a box is led to the boxes, and a page that loads mean
   await expect(lead).toHaveCount(0);
   await host.setViewportSize({ width: 568, height: 320 });
   await expect(cardOn(host)).toHaveCount(0);
-  await expect(screen.getByText("مدير اللعبة يختار واحد")).toBeVisible();
+  await expect(screen.getByText("مدير اللمّة يختار واحد")).toBeVisible();
   await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
   await lead.click();
   await expect(boxes.first()).toBeInViewport({ ratio: 1 });
@@ -331,7 +331,7 @@ test("the way to the boxes stays above the host's bar, however long the names of
   ]);
   // why: one mark is enough for the average of a table with one phone, and the boxes are still shut then.
   await ten.click();
-  await expect(cardOn(page).getByRole("heading")).not.toHaveText("كم تستاهل اللعبة من ١٠؟");
+  await expect(cardOn(page).getByRole("heading")).not.toHaveText("كم يستاهل «ملح اللمّة» من ١٠؟");
   // why: a question with many answers is taller than a phone held sideways, and the winner stands beside it.
   await page.setViewportSize({ width: 568, height: 320 });
   await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);

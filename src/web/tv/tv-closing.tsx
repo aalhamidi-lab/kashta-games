@@ -47,7 +47,7 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
             <div className={cx(styles.table, average !== null && styles.marked)}>
               {average === null ? (
                 <>
-                  <p className={styles.question}>كم تستاهل اللعبة من ١٠؟</p>
+                  <p className={styles.question}>كم يستاهل «ملح اللمّة» من ١٠؟</p>
                   <p className={styles.note}>{note}</p>
                 </>
               ) : (

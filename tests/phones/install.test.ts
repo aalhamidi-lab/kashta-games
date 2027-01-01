@@ -37,6 +37,6 @@ test("the game that was opened from the home screen offers nothing to add", asyn
   const phone = await newPhone(browser);
   await phone.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
   await phone.reload();
-  await expect(phone.getByRole("button", { name: "ابدأ لعبة جديدة" })).toBeVisible();
+  await expect(phone.getByRole("button", { name: "ابدأ لمّة جديدة" })).toBeVisible();
   await expect(strip(phone)).toHaveCount(0);
 });

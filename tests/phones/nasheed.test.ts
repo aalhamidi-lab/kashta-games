@@ -23,7 +23,7 @@ const hintOn = (screen: Page) => screen.getByText("اضغط أي مكان ويش
 
 const openGame = async (browser: Browser) => {
   const host = await openListening(browser);
-  await host.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await host.getByRole("button", { name: "ابدأ لمّة جديدة" }).click();
   await sitDown(host, "سعد");
   return host;
 };

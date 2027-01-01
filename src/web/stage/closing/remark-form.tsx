@@ -20,7 +20,7 @@ export const RemarkForm = ({ first, onSay }: RemarkFormProps) => {
   return (
     <form className={styles.form} onSubmit={submit}>
       <TextArea
-        label="عندك ملاحظة لصاحب اللعبة؟"
+        label="عندك ملاحظة لصاحب «ملح اللمّة»؟"
         rows={2}
         maxLength={MAX_REMARK}
         value={remark}

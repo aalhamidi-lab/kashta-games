@@ -45,9 +45,9 @@ const topicOn = async (page: Page) => {
 
 test("whoever opens a game sees where to write their name", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await page.getByRole("button", { name: "ابدأ لمّة جديدة" }).click();
   await expect(page.getByRole("textbox", { name: "اسمك" })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "ادخل اللعبة" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "ادخل اللمّة" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("button", { name: "أدير بس، ما ألعب" })).toBeInViewport({ ratio: 1 });
 });
 

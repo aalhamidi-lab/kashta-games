@@ -48,7 +48,7 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
         <button
           type="button"
           className={cx(styles.round, code.length > SHORT && styles.long)}
-          aria-label={`رمز اللعبة ${code}`}
+          aria-label={`رمز اللمّة ${code}`}
           onClick={() => setOpen("invite")}
         >
           {code}

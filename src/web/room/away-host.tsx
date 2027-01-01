@@ -9,7 +9,7 @@ export const AwayHost = () => {
   const { me, isOnePhone } = useView();
   return (
     <div role="status" className={styles.away}>
-      <span>المدير طلع من اللعبة</span>
+      <span>المدير طلع من اللمّة</span>
       {(me !== null || isOnePhone) && (
         <Button size="small" tone="sun" onClick={() => void act({ type: "takeOver" })}>
           أنا أكمّل الإدارة

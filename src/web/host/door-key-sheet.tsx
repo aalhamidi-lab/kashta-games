@@ -11,7 +11,7 @@ export const DoorKeySheet = ({ onClose }: { onClose: () => void }) => {
     <Sheet title="رقم سري للدخول" isForm onClose={onClose}>
       <form className={styles.form} onSubmit={submit}>
         <p className={styles.lead}>
-          اللي يكتب رمز اللعبة ما يشوف شي لين يكتب الرقم. واللي معه الرابط أو الباركود يدخل على طول.
+          اللي يكتب رمز اللمّة ما يشوف شي لين يكتب الرقم. واللي معه الرابط أو الباركود يدخل على طول.
         </p>
         <input
           className={styles.input}

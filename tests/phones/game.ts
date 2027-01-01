@@ -27,14 +27,14 @@ export const newPhone = async (browser: Browser, path = "/") => {
 
 export const sitDown = async (page: Page, name: string) => {
   await page.getByRole("textbox", { name: "اسمك" }).fill(name);
-  await page.getByRole("button", { name: "ادخل اللعبة" }).click();
+  await page.getByRole("button", { name: "ادخل اللمّة" }).click();
   await page.getByRole("button", { name: "أنت", exact: true }).waitFor();
 };
 
 // what: the first name opens the game and hosts it, and everyone else joins by the link.
 export const openGame = async (browser: Browser, [hostName = "سعد", ...names]: string[]) => {
   const host = await newPhone(browser);
-  await host.getByRole("button", { name: "ابدأ لعبة جديدة" }).click();
+  await host.getByRole("button", { name: "ابدأ لمّة جديدة" }).click();
   await sitDown(host, hostName);
   const link = host.url();
   const players = await Promise.all(

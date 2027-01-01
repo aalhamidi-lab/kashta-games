@@ -5,7 +5,7 @@ export const StartButton = () => {
   const { start, isStarting } = useStart();
   return (
     <Button tone="chili" size="big" isWide disabled={isStarting} onClick={() => void start()}>
-      {isStarting ? "نجهّز اللعبة…" : "ابدأ لعبة جديدة"}
+      {isStarting ? "نجهّز اللمّة…" : "ابدأ لمّة جديدة"}
     </Button>
   );
 };

@@ -21,13 +21,13 @@ type Shared = Record<"title" | "text" | "url", string>;
 
 export const inviteTo = (room: Room, title: string): Shared => ({
   title,
-  text: `تعال العب معنا في «${title}». رمز اللعبة: ${room.code}${room.key === null ? "" : `، والرقم السري: ${room.key}`}`,
+  text: `تعال العب معنا في «${title}». رمز اللمّة: ${room.code}${room.key === null ? "" : `، والرقم السري: ${room.key}`}`,
   url: linkTo(room),
 });
 
 export const screenOf = (room: Room, title: string): Shared => ({
   title,
-  text: `شاشة العرض للعبة «${title}»`,
+  text: `شاشة عرض «${title}»`,
   url: address(`/tv${askFor(room)}`),
 });
 

@@ -34,7 +34,7 @@ export const SummaryPart = ({ summary, change }: SummaryPartProps) => {
       <Opinions segments={segments} mostLiked={mostLiked} leastLiked={leastLiked} />
       {hosts > 0 && (
         <section className={styles.panel}>
-          <h2>وش يتعب مدير اللعبة</h2>
+          <h2>وش يتعب مدير اللمّة</h2>
           <p className={styles.from}>جاوب {counted(hosts, HOSTS)}</p>
           <Bars
             bars={troubles.map(({ trouble, count: times }) => ({

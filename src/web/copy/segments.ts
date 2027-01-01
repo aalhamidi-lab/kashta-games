@@ -55,7 +55,7 @@ export const GROUP_NAME: Record<Shelf | "removed", string> = {
 };
 
 export const GROUP_NOTE: Record<Shelf, string> = {
-  new: "آخر ما انضاف للعبة، جرّبوها",
+  new: "آخر ما انضاف، جرّبوها",
   warmups: "للي توّهم يعرفون بعض، وللي يحسبون إنهم يعرفون بعض",
   contests: "اللي يعرف الجواب ياخذ النقاط",
   games: "ما تحتاج معلومات، بس حيلة وسرعة وضحك",
@@ -144,7 +144,7 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
   wisdom: "حكمة أو مثل، اشرحها بأسلوبك",
   idle: "سوالف وقهوة لين يجي الدور",
   titles: "لقب لكل واحد منكم، على اللي سوّاه الليلة",
-  closing: "نتوّج الفايز ويفتح صندوقه، وتقيّمون اللعبة من ١٠",
+  closing: "نتوّج الفايز ويفتح صندوقه، وتقيّمون «ملح اللمّة» من ١٠",
 };
 
 const QUESTION: CountedNoun = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };

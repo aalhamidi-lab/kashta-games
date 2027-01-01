@@ -39,16 +39,16 @@ export const ReviewCard = ({ closing, cardRef, isStill }: ReviewCardProps) => {
     <div
       ref={cardRef}
       role="group"
-      aria-label="رأيك في اللعبة"
+      aria-label="رأيك في «ملح اللمّة»"
       aria-disabled={!isSettled}
       className={cx(styles.card, CAN_SKIP.has(step) && styles.skippable)}
     >
       {step === "score" && (
         <>
-          <h2 className={styles.question}>كم تستاهل اللعبة من ١٠؟</h2>
+          <h2 className={styles.question}>كم يستاهل «ملح اللمّة» من ١٠؟</h2>
           <RatingGrid tone="mist" value={review?.score ?? null} onChoose={give} />
           <p className={styles.note}>
-            {isOnePhone ? "رأيكم يوصل لصاحب اللعبة بدون أسماء" : "رأيك يوصل لصاحب اللعبة بدون اسمك"}
+            {isOnePhone ? "رأيكم يوصل لصاحب «ملح اللمّة» بدون أسماء" : "رأيك يوصل لصاحب «ملح اللمّة» بدون اسمك"}
           </p>
         </>
       )}
@@ -86,7 +86,7 @@ export const ReviewCard = ({ closing, cardRef, isStill }: ReviewCardProps) => {
         <>
           <h2 className={styles.question}>شكرًا على رأيك!</h2>
           <p className={styles.note}>
-            {isSent ? "وصل لصاحب اللعبة بدون أسماء" : "نرسله لصاحب اللعبة، وإذا النت مقطوع يوصل أول ما يرجع"}
+            {isSent ? "وصل لصاحب «ملح اللمّة» بدون أسماء" : "نرسله لصاحب «ملح اللمّة»، وإذا النت مقطوع يوصل أول ما يرجع"}
           </p>
           <Button tone="plain" size="small" onClick={startAgain}>
             غيّر رأيك

@@ -25,7 +25,7 @@ test("a number on the door keeps out whoever guessed the code, and the link brin
   await sheet.getByRole("button", { name: "شغّل الرقم" }).click();
   await expect(sheet).toBeHidden();
   await expect(host.getByText(`الرقم السري ${KEY}`, { exact: true })).toBeVisible();
-  await expect(stranger.getByRole("heading", { name: "اللعبة برقم سري" })).toBeVisible();
+  await expect(stranger.getByRole("heading", { name: "الدخول برقم سري" })).toBeVisible();
   await expect(host.getByText("المتفرجين الحين")).toBeHidden();
 
   const friend = await newPhone(browser, `${link}&k=${KEY}`);
@@ -37,8 +37,8 @@ test("a number on the door keeps out whoever guessed the code, and the link brin
   const screen = await newPhone(browser, `/tv?g=${code}`);
   await screen.setViewportSize({ width: 1280, height: 720 });
   await screen.getByRole("textbox", { name: "الرقم السري" }).fill(KEY);
-  await screen.getByRole("button", { name: "اعرض اللعبة" }).click();
-  await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible();
+  await screen.getByRole("button", { name: "اعرض اللمّة" }).click();
+  await expect(screen.getByLabel("باركود رابط اللمّة")).toBeVisible();
 });
 
 test("whoever waits outside is let in by itself once the host takes the number off", async ({ browser }) => {
@@ -46,7 +46,7 @@ test("whoever waits outside is let in by itself once the host takes the number o
   const code = new URL(link).searchParams.get("g") ?? "";
   const screen = await newPhone(browser, `/tv?g=${code}`);
   await screen.setViewportSize({ width: 1280, height: 720 });
-  await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible();
+  await expect(screen.getByLabel("باركود رابط اللمّة")).toBeVisible();
   const watcher = await newPhone(browser, link);
   await watcher.getByRole("button", { name: "أتفرج بس" }).click();
 
@@ -65,7 +65,7 @@ test("whoever waits outside is let in by itself once the host takes the number o
 
   await host.getByRole("button", { name: "الرقم السري شغّال" }).click();
   await host.getByRole("dialog").getByRole("button", { name: "شيل الرقم" }).click();
-  await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible({ timeout: 12_000 });
+  await expect(screen.getByLabel("باركود رابط اللمّة")).toBeVisible({ timeout: 12_000 });
   await expect(box).toBeHidden({ timeout: 12_000 });
 });
 

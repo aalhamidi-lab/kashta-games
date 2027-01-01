@@ -30,9 +30,9 @@ test("someone the host sent out stays out until the host lets them back", async 
     .getByRole("listitem")
     .filter({ hasText: "نورة" });
   await pressAndConfirm(row.getByRole("button", { name: "إخراج" }));
-  await expect(noura.getByText(/المدير طلّعك من هذي السهرة/)).toBeVisible();
-  await expect(noura.getByRole("button", { name: "ادخل اللعبة" })).toBeDisabled();
+  await expect(noura.getByText(/المدير طلّعك من هذي اللمّة/)).toBeVisible();
+  await expect(noura.getByRole("button", { name: "ادخل اللمّة" })).toBeDisabled();
   await host.getByRole("button", { name: "اسمح بالدخول" }).click();
-  await noura.getByRole("button", { name: "ادخل اللعبة" }).click();
+  await noura.getByRole("button", { name: "ادخل اللمّة" }).click();
   await expect(row).toContainText("إخراج");
 });

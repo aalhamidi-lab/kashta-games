@@ -28,10 +28,10 @@ export const Invite = ({ besideCode, children }: InviteProps) => {
       <div className={styles.inside}>
         <div className={styles.words}>
           <div className={styles.head}>
-            <h2 className={styles.label}>رمز اللعبة</h2>
+            <h2 className={styles.label}>رمز اللمّة</h2>
             {besideCode}
           </div>
-          <p role="img" className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
+          <p role="img" className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللمّة ${code}`}>
             {lettersOf(code).map(({ letter, id }) => (
               <span key={id}>{letter}</span>
             ))}
@@ -52,7 +52,7 @@ export const Invite = ({ besideCode, children }: InviteProps) => {
           <WatchersLine />
         </div>
         <figure className={styles.scan}>
-          <QrCode text={linkTo({ code, key })} label="باركود رابط اللعبة" className={styles.qr} />
+          <QrCode text={linkTo({ code, key })} label="باركود رابط اللمّة" className={styles.qr} />
           <figcaption className={styles.hint}>صوّر الباركود وادخل على طول</figcaption>
         </figure>
       </div>
