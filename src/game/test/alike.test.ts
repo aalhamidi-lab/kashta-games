@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { looksSame, saysSame } from "#game/alike.ts";
+import { isNearAnswer, saysSame } from "#game/alike.ts";
 
 describe("two answers", () => {
   it.each([
     ["كلب", "الكلاب"],
-    ["كلب كبير", "كلب بوليسي كبير"],
     ["قطوة", "بسه"],
     ["القطط", "قطوة صغيرة"],
     ["ثعابين", "أفاعي"],
@@ -25,9 +24,18 @@ describe("two answers", () => {
     ["يوم كامل", "٢٤ ساعة"],
     ["سيااااارة", "سيارات"],
     ["ببطنها", "كرشها"],
+    ["وردي", "بنك"],
+    ["زجاج", "قزاز"],
+    ["عجوز", "رجال كبير"],
+    ["دائري", "مدور"],
+    ["أحمر", "لونه أحمر"],
+    ["ينكسر", "يتكسر"],
+    ["دراجة", "دراجات هوائية"],
+    ["نص يوم", "١٢ ساعة"],
+    ["سنتان", "سنتين"],
   ])("«%s» and «%s» look the same", (one, other) => {
-    expect(looksSame(one, other)).toBe(true);
-    expect(looksSame(other, one)).toBe(true);
+    expect(saysSame(one, other)).toBe(true);
+    expect(saysSame(other, one)).toBe(true);
   });
 
   it.each([
@@ -51,12 +59,29 @@ describe("two answers", () => {
     ["كبير", "صغير"],
     ["🐫", "🐪"],
   ])("«%s» and «%s» do not", (one, other) => {
-    expect(looksSame(one, other)).toBe(false);
-    expect(looksSame(other, one)).toBe(false);
+    expect(saysSame(one, other)).toBe(false);
+    expect(saysSame(other, one)).toBe(false);
   });
 
-  it("say the same only when no word of either is left over", () => {
-    expect(saysSame("كلب", "كلب بوليسي")).toBe(false);
-    expect(saysSame("كلب", "كلاب كبار")).toBe(true);
+  it.each([
+    ["كورة", "كرة سلة", "كرة تنس"],
+    ["حصان", "حصان بحر", "فرس النهر"],
+    ["يصير كبير", "يصير صغير", "يصير غريب"],
+    ["حمار", "أحمر", "أصفر"],
+    ["وردي", "وردة", "ورق"],
+    ["شعر", "شعير", "شاعر"],
+  ])("«%s», «%s» and «%s» are three", (...texts) => {
+    for (const one of texts) {
+      for (const other of texts) {
+        if (one !== other) {
+          expect(saysSame(one, other), `${one} ${other}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("are near once they share one word", () => {
+    expect(isNearAnswer("ريحة البحر", "صوت البحر")).toBe(true);
+    expect(isNearAnswer("حصان", "حمار")).toBe(false);
   });
 });

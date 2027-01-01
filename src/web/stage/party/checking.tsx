@@ -18,7 +18,7 @@ export const Checking = ({ bluff, what }: CheckingProps) => {
   if (answers.length === 0) return <p className={styles.note}>{`المدير يقرأ ${what}، وتطلع لكم الحين`}</p>;
   return (
     <>
-      <p className={styles.note}>تشوفها قبلهم لأنك ما تلعب. شيل اللي ما يناسب أو معناه مثل غيره، ثم اعرضها للكل</p>
+      <p className={styles.note}>تشوفها قبلهم لأنك ما تلعب. شيل اللي ما يناسب، ثم اعرضها للكل</p>
       <ul className={styles.answers} aria-label={`${what} قبل ما تطلع`}>
         {answers.map(({ id, text }) => {
           const isDropped = dropped.includes(id);

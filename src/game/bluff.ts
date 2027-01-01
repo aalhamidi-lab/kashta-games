@@ -1,4 +1,4 @@
-import { looksSame, saysSame } from "#game/alike.ts";
+import { isNearAnswer, saysSame } from "#game/alike.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { leanOn, withLeans } from "#game/leans.ts";
@@ -72,9 +72,7 @@ export const startBluff = (game: Game, context: Context): Outcome => {
 
 // why: «البرتقال الأحمر» still says the truth, but a lie may well hold a word that is only like it.
 export const isNearTruth = (text: string, { answer, alike }: Pick<BluffQuestion, "answer" | "alike">) =>
-  isWithin(answer, text) ||
-  looksSame(answer, text) ||
-  [answer, ...alike].some(truth => isWithin(text, truth) || saysSame(text, truth));
+  isWithin(answer, text) || [answer, ...alike].some(truth => isWithin(text, truth) || saysSame(text, truth));
 
 export const writeLie = (game: Game, stage: Bluff, person: string, text: string): Outcome => {
   const { step, lies, order, question } = stage;
@@ -88,24 +86,27 @@ export const writeLie = (game: Game, stage: Bluff, person: string, text: string)
 
 type Lie = [person: string, text: string];
 
-// why: «كلب» brings «كلب بوليسي» and «كلب شرطة» together, which would otherwise stand there as two.
+// why: «كلب» is alike with both «الكلاب» and «كلب كبير», which are then one answer with it.
 const withLie = (groups: Lie[][], lie: Lie): Lie[][] => {
-  const isLike = (group: Lie[]) => group.some(([, text]) => looksSame(text, lie[1]));
-  return [...groups.filter(group => !isLike(group)), [...groups.filter(isLike).flat(), lie]];
+  const isSame = (group: Lie[]) => group.some(([, text]) => saysSame(text, lie[1]));
+  return [...groups.filter(group => !isSame(group)), [...groups.filter(isSame).flat(), lie]];
 };
 
+const shortestOf = (group: Lie[]) =>
+  group.map(([, text]) => text).reduce((one, other) => (wordsOf(other).length < wordsOf(one).length ? other : one));
+
 // why: when several invent the same thing it stands there once, in the fewest words, and all of them are paid.
-const asAnswer = (group: Lie[], newId: () => string): BluffAnswer => {
-  const [text = ""] = group
-    .map(([, written]) => written)
-    .sort((one, other) => wordsOf(one).length - wordsOf(other).length);
-  return { id: newId(), text, kind: "lie", authors: group.map(([person]) => person) };
-};
+const asAnswer = (group: Lie[], newId: () => string): BluffAnswer => ({
+  id: newId(),
+  text: shortestOf(group),
+  kind: "lie",
+  authors: group.map(([person]) => person),
+});
 
 // why: with few people, or few who wrote, the truth would stand almost alone, so the game adds some of its own.
 const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { newId, random }: Context) => {
   const free = shuffle(question.decoys, random).filter(
-    decoy => ![...answers.map(({ text }) => text), ...gone].some(text => looksSame(text, decoy))
+    decoy => ![...answers.map(({ text }) => text), ...gone].some(text => isNearAnswer(text, decoy))
   );
   const missing = Math.max(0, BLUFF_ANSWERS - answers.length);
   return [
@@ -117,9 +118,8 @@ const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { n
 const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   const { question, lies } = stage;
   const truth: BluffAnswer = { id: context.newId(), text: question.answer, kind: "true", authors: [] };
-  const made = Object.entries(lies)
-    .reduce<Lie[][]>(withLie, [])
-    .map(group => asAnswer(group, context.newId));
+  const groups = Object.entries(lies).reduce<Lie[][]>(withLie, []);
+  const made = groups.map(group => asAnswer(group, context.newId));
   const answers = shuffle(filled([truth, ...made], stage, [], context), context.random);
   return onStage(game, stage, { step: "checking", answers, endsAt: null });
 };

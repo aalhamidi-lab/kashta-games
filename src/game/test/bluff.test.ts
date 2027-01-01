@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
-import { looksSame } from "#game/alike.ts";
+import { saysSame } from "#game/alike.ts";
 import { isNearTruth } from "#game/bluff.ts";
 import { BLUFF_ANSWERS, SETTLE_MS, WRITE_SECONDS } from "#game/index.ts";
 import { bluffOn, phoneOf } from "#game/test/party.ts";
@@ -123,18 +123,18 @@ describe("«مشّها عليهم!»", () => {
     const { table } = begin("أ", "ب", "ج", "د", "هـ");
     const { question } = bluffOn(table);
     write(table, "أ", "حوت كبير");
-    write(table, "ب", "حوت يطير");
+    write(table, "ب", "حيتان");
     write(table, "ج", "الحوت");
     write(table, "د", "مظلات");
     write(table, "هـ", "مظله");
     push(table);
     const lies = bluffOn(table).answers.filter(({ kind }) => kind === "lie");
     const told = lies.map(({ text, authors }) => `${text} ${authors.length}`);
-    expect(new Set(told), question.text).toEqual(new Set(["الحوت 3", "مظلات 2"]));
+    expect(new Set(told), question.text).toEqual(new Set(["حيتان 3", "مظلات 2"]));
     expect(table.view("أ").stage).toMatchObject({ shared: [idOf(table, "أ")] });
     expect(table.view("stranger").stage).toMatchObject({ shared: [] });
-    expect(choose(table, "ب", answerWith(table, "الحوت"))).toBe("ownAnswer");
-    for (const name of ["د", "هـ"]) choose(table, name, answerWith(table, "الحوت"));
+    expect(choose(table, "ب", answerWith(table, "حيتان"))).toBe("ownAnswer");
+    for (const name of ["د", "هـ"]) choose(table, name, answerWith(table, "حيتان"));
     push(table);
     expect(table.points()).toEqual([6, 6, 6, 0, 0]);
   });
@@ -146,7 +146,7 @@ describe("«مشّها عليهم!»", () => {
       const [decoy = ""] = question.decoys;
       expect(write(table, "أ", `${decoy} كبير`), question.text).toBeNull();
       push(table);
-      const like = bluffOn(table).answers.filter(({ text }) => looksSame(text, decoy));
+      const like = bluffOn(table).answers.filter(({ text }) => saysSame(text, decoy));
       expect(like, question.text).toMatchObject([{ kind: "lie" }]);
     }
   });

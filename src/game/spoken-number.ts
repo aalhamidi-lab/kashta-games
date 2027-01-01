@@ -48,12 +48,17 @@ const joined = (sum: number, next: string) => {
   return number !== undefined && number >= 100 && sum < number ? sum * number : undefined;
 };
 
+const twoOf = (word: string) => {
+  const unit = PAIRS.get(word.replace(/ان$/, "ين"));
+  return unit === undefined ? [word] : ["2", unit];
+};
+
 const isNumber = (word: string | undefined) => word !== undefined && /^\d+$/.test(word);
 
 // what: «خمس وأربعين دقيقه» as «45 دقيقه», so that a number said and a number typed are the same.
 export const withDigits = (words: string[]) => {
   const all: string[] = [];
-  for (const word of words.flatMap(one => (PAIRS.has(one) ? ["2", PAIRS.get(one) ?? one] : [one]))) {
+  for (const word of words.flatMap(one => twoOf(one))) {
     const last = all.at(-1);
     const sum = isNumber(last) ? joined(Number(last), word) : undefined;
     if (sum !== undefined) all.pop();
@@ -62,21 +67,21 @@ export const withDigits = (words: string[]) => {
   return all;
 };
 
-const SPANS = new Map<string, readonly [number, string]>([
-  ["دقيقه", [1, "دقيقه"]],
-  ["دقايق", [1, "دقيقه"]],
-  ["ساعه", [60, "دقيقه"]],
-  ["ساعات", [60, "دقيقه"]],
-  ["يوم", [1, "يوم"]],
-  ["ايام", [1, "يوم"]],
-  ["اسبوع", [7, "يوم"]],
-  ["اسابيع", [7, "يوم"]],
-  ["شهر", [30, "يوم"]],
-  ["شهور", [30, "يوم"]],
-  ["اشهر", [30, "يوم"]],
-  ["سنه", [365, "يوم"]],
-  ["سنين", [365, "يوم"]],
-  ["سنوات", [365, "يوم"]],
+const MINUTES_IN = new Map<string, number>([
+  ["دقيقه", 1],
+  ["دقايق", 1],
+  ["ساعه", 60],
+  ["ساعات", 60],
+  ["يوم", 1440],
+  ["ايام", 1440],
+  ["اسبوع", 10_080],
+  ["اسابيع", 10_080],
+  ["شهر", 43_200],
+  ["شهور", 43_200],
+  ["اشهر", 43_200],
+  ["سنه", 525_600],
+  ["سنين", 525_600],
+  ["سنوات", 525_600],
 ]);
 const PARTS = new Map([
   ["نص", 0.5],
@@ -95,8 +100,8 @@ const moreIn = (word = "") => (word.startsWith("و") ? partIn(word.slice(1)) : 0
 export const asSpans = (words: string[]) => {
   const all: string[] = [];
   words.forEach((word, place) => {
-    const span = SPANS.get(word);
-    if (moreIn(word) > 0 && SPANS.has(words[place - 1] ?? "")) return;
+    const span = MINUTES_IN.get(word);
+    if (moreIn(word) > 0 && MINUTES_IN.has(words[place - 1] ?? "")) return;
     if (span === undefined) {
       all.push(word);
       return;
@@ -104,9 +109,8 @@ export const asSpans = (words: string[]) => {
     const before = all.at(-1);
     const times = isNumber(before) ? Number(before) : partIn(before);
     if (times > 0) all.pop();
-    const [size, unit] = span;
-    const length = Math.round(((times || 1) + moreIn(words[place + 1])) * size);
-    all.push(...(unit === "دقيقه" ? inDays(length) : [String(length), unit]));
+    const length = Math.round(((times || 1) + moreIn(words[place + 1])) * span);
+    all.push(...inDays(length));
   });
   return all;
 };

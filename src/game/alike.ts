@@ -1,13 +1,16 @@
 import { wordsOf } from "#game/same-text.ts";
 import { asSpans, withDigits } from "#game/spoken-number.ts";
 import { MEANS_THE_SAME } from "#game/synonyms.ts";
+import { LOOKS_THE_SAME, PHRASES } from "#game/wordings.ts";
 
-// why: these say how big or how old a thing is, or nothing at all, so «كلب كبير» is still «كلب».
 const EMPTY = new Set(
-  "زي مثل شكل كامل كامله في من على عن مع الى شي شيء فيه فيها له لها هو هي كان كانت كانوا اللي الذي التي ابو حق حقت بس جدا مره شوي نوع انواع قطعه حبه كبير كبيره كبار صغير صغيره صغار قديم قديمه جديد جديده طويل طويله قصير قصيره ضخم ضخمه عادي عاديه حلو حلوه غريب غريبه".split(
+  "زي مثل كامل كامله في من على عن مع الى شي شيء فيه فيها له لها هو هي كان كانت كانوا اللي الذي التي ابو حق حقت بس جدا مره شوي نوع انواع غامق فاتح ميت ميته وحده تماما هوايي هواييه كهربايي كهرباييه رصاص ملابس اطفال بيوت مقوى طبخ يدوي يدويه منزلي منزليه".split(
     " "
   )
 );
+
+// why: «علبة صابون» and «لونه أحمر» are told apart by what follows, and not by how they begin.
+const COVERS = new Set("قطعه حبه علبه كيس كرتون باكيت لون لونه لونها صور صوره شكل جثه".split(" "));
 
 const SHORTEST = 3;
 const LONG_ENOUGH_TO_MISTYPE = 5;
@@ -37,16 +40,24 @@ const bareOf = (word: string) => {
 const rootOf = (word: string) => {
   const bare = bareOf(word);
   const root = bare.replaceAll(/[اوي]/g, "");
-  return root.length >= SHORTEST ? root.replace(/^ت(?=.{3})/, "") : bare;
+  return root.length >= SHORTEST ? root.replace(/^[تن](?=.{3})/, "") : bare;
 };
 
 // why: «ريحة» and «ريح» are bare alike, so a word that is written in a line belongs to that line first.
 const SAID = new Map(MEANS_THE_SAME.flatMap((line, group) => wordsOf(line).map(word => [word, `#${group}`] as const)));
-const MEANING = new Map(
-  MEANS_THE_SAME.flatMap((line, group) =>
-    wordsOf(line).flatMap(word => [bareOf(word), rootOf(word)].map(key => [key, `#${group}`] as const))
-  )
-);
+const LOOKS = new Map(LOOKS_THE_SAME.flatMap((line, group) => wordsOf(line).map(word => [word, `#${group}`] as const)));
+
+const onlyOnce = (keys: (readonly [string, string])[]) => {
+  const found = new Map<string, string | undefined>();
+  for (const [key, meaning] of keys) found.set(key, found.has(key) && found.get(key) !== meaning ? undefined : meaning);
+  return found;
+};
+
+const keyedBy = (keyOf: (word: string) => string) =>
+  onlyOnce([...SAID].map(([word, meaning]) => [keyOf(word), meaning] as const));
+
+const BARE = keyedBy(bareOf);
+const ROOT = keyedBy(rootOf);
 
 interface Word {
   bare: string;
@@ -55,16 +66,33 @@ interface Word {
   meaning: string | undefined;
 }
 
+// why: «شاعر» does «شعر», and is not the same as it.
+const isDoer = ({ bare }: Pick<Word, "bare">) => /^.ا..$/.test(bare);
+
 const meant = (word: string): Word => {
   const [bare, root] = [bareOf(word), rootOf(word)];
-  const meaning = SAID.get(word) ?? SAID.get(openOf(word)) ?? MEANING.get(bare) ?? MEANING.get(root);
+  const meaning =
+    SAID.get(word) ??
+    SAID.get(openOf(word)) ??
+    SAID.get(bare) ??
+    BARE.get(bare) ??
+    (isDoer({ bare }) ? undefined : ROOT.get(root));
   return { bare, root, meaning };
 };
 
-const meantIn = (text: string) => {
-  const words = asSpans(withDigits(wordsOf(text)));
-  const telling = words.filter(word => !EMPTY.has(word));
-  return (telling.length === 0 ? words : telling).map(meant);
+interface Meant {
+  words: Word[];
+  looks: Set<string>;
+}
+
+// why: «كلب كبير» is still «كلب», but «يصير كبير» is the very opposite of «يصير صغير».
+const meantIn = (text: string): Meant => {
+  const all = asSpans(withDigits(wordsOf(PHRASES.reduce((said, [phrase, word]) => said.replace(phrase, word), text))));
+  const looks = new Set(all.flatMap(word => LOOKS.get(openOf(word)) ?? []));
+  const telling = all.filter(
+    (word, place) => !(place === 0 && COVERS.has(openOf(word))) && !EMPTY.has(word) && !LOOKS.has(openOf(word))
+  );
+  return telling.length === 0 ? { words: all.map(meant), looks: new Set() } : { words: telling.map(meant), looks };
 };
 
 // why: one letter away from «أقلام» stand «أفلام» and «أحلام», so a word needs more letters that tell it apart.
@@ -84,10 +112,19 @@ const soundOf = (word: string) =>
   word.replaceAll(/[قغج]/g, "ك").replaceAll("ص", "س").replaceAll("ط", "ت").replaceAll(/[ذض]/g, "د");
 
 // why: «كنقر» and «كنغر» are heard the same, while short words such as «قلب» and «كلب» are not.
-const isHeardTheSame = (a: string, b: string) => a.length >= LONG_ENOUGH_TO_HEAR && soundOf(a) === soundOf(b);
+const isHeardTheSame = (a: Word, b: Word) =>
+  [
+    [a.bare, b.bare],
+    [a.root, b.root],
+  ].some(([one = "", other = ""]) => one.length >= LONG_ENOUGH_TO_HEAR && soundOf(one) === soundOf(other));
+
+const isSameVerb = (a: string, b: string) =>
+  a.length >= SHORTEST && /^[يت]/.test(a) && /^[يت]/.test(b) && a.slice(1) === b.slice(1);
+
+const hasSameRoot = (a: Word, b: Word) => a.root === b.root && isDoer(a) === isDoer(b);
 
 const isSpelledAlike = (a: Word, b: Word) =>
-  a.bare === b.bare || a.root === b.root || isHeardTheSame(a.bare, b.bare) || isMistyped(a, b);
+  a.bare === b.bare || hasSameRoot(a, b) || isHeardTheSame(a, b) || isSameVerb(a.bare, b.bare) || isMistyped(a, b);
 
 const isSameWord = (a: Word, b: Word) =>
   a.meaning === undefined || b.meaning === undefined ? isSpelledAlike(a, b) : a.meaning === b.meaning;
@@ -95,17 +132,21 @@ const isSameWord = (a: Word, b: Word) =>
 const areIn = (words: Word[], others: Word[]) => words.every(word => others.some(other => isSameWord(word, other)));
 
 const isJoined = (one: Word[], other: Word[]) =>
-  one.map(({ bare }) => bare).join("") === other.map(({ bare }) => bare).join("");
+  one.length !== other.length && one.map(({ bare }) => bare).join("") === other.map(({ bare }) => bare).join("");
+
+const isOpposite = (one: Set<string>, other: Set<string>) =>
+  one.size > 0 && other.size > 0 && ![...one].some(look => other.has(look));
 
 // why: «قطوة كبيرة» and «القطط» are one answer, and side by side they give away that both were made up.
 export const saysSame = (a: string, b: string) => {
   const [one, other] = [meantIn(a), meantIn(b)];
-  if (one.length === 0 || other.length === 0) return a === b;
-  return isJoined(one, other) || (areIn(one, other) && areIn(other, one));
+  if (one.words.length === 0 || other.words.length === 0) return a === b;
+  if (isJoined(one.words, other.words)) return true;
+  return !isOpposite(one.looks, other.looks) && areIn(one.words, other.words) && areIn(other.words, one.words);
 };
 
-// why: «كلب» beside «كلب بوليسي» looks like one thought twice, but one word out of a whole sentence does not.
-export const looksSame = (a: string, b: string) => {
-  const [few = [], many = []] = [meantIn(a), meantIn(b)].sort((one, other) => one.length - other.length);
-  return saysSame(a, b) || (few.length > 0 && few.length * 2 >= many.length && areIn(few, many));
+// why: an answer of ours is chosen freely, so it stays away from whatever only shares a word with one of theirs.
+export const isNearAnswer = (a: string, b: string) => {
+  const [one, other] = [meantIn(a).words, meantIn(b).words];
+  return one.some(word => other.some(another => isSameWord(word, another)));
 };

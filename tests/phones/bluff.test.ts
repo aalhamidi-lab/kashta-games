@@ -61,7 +61,7 @@ test("two who say the same in other words stand there as one, and only they are 
   await write(noura, "حوت كبير يطير");
   await write(host, "حوت يطير");
   await write(fahd, "مظلات");
-  const told = "فيه من كتب مثلك، فصار جوابكم واحد";
+  const told = "فيه غيرك كتب نفس الفكرة، فصار جوابكم واحد";
   const own = answers(noura).getByRole("button", { name: "حوت يطير" });
   await expect(own).toBeDisabled();
   await expect(own).toContainText("جوابك");
