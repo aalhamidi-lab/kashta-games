@@ -1,5 +1,5 @@
 import { FOOLED_POINTS, TRUTH_POINTS, type BluffFound, type BluffView, type PersonView } from "#game/index.ts";
-import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { counted, POINTS, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
 const FRIENDS: CountedNoun = { one: "واحد", two: "اثنين", few: "أشخاص", many: "شخص" };
@@ -26,11 +26,16 @@ export const authorText = ({ authors, kind }: BluffFound, people: PersonView[]) 
 
 export const knewText = (view: BluffView, people: PersonView[]) => {
   const knew = truthIn(view)?.voters ?? [];
-  return knew.length === 0 ? "ما أحد اختاره!" : `اختيار ${inWords(namesOf(people, knew))}`;
+  return knew.length === 0
+    ? "ما أحد اختاره!"
+    : `اختيار ${inWords(namesOf(people, knew))}، ${counted(TRUTH_POINTS, POINTS)} لكل واحد`;
 };
 
-export const fooledText = ({ voters }: BluffFound, people: PersonView[]) =>
-  voters.length === 0 ? "ما مشى على أحد" : `مشى على ${inWords(namesOf(people, voters))}`;
+export const fooledText = ({ kind, voters }: BluffFound, people: PersonView[]) => {
+  if (voters.length === 0) return "ما مشى على أحد";
+  const paid = kind === "ours" ? "" : `، ${counted(voters.length * FOOLED_POINTS, POINTS)} لصاحبه`;
+  return `مشى على ${inWords(namesOf(people, voters))}${paid}`;
+};
 
 const trickedText = ({ kind, authors }: BluffFound, people: PersonView[]) =>
   kind === "ours" ? "مشى عليك جوابنا!" : `مشى عليك جواب ${inWords(namesOf(people, authors)) || "لاعب طلع"}!`;
@@ -43,7 +48,8 @@ export const mineText = (view: BluffView, me: string | null, people: PersonView[
     .reduce((total, { voters }) => total + voters.length, 0);
   const own = fooled === 0 ? null : `جوابك المخترع مشى على ${counted(fooled, FRIENDS)}`;
   const believed = liesIn(view).find(({ voters }) => voters.includes(me));
-  if (isRight) return own === null ? "جوابك صح!" : `جوابك صح، و${own}!`;
-  if (own !== null) return `${own}!`;
+  const took = `وأخذت ${counted(paidIn(view, me), POINTS)}`;
+  if (isRight) return own === null ? `جوابك صح، ${took}!` : `جوابك صح، و${own}، ${took}!`;
+  if (own !== null) return `${own}، ${took}!`;
   return believed === undefined ? null : trickedText(believed, people);
 };

@@ -4,7 +4,7 @@ import { endWords } from "#web/stage/results/round-words.ts";
 import { Shared } from "#web/stage/results/shared.tsx";
 import { Twins } from "#web/stage/results/twins.tsx";
 import { NOBODY, twinsToShow } from "#web/stage/same/same-words.ts";
-import { SWING_NOTE, swingText } from "#web/stage/sure/swing-words.ts";
+import { swingNote, swingText } from "#web/stage/sure/swing-words.ts";
 import { useVerdictSound } from "#web/stage/use-verdict-sound.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
@@ -33,7 +33,7 @@ export const TvResults = ({ round }: { round: RoundView }) => {
           )}
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.detail}>{detail}</p>
-          {round.segment === "sure" && !isCut && <p className={styles.note}>{SWING_NOTE}</p>}
+          {round.segment === "sure" && !isCut && <p className={styles.note}>{swingNote(round)}</p>}
           <TvLapDone />
           {twins.shared.length > 0 && <Shared texts={twins.shared} />}
           {!isCut && <TvGains gains={round.gains} storyOf={person => swingText(round, person)} />}

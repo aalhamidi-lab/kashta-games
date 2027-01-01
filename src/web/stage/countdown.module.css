@@ -74,6 +74,19 @@
 }
 
 @media (max-height: 480px) and (min-width: 520px) {
+  /* why: it is over in seconds, so nobody could scroll to points that stand under the edge. */
+  .box {
+    gap: 6px;
+  }
+
+  .number {
+    --size: var(--count-size, min(27vh, 120px));
+  }
+
+  .points {
+    font-size: var(--points-size, 14px);
+  }
+
   .turn {
     align-items: center;
     justify-content: center;

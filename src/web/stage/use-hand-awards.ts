@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { isScored, type AskView, type GameView, type PersonView } from "#game/index.ts";
+import { FULL_POINTS, isScored, type AskView, type GameView, type PersonView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
@@ -33,6 +33,8 @@ const askWithAnswer = ({ stage }: GameView) => {
   return isHeld(ask) || isHuntView(ask) || playerOf(ask) !== null ? null : ask;
 };
 
+const worthOf = (ask: AskView | null) => (ask !== null && "worth" in ask ? ask.worth : FULL_POINTS);
+
 // why: a finger that lands twice must not give twenty, so each name gives once for each question.
 export const useHandAwards = () => {
   const act = useAct();
@@ -44,9 +46,10 @@ export const useHandAwards = () => {
   const isOffered = view.isHost && ask !== null && (ask.isRevealed || (!isSolo && ask.kind !== "globe"));
   const named = given.ask === ask?.id ? given.people : [];
   const isGiven = (person: string) => named.includes(person) || (ask !== null && pointsOf(ask, person) > 0);
+  const pointsFor = (person: string) => (ask === null ? 0 : pointsOf(ask, person)) || worthOf(ask);
   const guests = view.people
     .filter(person => !person.isGone && canBePaid(ask, person))
-    .map(({ id, name, face }) => ({ id, name, face, isGiven: isGiven(id) }));
+    .map(({ id, name, face }) => ({ id, name, face, isGiven: isGiven(id), points: pointsFor(id) }));
 
   const give = (person: string) => {
     playCue(ask !== null && isWithoutFaces(ask) ? "done" : "right");

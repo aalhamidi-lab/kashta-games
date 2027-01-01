@@ -44,7 +44,7 @@ test("three write lies, all see them at once, and each is paid for who believed 
   await pick(noura, truth);
   await pick(host, "جواب نورة");
   await pick(fahd, "جواب نورة");
-  await expect(noura.getByText("جوابك صح، وجوابك المخترع مشى على اثنين!")).toBeVisible();
+  await expect(noura.getByText("جوابك صح، وجوابك المخترع مشى على اثنين، وأخذت ١١ نقطة!")).toBeVisible();
   const lie = host.getByRole("list", { name: "الأجوبة المخترعة" }).getByRole("listitem").first();
   await expect(lie).toContainText("جواب نورة");
   await expect(lie).toContainText("من نورة");

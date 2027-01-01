@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-import { addGuests, openGame, press } from "./game.ts";
+import { addGuests, choose, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -46,4 +46,20 @@ test("how to play every segment shows whole above the host's bar on the smallest
   );
   expect(count).toBeGreaterThan(20);
   expect(covered).toEqual([]);
+});
+
+// why: the countdown is over in seconds, so nobody can scroll to points that stand under the edge.
+test("the points stand whole on a player's phone held sideways, before the round and while it counts down", async ({
+  browser,
+}) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  await noura.setViewportSize({ width: 568, height: 320 });
+  await choose(host, "تخمين الكلمة");
+  const points = noura.getByRole("list", { name: "توزيع النقاط" });
+  await expect(points).toBeInViewport({ ratio: 1 });
+  await expect(noura.getByText("اكتب الكلمة قبل غيرك")).toBeInViewport({ ratio: 1 });
+  await press(host, /ابدأ/);
+  await expect(noura.getByText("استعدوا")).toBeVisible();
+  await expect(points).toBeInViewport({ ratio: 1 });
 });

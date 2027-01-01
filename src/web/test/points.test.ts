@@ -4,10 +4,10 @@ import { isScored, SEGMENTS, type Segment } from "#game/index.ts";
 import { askOn, openRound, rightLetters, setTable, type Table } from "#game/test/table.ts";
 import { eveningScoring, scoringFor } from "#web/copy/points.ts";
 import { endWords } from "#web/stage/results/round-words.ts";
-import { swingText } from "#web/stage/sure/swing-words.ts";
+import { swingNote, swingText } from "#web/stage/sure/swing-words.ts";
 import { verdictWords } from "#web/stage/verdict-words.ts";
 
-const SAYS_ITS_WORTH: Segment[] = ["word", "prophet", "poll"];
+const SAYS_ITS_WORTH: Segment[] = ["word", "prophet"];
 
 const roundIn = (table: Table, device: string) => {
   const { stage } = table.view(device);
@@ -93,5 +93,38 @@ describe("whoever gets less than they expected", () => {
     expect(round.gains[me]).toBe(5);
     expect(swingText(round, me)).toBe("كسب ١٠ وخسر ٢٥");
     expect(endWords(view, round, false).detail).toBe("المركز الأول في الجولة: بقي معه ٥ نقاط");
+    expect(swingNote(round)).toContain("كل واحد بدأ الجولة ومعه ٢٠");
+  });
+
+  it("does not read that a guest without a phone started with twenty", () => {
+    const table = setTable();
+    table.join("سعد", "نورة");
+    table.host({ type: "seat", name: "جدتي" });
+    openRound(table, "sure");
+    answerSure(table, "نورة", 10, true);
+    const guest = table.view("host-phone").people.find(({ name }) => name === "جدتي")?.id ?? "";
+    table.host({ type: "award", person: guest, ask: askOn(table).id });
+    const round = roundIn(table, "نورة");
+    expect(round.gains[guest]).toBe(10);
+    expect(swingText(round, guest)).toBe("جاوب بدون جوال، وبدأ من صفر");
+    expect(swingNote(round)).toContain("اللي لعب من جواله بدأ الجولة ومعه ٢٠");
+  });
+});
+
+describe("points that the host gives by hand", () => {
+  it("are what the screen says that the answer is worth", () => {
+    for (const segment of ["word", "prophet"] as const) {
+      const table = setTable();
+      table.join("سعد", "نورة");
+      table.host({ type: "seat", name: "جدتي" });
+      openRound(table, segment);
+      table.wait(25_000);
+      const { ask } = roundIn(table, "نورة");
+      if (!("worth" in ask)) throw new Error("no worth on the screen");
+      expect(ask.worth).toBeLessThan(10);
+      const guest = table.view("host-phone").people.find(({ name }) => name === "جدتي")?.id ?? "";
+      table.host({ type: "award", person: guest, ask: ask.id });
+      expect(roundIn(table, "نورة").gains[guest]).toBe(ask.worth);
+    }
   });
 });

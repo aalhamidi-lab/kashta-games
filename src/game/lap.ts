@@ -1,3 +1,5 @@
+import { clueWorth } from "#game/asks/clue.ts";
+import { wordWorth } from "#game/asks/word.ts";
 import { shuffle, type Random } from "#game/chance.ts";
 import type { Level } from "#game/ladder.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
@@ -114,12 +116,20 @@ export const pay = (game: Game, part: Part | LapPart, awards: Award[]): Game => 
   );
 };
 
+// why: the screen says what an answer is worth right now, and whoever says it out loud gets no more and no less.
+const worthByHand = ({ stage }: Game, id: string | undefined) => {
+  if (stage?.kind !== "round" || stage.ask.id !== id) return FULL_POINTS;
+  const { ask } = stage;
+  if (ask.kind === "word") return wordWorth(ask.shown);
+  return ask.kind === "clue" ? clueWorth(ask.shown) : FULL_POINTS;
+};
+
 // what: the host gives points by hand, and says which question they are for when they are for one.
 export const payByHand = (game: Game, person: string, ask: string | undefined): Outcome => {
   if (personAt(game, person) === undefined) return "unknownPerson";
   const { stage } = game;
   const part = stage?.kind === "round" && stage.ask.id === ask ? lapPartIn(stage.segment) : null;
-  const paid = [{ person, points: FULL_POINTS, ask }];
+  const paid = [{ person, points: worthByHand(game, ask), ask }];
   return part === null ? award(game, paid) : pay(game, part, paid);
 };
 

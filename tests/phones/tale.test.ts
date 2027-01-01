@@ -30,9 +30,9 @@ test("one tells a tale in secret true or not, the others judge it, and then it i
   await expect(first.getByText("وصل حكمك! ننتظر الباقين")).toBeVisible();
   await judge(second, true);
   await expect(first.getByRole("status").filter({ hasText: "هياط!" })).toBeVisible();
-  await expect(first.getByText("حكمك صح!")).toBeVisible();
+  await expect(first.getByText("حكمك صح، وأخذت ٥ نقاط!")).toBeVisible();
   await expect(second.getByText("مشت عليك!")).toBeVisible();
-  await expect(teller.getByText("مشت على واحد!")).toBeVisible();
+  await expect(teller.getByText("مشت على واحد، وأخذت ٣ نقاط!")).toBeVisible();
   await host.waitForTimeout(500);
   await press(host, "السالفة الجاية");
   await expect(first.getByRole("status").filter({ hasText: "هياط!" })).toHaveCount(0);

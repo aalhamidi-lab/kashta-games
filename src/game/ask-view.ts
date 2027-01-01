@@ -143,7 +143,7 @@ const wordView = (ask: WordAsk, me: string | null, base: AskViewBase, { now }: C
   kind: "word",
   hint: ask.hint,
   cells: cellsOf(ask),
-  worth: wordWorth(lettersDue(ask, now)),
+  worth: wordWorth(ask.isRevealed ? ask.shown : lettersDue(ask, now)),
   triesLeft: WORD_TRIES - (me === null ? 0 : (ask.tries[me] ?? 0)),
   isMineRight: me !== null && me in ask.solved,
 });

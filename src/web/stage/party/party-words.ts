@@ -1,5 +1,5 @@
-import type { OutsiderView, PersonView, TabooView } from "#game/index.ts";
-import { counted, type CountedNoun } from "#web/copy/arabic.ts";
+import { DESCRIBED_POINTS, type OutsiderView, type PersonView, type TabooView } from "#game/index.ts";
+import { counted, POINTS, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
 const WORDS: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few: "كلمات", many: "كلمة" };
@@ -50,6 +50,14 @@ export const gotIn = ({ said }: TabooView) => said.filter(({ result }) => result
 export const gotText = (taboo: TabooView) => {
   const got = gotIn(taboo);
   return got === 0 ? "ما انعرفت ولا كلمة" : `انعرفت ${counted(got, WORDS)}`;
+};
+
+// what: what this turn gave whoever described, and whoever knew a word.
+export const paidText = (taboo: TabooView) => {
+  const got = gotIn(taboo);
+  if (got === 0) return null;
+  const each = counted(DESCRIBED_POINTS, POINTS);
+  return `الوصف جاب ${counted(got * DESCRIBED_POINTS, POINTS)}، وكل كلمة ${each} للي عرفها`;
 };
 
 export const wonTitle = ({ gains }: { gains: Record<string, number> }, people: PersonView[]) => {

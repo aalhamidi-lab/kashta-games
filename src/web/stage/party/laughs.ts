@@ -1,5 +1,5 @@
 import { LAUGH_POINTS, type FunnyFound, type FunnyView, type PersonView } from "#game/index.ts";
-import { counted, VOTES } from "#web/copy/arabic.ts";
+import { counted, POINTS, VOTES } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
 const mostIn = ({ found }: FunnyView) => Math.max(0, ...found.map(({ voters }) => voters.length));
@@ -28,9 +28,13 @@ export const writerText = ({ authors }: FunnyFound, people: PersonView[]) =>
 
 // why: nobody needs to read before everyone that their ending made no one laugh.
 export const laughText = ({ voters }: FunnyFound, people: PersonView[]) =>
-  voters.length === 0 ? null : `ضحّكت ${inWords(namesOf(people, voters))}`;
+  voters.length === 0
+    ? null
+    : `ضحّكت ${inWords(namesOf(people, voters))}، ${counted(voters.length * LAUGH_POINTS, POINTS)}`;
 
-export const myLaughs = ({ found }: FunnyView, me: string | null) => {
+export const myLaughs = (view: FunnyView, me: string | null) => {
+  const { found } = view;
   const mine = me === null ? undefined : found.find(({ authors }) => authors.includes(me));
-  return mine === undefined || mine.voters.length === 0 ? null : `تكملتك أخذت ${counted(mine.voters.length, VOTES)}!`;
+  if (me === null || mine === undefined || mine.voters.length === 0) return null;
+  return `تكملتك أخذت ${counted(mine.voters.length, VOTES)}، وعليها ${counted(laughsPaid(view, me), POINTS)}!`;
 };

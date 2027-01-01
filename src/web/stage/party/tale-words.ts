@@ -1,5 +1,5 @@
 import { BELIEVED_POINTS, JUDGED_POINTS, type PersonView, type TaleView } from "#game/index.ts";
-import { counted } from "#web/copy/arabic.ts";
+import { counted, POINTS } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 import { nameOf } from "#web/stage/party/party-words.ts";
 
@@ -21,11 +21,14 @@ export const talePaid = (tale: TaleView, person: string) => {
 
 const FRIENDS = { one: "واحد", two: "اثنين", few: "أشخاص", many: "شخص" };
 
+const took = (tale: TaleView, person: string) => `وأخذت ${counted(talePaid(tale, person), POINTS)}`;
+
 export const taleVerdict = (tale: TaleView, me: string | null) => {
   const fooled = wrongIn(tale).length;
-  if (me === tale.teller) return fooled === 0 ? "ما مشت على أحد" : `مشت على ${counted(fooled, FRIENDS)}!`;
+  if (me === tale.teller)
+    return fooled === 0 ? "ما مشت على أحد" : `مشت على ${counted(fooled, FRIENDS)}، ${took(tale, me)}!`;
   if (me === null || !(me in tale.votes)) return null;
-  return rightIn(tale).includes(me) ? "حكمك صح!" : "مشت عليك!";
+  return rightIn(tale).includes(me) ? `حكمك صح، ${took(tale, me)}!` : "مشت عليك!";
 };
 
 const listed = (people: PersonView[], ids: string[]) => inWords(namesOf(people, ids));
@@ -34,7 +37,10 @@ export const judgesText = (tale: TaleView, people: PersonView[]) => {
   const right = listed(people, rightIn(tale));
   const wrong = listed(people, wrongIn(tale));
   if (right === "" && wrong === "") return ["ما أحد صوّت"];
-  return [right === "" ? "ولا واحد حكمه صح" : `الحكم الصح من: ${right}`, ...(wrong === "" ? [] : [`مشت على: ${wrong}`])];
+  return [
+    right === "" ? "ولا واحد حكمه صح" : `الحكم الصح ${counted(JUDGED_POINTS, POINTS)}: ${right}`,
+    ...(wrong === "" ? [] : [`مشت على: ${wrong}، ولصاحبها ${counted(talePaid(tale, tale.teller), POINTS)}`]),
+  ];
 };
 
 export const taleTitle = (tale: TaleView, people: PersonView[], me: string | null) => {

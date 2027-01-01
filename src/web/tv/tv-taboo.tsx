@@ -1,6 +1,6 @@
 import type { TabooView } from "#game/index.ts";
 import { partyClock, partyNote } from "#web/stage/party/party-clock.ts";
-import { gotText, nameOf, wonTitle } from "#web/stage/party/party-words.ts";
+import { gotText, nameOf, paidText, wonTitle } from "#web/stage/party/party-words.ts";
 import { SaidWords } from "#web/stage/party/said-words.tsx";
 import { whoWords } from "#web/stage/party/who-words.ts";
 import { useView } from "#web/table/use-table.ts";
@@ -17,6 +17,7 @@ export const TvTaboo = ({ taboo }: { taboo: TabooView }) => {
   const { people } = useView();
   const { step, speaker, said, next, gains } = taboo;
   if (step === "over") return <TvPartyEnd title={wonTitle(taboo, people)} details={[]} gains={gains} />;
+  const paid = step === "said" ? paidText(taboo) : null;
   const clock = partyClock(taboo);
   const { title, hint } = whoWords({ ...taboo, isDescribing: false }, { people, me: null, isHost: false });
   const nextText = next === null ? "خلصت الأدوار، باقي النتائج" : `الدور الجاي: ${nameOf(people, next)}`;
@@ -28,6 +29,7 @@ export const TvTaboo = ({ taboo }: { taboo: TabooView }) => {
           <Face face={people.find(({ id }) => id === speaker)?.face ?? 0} isLively />
           <div>
             <h2 className={styles.big}>{step === "said" ? gotText(taboo) : title}</h2>
+            {paid !== null && <p className={styles.hint}>{paid}</p>}
             <p className={styles.hint}>{step === "said" ? nextText : hint}</p>
           </div>
         </div>

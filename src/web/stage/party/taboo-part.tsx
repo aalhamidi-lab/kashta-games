@@ -1,6 +1,6 @@
 import type { TabooView } from "#game/index.ts";
 import { DeclineButton } from "#web/stage/decline-button.tsx";
-import { gotText, nameOf } from "#web/stage/party/party-words.ts";
+import { gotText, nameOf, paidText } from "#web/stage/party/party-words.ts";
 import { SaidWords } from "#web/stage/party/said-words.tsx";
 import { TabooTalk } from "#web/stage/party/taboo-talk.tsx";
 import { TabooWho } from "#web/stage/party/taboo-who.tsx";
@@ -15,6 +15,7 @@ export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
   const { people, me, isHost } = useView();
   const { start } = useTaboo(taboo);
   const { id, step, speaker, next, said } = taboo;
+  const paid = paidText(taboo);
   if (step === "talking") return <TabooTalk taboo={taboo} />;
   if (step === "ready") {
     return (
@@ -33,6 +34,7 @@ export const TabooPart = ({ taboo }: { taboo: TabooView }) => {
     <>
       <div className={styles.pass}>
         <h2 className={styles.big}>{gotText(taboo)}</h2>
+        {paid !== null && <p className={styles.hint}>{paid}</p>}
         {next !== null && <p className={styles.hint}>{`الدور الجاي: ${nameOf(people, next)}`}</p>}
       </div>
       <SaidWords said={said} />

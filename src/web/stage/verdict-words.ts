@@ -14,7 +14,7 @@ import {
   type RoundKind,
   type SureView,
 } from "#game/index.ts";
-import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
+import { arabicNumber, counted, POINTS, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
 import { isAlone } from "#web/table/one-phone.ts";
 
@@ -42,7 +42,7 @@ const LONGEST_LIST = 32;
 
 const TITLE: Record<Outcome, string> = {
   won: "كفو عليك!",
-  after: "صح، وسبقك واحد",
+  after: "صح، وسبقوك",
   late: "صح، بس سبقوك",
   wrong: "ما صابت",
   missed: "فاتك السؤال",
@@ -78,6 +78,16 @@ const isRightButLate = (ask: WrittenView) => "isMineRight" in ask && ask.isMineR
 const isAfterFirst = (ask: WrittenView, me: string) =>
   (ask.kind === "line" || ask.kind === "land") && pointsOf(ask, me) === LATER_LINE_POINTS;
 
+const FASTER: CountedNoun = { one: "واحد", two: "اثنين", few: "أشخاص", many: "شخص" };
+const afterTitle = ({ awards }: WrittenView, me: string | null) =>
+  `صح، وسبقك ${counted(
+    Math.max(
+      1,
+      awards.findIndex(({ person }) => person === me)
+    ),
+    FASTER
+  )}`;
+
 const firstText = ({ awards }: WrittenView, people: PersonView[]) => {
   const [first] = awards;
   if (first === undefined) return "";
@@ -107,6 +117,11 @@ const recallTitle = ({ mine, points, count }: RecallView, outcome: Outcome) => {
   return points === count * RECALL_POINTS ? "ذاكرتك حديد!" : "تذكّرت بعضها";
 };
 
+const titleFor = (ask: WrittenView, outcome: Outcome, me: string | null) => {
+  if (outcome === "after") return afterTitle(ask, me);
+  return ask.kind === "recall" ? recallTitle(ask, outcome) : TITLE[outcome];
+};
+
 // what: the line that ends a question: what happened to me, and who took the points.
 export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: Around): VerdictWords => {
   // why: on one phone the answers are said out loud, so there are no votes to show.
@@ -120,7 +135,7 @@ export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: 
   const outcome = outcomeFor(ask, me);
   return {
     mood: MOOD[outcome],
-    title: ask.kind === "recall" ? recallTitle(ask, outcome) : TITLE[outcome],
+    title: titleFor(ask, outcome, me),
     detail: outcome === "after" ? firstText(ask, people) : detailFor(ask, people, names),
   };
 };

@@ -36,7 +36,7 @@ test("three complete the sentence, and the funniest comes out last with its writ
   const waiting = noura.getByText("والأطرف…");
   await expect(waiting).toBeAttached();
   await expect(waiting).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(noura.getByText("تكملتك أخذت صوتين!")).toBeVisible();
+  await expect(noura.getByText("تكملتك أخذت صوتين، وعليها ٦ نقاط!")).toBeVisible();
   await expect(host.getByText("من نورة، ضحّكت سعد وفهد")).toBeVisible();
   await expect(host.getByRole("list", { name: "باقي التكملات" }).getByRole("listitem")).toHaveCount(2);
   await host.waitForTimeout(500);

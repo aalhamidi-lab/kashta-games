@@ -9,8 +9,6 @@ import { PersonMark } from "#web/ui/person-mark.tsx";
 
 import styles from "#web/stage/hand-awards.module.css";
 
-const FULL = 10;
-
 interface HandAwardsProps {
   awarding: HandAwarding;
   // what: on the page itself, alone in the card that rises over it, or in the card beside what the host got.
@@ -41,7 +39,7 @@ export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place 
         <span className={styles.undoWord}>تراجع</span>
       </Button>
       <div className={styles.names}>
-        {guests.map(({ id, name, face, isGiven }) => (
+        {guests.map(({ id, name, face, isGiven, points }) => (
           <Button
             key={id}
             size="small"
@@ -52,7 +50,7 @@ export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place 
           >
             <span className={styles.mark}>
               {isGiven ? (
-                <b className={styles.points}>{signed(FULL)}</b>
+                <b className={styles.points}>{signed(points)}</b>
               ) : (
                 <PersonMark name={name} face={face} isPlain={isPlain} size={32} />
               )}

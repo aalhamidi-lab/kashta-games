@@ -55,16 +55,18 @@ const FIRST: Scoring = {
 };
 const orderedOf = (first: string, later: string): Scoring => ({
   rules: [gives(FULL_POINTS, first), gives(LATER_LINE_POINTS, later)],
-  brief: `الأول ${full}، والباقين ${arabicNumber(LATER_LINE_POINTS)}`,
+  brief: `الأول ${full}، وكل صح بعده ${arabicNumber(LATER_LINE_POINTS)}`,
 });
 const RATED: Scoring = {
-  rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "من تقييم الربع: الدرجة اللي في النص" }],
+  rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "حسب تقييم الربع" }],
   brief: `الدرجة من ${arabicNumber(MAX_RATING)}`,
 };
 const huntOf = (target: string): Scoring => ({
   rules: [gives(HIT_POINTS, `لكل ${target} صح`), takes(HIT_POINTS, `لكل ${target} غلط، وما تنزل عن صفر`)],
   brief: `الصح ${arabicNumber(HIT_POINTS)}، والغلط يخصم ${arabicNumber(HIT_POINTS)}`,
 });
+
+const LESS_BY_LETTER = takes(1, `عن كل حرف انكشف، وما تنزل عن ${arabicNumber(MIN_WORD_POINTS)}`);
 
 const AMONG_PHONES: Record<Segment, Scoring> = {
   idle: NONE,
@@ -82,14 +84,14 @@ const AMONG_PHONES: Record<Segment, Scoring> = {
   talk: RATED,
   story: RATED,
   wisdom: RATED,
-  poll: { rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "للي يقول ليش: درجته اللي في النص" }], brief: "" },
+  poll: {
+    rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "للي يقول ليش، حسب تقييم الربع" }],
+    brief: `«ليش؟» من ${arabicNumber(MAX_RATING)}`,
+  },
   mates: { rules: [gives(FULL_POINTS, "لكل واحد توقّع صح")], brief: `كل توقع صح ${full}` },
   // why: these two say all the time what the answer is worth right now, so their head has nothing to add.
   word: {
-    rules: [
-      gives(FULL_POINTS, "لأول واحد يكتبها صح، والباقين ما ياخذون شي"),
-      takes(1, `عن كل حرف انكشف، وما تنزل عن ${arabicNumber(MIN_WORD_POINTS)}`),
-    ],
+    rules: [gives(FULL_POINTS, "لأول واحد يكتبها صح، والباقين ما ياخذون شي"), LESS_BY_LETTER],
     brief: "",
   },
   prophet: {
@@ -153,25 +155,24 @@ const AMONG_PHONES: Record<Segment, Scoring> = {
 };
 
 // why: on one phone the answers are said out loud, and the host gives the points by pressing a name.
-const FIRST_ALOUD: Scoring = {
-  rules: [gives(FULL_POINTS, "لأول واحد يقولها صح")],
+const firstAloud = (says: string): Scoring => ({
+  rules: [gives(FULL_POINTS, `لأول واحد ${says} صح`)],
   brief: `أول صح ${full}`,
-};
+});
 const AGREED: Scoring = {
   rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "الدرجة اللي تتفقون عليها" }],
   brief: RATED.brief,
 };
 const ALOUD: Partial<Record<Segment, Scoring>> = {
-  fast: FIRST_ALOUD,
-  word: FIRST_ALOUD,
-  line: FIRST_ALOUD,
-  land: FIRST_ALOUD,
-  prophet: EACH,
+  fast: firstAloud("يقولها"),
+  word: { rules: [gives(FULL_POINTS, "لأول واحد يقولها صح"), LESS_BY_LETTER], brief: "" },
+  line: firstAloud("يقوله"),
+  land: firstAloud("يقولها"),
   recall: { rules: [gives(FULL_POINTS, "للي تذكّر أكثر من غيره")], brief: `أكثر واحد تذكّر ${full}` },
   talk: AGREED,
   story: AGREED,
   wisdom: AGREED,
-  poll: { rules: AGREED.rules, brief: "" },
+  poll: AGREED,
 };
 
 const ALL_FOUND: Scoring = {
