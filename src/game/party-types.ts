@@ -188,6 +188,8 @@ export interface Sketch {
   found: Record<string, number>;
   tries: SketchTry[];
   endsAt: number | null;
+  // why: around one phone the clock waits while the name of whoever knew it is looked for, with this much left on it.
+  left: number | null;
   gains: Record<string, number>;
 }
 

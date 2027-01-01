@@ -21,6 +21,7 @@ export interface SketchView
   // why: only whoever draws may read it, and everyone else is still guessing.
   word: string | null;
   isDrawing: boolean;
+  isNaming: boolean;
   mayChange: boolean;
   found: string[];
   tries: SketchTry[];
@@ -62,6 +63,7 @@ export const sketchView = (game: Game, stage: Sketch, actor: Actor, context: Con
     ...{ kind, id, step, no, total, artist, paper, endsAt, gains, tries },
     word: isDrawing || step === "shown" ? (card?.word ?? null) : null,
     isDrawing,
+    isNaming: stage.left !== null,
     mayChange: isDrawing && !isSwapped && Object.keys(found).length === 0,
     found: Object.entries(found)
       .sort(([, a], [, b]) => a - b)

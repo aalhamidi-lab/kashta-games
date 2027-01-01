@@ -117,9 +117,14 @@ test("around one phone the word hides with the first line, and the name of whoev
   await drawLine(page, 0.5);
   await expect(page.locator("main h2")).toHaveCount(0);
   await page.waitForTimeout(500);
+  await expect(page.getByRole("timer")).toBeVisible();
   await page.getByRole("button", { name: "أحد عرفها!" }).click();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await page.waitForTimeout(500);
   await page.getByRole("button", { name: "ارجع للرسم" }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
   await expect(paperOn(page)).toHaveAttribute("data-lines", "1");
+  await page.waitForTimeout(500);
   await page.getByRole("button", { name: "أحد عرفها!" }).click();
   await page.waitForTimeout(500);
   await page

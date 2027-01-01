@@ -54,6 +54,7 @@ const PARTY_COMMANDS: ReadonlySet<string> = new Set<PartyCommand["type"]>([
   "takeTurn",
   "changeCard",
   "guessSketch",
+  "nameSketch",
   "knewSketch",
   "giveHint",
   "aim",

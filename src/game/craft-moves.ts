@@ -7,6 +7,7 @@ import {
   changeSketch,
   guessSketch,
   knewSketch,
+  nameSketch,
   passArtist,
   pushSketch,
   secretOfSketch,
@@ -35,6 +36,10 @@ export const playSketch = (game: Game, stage: Sketch, move: Move, context: Conte
     case "knewSketch":
       return allowed(draws && game.isOnePhone, () =>
         onTime(command.no === no, () => knewSketch(game, stage, command.person, context))
+      );
+    case "nameSketch":
+      return allowed(draws && game.isOnePhone, () =>
+        onTime(command.no === no, () => nameSketch(game, stage, command.isNaming, context))
       );
     case "passSpeaker":
       return byHost(move, () => onTime(command.no === no, () => passArtist(game, stage)));

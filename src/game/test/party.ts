@@ -163,6 +163,11 @@ export const dialOn = (table: Table): Dial => {
 const othersThan = (table: Table, person: string) =>
   table.game.people.filter(({ id, isGone }) => !isGone && id !== person).map(({ id }) => id);
 
+const calledOut = ({ id: game, no, left }: Sketch, person: string, isUnsure: boolean): Move => [
+  HOST,
+  isUnsure ? { type: "nameSketch", game, no, isNaming: left === null } : { type: "knewSketch", game, no, person },
+];
+
 const sketchMove = (table: Table, stage: Sketch, random: (count: number) => number): Move => {
   const { id: game, step, no, artist, card, found } = stage;
   const guesser = nextOf(othersThan(table, artist), id => id in found);
@@ -176,7 +181,7 @@ const sketchMove = (table: Table, stage: Sketch, random: (count: number) => numb
   }
   if (random(8) === 0) return [phoneOf(table, artist), { type: "changeCard", game, no }];
   if (guesser === undefined || random(12) === 0) return push;
-  if (table.game.isOnePhone) return [HOST, { type: "knewSketch", game, no, person: guesser }];
+  if (table.game.isOnePhone) return calledOut(stage, guesser, random(3) === 0);
   const text = random(3) === 0 ? "شي ثاني" : (card?.word ?? "");
   return [phoneOf(table, guesser), { type: "guessSketch", game, no, person: guesser, text, at: table.now }];
 };

@@ -130,6 +130,36 @@ describe("«ارسمها!»", () => {
     expect(sketchOn(table).step).toBe("shown");
     expect(table.game.people.map(({ id }) => table.earned(id))).toEqual([0, 0, 0]);
   });
+
+  it("holds the clock around one phone while the name of whoever knew it is looked for", () => {
+    const table = setTable();
+    table.seat("أ", "ب", "ج");
+    table.host({ type: "segment", segment: "sketch" });
+    table.host({ type: "startRound" });
+    const { game, no, person } = turnOn(table);
+    const naming = (isNaming: boolean) => table.host({ type: "nameSketch", game, no, isNaming });
+    expect(naming(true)).toBe("late");
+    table.host({ type: "takeTurn", game, no });
+    table.wait(77_000);
+    expect(naming(true)).toBeNull();
+    table.wait(60_000);
+    expect(sketchOn(table)).toMatchObject({ step: "drawing", endsAt: null, left: 3000 });
+    expect(naming(false)).toBeNull();
+    expect(sketchOn(table)).toMatchObject({ endsAt: table.now + 3000, left: null });
+    expect(naming(true)).toBeNull();
+    table.wait(60_000);
+    const [knower = ""] = othersOn(table);
+    expect(table.host({ type: "knewSketch", game, no, person: knower })).toBeNull();
+    expect([knower, person].map(table.earned)).toEqual([10, 3]);
+  });
+
+  it("does not let one of many phones stop the clock", () => {
+    const table = drawing("أ", "ب", "ج");
+    const { game, no, person } = turnOn(table);
+    const hold = { type: "nameSketch", game, no, isNaming: true } as const;
+    expect(table.act(phoneOf(table, person), hold)).not.toBeNull();
+    expect(sketchOn(table).endsAt).not.toBeNull();
+  });
 });
 
 describe("«قرّبت!»", () => {
@@ -159,6 +189,8 @@ describe("«قرّبت!»", () => {
     expect(hint(table, "٧٠")).toBe("hintHasNumber");
     expect(hint(table, "70")).toBe("hintHasNumber");
     expect(hint(table, "تسعين بالمية")).toBe("hintHasNumber");
+    const teens = "احدعش اثنعش ثلطعش أربعتعش خمسطعش خمستعش خَمسطعشر ستطعش سبعتعش ثمنتعش تسعتعش".split(" ");
+    expect(teens.filter(teen => hint(table, teen) !== "hintHasNumber")).toEqual([]);
     expect(hint(table, "مستشفيات الرياض القديمة")).toBe("hintTooLong");
     expect(hint(table, dialOn(table).ends?.from ?? "")).toBe("hintHasEnd");
     expect(dialOn(table).step).toBe("hinting");

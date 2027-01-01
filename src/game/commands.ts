@@ -178,6 +178,7 @@ const PartyCommandSchema = v.variant("type", [
     text: lieSchema,
     at: momentSchema,
   }),
+  v.object({ type: v.literal("nameSketch"), game: idSchema, no: turnSchema, isNaming: v.boolean() }),
   v.object({ type: v.literal("knewSketch"), game: idSchema, no: turnSchema, person: idSchema }),
   v.object({ type: v.literal("giveHint"), game: idSchema, no: turnSchema, text: hintSchema }),
   v.object({

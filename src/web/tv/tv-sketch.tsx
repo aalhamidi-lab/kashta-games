@@ -15,6 +15,11 @@ import { SaltTimer } from "#web/ui/salt-timer.tsx";
 
 import styles from "#web/tv/tv-craft.module.css";
 
+const titleOf = ({ step, word, isNaming }: SketchView) => {
+  if (step === "shown") return word;
+  return isNaming ? "مين عرفها أول؟" : "وش الرسمة؟";
+};
+
 // why: whoever guesses sees this screen too, so the word shows on it only at the end.
 export const TvSketch = ({ sketch }: { sketch: SketchView }) => {
   const { people } = useView();
@@ -35,7 +40,7 @@ export const TvSketch = ({ sketch }: { sketch: SketchView }) => {
               <Paper paper={paper} label={`رسمة ${name}`} />
             </div>
             <div className={styles.beside}>
-              <h2 className={styles.big}>{step === "shown" ? sketch.word : "وش الرسمة؟"}</h2>
+              <h2 className={styles.big}>{titleOf(sketch)}</h2>
               <p className={styles.hint}>{step === "shown" ? shownText(sketch, null) : `الرسم عند ${name}`}</p>
               {step === "drawing" && <SketchTries tries={tries} />}
               {step === "shown" && <PaidList paid={sketchPaid(sketch)} />}

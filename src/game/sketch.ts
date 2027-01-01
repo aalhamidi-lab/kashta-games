@@ -25,7 +25,7 @@ const onStage = (game: Game, stage: Sketch, change: Partial<Sketch>): Game => ({
   stage: { ...stage, ...change },
 });
 
-const over = (game: Game, stage: Sketch): Game => onStage(game, stage, { step: "over", endsAt: null });
+const over = (game: Game, stage: Sketch): Game => onStage(game, stage, { step: "over", endsAt: null, left: null });
 
 const readyFor = (game: Game, next: Pick<Sketch, "id" | "no" | "queue" | "gains">): Game | null => {
   const [artist, ...rest] = next.queue.filter(person => personAt(game, person) !== undefined);
@@ -46,6 +46,7 @@ const readyFor = (game: Game, next: Pick<Sketch, "id" | "no" | "queue" | "gains"
     found: {},
     tries: [],
     endsAt: null,
+    left: null,
     gains,
   };
   return { ...game, stage };
@@ -93,7 +94,7 @@ export const changeSketch = (game: Game, stage: Sketch, context: Context): Outco
   if (stage.step !== "drawing" || stage.isSwapped) return "movedOn";
   if (Object.keys(stage.found).length > 0) return "late";
   const endsAt = context.now + SKETCH_SECONDS * 1000;
-  return withCard(game, { ...stage, isSwapped: true, tries: [], endsAt }, context);
+  return withCard(game, { ...stage, isSwapped: true, tries: [], endsAt, left: null }, context);
 };
 
 export const takeSketch = (game: Game, stage: Sketch, device: string): Outcome =>
@@ -113,7 +114,7 @@ const awardsOf = (game: Game, stage: Sketch): Award[] => {
 };
 
 const show = (game: Game, stage: Sketch): Game => {
-  const shown: Sketch = { ...stage, step: "shown", endsAt: null };
+  const shown: Sketch = { ...stage, step: "shown", endsAt: null, left: null };
   return pay({ ...game, stage: shown }, "sketch", awardsOf(game, shown));
 };
 
@@ -150,6 +151,14 @@ export const knewSketch = (game: Game, stage: Sketch, person: string, { now }: C
   if (stage.step !== "drawing") return "late";
   if (person === stage.artist || personAt(game, person) === undefined) return "movedOn";
   return show(game, { ...stage, found: { [person]: now } });
+};
+
+// why: somebody called it out in the last seconds, and the time it takes to find their name is not theirs to lose.
+export const nameSketch = (game: Game, stage: Sketch, isNaming: boolean, { now }: Context): Outcome => {
+  const { step, endsAt, left } = stage;
+  if (step !== "drawing") return "late";
+  if (isNaming) return endsAt === null ? game : onStage(game, stage, { endsAt: null, left: Math.max(0, endsAt - now) });
+  return left === null ? game : onStage(game, stage, { endsAt: now + left, left: null });
 };
 
 // what: the host goes on without waiting for the clock.

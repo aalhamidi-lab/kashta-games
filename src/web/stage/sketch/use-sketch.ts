@@ -15,6 +15,7 @@ export const useSketch = ({ id: game, no }: SketchView) => {
     start: () => pressOnce(() => void act({ type: "takeTurn", game, no })),
     take: () => pressOnce(() => void act({ type: "takeCard", game, no })),
     change: () => pressOnce(() => void act({ type: "changeCard", game, no })),
+    name: (isNaming: boolean) => pressOnce(() => void act({ type: "nameSketch", game, no, isNaming })),
     knew,
   };
 };
