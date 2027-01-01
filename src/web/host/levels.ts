@@ -12,8 +12,10 @@ export const LEVELS: { value: Level; label: string }[] = [
 
 export const LEVEL_LABEL = "مستوى الصعوبة";
 
+const hasHints = (segment: Segment): segment is keyof typeof SEGMENT_LEVEL => segment in SEGMENT_LEVEL;
+
 const hintsOf = (segment: Segment | null) =>
-  segment === null || segment === "idle" || segment === "closing" ? EVENING_LEVEL : SEGMENT_LEVEL[segment];
+  segment === null || !hasHints(segment) ? EVENING_LEVEL : SEGMENT_LEVEL[segment];
 
 // what: what a level feels like in a segment, or in a whole evening when there is none.
 export const levelHint = (level: Level, segment: Segment | null) => {

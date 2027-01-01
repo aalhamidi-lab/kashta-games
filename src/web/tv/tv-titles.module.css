@@ -1,0 +1,26 @@
+.titles {
+  --call-face: calc(var(--u) * 230);
+  --call-gap: calc(var(--u) * 10);
+  --call-name: calc(var(--u) * 58);
+  --call-text: calc(var(--u) * 50);
+  --title-columns: 2;
+  --title-gap: calc(var(--u) * 20);
+  --title-pad: calc(var(--u) * 18) calc(var(--u) * 26);
+  --title-round: calc(var(--u) * 34);
+  --title-face: calc(var(--u) * 120);
+  --title-text: calc(var(--u) * 32);
+  --title-name: calc(var(--u) * 48);
+  --display-size: calc(var(--u) * 130);
+
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
+.many {
+  --title-columns: 3;
+  --title-pad: calc(var(--u) * 14) calc(var(--u) * 18);
+  --title-face: calc(var(--u) * 88);
+  --title-text: calc(var(--u) * 27);
+  --title-name: calc(var(--u) * 40);
+}

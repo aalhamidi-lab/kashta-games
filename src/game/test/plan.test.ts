@@ -28,6 +28,12 @@ describe("«خلطة اللمّة»", () => {
     if (minutes <= 60) expect(total).toBeGreaterThan(minutes * 0.6);
   });
 
+  it("gives out the titles right before the crowning, once an evening is long enough for them", () => {
+    for (const minutes of [45, 60, 90]) expect(mixEvening(wish(minutes)).slice(-2)).toEqual(["titles", "closing"]);
+    expect(mixEvening(wish(15))).not.toContain("titles");
+    expect(mixEvening({ ...wish(60), removed: ["titles"] })).not.toContain("titles");
+  });
+
   it("leaves out what the owner removed, and what a small table cannot play", () => {
     const evenings = Array.from({ length: 40 }, (_, seed) =>
       mixEvening({ ...wish(120, "lively", 2, seed + 1), removed: ["whack"] })

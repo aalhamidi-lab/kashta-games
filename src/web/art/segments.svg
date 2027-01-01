@@ -618,4 +618,26 @@
       <path d="M182 14C176 20 188 24 182 32M94 22C88 28 98 32 92 40M226 46C220 50 230 56 224 62" />
     </g>
   </symbol>
+
+  <symbol id="segment-titles" viewBox="0 0 240 180">
+    <use href="#character-7" x="4" y="74" width="92" height="92" />
+    <use href="#character-2" x="144" y="74" width="92" height="92" />
+    <g stroke="#0E1B2C" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M98 84L84 132L102 126L112 142L122 96ZM142 84L156 132L138 126L128 142L118 96Z" fill="#E5322D" />
+      <circle cx="120" cy="66" r="42" fill="#FFC414" />
+      <circle cx="120" cy="66" r="29" fill="#fff" />
+      <path d="M120 46L126 59L140 61L130 71L133 85L120 78L107 85L110 71L100 61L114 59Z" fill="#FFC414" />
+      <path d="M8 150H92V172H8L16 161ZM148 150H232L224 161L232 172H148Z" fill="#fff" />
+      <path d="M28 161H72M168 161H212" fill="none" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="3" stroke-linejoin="round">
+      <path d="M34 30L46 24L48 38Z" fill="#FF8FB8" />
+      <path d="M190 24L202 18L206 30L194 36Z" fill="#B6D936" />
+      <path d="M212 52L222 58L214 68Z" fill="#6FCBFF" />
+      <path d="M14 58L26 56L24 68Z" fill="#FFC414" />
+    </g>
+    <g fill="none" stroke="#0E1B2C" stroke-width="4.500" stroke-linecap="round">
+      <path d="M66 18C60 24 72 28 66 36M172 44C166 50 178 54 172 62" />
+    </g>
+  </symbol>
 </svg>

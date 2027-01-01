@@ -5,13 +5,13 @@ import type { Locator, Page } from "@playwright/test";
 import { PLAYABLE, type Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-import { bank, choose, dock, openGame, press } from "../../tests/phones/game.ts";
+import { bank, dock, openGame, press } from "../../tests/phones/game.ts";
 import { test } from "../../tests/phones/phone-test.ts";
+import { start, TALKS } from "./start.ts";
 
 const OUT = "src/web/looks";
 const SIZE = { width: 390, height: 600 };
 const NAMES = ["سعد", "نورة", "فهد", "أبو خالد"];
-const TALKS: ReadonlySet<Segment> = new Set(["hello", "talk", "story", "wisdom", "kind"]);
 // why: a picture that stays shows nothing of the Prophet, a verse or a hadith beside a cartoon face.
 const SACRED = /ﷺ|النبي|سورة|الصحاب|رضي الله|السلام|متفق عليه|رواه|البخاري|مسلم|\{|الأمة|الخطاب|بن /;
 // why: most of the stories are from the Quran and the Sunnah, and these are not.
@@ -217,18 +217,14 @@ const SCENES: Partial<Record<Segment, Scene>> = {
     await page.waitForTimeout(700);
     return page;
   },
+  // why: everyone has a title for what was played before, and the picture waits for the one that was earned.
+  titles: async ({ players: [player], host }) => {
+    const page = player ?? host;
+    await page.getByRole("heading", { name: "زينة السوالف" }).waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(1300);
+    return page;
+  },
   closing: watch(7000),
-};
-
-const start = async (host: Page, segment: Segment) => {
-  if (segment === "closing") {
-    await press(host, "الإدارة");
-    const sheet = host.getByRole("dialog");
-    await sheet.getByRole("listitem").filter({ hasText: "نورة" }).getByRole("button", { name: "+١٠" }).click();
-    await sheet.getByRole("button", { name: "إغلاق" }).click();
-  }
-  await choose(host, SEGMENT_NAME[segment].replaceAll(/[؟!]/g, "."));
-  if (segment !== "closing") await press(host, TALKS.has(segment) ? /اسحب/ : /ابدأ/);
 };
 
 // what: the picture as WebP, which the browser itself can write and nothing else here can.
@@ -251,7 +247,7 @@ for (const segment of [...PLAYABLE, "closing"] as const) {
   test(segment, async ({ browser, context }) => {
     const draw = async (tries: number): Promise<void> => {
       const { host, players } = await openGame(browser, NAMES);
-      await start(host, segment);
+      await start(host, players, segment);
       const scene = SCENES[segment] ?? (TALKS.has(segment) ? talk : watch(1500));
       const page = await scene({ host, players, all: [host, ...players] });
       const shown = await page.locator("main").innerText();

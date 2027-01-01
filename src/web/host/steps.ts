@@ -14,13 +14,14 @@ import {
   type GameView,
   type RoundKind,
   type RoundView,
+  type Titles,
   type TurnView,
 } from "#game/index.ts";
 import { counted, TURNS } from "#web/copy/arabic.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 import { againSteps, isCutHere } from "#web/host/again-steps.ts";
 import { partySteps } from "#web/host/party-steps.ts";
-import { withPlan } from "#web/host/planned-step.ts";
+import { nextIn, withPlan } from "#web/host/planned-step.ts";
 import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import { isAlone, turnsToCome } from "#web/table/one-phone.ts";
@@ -191,10 +192,19 @@ const closingSteps = ({ id, count, isRevealed }: ClosingView): Steps =>
     ? { main: null }
     : { main: { label: "اعرض التقييم", command: { type: "showMarks", evening: id }, isOff: count === 0 } };
 
+// why: where an evening was mixed the next segment comes by itself, and otherwise the crowning follows the titles.
+const titlesSteps = ({ id, isOut }: Titles, view: GameView): Steps => {
+  if (!isOut) return { main: { label: "اعرضها كلها", command: { type: "showTitles", titles: id } } };
+  const crown: Step = { label: "التتويج", command: { type: "segment", segment: "closing" } };
+  return { main: nextIn(view) === undefined ? crown : null };
+};
+
 const stepsOf = (view: GameView, isOpen: boolean): Steps => {
   const { segment, stage } = view;
   if (stage?.kind === "turn") return turnSteps(stage, view);
   if (stage?.kind === "closing") return closingSteps(stage);
+  if (stage?.kind === "titles") return titlesSteps(stage, view);
+  if (segment === "titles") return { main: { label: "وزّع الألقاب", command: { type: "startRound" } } };
   if (isPartyView(stage)) return partySteps(stage, view);
   if (stage?.kind === "round" && !stage.isOver) return roundSteps(stage, view, isOpen);
   if (isTalkDeck(segment)) return { main: drawStep("اسحب", null) };

@@ -44,5 +44,6 @@ export const newGame = (settings: Settings, hosts: string[], isOnePhone = false)
   ledger: [],
   played: {},
   evening: null,
+  diary: { at: 0, of: {} },
   plan: NO_PLAN,
 });

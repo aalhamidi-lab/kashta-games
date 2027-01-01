@@ -1,0 +1,26 @@
+.titles {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.heading {
+  composes: display from "../../styles/type.module.css";
+}
+
+.count {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+@media (max-height: 640px) {
+  .titles {
+    --display-size: 34px;
+
+    gap: 8px;
+  }
+}

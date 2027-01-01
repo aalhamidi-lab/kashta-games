@@ -7,7 +7,7 @@ export const BOXES = 3;
 
 // why: a host who chose no prize still gives the winner something to open, and these only cost a laugh.
 const TITLES = [
-  "لقب «ملح اللمّة» لين اللمّة الجاية",
+  "أول فنجال قهوة في اللمّة الجاية",
   "اختيار أول فقرة في اللمّة الجاية",
   "إعفاء من صبّ القهوة الليلة",
   "تصفيقة حارّة من الكل",

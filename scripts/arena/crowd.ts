@@ -224,6 +224,7 @@ const movesOn = (stage: StageView, view: GameView, player: Player) => {
   const { me } = view;
   if (isPartyView(stage)) return partyMoves(stage, view);
   if (stage.kind === "closing") return reviewMoves(stage);
+  if (stage.kind === "titles") return [];
   if (stage.kind === "turn") return turnMoves(stage, me);
   return stage.ask.isRevealed ? [] : movesFor(stage.ask, player, me);
 };

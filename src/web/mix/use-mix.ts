@@ -18,6 +18,16 @@ const moved = (segments: Segment[], place: number): Segment[] =>
   });
 
 // what: an evening in the making. Nothing reaches the others before the host keeps it.
+const lastPlace = (segments: Segment[]) => (segments.at(-1) === "closing" ? segments.length - 1 : segments.length);
+
+// why: the titles and the crowning end an evening, so whatever is added comes before them.
+const withAdded = (segments: Segment[], segment: Segment) => {
+  const isEnding = (one: Segment) => one === "closing" || (one === "titles" && segment !== "titles");
+  const first = segments.findIndex(isEnding);
+  const place = first === -1 || !segments.slice(first).every(isEnding) ? lastPlace(segments) : first;
+  return [...segments.slice(0, place), segment, ...segments.slice(place)];
+};
+
 export const useMix = (onDone: () => void) => {
   const act = useAct();
   const { plan, people, settings, removed } = useView();
@@ -64,11 +74,7 @@ export const useMix = (onDone: () => void) => {
         const other = swapFor(segment, segments, wish);
         return other === null ? segments : segments.map(one => (one === segment ? other : one));
       }),
-    // why: the crowning ends an evening, so whatever is added comes before it.
-    add: (segment: Segment) =>
-      change(segments =>
-        segments.at(-1) === "closing" ? [...segments.slice(0, -1), segment, "closing"] : [...segments, segment]
-      ),
+    add: (segment: Segment) => change(segments => withAdded(segments, segment)),
     keep,
     isKept: plan.rest.length > 0,
   };

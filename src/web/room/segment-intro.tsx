@@ -1,4 +1,4 @@
-import { PLAYABLE, type Segment } from "#game/index.ts";
+import { LEVELLED, type Segment } from "#game/index.ts";
 import { guideFor } from "#web/copy/guide.ts";
 import { stepsIn } from "#web/copy/guides.ts";
 import { scoringFor } from "#web/copy/points.ts";
@@ -18,7 +18,7 @@ const MANY_STEPS = 4;
 
 export const SegmentIntro = ({ segment }: { segment: Segment }) => {
   const view = useView();
-  const hasLevel = view.isHost && PLAYABLE.includes(segment);
+  const hasLevel = view.isHost && LEVELLED.includes(segment);
   const guide = guideFor(segment, view);
   const isLong = stepsIn(guide).length >= MANY_STEPS;
   return (

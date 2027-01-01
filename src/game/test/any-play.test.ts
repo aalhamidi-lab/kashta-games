@@ -17,6 +17,7 @@ import {
 import { waitingIn } from "#game/lap.ts";
 import { partyMove } from "#game/test/party.ts";
 import { rightLetters, rightOrder, setTable, type Table } from "#game/test/table.ts";
+import type { Titles } from "#game/titles-types.ts";
 import type {
   Ask,
   ChoiceAsk,
@@ -198,6 +199,11 @@ const closingMove = (evening: string, name: string, random: (count: number) => n
     : [name, { type: "review", evening, score: 1 + random(10), best: "quiz" }];
 };
 
+const titlesMove = ({ id, isOut }: Titles, random: (count: number) => number): Command =>
+  isOut
+    ? { type: "segment", segment: SEGMENTS[random(SEGMENTS.length)] ?? "idle" }
+    : { type: "showTitles", titles: id };
+
 // why: moves picked blindly are nearly always too late or refused, and then no game ever gets as far as points.
 const fittingMove = (table: Table, random: (count: number) => number): [device: string, command: Command] => {
   const { stage, segment } = table.game;
@@ -213,6 +219,7 @@ const fittingMove = (table: Table, random: (count: number) => number): [device: 
   if (stage.kind === "round") return moveOnAsk(table, stage.ask, { name, random });
   if (stage.kind === "closing") return closingMove(stage.id, name, random);
   if (isPartyStage(stage)) return partyMove(table, stage, random);
+  if (stage.kind === "titles") return ["host-phone", titlesMove(stage, random)];
   if (stage.phase === "rating") return [name, { type: "rate", turn: stage.id, value: 1 + random(10) }];
   const goOn: Command =
     stage.round === null ? { type: "draw", after: stage.id } : { type: "next", ask: stage.round.ask.id };

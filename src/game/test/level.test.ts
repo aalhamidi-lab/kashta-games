@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Bank } from "#content/schema.ts";
 import { drawFresh } from "#game/chance.ts";
-import { PLAYABLE, type Segment } from "#game/index.ts";
+import { LEVELLED, type Segment } from "#game/index.ts";
 import { phoneOf } from "#game/test/party.ts";
 import { askOn, openRound, setTable, type Table } from "#game/test/table.ts";
 
@@ -12,7 +12,7 @@ type Chosen = (typeof LEVELS)[number] | null;
 const NAMES = ["أ", "ب", "ج", "د"];
 // why: faces from the table and a kind word draw nothing that has a level, and pictures are hard by their number.
 const UNGRADED = new Set<Segment>(["whack", "kind", "recall"]);
-const GRADED = PLAYABLE.filter(segment => !UNGRADED.has(segment));
+const GRADED = LEVELLED.filter(segment => !UNGRADED.has(segment));
 
 const levelsIn = ({ images: _images, removed: _removed, ...decks }: Bank) =>
   new Map(

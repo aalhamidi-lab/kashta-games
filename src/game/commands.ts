@@ -27,6 +27,7 @@ const placeSchema = (count: number) => v.pipe(v.number(), v.integer(), v.minValu
 const segmentSchema = v.picklist([
   "idle",
   "closing",
+  "titles",
   "talk",
   "story",
   "wisdom",
@@ -118,6 +119,7 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("reveal"), ask: idSchema }),
   v.object({ type: v.literal("next"), ask: idSchema }),
   v.object({ type: v.literal("stopRound"), round: idSchema }),
+  v.object({ type: v.literal("showTitles"), titles: idSchema }),
   v.object({ type: v.literal("showMarks"), evening: idSchema }),
   v.object({ type: v.literal("settings"), patch: SettingsPatchSchema }),
   v.object({ type: v.literal("raise"), ask: idSchema, person: idSchema, isUp: v.boolean() }),

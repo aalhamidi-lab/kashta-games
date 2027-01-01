@@ -31,8 +31,8 @@ test("one answers in secret, the others guess, and everyone sees who guessed wha
   await expect(right.getByText("كفو عليك!")).toBeVisible();
   await expect(wrong.getByText("ما صابت")).toBeVisible();
   const shown = screen.getByRole("list", { name: "الخيارات" }).getByRole("listitem");
-  await expect(shown.first()).toContainText("توقعها");
-  await expect(shown.nth(1)).toContainText("توقعها");
+  await expect(shown.first()).toContainText("توقع ");
+  await expect(shown.nth(1)).toContainText("توقع ");
   await expect(screen.getByText("اللي توقعها صح")).toBeVisible();
 });
 

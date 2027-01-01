@@ -3,6 +3,7 @@ import {
   BOMBS_PER_ROUND,
   BLUFFS_PER_ROUND,
   DISHES_PER_ROUND,
+  FAREWELLS,
   FEWEST_AT_PARTY,
   FUNNIES_PER_ROUND,
   HUNTS_PER_ROUND,
@@ -43,6 +44,7 @@ const CALM: ReadonlySet<Segment> = new Set([
   "tale",
   "dial",
   "kind",
+  "titles",
 ]);
 const LIVELY: ReadonlySet<Segment> = new Set([
   "same",
@@ -64,6 +66,7 @@ const LIVELY: ReadonlySet<Segment> = new Set([
   "tale",
   "sketch",
   "dial",
+  "titles",
 ]);
 
 interface Table {
@@ -110,6 +113,7 @@ const SECONDS: Partial<Record<Segment, Seconds>> = {
   tale: ({ people }) => people * 110,
   sketch: ({ people }) => people * 95,
   dial: ({ people }) => people * 95,
+  titles: () => 30,
   closing: () => 180,
 };
 
@@ -128,7 +132,7 @@ const suits = (segment: Segment, mood: Mood) => {
 };
 
 const fits = (segment: Segment, people: number) => {
-  if (segment === "bomb") return people >= 2;
+  if (segment === "bomb" || segment === "titles") return people >= 2;
   return !isPartyKind(segment) || people >= FEWEST_AT_PARTY;
 };
 
@@ -144,6 +148,8 @@ const choicesFor = ({ mood, people, removed }: Omit<Wish, "minutes">) =>
 
 const OPENERS: ReadonlySet<Segment> = new Set(["hello", "same", "mates"]);
 const LONG_EVENING = 45;
+// why: after a quarter of an hour nobody has done enough to be given a title for it.
+const TITLES_FROM = 30;
 
 interface Mixing {
   picked: Segment[];
@@ -173,16 +179,17 @@ export const mixEvening = (wish: Wish): Segment[] => {
   const openers = choices.filter(segment => OPENERS.has(segment) && minutesOf(segment, wish) <= wish.minutes / 4);
   const opener = isLong ? pickOne(openers, wish.random) : undefined;
   const farewell: Segment[] = isLong && wish.mood === "calm" && choices.includes("kind") ? ["kind"] : [];
-  const ending: Segment[] = [...farewell, "closing"];
+  const titles: Segment[] = wish.minutes >= TITLES_FROM && choices.includes("titles") ? ["titles"] : [];
+  const ending: Segment[] = [...farewell, ...titles, "closing"];
   const first = opener === undefined ? [] : [opener];
   const left = wish.minutes - planMinutes([...first, ...ending], wish);
-  const middle = choices.filter(segment => !OPENERS.has(segment) && segment !== "kind");
+  const middle = choices.filter(segment => !OPENERS.has(segment) && !FAREWELLS.includes(segment));
   const picked = fill({ picked: first, left }, middle, wish);
   return [...picked, ...ending];
 };
 
 export const swapFor = (segment: Segment, plan: readonly Segment[], wish: Omit<Wish, "minutes">) => {
-  const free = choicesFor(wish).filter(other => other !== segment && !plan.includes(other));
+  const free = choicesFor(wish).filter(other => other !== segment && other !== "titles" && !plan.includes(other));
   const wanted = minutesOf(segment, wish);
   const alike = free.filter(other => Math.abs(minutesOf(other, wish) - wanted) <= 2);
   return pickOne(alike.length > 0 ? alike : free, wish.random) ?? null;

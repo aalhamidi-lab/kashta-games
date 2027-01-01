@@ -16,8 +16,9 @@ import { giveMark, openClosing, showMarks } from "#game/closing.ts";
 import { isPartyCommand, isPlayerCommand } from "#game/command-kinds.ts";
 import type { Command, HostCommand, PlayerCommand } from "#game/commands.ts";
 import { pickLetter } from "#game/cooking.ts";
+import { giveByHand, noteDeeds, takeBack } from "#game/deeds.ts";
 import { excuse } from "#game/excused.ts";
-import { payByHand } from "#game/lap.ts";
+import { leaveStage } from "#game/leave-stage.ts";
 import { newGame } from "#game/new-game.ts";
 import { isPartyOver, isPartyStage, startParty, stopParty } from "#game/party-stage.ts";
 import { playParty } from "#game/party.ts";
@@ -31,7 +32,6 @@ import {
   personOn,
   rename,
   sit,
-  undoAward,
   withoutEmptySeats,
   withPerson,
 } from "#game/people.ts";
@@ -43,17 +43,10 @@ import { isPartyKind, isTalkDeck } from "#game/rules.ts";
 import { withPatch } from "#game/settings.ts";
 import { decline, miss } from "#game/skip.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
+import { openTitles, showTitles } from "#game/titles.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
 import { changeWay } from "#game/way.ts";
-import { cutTurn } from "#game/whose-turn.ts";
 import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
-
-// why: whoever is in the middle of their turn when the host goes somewhere else gets it back.
-const leaveStage = (game: Game): Game => {
-  const { stage } = game;
-  if (stage?.kind === "turn") return cutTurn(game, stage);
-  return isPartyStage(stage) ? stopParty(game, stage) : game;
-};
 
 // why: whoever was put off in one segment may be back for the next.
 const withNobodyPutOff = (game: Game): Game =>
@@ -92,6 +85,7 @@ const promote = (game: Game, person: string): Outcome => {
 
 const start = (game: Game, context: Context): Outcome => {
   const { stage, segment } = game;
+  if (segment === "titles") return stage === null ? openTitles(game, context) : "movedOn";
   if (!isPartyKind(segment)) return startRound(game, context);
   const isOver = stage === null || (isPartyStage(stage) && isPartyOver(stage));
   return isOver ? startParty(game, segment, context) : "movedOn";
@@ -137,6 +131,8 @@ const playStage = (game: Game, command: HostCommand, context: Context): Outcome 
       return passTurn(game, command.ask, context);
     case "stopRound":
       return stop(game, command.round);
+    case "showTitles":
+      return showTitles(game, command.titles);
     case "showMarks":
       return showMarks(game, command.evening);
     default:
@@ -151,9 +147,9 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
     case "plan":
       return { ...game, plan: { done: command.rest.length === 0 ? [] : game.plan.done, rest: command.rest } };
     case "award":
-      return payByHand(game, command.person, command.ask);
+      return giveByHand(game, command.person, command.ask, context.now);
     case "undo":
-      return undoAward(game);
+      return takeBack(game, context.now);
     case "clearPoints":
       return clearPoints(game);
     case "way":
@@ -274,5 +270,5 @@ const playAny = (game: Game, actor: Actor, command: Command, context: Context): 
 export const play = (game: Game, actor: Actor, command: Command, context: Context): Outcome => {
   const current = advance(game, context);
   const outcome = playAny(current, actor, command, context);
-  return typeof outcome === "string" ? outcome : advance(outcome, context);
+  return typeof outcome === "string" ? outcome : advance(noteDeeds(current, outcome, context.now), context);
 };

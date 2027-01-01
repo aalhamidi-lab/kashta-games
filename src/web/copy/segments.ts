@@ -101,6 +101,7 @@ export const SEGMENT_NAME: Record<Segment, string> = {
   kind: "كلمة طيبة",
   wisdom: "حكمة ومعنى",
   idle: "استراحة",
+  titles: "ألقاب اللمّة",
   closing: "التتويج",
 };
 
@@ -136,6 +137,7 @@ export const SEGMENT_TEASER: Record<Segment, string> = {
   kind: "يطلع لك واحد من الربع، قل فيه كلمة طيبة",
   wisdom: "حكمة أو مثل، اشرحها بأسلوبك",
   idle: "سوالف وقهوة لين يجي الدور",
+  titles: "لقب لكل واحد منكم، على اللي سوّاه الليلة",
   closing: "نتوّج الفايز ويفتح صندوقه، وتقيّمون اللعبة من ١٠",
 };
 

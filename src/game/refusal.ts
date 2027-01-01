@@ -15,6 +15,7 @@ export type Refusal =
   | "needsTwoPlayers"
   | "needsThreePlayers"
   | "nothingLeft"
+  | "nothingPlayed"
   | "noSegment"
   | "segmentRemoved"
   | "tooEarly"

@@ -72,7 +72,9 @@ const lineWithin = (first: StageView, next: StageView, view: GameView): Line | n
 };
 
 const isQuiet = (stage: StageView) =>
-  stage.kind === "closing" || (stage.kind === "round" && (!isSaid(stage.segment) || isWithoutFaces(stage.ask)));
+  stage.kind === "closing" ||
+  stage.kind === "titles" ||
+  (stage.kind === "round" && (!isSaid(stage.segment) || isWithoutFaces(stage.ask)));
 
 const stageLine = (before: GameView, after: GameView): Line | null => {
   const [first, next] = [before.stage, after.stage];

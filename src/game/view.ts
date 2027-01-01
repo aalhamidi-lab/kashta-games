@@ -19,6 +19,7 @@ import { MAX_NAME } from "#game/rules.ts";
 import type { Settings } from "#game/settings.ts";
 import { taleView, type TaleView } from "#game/tale-view.ts";
 import { mayCloseRating, ratersOf } from "#game/talk.ts";
+import type { Titles } from "#game/titles-types.ts";
 import type { Actor, Award, Context, Game, Person, Round, RoundKind, Segment, Turn } from "#game/types.ts";
 import { isLastCalled, turnsLeft } from "#game/whose-turn.ts";
 
@@ -66,6 +67,7 @@ export type StageView =
   | TurnView
   | RoundView
   | ClosingView
+  | Titles
   | OutsiderView
   | TabooView
   | BombView
@@ -160,6 +162,7 @@ const stageView = (game: Game, actor: Actor, context: Context): StageView | null
   const { stage } = game;
   if (stage === null) return null;
   if (stage.kind === "round") return roundView(game, stage, actor, context);
+  if (stage.kind === "titles") return stage;
   if (stage.kind === "closing") return closingView(game, stage, actor, context);
   if (stage.kind === "turn") return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
   return partyStageView(game, stage, actor, context);

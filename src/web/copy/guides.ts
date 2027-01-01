@@ -3,6 +3,7 @@ import type { Segment } from "#game/index.ts";
 // what: every sentence of a guide is one numbered step on the page, so it holds one thing to do or to know.
 export const stepsIn = (guide: string) => guide.replace(/\.$/, "").split(". ");
 
+const TITLES_GUIDE = "كل واحد منكم له لقب على اللي سوّاه الليلة. يطلع اسمه، ثم لقبه وسببه. هذي الفقرة بدون نقاط.";
 const CLOSING_GUIDE =
   "يتوّج صاحب المركز الأول في السهرة ويختار صندوق من ثلاثة، والباقية تنفتح بعده. وتقيّمون اللعبة من ١٠.";
 
@@ -16,6 +17,7 @@ export const HOST_GUIDE: Record<Segment, string> = {
     "اضغط «اسحب» ويطلع اسم لاعب وبطاقة. يقول اسمه ويجاوب البطاقة بجملة في ٢٠ ثانية. إذا ما ناسبته، يغيّرها مرة وحدة. هذي الفقرة بدون نقاط.",
   mates: "كل سؤال عن واحد منكم، ويجاوبه بالسر من جواله. الباقين يتوقعون جوابه.",
   idle: "اختر فقرة عشان تبدأون.",
+  titles: TITLES_GUIDE,
   closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» ويطلع اسم لاعب وموضوع. اضغط «ابدأ» ويبدأ وقت الكلام. بعدها الباقين يقيّمونه من ١٠.",
   story:
@@ -61,6 +63,7 @@ export const SOLO_GUIDE: Record<Segment, string> = {
   mates:
     "كل سؤال عن واحد منكم. اقرأه، والباقين يقولون توقعهم. صاحب السؤال يجاوب، وتضغط جوابه. بعدها اضغط أسماء اللي توقعوها صح.",
   idle: "ضف أسماء اللاعبين، واختر فقرة عشان تبدأون.",
+  titles: TITLES_GUIDE,
   closing: CLOSING_GUIDE,
   talk: "اضغط «اسحب» ويطلع اسم لاعب وموضوع. اضغط «ابدأ» ويبدأ وقت الكلام. بعد الوقت اتفقوا على تقييم من ١٠ واضغطه.",
   story:
@@ -105,6 +108,7 @@ export const PLAYER_GUIDE: Record<Segment, string> = {
   hello: "إذا طلع اسمك، قل اسمك وجاوب البطاقة بجملة. معك ٢٠ ثانية، وتقدر تغيّر البطاقة مرة وحدة. هذي الفقرة بدون نقاط.",
   mates: "كل سؤال عن واحد منكم. إذا كان عنك، جاوب بالسر. إذا كان عن غيرك، توقّع وش اختار.",
   idle: "خلّ هذي الصفحة مفتوحة. أول ما يبدأ المدير فقرة، تطلع لك هنا على طول.",
+  titles: TITLES_GUIDE,
   closing: CLOSING_GUIDE,
   talk: "إذا طلع اسمك، سولف عن الموضوع لين يخلص الوقت. إذا سولف غيرك، قيّمه من ١٠.",
   story:

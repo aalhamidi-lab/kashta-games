@@ -1,5 +1,5 @@
 import { chosenOrEvery } from "#content/categories.ts";
-import { PLAYABLE, type Segment, type Settings, type SettingsPatch } from "#game/index.ts";
+import { LEVELLED, type Segment, type Settings, type SettingsPatch } from "#game/index.ts";
 import { arabicNumber, counted, SECONDS } from "#web/copy/arabic.ts";
 import { LEVEL_LABEL, LEVELS } from "#web/host/levels.ts";
 
@@ -71,7 +71,7 @@ interface Choices {
 
 // what: the one setting that serves nearly every segment, so it stands above the groups.
 export const levelRow = ({ level }: Settings, change: Change) =>
-  group(LEVEL_LABEL, PLAYABLE, LEVELS, { current: level, choose: v => change({ level: v }) });
+  group(LEVEL_LABEL, LEVELLED, LEVELS, { current: level, choose: v => change({ level: v }) });
 
 // what: every other setting the host can change with one tap, as long as a segment that it serves is in the game.
 export const settingChips = (settings: Settings, { categories, removed }: Choices, change: Change) => {

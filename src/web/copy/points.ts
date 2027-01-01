@@ -81,6 +81,7 @@ const AMONG_PHONES: Record<Segment, Scoring> = {
   same: NONE,
   hello: NONE,
   kind: NONE,
+  titles: NONE,
   quiz: EACH,
   verse: EACH,
   fast: FIRST,

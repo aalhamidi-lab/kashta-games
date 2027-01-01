@@ -27,8 +27,10 @@ export const CONTESTS: readonly Segment[] = [
   "dial",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom", "funny", "tale"];
-export const FAREWELLS: readonly Segment[] = ["kind"];
+export const FAREWELLS: readonly Segment[] = ["kind", "titles"];
 export const PLAYABLE: readonly Segment[] = [...WARMUPS, ...CONTESTS, ...SHARES, ...FAREWELLS];
+// why: the titles are for what was played before, and there is nothing in them to be easy or hard.
+export const LEVELLED: readonly Segment[] = PLAYABLE.filter(segment => segment !== "titles");
 export const SEGMENTS: readonly Segment[] = [...PLAYABLE, "idle", "closing"];
 
 // what: the removed segments with one more, or null when that would leave nothing to play.
@@ -37,7 +39,7 @@ export const withRemoved = (removed: readonly Segment[], segment: Segment) => {
   return next.length === PLAYABLE.length ? null : next;
 };
 
-const UNSCORED: ReadonlySet<Segment> = new Set(["same", "hello", "kind", "idle", "closing"]);
+const UNSCORED: ReadonlySet<Segment> = new Set(["same", "hello", "kind", "titles", "idle", "closing"]);
 export const isScored = (segment: Segment) => !UNSCORED.has(segment);
 
 const TALK_DECKS: readonly Segment[] = ["hello", "talk", "story", "wisdom", "kind"] satisfies TalkDeck[];
@@ -78,6 +80,7 @@ export const isPartyKind = (segment: Segment): segment is PartyKind => PARTY_KIN
 export const FACES = 16;
 export const MAX_NAME = 30;
 export const MAX_RATING = 10;
+export const HIGH_RATING = 8;
 
 export const FULL_POINTS = 10;
 export const MIN_WORD_POINTS = 4;
@@ -208,6 +211,10 @@ export const boardsFor = (segment: Segment) => (segment === "search" ? SEARCHES_
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
 const FINGERS_EACH: ReadonlySet<Segment> = new Set(["globe", "sure", "search"]);
 export const needsFingers = (segment: Segment) => isHuntKind(segment) || FINGERS_EACH.has(segment);
+
+// why: a name, a title and its reason have to be read, and the whole table is done within half a minute.
+export const TITLE_MS = 3500;
+export const LONGEST_TITLES_MS = 27_000;
 
 export const COUNTDOWN_MS = 3000;
 export const LEAD_MS = 1200;

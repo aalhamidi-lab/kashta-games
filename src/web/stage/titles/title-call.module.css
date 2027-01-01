@@ -1,0 +1,77 @@
+.call {
+  display: grid;
+  justify-items: center;
+  gap: var(--call-gap, 4px);
+  text-align: center;
+}
+
+.face {
+  --face-size: var(--call-face, 104px);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--call-face, 104px) * 1.5);
+  height: calc(var(--call-face, 104px) * 1.5);
+  animation: land 0.45s var(--settle) both;
+}
+
+.face > * {
+  grid-area: 1 / 1;
+}
+
+.medal {
+  fill: var(--chili);
+  width: 100%;
+  height: 100%;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--call-name, 22px);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  composes: display wholeWords from "../../styles/type.module.css";
+  animation: land 0.5s 0.35s var(--settle) both;
+}
+
+.reason {
+  font-size: var(--call-text, 19px);
+  font-weight: 700;
+  animation: rise 0.35s 0.8s both;
+}
+
+@media (max-height: 640px) {
+  .call {
+    --call-face: 72px;
+    --call-gap: 0;
+  }
+}
+
+@media (max-height: 400px) {
+  .call {
+    --call-face: 56px;
+    --call-name: 18px;
+    --call-text: 16px;
+    --display-size: 30px;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}

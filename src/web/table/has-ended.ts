@@ -5,6 +5,8 @@ export const hasEnded = (stage: StageView | null) => {
   switch (stage?.kind) {
     case "round":
       return stage.isOver;
+    case "titles":
+      return stage.isOut;
     case "closing":
       return true;
     case "outsider":

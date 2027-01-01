@@ -1,12 +1,8 @@
+import { isTonight } from "#game/evening.ts";
 import { atTable, average, personOn, phonesHere } from "#game/people.ts";
 import { boxesFor, canOpenBox } from "#game/prize.ts";
 import { PLAYABLE } from "#game/rules.ts";
 import type { Actor, Closing, Context, Evening, Game, Mark, Outcome, Segment } from "#game/types.ts";
-
-// why: a room lives for weeks, and what was played or said last week belongs to another evening.
-const EVENING_MS = 10 * 3_600_000;
-
-const isTonight = (at: number | undefined, now: number) => at !== undefined && now < at + EVENING_MS;
 
 const playedTonight = ({ played }: Game, now: number) => PLAYABLE.filter(segment => isTonight(played[segment], now));
 

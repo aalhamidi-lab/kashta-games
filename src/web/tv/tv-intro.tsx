@@ -1,4 +1,4 @@
-import type { Segment } from "#game/index.ts";
+import { LEVELLED, type Segment } from "#game/index.ts";
 import { roomGuideFor } from "#web/copy/guide.ts";
 import { scoringFor } from "#web/copy/points.ts";
 import { SEGMENT_NAME, segmentSort } from "#web/copy/segments.ts";
@@ -23,7 +23,7 @@ export const TvIntro = ({ segment }: { segment: Segment }) => (
           <Art name={`segment-${segment}`} className={cx(styles.art, !isSacred(segment) && styles.lively)} />
           <div className={styles.names}>
             <p className={styles.sort}>{segmentSort(segment)}</p>
-            <TvLevel />
+            {LEVELLED.includes(segment) && <TvLevel />}
             <h1 className={styles.name}>{SEGMENT_NAME[segment]}</h1>
           </div>
         </div>

@@ -10,6 +10,7 @@ import type { Refusal } from "#game/refusal.ts";
 import type { Round } from "#game/round-types.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Settled } from "#game/settled.ts";
+import type { Diary, Titles } from "#game/titles-types.ts";
 
 export type {
   Closing,
@@ -46,7 +47,7 @@ export type PuzzleKind =
   | "recall"
   | "search";
 export type RoundKind = ChoiceKind | PuzzleKind | "same" | "mates";
-export type Segment = "idle" | "closing" | TalkDeck | RoundKind | PartyKind;
+export type Segment = "idle" | "closing" | "titles" | TalkDeck | RoundKind | PartyKind;
 
 // why: in a poll someone is called to say why they chose what they did, and that is a talk like any other.
 export type CalledFor = TalkDeck | "poll";
@@ -269,7 +270,7 @@ export interface Game {
   dismissed: { id: string; name: string; device: string }[];
   people: Person[];
   segment: Segment;
-  stage: Turn | Round | Closing | PartyStage | null;
+  stage: Turn | Round | Closing | Titles | PartyStage | null;
   used: Record<Pool, string[]>;
   lastSpeaker: string | null;
   laps: Partial<Record<LapPart, Lap | undefined>>;
@@ -280,6 +281,7 @@ export interface Game {
   // why: only what was played this evening can be the best of it, so each segment keeps the moment it was last on.
   played: Partial<Record<Segment, number>>;
   evening: Evening | null;
+  diary: Diary;
   plan: Plan;
 }
 

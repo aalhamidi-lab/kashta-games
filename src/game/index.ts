@@ -56,6 +56,7 @@ export {
   type Settings,
   type SettingsPatch,
 } from "#game/settings.ts";
+export type { Deed, Title, Titles } from "#game/titles-types.ts";
 export { tally } from "#game/tally.ts";
 export type {
   LetterTry,

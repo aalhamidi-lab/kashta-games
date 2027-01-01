@@ -16,7 +16,7 @@ export const EVENING_LEVEL: Hints = {
 };
 
 // what: what every level feels like in every segment. Nothing jokes beside a verse or a prophet.
-export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> = {
+export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing" | "titles">, Hints> = {
   hello: {
     mixed: "كل بطاقة ومفاجأتها",
     easy: "على الماشي، جاوب وأنت تضحك",

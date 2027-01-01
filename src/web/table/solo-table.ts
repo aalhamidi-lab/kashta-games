@@ -10,7 +10,7 @@ import { Store } from "#web/table/store.ts";
 import type { Table, TableState } from "#web/table/table.ts";
 
 const SAVED_AS = "solo-game";
-const SAVED_VERSION = 25;
+const SAVED_VERSION = 26;
 const CLOSED_MS = 700;
 const THIS_PHONE = "this-phone";
 const HOST = { device: THIS_PHONE, isHost: true };

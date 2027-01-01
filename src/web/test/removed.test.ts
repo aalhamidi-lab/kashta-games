@@ -9,8 +9,8 @@ describe("what a removed segment leaves behind", () => {
     const shelves = Object.fromEntries(groupsWithout(["story"]).map(({ group, segments }) => [group, segments]));
     expect(shelves.contests).toEqual(CONTESTS.filter(segment => !NEW_SEGMENTS.includes(segment)));
     expect(shelves.shares).toEqual(["poll", "talk", "wisdom", "funny", "tale"]);
-    expect(shelves.ending).toEqual(["kind", "closing"]);
-    expect(groupsWithout(["kind"]).at(-1)?.segments).toEqual(["closing"]);
+    expect(shelves.ending).toEqual(["kind", "titles", "closing"]);
+    expect(groupsWithout(["kind"]).at(-1)?.segments).toEqual(["titles", "closing"]);
     expect(groupsWithout(SHARES).map(({ group }) => group)).not.toContain("shares");
     expect(groupsWithout(NEW_SEGMENTS).map(({ group }) => group)).toEqual(["warmups", "contests", "shares", "ending"]);
   });
