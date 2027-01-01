@@ -15,7 +15,7 @@ export const MixStrip = ({ onOpen }: { onOpen: () => void }) => {
       <strong>{MIX_NAME}</strong>
       <span>
         {rest.length === 0
-          ? "قل لنا وقتكم ومزاجكم، ونرتّب لكم الفقرات"
+          ? "قل لنا كم وقتكم ووش جو اللمّة، ونرتّب لكم الفقرات"
           : `باقي ${counted(rest.length, LEFT)}، عدّلها على كيفك`}
       </span>
     </button>

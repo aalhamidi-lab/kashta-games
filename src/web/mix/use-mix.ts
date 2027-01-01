@@ -1,15 +1,22 @@
 import { useState } from "react";
 import * as v from "valibot";
 
-import { FEWEST_AT_PARTY, LIMITS, mixEvening, planMinutes, swapFor, type Mood, type Segment } from "#game/index.ts";
+import {
+  isMuchShorter,
+  LIMITS,
+  mixEvening,
+  planMinutes,
+  suitsMood,
+  swapFor,
+  type Mood,
+  type Segment,
+} from "#game/index.ts";
 import { MOODS, TIMES, USUAL_MINUTES } from "#web/mix/moods.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { useAct, useView } from "#web/table/use-table.ts";
 
 const FEWEST = 2;
 const [, MOST] = LIMITS.seats;
-// why: an evening that ends much sooner than was asked for would look like a mistake.
-const isMuchShorter = (minutes: number, wanted: number) => minutes < wanted - Math.min(10, wanted / 3);
 // why: people are still on their way when the evening is planned, so it starts from a usual gathering.
 const USUAL_PEOPLE = 6;
 
@@ -48,6 +55,7 @@ export const useMix = (onDone: () => void) => {
   const [count, setCount] = useState(seated > 1 ? seated : USUAL_PEOPLE);
   const [draft, setDraft] = useState<Segment[] | null>(isKept ? plan.rest : null);
   const [isShort, setIsShort] = useState(false);
+  const [hasFillers, setHasFillers] = useState(false);
   const [asked, setAsked] = useState<Segment | null>(null);
   const table = { people: count, settings };
   const wish = { mood, people: count, settings, removed, random: Math.random };
@@ -61,6 +69,7 @@ export const useMix = (onDone: () => void) => {
   const mix = () => {
     const evening = mixEvening({ ...wish, minutes });
     setIsShort(isMuchShorter(planMinutes(evening, table), minutes));
+    setHasFillers(evening.some(segment => segment !== "closing" && !suitsMood(segment, mood)));
     setDraft(evening);
   };
   return {
@@ -74,7 +83,7 @@ export const useMix = (onDone: () => void) => {
     table,
     total: planMinutes(draft ?? [], table),
     isShort,
-    hasFewGames: mood === "games" && count < FEWEST_AT_PARTY,
+    hasFillers,
     // what: the segment that the host wants to know more about.
     asked,
     ask: setAsked,

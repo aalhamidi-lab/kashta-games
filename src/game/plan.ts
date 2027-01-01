@@ -20,7 +20,7 @@ import {
 import type { Settings } from "#game/settings.ts";
 import type { Game, Segment } from "#game/types.ts";
 
-export type Mood = "calm" | "lively" | "games" | "mixed";
+export type Mood = "calm" | "lively" | "laughs" | "mixed";
 
 export interface Plan {
   done: Segment[];
@@ -30,6 +30,7 @@ export interface Plan {
 export const NO_PLAN: Plan = { done: [], rest: [] };
 export const LONGEST_PLAN = 30;
 
+// why: here nobody wins by being faster, so the old and the young keep up with each other.
 const CALM: ReadonlySet<Segment> = new Set([
   "hello",
   "same",
@@ -40,14 +41,12 @@ const CALM: ReadonlySet<Segment> = new Set([
   "word",
   "line",
   "land",
+  "search",
+  "dial",
   "poll",
   "talk",
   "story",
   "wisdom",
-  "tale",
-  "search",
-  "sketch",
-  "dial",
   "kind",
   "titles",
 ]);
@@ -57,22 +56,32 @@ const LIVELY: ReadonlySet<Segment> = new Set([
   "fast",
   "dish",
   "sure",
-  "balloons",
-  "whack",
   "globe",
+  "balloons",
+  "bomb",
+  "whack",
   "recall",
   "search",
+  "taboo",
+  "sketch",
+  "titles",
+]);
+// why: here people play on each other and not on what they know.
+const LAUGHS: ReadonlySet<Segment> = new Set([
+  "same",
+  "mates",
+  "whack",
+  "bluff",
   "outsider",
   "taboo",
-  "bomb",
-  "bluff",
+  "sketch",
+  "dial",
   "poll",
   "funny",
   "tale",
-  "sketch",
-  "dial",
   "titles",
 ]);
+const OF_MOOD = { calm: CALM, lively: LIVELY, laughs: LAUGHS };
 
 interface Table {
   people: number;
@@ -131,10 +140,7 @@ export const minutesOf = (segment: Segment, table: Table) =>
 export const planMinutes = (segments: readonly Segment[], table: Table) =>
   segments.reduce((total, segment) => total + minutesOf(segment, table), 0);
 
-const suits = (segment: Segment, mood: Mood) => {
-  if (mood === "calm") return CALM.has(segment);
-  return mood === "mixed" || LIVELY.has(segment) || (mood === "games" && GAMES.includes(segment));
-};
+export const suitsMood = (segment: Segment, mood: Mood) => mood === "mixed" || OF_MOOD[mood].has(segment);
 
 const fits = (segment: Segment, people: number) => {
   if (segment === "bomb" || segment === "titles") return people >= 2;
@@ -149,7 +155,14 @@ interface Wish extends Table {
 }
 
 const choicesFor = ({ mood, people, removed }: Omit<Wish, "minutes">) =>
-  PLAYABLE.filter(segment => suits(segment, mood) && fits(segment, people) && !removed.includes(segment));
+  PLAYABLE.filter(segment => suitsMood(segment, mood) && fits(segment, people) && !removed.includes(segment));
+
+// why: most of what makes people laugh needs a third, and a crowd takes long over it, so neither fills its time alone.
+const fillersFor = (wish: Omit<Wish, "minutes">) =>
+  wish.mood === "laughs" ? choicesFor({ ...wish, mood: "lively" }) : [];
+
+// why: an evening that ends much sooner than was asked for would look like a mistake.
+export const isMuchShorter = (minutes: number, wanted: number) => minutes < wanted - Math.min(10, wanted / 3);
 
 const OPENERS: ReadonlySet<Segment> = new Set(["hello", "same", "mates"]);
 const LONG_EVENING = 45;
@@ -161,24 +174,24 @@ interface Mixing {
   left: number;
 }
 
-const orAll = (some: Segment[], all: Segment[]) => (some.length > 0 ? some : all);
+interface Choices {
+  own: Segment[];
+  fillers: Segment[];
+}
 
-// why: those that ask for games want one each time, and get something else only when no game is left.
-const gamesFirst = (choices: Segment[], mood: Mood) =>
-  mood === "games"
-    ? orAll(
-        choices.filter(segment => GAMES.includes(segment)),
-        choices
-      )
-    : choices;
+const orAll = (some: Segment[], all: Segment[]) => (some.length > 0 ? some : all);
 
 const KINDS = [CONTESTS, GAMES, SHARES];
 
+// why: whoever wants to laugh is given a game first, and two of them for every one of the rest.
+const weighed = (kind: readonly Segment[], had: number, mood: Mood) =>
+  mood === "laughs" && kind === GAMES ? (had - 1) / 2 : had;
+
 // why: left to chance, an evening could pass without a single game, or without anyone telling a story.
-const leastHad = (picked: Segment[], choices: Segment[]) => {
+const leastHad = (picked: Segment[], choices: Segment[], mood: Mood) => {
   const kinds = KINDS.map(kind => ({
     open: choices.filter(segment => kind.includes(segment)),
-    had: picked.filter(segment => kind.includes(segment)).length,
+    had: weighed(kind, picked.filter(segment => kind.includes(segment)).length, mood),
   })).filter(({ open }) => open.length > 0);
   const least = Math.min(...kinds.map(({ had }) => had));
   return kinds.filter(({ had }) => had === least).flatMap(({ open }) => open);
@@ -186,12 +199,12 @@ const leastHad = (picked: Segment[], choices: Segment[]) => {
 
 // why: after a lively one people want to sit back, and after a calm one they want to be woken up.
 const nextFor = (picked: Segment[], all: Segment[], { mood, random }: Wish) => {
-  const choices = mood === "games" ? gamesFirst(all, mood) : leastHad(picked, all);
+  const choices = leastHad(picked, all, mood);
   const last = picked.at(-1);
-  const wasLively = last !== undefined && LIVELY.has(last);
+  const wasCalm = last === undefined || CALM.has(last);
   return pickOne(
     orAll(
-      choices.filter(segment => LIVELY.has(segment) !== wasLively),
+      choices.filter(segment => CALM.has(segment) !== wasCalm),
       choices
     ),
     random
@@ -199,16 +212,19 @@ const nextFor = (picked: Segment[], all: Segment[], { mood, random }: Wish) => {
 };
 
 // why: one segment and a crowning is no mix, so the first leaves room for another whenever it can.
-const withRoom = (open: Segment[], left: number, wish: Wish) => {
+const withRoom = (open: Segment[], others: Segment[], { left, wish }: { left: number; wish: Wish }) => {
   const isRoomy = (first: Segment) =>
-    open.some(other => other !== first && minutesOf(first, wish) + minutesOf(other, wish) <= left);
+    others.some(other => other !== first && minutesOf(first, wish) + minutesOf(other, wish) <= left);
   return orAll(open.filter(isRoomy), open);
 };
 
-const fill = (mixing: Mixing, choices: Segment[], wish: Wish): Segment[] => {
+const fill = (mixing: Mixing, choices: Choices, wish: Wish): Segment[] => {
   const { picked, left } = mixing;
-  const open = choices.filter(segment => !picked.includes(segment) && minutesOf(segment, wish) <= left);
-  const next = nextFor(picked, picked.length === 0 ? withRoom(open, left, wish) : open, wish);
+  const isOpen = (segment: Segment) => !picked.includes(segment) && minutesOf(segment, wish) <= left;
+  const own = choices.own.filter(isOpen);
+  const fillers = isMuchShorter(wish.minutes - left, wish.minutes) ? choices.fillers.filter(isOpen) : [];
+  const open = orAll(own, fillers);
+  const next = nextFor(picked, picked.length === 0 ? withRoom(open, [...own, ...fillers], { left, wish }) : open, wish);
   if (next === undefined || picked.length >= LONGEST_PLAN) return picked;
   return fill({ picked: [...picked, next], left: left - minutesOf(next, wish) }, choices, wish);
 };
@@ -224,7 +240,8 @@ export const mixEvening = (wish: Wish): Segment[] => {
   const ending: Segment[] = [...farewell, ...titles, "closing"];
   const first = opener === undefined ? [] : [opener];
   const left = wish.minutes - planMinutes([...first, ...ending], wish);
-  const middle = choices.filter(segment => !OPENERS.has(segment) && !FAREWELLS.includes(segment));
+  const isMiddle = (segment: Segment) => !OPENERS.has(segment) && !FAREWELLS.includes(segment);
+  const middle = { own: choices.filter(isMiddle), fillers: fillersFor(wish).filter(isMiddle) };
   const picked = fill({ picked: first, left }, middle, wish);
   return [...picked, ...ending];
 };
@@ -233,7 +250,7 @@ export const swapFor = (segment: Segment, plan: readonly Segment[], wish: Omit<W
   // why: nobody gets to know each other in the middle of an evening, or says farewell there.
   const isAtEdge = (other: Segment) => FAREWELLS.includes(other) || (OPENERS.has(other) && !OPENERS.has(segment));
   const isFree = (other: Segment) => other !== segment && !isAtEdge(other) && !plan.includes(other);
-  const free = gamesFirst(choicesFor(wish).filter(isFree), wish.mood);
+  const free = orAll(choicesFor(wish).filter(isFree), fillersFor(wish).filter(isFree));
   const wanted = minutesOf(segment, wish);
   const alike = free.filter(other => Math.abs(minutesOf(other, wish) - wanted) <= 2);
   return pickOne(orAll(alike, free), wish.random) ?? null;

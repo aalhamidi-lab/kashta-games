@@ -12,7 +12,7 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await host.waitForTimeout(700);
   await sheet.getByRole("button", { name: "نص ساعة" }).click();
   await expect(sheet.getByRole("button", { name: "نص ساعة" })).toHaveAttribute("aria-pressed", "true");
-  await sheet.getByRole("button", { name: "متحمسين" }).click();
+  await sheet.getByRole("button", { name: "حماس" }).click();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
   const rows = sheet.getByRole("list", { name: "ترتيب الفقرات" }).getByRole("listitem");
   await expect(rows.last()).toContainText("التتويج");
@@ -58,19 +58,23 @@ test("the host mixes an evening, changes it, and goes through it with one button
   await list.getByRole("button", { name: /^خلطة اللمّة/ }).click();
   await sheet.getByRole("button", { name: "خلطة ثانية" }).click();
   await expect(sheet.getByRole("button", { name: "نص ساعة" })).toHaveAttribute("aria-pressed", "true");
-  await expect(sheet.getByRole("button", { name: "متحمسين" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("button", { name: "حماس" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("two who ask for games are told that the rest of them need a third", async ({ page }) => {
+test("two who want to laugh are told that the rest of their hour is something else", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["سعد", "نورة"]);
   await page.getByRole("button", { name: /^خلطة اللمّة/ }).click();
   const sheet = page.getByRole("dialog", { name: "خلطة اللمّة" });
-  await sheet.getByRole("button", { name: "نبي ألعاب" }).click();
+  await sheet.getByRole("button", { name: "ضحك" }).click();
+  await expect(sheet.getByText("مقالب ورسم وتخمين بين الربع")).toBeVisible();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
-  await expect(sheet.getByText("باقي الألعاب تحتاج ٣ لاعبين أو أكثر")).toBeVisible();
+  await expect(sheet.getByText("فقرات الضحك ما غطّت وقتكم، فكمّلنا لكم من الحماس")).toBeVisible();
 
-  // why: an hour takes everything that two can play, and a button that does nothing looks broken.
+  // why: this hour takes everything lively that two can play, and a button that does nothing looks broken.
+  await sheet.getByRole("button", { name: "خلطة ثانية" }).click();
+  await sheet.getByRole("button", { name: "حماس" }).click();
+  await sheet.getByRole("button", { name: "اخلطها" }).click();
   const swap = sheet.getByRole("button", { name: /^بدّل/ }).nth(1);
   await expect(swap).toBeDisabled();
   await sheet.getByRole("button", { name: /^شيل/ }).nth(2).click();
@@ -89,7 +93,7 @@ test("two people are given only what two can play, and add another from the list
     "نص ساعة",
     "ساعة",
   ]);
-  await sheet.getByRole("button", { name: "رايقين" }).click();
+  await sheet.getByRole("button", { name: "روقان" }).click();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
   const rows = sheet.getByRole("list", { name: "ترتيب الفقرات" });
   await expect(rows).not.toContainText(/برا السالفة|مشّها عليهم|قول بس لا تقول/);

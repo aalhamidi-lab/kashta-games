@@ -2,11 +2,11 @@ import type { Mood } from "#game/index.ts";
 
 export const MIX_NAME = "خلطة اللمّة";
 
-export const MOODS: { mood: Mood; label: string }[] = [
-  { mood: "mixed", label: "مشكّل" },
-  { mood: "lively", label: "متحمسين" },
-  { mood: "calm", label: "رايقين" },
-  { mood: "games", label: "نبي ألعاب" },
+export const MOODS: { mood: Mood; label: string; hint: string }[] = [
+  { mood: "mixed", label: "مشكّل", hint: "من كل جو شوي" },
+  { mood: "lively", label: "حماس", hint: "سباق وسرعة" },
+  { mood: "calm", label: "روقان", hint: "سوالف وأسئلة على مهلكم" },
+  { mood: "laughs", label: "ضحك", hint: "مقالب ورسم وتخمين بين الربع" },
 ];
 
 export const TIMES: { minutes: number; label: string }[] = [
