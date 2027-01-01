@@ -49,7 +49,7 @@ export const SketchBoard = ({ sketch }: { sketch: SketchView }) => {
       <PenTools {...tools} />
       {isOnePhone && (
         <Button tone="ink" size="big" isWide onClick={() => setIsNaming(true)}>
-          انعرفت!
+          أحد عرفها!
         </Button>
       )}
     </div>

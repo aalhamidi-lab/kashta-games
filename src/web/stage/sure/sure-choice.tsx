@@ -11,7 +11,7 @@ import styles from "#web/stage/sure/sure-choice.module.css";
 
 const othersText = ({ player, step }: SureView) => {
   if (player === null) return "كل واحد يختار من جواله";
-  return step === "choosing" ? "ننتظر الاختيار" : "انختارت الثقة، والسؤال جاي";
+  return step === "choosing" ? "ننتظر الاختيار" : "وصل الاختيار، والسؤال جاي";
 };
 
 const statusFor = (ask: SureView, said: number | null) => {

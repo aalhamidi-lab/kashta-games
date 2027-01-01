@@ -16,7 +16,7 @@ export const TvHowSure = ({ ask }: { ask: SureView }) => {
   const isChosen = ask.step === "chosen";
   const [player] = namesOf(people, [ask.player ?? ""]);
   const asked = player === undefined ? "كم ثقتكم؟" : `الدور على ${player}`;
-  const chosen = player === undefined ? "كل واحد وثقته" : `ثقة ${player}`;
+  const chosen = player === undefined ? "كل واحد وثقته" : `اختيار ${player}`;
   return (
     <div className={styles.sizes}>
       <SureTopic category={ask.category} />
