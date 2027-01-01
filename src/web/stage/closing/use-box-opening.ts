@@ -6,7 +6,7 @@ import { useHasPassed } from "#web/table/use-clock.ts";
 import { useTable } from "#web/table/use-table.ts";
 
 // why: the last beat of the drum throws the lid off, and until then the box shakes and nobody knows what is in it.
-const OPENS_MS = 2000;
+export const OPENS_MS = 2000;
 // why: the sound has to be on its way before the lid moves, or the lid would stop it.
 const AHEAD_MS = 40;
 

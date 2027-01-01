@@ -13,6 +13,18 @@ const marksOn = (page: Page) => page.getByRole("group", { name: "التقييم"
 const cardOn = (page: Page) => page.getByRole("group", { name: "رأيك في اللعبة" });
 const rate = async (page: Page, mark: string) => marksOn(page).filter({ hasText: mark }).last().click();
 
+// why: the boxes swing until one is chosen, and the finger does not wait for them to stand still.
+const openBox = async (page: Page) => {
+  await page
+    .getByRole("button", { name: /^الصندوق/ })
+    .first()
+    .dispatchEvent("click");
+  await expect(page.getByText("جائزة الفايز!")).toBeVisible();
+};
+
+// what: lets half a minute go by, after which the question comes without a box.
+const waitLong = async (page: Page) => page.clock.fastForward(31_000);
+
 const openOwnersTab = async (page: Page) => {
   await page.goto("/admin");
   await page.getByLabel("الرمز السري").fill(OWNER_PIN);
@@ -42,14 +54,14 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   await host.getByRole("button", { name: "النقاط", exact: true }).click();
   await host.getByRole("button", { name: "اختم السهرة وتوّج الفايز" }).click();
 
-  await expect(noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" })).toBeVisible();
+  const question = noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" });
+  await expect(screen.getByText("وش في الصندوق؟")).toBeVisible();
+  await openBox(host);
+  // why: the prize has the eyes of everyone first, and only then are they asked about the game.
+  await expect(question).toHaveCount(0);
+  await expect(screen.getByText("كم تستاهل اللعبة من ١٠؟")).toHaveCount(0);
+  await expect(question).toBeVisible();
   await expect(screen.getByText("قيّموا من جوالاتكم")).toBeVisible();
-  // why: on a phone whose boxes are out of sight, the way to them stands where the count does until one is open.
-  await host
-    .getByRole("button", { name: /^الصندوق/ })
-    .first()
-    .dispatchEvent("click");
-  await expect(host.getByText("جائزة الفايز!")).toBeVisible();
   await rate(noura, "٩");
   await expect(host.getByText("قيّم ١ من ٢")).toBeVisible();
   const remark = `أبي أسئلة أكثر ${Date.now()}`;
@@ -73,10 +85,13 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
 });
 
 test("the ten marks show above the host's bar on the smallest phones, upright and sideways", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/solo");
   await addPeople(page, ["أبو عبدالرحمن بن عبدالعزيز", "أم عبداللطيف بنت عبدالرحمن"]);
   await playOne(page);
   await choose(page, "التتويج");
+  await expect(cardOn(page)).toHaveCount(0);
+  await waitLong(page);
   const expectInSight = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     const ten = marksOn(page).filter({ hasText: "١٠" });
@@ -90,11 +105,13 @@ test("the ten marks show above the host's bar on the smallest phones, upright an
 });
 
 test("the way to the boxes stays above the bar beside a question with many answers", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
   await playOne(page);
   await page.setViewportSize({ width: 568, height: 320 });
   await choose(page, "التتويج");
+  await waitLong(page);
   await rate(page, "٨");
   await expect(cardOn(page).getByRole("heading", { name: "وش أكثر شي أتعبك في الإدارة؟" })).toBeVisible();
   const way = page.getByRole("button", { name: /صندوق/ }).first();
@@ -102,6 +119,7 @@ test("the way to the boxes stays above the bar beside a question with many answe
 });
 
 test("everyone who shares the first place is crowned, and the ten marks stay in sight", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/solo");
   const names = ["سعد", "نورة", "خالد", "أم خالد", "عبدالمحسن", "ريم"];
   await addPeople(page, names);
@@ -120,6 +138,7 @@ test("everyone who shares the first place is crowned, and the ten marks stay in 
   await choose(page, "التتويج");
   await expect(page.getByRole("heading", { name: "تعادل!" })).toBeVisible();
   await expect(page.locator("section").first().locator("> div").first().locator('use[href="#crown"]')).toHaveCount(6);
+  await waitLong(page);
   await expect.poll(async () => roomAboveBar(page, marksOn(page).filter({ hasText: "١٠" }))).toBeGreaterThanOrEqual(0);
 });
 
@@ -127,6 +146,7 @@ test("a mark that was given without a connection reaches the owner once it is ba
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
   await choose(page, "التتويج");
+  await openBox(page);
   await page.context().setOffline(true);
   await rate(page, "٤");
   await cardOn(page).getByRole("button", { name: "تخطّ" }).click();
@@ -150,6 +170,7 @@ test("whoever played three segments also names the one they liked least, and the
   await playOne(host, "تخمين الكلمة");
   await playOne(host, "رتّب البيت");
   await choose(host, "التتويج");
+  await openBox(host);
   await rate(host, "٩");
   await cardOn(host).getByRole("button", { name: "رتّب البيت" }).click();
   await expect(cardOn(host).getByRole("heading", { name: "وش أقل فقرة أعجبتك؟" })).toBeVisible();
@@ -169,6 +190,7 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await page.goto("/solo");
   await addPeople(page, ["خالد", "منيرة"]);
   await choose(page, "التتويج");
+  await openBox(page);
   const seven = marksOn(page).filter({ hasText: "٧" });
   await seven.click({ trial: true });
   await seven.dblclick();
@@ -179,11 +201,6 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await cardOn(page).getByRole("button", { name: "ما عندي" }).click();
   await cardOn(page).getByRole("button", { name: "غيّر رأيك" }).click();
   await rate(page, "٨");
-  // why: on a small phone the way to the boxes stands where the average will, until one of them is open.
-  await page
-    .getByRole("button", { name: /^الصندوق/ })
-    .first()
-    .dispatchEvent("click");
   await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
 });
 
@@ -256,18 +273,19 @@ test("whoever is to choose a box is led to the boxes, and a page that loads mean
   const lead = host.getByRole("button", { name: "اختر صندوق من الثلاثة!" });
   await host.setViewportSize({ width: 568, height: 320 });
   await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
-  await host.setViewportSize({ width: 320, height: 568 });
-  await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
-  await host.setViewportSize({ width: 844, height: 390 });
   const boxes = host.getByRole("button", { name: /^الصندوق/ });
-  await expect(marksOn(host).filter({ hasText: "١٠" })).toBeInViewport({ ratio: 1 });
+  // why: an upright phone has room for the boxes under the winner until the question comes between them.
+  await host.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => roomAboveBar(host, boxes.first())).toBeGreaterThan(0);
+  await expect(lead).toHaveCount(0);
+  await host.setViewportSize({ width: 568, height: 320 });
+  await expect(cardOn(host)).toHaveCount(0);
   await expect(screen.getByText("مدير اللعبة يختار واحد")).toBeVisible();
   await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
   await lead.click();
   await expect(boxes.first()).toBeInViewport({ ratio: 1 });
   await expect(lead).toHaveCount(0);
   await expect(host.getByText("اختر صندوق من الثلاثة!")).toBeInViewport();
-  // why: the boxes swing until one is chosen, and the finger does not wait for them to stand still.
   await boxes.first().dispatchEvent("click");
   await expect(screen.getByText("وش بيطلع؟")).toBeVisible();
   await screen.reload();
@@ -277,6 +295,7 @@ test("whoever is to choose a box is led to the boxes, and a page that loads mean
 });
 
 test("the way to the boxes stays above the host's bar, however long the names of the winners are", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/solo");
   const names = ["أم عبدالرحمن الطويلة", "أبو عبدالعزيز الكبير", "أم تركي"];
   await addPeople(page, names);
@@ -296,6 +315,7 @@ test("the way to the boxes stays above the host's bar, however long the names of
   await expect(page.getByRole("heading", { name: "تعادل!" })).toBeVisible();
   const lead = page.getByRole("main").getByRole("button", { name: /صندوق$|صندوق!$/ });
   const ten = marksOn(page).filter({ hasText: "١٠" });
+  await waitLong(page);
   const check = async ([size, ...rest]: { width: number; height: number }[]): Promise<void> => {
     if (size === undefined) return;
     await page.setViewportSize(size);
@@ -316,6 +336,7 @@ test("the way to the boxes stays above the host's bar, however long the names of
   await page.setViewportSize({ width: 568, height: 320 });
   await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
   await page.setViewportSize({ width: 390, height: 664 });
+  await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
   await lead.click();
   const box = page.getByRole("button", { name: /^الصندوق/ }).first();

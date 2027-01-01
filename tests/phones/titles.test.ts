@@ -40,7 +40,7 @@ test("everyone hears one title after another, each with its reason, and then the
     )
   );
   await press(host, "التتويج");
-  await expect(host.getByRole("group", { name: "التقييم" })).toBeVisible();
+  await expect(host.getByRole("region", { name: "صناديق الجائزة" })).toBeVisible();
 });
 
 test("around one phone the titles come from the names that the host pressed", async ({ page }) => {

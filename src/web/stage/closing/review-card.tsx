@@ -1,3 +1,5 @@
+import type { RefCallback } from "react";
+
 import type { ClosingView } from "#game/index.ts";
 import { TROUBLES } from "#protocol/review.ts";
 import { TROUBLE_TEXT } from "#web/copy/closing.ts";
@@ -20,13 +22,22 @@ const TROUBLE = "وش أكثر شي أتعبك في الإدارة؟";
 
 const CAN_SKIP: ReadonlySet<Step> = new Set(["best", "least", "trouble"]);
 
+interface ReviewCardProps {
+  closing: ClosingView;
+  cardRef: RefCallback<HTMLElement>;
+  isStill: boolean;
+}
+
 // what: what this phone says about the game, one question at a time in the same place.
-export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
-  const { step, review, isSettled, isSent, give, pickBest, pickLeast, pickTrouble, say, startAgain } =
-    useReview(closing);
+export const ReviewCard = ({ closing, cardRef, isStill }: ReviewCardProps) => {
+  const { step, review, isSettled, isSent, give, pickBest, pickLeast, pickTrouble, say, startAgain } = useReview(
+    closing,
+    isStill
+  );
   const { isOnePhone } = useView();
   return (
     <div
+      ref={cardRef}
       role="group"
       aria-label="رأيك في اللعبة"
       aria-disabled={!isSettled}

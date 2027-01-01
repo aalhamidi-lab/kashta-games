@@ -27,7 +27,7 @@ const reviewOf = ({ id: evening, mine, played }: ClosingView, isHost: boolean): 
       };
 
 // what: one question at a time. Each answer goes at once, because most people put the phone away after the first.
-export const useReview = (closing: ClosingView) => {
+export const useReview = (closing: ClosingView, isStill: boolean) => {
   const { isHost } = useView();
   const act = useAct();
   const kept = useKeptReview(closing.id);
@@ -36,7 +36,8 @@ export const useReview = (closing: ClosingView) => {
   const saved: Step = kept?.step ?? (review === null ? "score" : "done");
   const step = isAgain ? "score" : saved;
   // why: the next question stands where the last one stood, and the same finger may land twice.
-  const isSettled = useSettled(step);
+  const isStepSettled = useSettled(step);
+  const isSettled = isStepSettled && isStill;
 
   const answer = (next: Review) => {
     if (!isSettled) return;

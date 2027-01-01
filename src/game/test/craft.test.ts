@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { hasNumberWord } from "#game/number-words.ts";
 import { dialOn, phoneOf, sketchOn } from "#game/test/party.ts";
 import { setTable, type Table } from "#game/test/table.ts";
 
@@ -189,8 +190,13 @@ describe("«قرّبت!»", () => {
     expect(hint(table, "٧٠")).toBe("hintHasNumber");
     expect(hint(table, "70")).toBe("hintHasNumber");
     expect(hint(table, "تسعين بالمية")).toBe("hintHasNumber");
-    const teens = "احدعش اثنعش ثلطعش أربعتعش خمسطعش خمستعش خَمسطعشر ستطعش سبعتعش ثمنتعش تسعتعش".split(" ");
+    const teens =
+      "احدعش اثنعش ثلطعش أربعتعش خمسطعش خمستعش خَمسطعشر ستطعش سبعتعش ثمنتعش تسعتعش اثنعشر ثلاثعشر خمسعشر ثنعش خمستاشر خمسطاعش عشر".split(
+        " "
+      );
     expect(teens.filter(teen => hint(table, teen) !== "hintHasNumber")).toEqual([]);
+    for (const word of ["انتعش", "منتعش", "يرتعش", "عطش", "مباشر", "معشر", "عشا"])
+      expect(hasNumberWord(word)).toBe(false);
     expect(hint(table, "مستشفيات الرياض القديمة")).toBe("hintTooLong");
     expect(hint(table, dialOn(table).ends?.from ?? "")).toBe("hintHasEnd");
     expect(dialOn(table).step).toBe("hinting");

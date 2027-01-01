@@ -5,6 +5,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
+/* why: until the question comes, the winner has the whole row. */
+.alone .stand {
+  grid-column: 1 / -1;
+}
+
 /* why: the winner and the marks lie flat over the boxes, which are what the room looks at from here on. */
 .winner {
   display: flex;
