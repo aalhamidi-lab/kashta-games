@@ -43,6 +43,8 @@ const LEAST: [Deed, number][] = [
 // why: one right answer is still worth a title of its own, and only the titles of the religion ask for more.
 const ENOUGH_ONCE: readonly Deed[] = ["history", "home", "world", "wild", "folk", "poetry", "general"];
 
+const TOPICS: ReadonlySet<Deed> = new Set<Deed>(["quran", "prophets", "religion", ...ENOUGH_ONCE]);
+
 interface Player {
   person: string;
   deeds: Deeds;
@@ -65,12 +67,23 @@ const titleOf = ({ person, deeds }: Player, deed: Deed, isBest: boolean): Title 
   count: deeds[deed] ?? 0,
 });
 
-const withBest = (given: Title[], deed: Deed, holders: Player[]) => [
-  ...given,
-  ...holders
-    .filter(({ person }) => given.every(title => title.person !== person))
-    .map(player => titleOf(player, deed, true)),
-];
+// what: among the topics it is the one they knew the most of, and a tie goes to the one that comes first.
+const strongest = (player: Player, deeds: Deed[]) => {
+  const topics = deeds.filter(deed => TOPICS.has(deed));
+  const most = Math.max(...topics.map(deed => countOf(player, deed)));
+  return topics.find(deed => countOf(player, deed) === most) ?? deeds[0];
+};
+
+const bestTitles = (players: Player[]) => {
+  const leads = LEAST.map(one => ({ deed: one[0], holders: bestAt(players, one) }));
+  return players.flatMap(player => {
+    const deed = strongest(
+      player,
+      leads.filter(({ holders }) => holders.includes(player)).map(lead => lead.deed)
+    );
+    return deed === undefined ? [] : [titleOf(player, deed, true)];
+  });
+};
 
 // what: whoever is first in nothing is told what they did well all the same, and best something nobody else has.
 const ownTitle = (player: Player, before: Title[]): Title => {
@@ -78,7 +91,8 @@ const ownTitle = (player: Player, before: Title[]): Title => {
     ...LEAST.filter(([deed, least]) => countOf(player, deed) >= least).map(([deed]) => deed),
     ...ENOUGH_ONCE.filter(deed => countOf(player, deed) > 0),
   ];
-  const deed = good.find(one => before.every(title => title.deed !== one)) ?? good[0];
+  const fresh = good.filter(one => before.every(title => title.deed !== one));
+  const deed = strongest(player, fresh) ?? good[0];
   if (deed !== undefined) return titleOf(player, deed, false);
   const nth = before.filter(title => title.deed === "joined" || title.deed === null).length;
   return countOf(player, "joined") > 0
@@ -87,7 +101,7 @@ const ownTitle = (player: Player, before: Title[]): Title => {
 };
 
 export const titlesFor = (players: Player[]): Title[] => {
-  const given = LEAST.reduce<Title[]>((best, one) => withBest(best, one[0], bestAt(players, one)), []);
+  const given = bestTitles(players);
   const others = players.filter(({ person }) => given.every(title => title.person !== person));
   for (const player of others) given.push(ownTitle(player, given));
   return given;

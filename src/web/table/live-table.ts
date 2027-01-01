@@ -8,9 +8,10 @@ import { isTouched } from "#web/sound/cues.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
 import { InkBoard } from "#web/table/ink-board.ts";
 import { Outbox } from "#web/table/outbox.ts";
+import { PROBLEM_FOR } from "#web/table/problem-for.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
-import { isMiss, isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
+import { asksForKey, isMiss, isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
 
 const RETRY_MS = [150, 600, 1500, 3000, 5000, 8000] as const;
 const LONGEST_RETRY_MS = 8000;
@@ -22,19 +23,10 @@ const ANSWER_PATIENCE_MS = 5000;
 const TIME_EVERY_MS = 60_000;
 const FIRST_SAMPLES_MS = [0, 150, 500] as const;
 const ASLEEP_MS = 5000;
+const KNOCK_MS = 4000;
+const LONGEST_KNOCK_MS = 20_000;
 const COOKIE_TRIES = 2;
 const RELOAD_AGAIN_MS = 600_000;
-
-const PROBLEM_FOR = new Map<number, Problem>([
-  [CLOSE.noRoom, "noRoom"],
-  [CLOSE.crowded, "crowded"],
-  [CLOSE.locked, "locked"],
-  [CLOSE.wrongKey, "wrongKey"],
-  [CLOSE.sentOut, "sentOut"],
-  [CLOSE.tooMany, "tooMany"],
-  [CLOSE.lastRoom, "lastRoom"],
-  [CLOSE.lastKey, "lastKey"],
-]);
 
 const NOTHING_YET: TableState = {
   link: "connecting",
@@ -224,7 +216,7 @@ export class LiveTable implements Table {
     this.lostAt ??= Date.now();
     if (reason === CLOSE.oldPage) this.renew();
     const problem = PROBLEM_FOR.get(reason);
-    if (problem !== undefined) this.giveUp(problem);
+    if (problem !== undefined && !this.isStillLocked(problem)) this.giveUp(problem);
     if (reason === CLOSE.noDevice) await this.introduce();
     if (isProblem(this.store.get().link)) return;
 
@@ -255,6 +247,7 @@ export class LiveTable implements Table {
   private readonly check = () => {
     const now = Date.now();
     const { link } = this.store.get();
+    if (asksForKey(link)) this.knock(now);
     if (isProblem(link)) return;
     if (this.lostAt !== null && now - this.lostAt > WEAK_AFTER_MS && link !== "weak") {
       this.store.set({ ...this.store.get(), link: "weak" });
@@ -265,6 +258,18 @@ export class LiveTable implements Table {
     else if (now - this.pingedAt > PING_EVERY_MS) this.ping(now);
     if (now - this.timedAt > TIME_EVERY_MS) this.askTime();
   };
+
+  // why: a host may take the number off the door, and whoever waits outside is let in without touching anything.
+  private knock(now: number) {
+    const wait = Math.min(LONGEST_KNOCK_MS, KNOCK_MS + (now - (this.lostAt ?? now)) / 10);
+    if (this.socket !== null || document.visibilityState === "hidden" || now - this.heardAt < wait) return;
+    this.key = null;
+    this.connect();
+  }
+
+  private isStillLocked(problem: Problem) {
+    return asksForKey(this.store.get().link) && (problem === "locked" || problem === "tooMany");
+  }
 
   // why: a weak connection may need many seconds to open, and starting over each time would never let it finish.
   private isDead({ readyState }: WebSocket, silence: number) {

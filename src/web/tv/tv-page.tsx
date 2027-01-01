@@ -1,5 +1,5 @@
 import { LiveRoom } from "#web/room/live-room.tsx";
-import { asksForKey } from "#web/room/use-locked-door.ts";
+import { asksForKey } from "#web/table/table.ts";
 import { TvDoor } from "#web/tv/tv-door.tsx";
 import { TvKey } from "#web/tv/tv-key.tsx";
 import { TvScreen } from "#web/tv/tv-screen.tsx";

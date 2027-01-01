@@ -41,6 +41,34 @@ test("a number on the door keeps out whoever guessed the code, and the link brin
   await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible();
 });
 
+test("whoever waits outside is let in by itself once the host takes the number off", async ({ browser }) => {
+  const { host, link } = await openGame(browser, ["سعد"]);
+  const code = new URL(link).searchParams.get("g") ?? "";
+  const screen = await newPhone(browser, `/tv?g=${code}`);
+  await screen.setViewportSize({ width: 1280, height: 720 });
+  await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible();
+  const watcher = await newPhone(browser, link);
+  await watcher.getByRole("button", { name: "أتفرج بس" }).click();
+
+  await host.getByRole("button", { name: "رقم سري للدخول" }).click();
+  await host.getByRole("dialog").getByRole("button", { name: "شغّل الرقم" }).click();
+  const box = watcher.getByRole("textbox", { name: "الرقم السري" });
+  await box.fill("0000");
+  await watcher.getByRole("button", { name: "ادخل" }).click();
+  await expect(watcher.getByRole("heading", { name: "الرقم غلط" })).toBeVisible();
+  await expect(screen.getByRole("textbox", { name: "الرقم السري" })).toBeVisible();
+  // why: the page asks again now and then by itself, and neither the message nor what is being typed may change.
+  await box.fill("12");
+  await watcher.waitForTimeout(6000);
+  await expect(box).toHaveValue("12");
+  await expect(watcher.getByRole("heading", { name: "الرقم غلط" })).toBeVisible();
+
+  await host.getByRole("button", { name: "الرقم السري شغّال" }).click();
+  await host.getByRole("dialog").getByRole("button", { name: "شيل الرقم" }).click();
+  await expect(screen.getByLabel("باركود رابط اللعبة")).toBeVisible({ timeout: 12_000 });
+  await expect(box).toBeHidden({ timeout: 12_000 });
+});
+
 test("a guesser hears that one try is left, and then the door shuts", async ({ browser }) => {
   const { host, link } = await openGame(browser, ["سعد"]);
   await aroundOne(host, ["ماما"]);

@@ -1,7 +1,6 @@
 import { LINK_TEXT } from "#web/copy/messages.ts";
 import { LockedDoor } from "#web/room/locked-door.tsx";
-import { asksForKey } from "#web/room/use-locked-door.ts";
-import type { Problem } from "#web/table/table.ts";
+import { asksForKey, type Problem } from "#web/table/table.ts";
 import { Message } from "#web/ui/message.tsx";
 
 interface LinkProblemProps {

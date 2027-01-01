@@ -23,3 +23,11 @@
   line-height: 1.3;
   transform: translateX(-50%);
 }
+
+/* why: on a phone held sideways the time runs right under the bar. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .badge {
+    top: -4px;
+    bottom: auto;
+  }
+}

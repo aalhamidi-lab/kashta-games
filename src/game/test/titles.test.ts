@@ -45,6 +45,13 @@ describe("who gets which title", () => {
     expect(of.p3).toMatchObject({ deed: "joined", isBest: false });
   });
 
+  it("names the topic they knew the most of, and not the one that comes first", () => {
+    const given = titlesFor(players({ right: 11, religion: 2, world: 3 }, { right: 2, world: 1 }));
+    expect(given[0]).toMatchObject({ deed: "world", isBest: true, count: 3 });
+    const tied = titlesFor(players({ right: 6, wild: 3, history: 3 }, {}));
+    expect(tied[0]).toMatchObject({ deed: "history", isBest: true });
+  });
+
   it("lets a tie share a title, unless most of the table would have it", () => {
     const shared = titlesFor(players({ mates: 4 }, { mates: 4 }, {}, {}));
     expect(shared.filter(({ deed, isBest }) => deed === "mates" && isBest)).toHaveLength(2);

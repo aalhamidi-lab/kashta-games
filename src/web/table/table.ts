@@ -25,6 +25,8 @@ const MISSES: ReadonlySet<Link> = new Set<Link>(["noRoom", "lastRoom", "wrongKey
 // why: the page tries again whenever it comes back to the front, and each of those would count as one more guess.
 export const isMiss = (link: Link) => MISSES.has(link);
 
+export const asksForKey = (link: Link) => link === "locked" || link === "wrongKey" || link === "lastKey";
+
 export interface TableState {
   link: Link;
   view: GameView | null;

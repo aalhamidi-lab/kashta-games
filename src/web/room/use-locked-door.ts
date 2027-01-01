@@ -2,10 +2,7 @@ import { useState, type SyntheticEvent } from "react";
 
 import { isKey, tidyCode } from "#protocol/codes.ts";
 import { KEY_RULE } from "#web/copy/codes.ts";
-import type { Problem } from "#web/table/table.ts";
 import { say } from "#web/ui/notices.ts";
-
-export const asksForKey = (link: Problem) => link === "locked" || link === "wrongKey" || link === "lastKey";
 
 export const useLockedDoor = (enter: (key: string) => void) => {
   const [text, setText] = useState("");
