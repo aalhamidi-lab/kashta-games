@@ -1,8 +1,27 @@
-import type { BluffView, BombView, FunnyView, OutsiderView, StageView, TabooView, TaleView } from "#game/index.ts";
+import type {
+  BluffView,
+  BombView,
+  DialView,
+  FunnyView,
+  OutsiderView,
+  SketchView,
+  StageView,
+  TabooView,
+  TaleView,
+} from "#game/index.ts";
 
-export type PartyView = OutsiderView | TabooView | BombView | BluffView | FunnyView | TaleView;
+export type PartyView = OutsiderView | TabooView | BombView | BluffView | FunnyView | TaleView | SketchView | DialView;
 
-const KINDS: ReadonlySet<string> = new Set<PartyView["kind"]>(["outsider", "taboo", "bomb", "bluff", "funny", "tale"]);
+const KINDS: ReadonlySet<string> = new Set<PartyView["kind"]>([
+  "outsider",
+  "taboo",
+  "bomb",
+  "bluff",
+  "funny",
+  "tale",
+  "sketch",
+  "dial",
+]);
 
 export const isPartyView = (stage: StageView | null): stage is PartyView => stage !== null && KINDS.has(stage.kind);
 

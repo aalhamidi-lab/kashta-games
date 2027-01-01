@@ -381,6 +381,41 @@
       <circle cx="155" cy="138" r="5.500" />
     </g>
   </symbol>
+  <symbol id="segment-sketch" viewBox="0 0 240 180">
+    <path d="M30 22H178C186 22 192 28 192 36V144C192 152 186 158 178 158H30C22 158 16 152 16 144V36C16 28 22 22 30 22Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
+    <g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M44 126V88L76 60L108 88V126Z" stroke="#1F6BEB" />
+      <path d="M70 126V104H84V126" stroke="#E02B24" />
+      <path d="M146 48a13 13 0 1 0 .1 0" stroke="#F5A800" />
+      <path d="M36 142H150" stroke="#0B7F53" />
+    </g>
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round">
+      <path d="M148 134L156 106L210 42L232 60L178 124Z" fill="#FFC414" />
+      <path d="M210 42L218 32C223 27 236 38 232 44L232 60Z" fill="#E5322D" />
+      <path d="M148 134L156 106L178 124Z" fill="#FBE3C4" />
+    </g>
+    <path d="M148 134L152 121L161 129Z" fill="#0E1B2C" />
+  </symbol>
+  <symbol id="segment-dial" viewBox="0 0 240 180">
+    <path d="M36 92H204C217 92 226 101 226 114V132C226 145 217 154 204 154H36C23 154 14 145 14 132V114C14 101 23 92 36 92Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" />
+    <path d="M100 94.500H196V151.500H100Z" fill="#FFE9A8" />
+    <path d="M118 94.500H178V151.500H118Z" fill="#FFC414" />
+    <path d="M134 94.500H162V151.500H134Z" fill="#5FD39E" />
+    <path d="M148 101L155.500 116L172 118.500L160 130L163 146.500L148 138.500L133 146.500L136 130L124 118.500L140.500 116Z" fill="#E5322D" stroke="#0E1B2C" stroke-width="4" stroke-linejoin="round" />
+    <g stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round">
+      <path d="M72 92V66" stroke-width="7" />
+      <circle cx="72" cy="44" r="23" fill="#7CC8FF" />
+      <path d="M182 92V60" stroke-width="7" />
+      <circle cx="182" cy="38" r="23" fill="#FF8FB8" />
+    </g>
+    <g fill="#0E1B2C">
+      <circle cx="64" cy="42" r="4" />
+      <circle cx="80" cy="42" r="4" />
+      <circle cx="174" cy="36" r="4" />
+      <circle cx="190" cy="36" r="4" />
+    </g>
+    <path d="M64 52C68 57 76 57 80 52M174 46C178 51 186 51 190 46" fill="none" stroke="#0E1B2C" stroke-width="4" stroke-linecap="round" />
+  </symbol>
   <symbol id="segment-outsider" viewBox="0 0 240 180">
     <path d="M96 16H206C219 16 228 25 228 38V92C228 105 219 114 206 114H172L150 138V114H96C83 114 74 105 74 92V38C74 25 83 16 96 16Z" fill="#fff" stroke="#0E1B2C" stroke-width="5" stroke-linejoin="round" />
     <g stroke="#0E1B2C" stroke-width="4.500">

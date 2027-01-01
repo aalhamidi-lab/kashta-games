@@ -12,6 +12,8 @@ export const NO_PARTS: Record<Part, number> = {
   describe: 0,
   judge: 0,
   tale: 0,
+  sketch: 0,
+  dial: 0,
   mates: 0,
 };
 
@@ -69,6 +71,8 @@ export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part
     describe: level("describe"),
     judge: level("judge"),
     tale: level("tale"),
+    sketch: level("sketch"),
+    dial: level("dial"),
     mates: level("mates"),
   };
 };

@@ -1,6 +1,7 @@
 import { dropAnswer, leanAnswer, pickAnswer, pushBluff, swapBluff, writeLie } from "#game/bluff.ts";
 import { answerBomb, passBomb, pushBomb } from "#game/bomb.ts";
 import type { PartyCommand } from "#game/commands.ts";
+import { playDial, playSketch } from "#game/craft-moves.ts";
 import { dropEnding, leanFunniest, pickFunniest, pushFunny, swapFunny, writeEnding } from "#game/funny.ts";
 import { askMore, closeCard, guessTopic, leanVote, nextPair, openCard, pushOutsider, vote } from "#game/outsider.ts";
 import { allowed, byHost, onTime, playsFor, type Move } from "#game/party-rights.ts";
@@ -212,5 +213,9 @@ export const playParty = (game: Game, actor: Actor, command: PartyCommand, conte
       return playFunny(game, stage, move, context);
     case "tale":
       return playTale(game, stage, move, context);
+    case "sketch":
+      return playSketch(game, stage, move, context);
+    case "dial":
+      return playDial(game, stage, move, context);
   }
 };

@@ -1,0 +1,21 @@
+.paper {
+  display: block;
+  width: 100%;
+  max-width: var(--paper-most, 560px);
+  justify-self: center;
+  align-self: center;
+  border-radius: var(--round);
+  background: var(--salt);
+  aspect-ratio: 5 / 4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* why: a finger that draws must not scroll the page or choose its text. */
+.drawn {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

@@ -91,6 +91,48 @@ const inOrder = async (page: Page, texts: string[]): Promise<void> => {
   await inOrder(page, rest);
 };
 
+const HOUSE = [
+  [0.25, 0.9, 0.25, 0.45, 0.5, 0.15, 0.75, 0.45, 0.75, 0.9, 0.25, 0.9],
+  [0.45, 0.9, 0.45, 0.62, 0.58, 0.62, 0.58, 0.9],
+  [0.1, 0.9, 0.92, 0.9],
+];
+
+const drawLines = async (page: Page, [line, ...rest]: number[][]): Promise<void> => {
+  const box = await page.getByRole("img", { name: "ارسم هنا" }).boundingBox();
+  if (line === undefined || box === null) return;
+  const at = (no: number): [number, number] => [
+    box.x + box.width * (line[no] ?? 0),
+    box.y + box.height * (line[no + 1] ?? 0),
+  ];
+  const on = async (no: number): Promise<void> => {
+    if (no >= line.length) return;
+    await page.mouse.move(...at(no), { steps: 5 });
+    await on(no + 2);
+  };
+  await page.mouse.move(...at(0));
+  await page.mouse.down();
+  await on(2);
+  await page.mouse.up();
+  await drawLines(page, rest);
+};
+
+// what: a word for some of the dials, which whoever sees the picture would place where the needle stands.
+const HINTS = new Map([
+  ["صغير", "بسّة"],
+  ["رخيص", "شاورما"],
+  ["بطيء", "سيكل"],
+  ["خفيف", "شنطة المدرسة"],
+  ["ممل", "زحمة الصبح"],
+  ["للصيف", "مكيّف"],
+  ["للصبح", "قهوة"],
+  ["ما له داعي", "ساعة يد"],
+  ["ينتسى بسرعة", "أول يوم دوام"],
+  ["يخوّف شوي", "قطو بالظلام"],
+  ["مشوار قريب", "البقالة"],
+  ["حظ", "لودو"],
+  ["شخبطة", "رسمة ولدي"],
+]);
+
 const SCENES: Partial<Record<Segment, Scene>> = {
   same: pressSome(page => page.getByRole("button", { name: "أنا بعد!" }), [0, 1, 3]),
   poll: watch(1500),
@@ -144,6 +186,36 @@ const SCENES: Partial<Record<Segment, Scene>> = {
       all.filter(page => page !== teller && page !== host),
       page => page.getByRole("group", { name: "وش حكمك؟" })
     );
+  },
+  sketch: async ({ host, all }) => {
+    const artist = await first(all, page => page.locator("main").getByRole("button", { name: "ابدأ", exact: true }));
+    await artist.locator("main").getByRole("button", { name: "ابدأ", exact: true }).click();
+    await artist.getByRole("img", { name: "ارسم هنا" }).waitFor();
+    await drawLines(artist, HOUSE);
+    const others = all.filter(page => page !== artist);
+    await Promise.all(
+      ["عشّة", "كشك", "خيمة"].map(async (text, at) => {
+        await others[at]?.getByRole("textbox", { name: "وش الرسمة؟" }).fill(text);
+        await others[at]?.getByRole("button", { name: "أرسل" }).click();
+      })
+    );
+    // why: "not that one" has to leave the top of the page first.
+    await host.waitForTimeout(4500);
+    return others.find(page => page !== host) ?? host;
+  },
+  dial: async ({ host, all }) => {
+    const giver = await first(all, page => page.locator("main").getByRole("button", { name: "ابدأ", exact: true }));
+    await giver.locator("main").getByRole("button", { name: "ابدأ", exact: true }).click();
+    await giver.getByRole("textbox", { name: "كلمتك" }).waitFor();
+    const shown = new Set((await giver.locator("main").innerText()).split("\n").map(line => line.trim()));
+    const hint = [...HINTS].find(([from]) => shown.has(from))?.[1];
+    if (hint === undefined) return host;
+    await giver.getByRole("textbox", { name: "كلمتك" }).fill(hint);
+    await giver.getByRole("button", { name: "أرسل" }).click();
+    const page = all.find(one => one !== giver && one !== host) ?? host;
+    await page.getByRole("slider", { name: "إبرتك" }).fill("34");
+    await page.waitForTimeout(700);
+    return page;
   },
   closing: watch(7000),
 };

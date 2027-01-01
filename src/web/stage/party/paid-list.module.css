@@ -1,0 +1,36 @@
+.paid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--paid-gap, 8px);
+}
+
+.paid li {
+  display: flex;
+  align-items: center;
+  gap: var(--paid-gap, 8px);
+  padding: var(--paid-pad, 4px 12px 4px 6px);
+  border-radius: 999px;
+  background: var(--salt);
+  color: var(--ink);
+  font-size: var(--paid-text, 17px);
+  font-weight: 700;
+}
+
+.paid b {
+  color: var(--mint);
+  font-weight: 800;
+}
+
+.face {
+  --face-size: var(--paid-face, 34px);
+
+  display: flex;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 9em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

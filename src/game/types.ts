@@ -52,7 +52,7 @@ export type Segment = "idle" | "closing" | TalkDeck | RoundKind | PartyKind;
 export type CalledFor = TalkDeck | "poll";
 
 // what: what falls to one person at a time: a talk, being the friend in the kind deck, picking a letter, and so on.
-export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale" | "mates";
+export type Part = CalledFor | "friend" | "letter" | "describe" | "judge" | "tale" | "sketch" | "dial" | "mates";
 
 export interface Person {
   id: string;

@@ -146,6 +146,16 @@
   --ground-shade: #72c8b6;
 }
 
+[data-segment="sketch"] {
+  --ground: #b9d3ff;
+  --ground-shade: #93b7f5;
+}
+
+[data-segment="dial"] {
+  --ground: #ffb3c8;
+  --ground-shade: #f28fab;
+}
+
 [data-segment="verse"] {
   --ground: #0e7a55;
   --ground-shade: #0a6143;

@@ -6,6 +6,7 @@ import { visit } from "#web/api.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { isTouched } from "#web/sound/cues.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
+import { InkBoard } from "#web/table/ink-board.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
@@ -32,6 +33,7 @@ const addressOf = (code: string, isScreen: boolean) => {
 
 export class LiveTable implements Table {
   readonly isSolo = false;
+  readonly ink = new InkBoard(message => this.transmit(message));
   private readonly code: string;
   private readonly isScreen: boolean;
   private readonly store = new Store<TableState>({ link: "connecting", view: null, code: "", isSpeaker: false });
@@ -87,6 +89,7 @@ export class LiveTable implements Table {
     window.removeEventListener("pageshow", this.onVisibility);
     window.clearInterval(this.watch);
     this.stopVoice();
+    this.ink.close();
     this.hangUp();
   };
 
@@ -151,7 +154,8 @@ export class LiveTable implements Table {
       this.latest = { view, code, isSpeaker };
     }
     if (message.type === "time") this.clock.hear(message.sentAt, message.now);
-    if (message.type !== "ack") this.show();
+    if (message.type === "ink") this.ink.hear(message);
+    if (message.type === "view" || message.type === "time") this.show();
   }
 
   // why: a question shown before the clocks agree would count down from the wrong moment.
@@ -182,6 +186,7 @@ export class LiveTable implements Table {
     this.isFresh = false;
     this.tellVoice();
     for (const { id, command } of this.outbox.waiting()) this.transmit({ type: "do", id, command });
+    this.ink.sendAgain();
   }
 
   private async lose(reason: number) {

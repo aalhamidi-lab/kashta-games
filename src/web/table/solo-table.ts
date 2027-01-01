@@ -5,11 +5,12 @@ import { advance, newGame, nextWake, play, viewFor, type Command, type Game, typ
 import { newKey } from "#web/new-key.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
+import { InkBoard } from "#web/table/ink-board.ts";
 import { Store } from "#web/table/store.ts";
 import type { Table, TableState } from "#web/table/table.ts";
 
 const SAVED_AS = "solo-game";
-const SAVED_VERSION = 24;
+const SAVED_VERSION = 25;
 const CLOSED_MS = 700;
 const THIS_PHONE = "this-phone";
 const HOST = { device: THIS_PHONE, isHost: true };
@@ -24,6 +25,7 @@ const savedGame = () => readSaved(SAVED_AS, SavedGameSchema)?.game ?? null;
 // what: the same rules as a room, run by this phone alone and kept on it.
 export class SoloTable implements Table {
   readonly isSolo = true;
+  readonly ink = new InkBoard(() => undefined);
   private readonly bank: Bank;
   private readonly store: Store<TableState>;
   private game: Game;
@@ -58,6 +60,7 @@ export class SoloTable implements Table {
     document.removeEventListener("visibilitychange", this.wake);
     window.clearTimeout(this.alarm);
     window.clearTimeout(this.settling);
+    this.ink.close();
   };
 
   private readonly wake = () => {

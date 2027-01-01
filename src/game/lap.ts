@@ -3,6 +3,7 @@ import { wordWorth } from "#game/asks/word.ts";
 import { shuffle, type Random } from "#game/chance.ts";
 import type { Level } from "#game/ladder.ts";
 import { partsAs, withFewest, withPart } from "#game/parts.ts";
+import type { Dial, Sketch } from "#game/party-types.ts";
 import { atTable, award, personAt, withPerson } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
 import type { Award, Game, HandPart, Lap, LapPart, Outcome, Part, Segment } from "#game/types.ts";
@@ -17,6 +18,8 @@ export const LAPS: readonly { segment: Segment; part: LapPart }[] = [
   { segment: "poll", part: "poll" },
   { segment: "taboo", part: "describe" },
   { segment: "tale", part: "tale" },
+  { segment: "sketch", part: "sketch" },
+  { segment: "dial", part: "dial" },
   { segment: "mates", part: "mates" },
   ...HAND_PARTS.map(part => ({ segment: part, part })),
 ];
@@ -85,6 +88,11 @@ interface Playing {
   person: string;
 }
 
+const craftPlaying = (stage: Sketch | Dial): Playing | null => {
+  if (stage.step === "ready" || stage.step === "shown" || stage.step === "over") return null;
+  return stage.kind === "sketch" ? { part: "sketch", person: stage.artist } : { part: "dial", person: stage.giver };
+};
+
 // why: a turn is still being played until its points are given, and it can be cut off until then.
 export const playingNow = ({ stage }: Game): Playing | null => {
   switch (stage?.kind) {
@@ -94,6 +102,9 @@ export const playingNow = ({ stage }: Game): Playing | null => {
       return stage.step === "talking" ? { part: "describe", person: stage.speaker } : null;
     case "tale":
       return stage.step === "telling" || stage.step === "voting" ? { part: "tale", person: stage.teller } : null;
+    case "sketch":
+    case "dial":
+      return craftPlaying(stage);
     default:
       return null;
   }

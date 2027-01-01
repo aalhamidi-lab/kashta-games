@@ -1,4 +1,4 @@
-import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TaleView } from "#game/index.ts";
+import type { BluffView, BombView, DialView, FunnyView, GameView, OutsiderView, TaleView } from "#game/index.ts";
 import type { Cue } from "#web/sound/effects.ts";
 import { isPartyView, type PartyView } from "#web/table/party-view.ts";
 
@@ -17,6 +17,11 @@ const taleTurn = ({ id, step, no, teller, voted }: TaleView, me: string) => {
   return isAsked ? `${id} ${step} ${no}` : null;
 };
 
+const dialTurn = ({ id, step, no, giver, order, aimed }: DialView, me: string) => {
+  const isAsked = giver === me ? step === "ready" : step === "aiming" && order.includes(me) && !aimed.includes(me);
+  return isAsked ? `${id} ${step} ${no}` : null;
+};
+
 export const partyTurn = (stage: PartyView, me: string) => {
   switch (stage.kind) {
     case "outsider":
@@ -28,6 +33,10 @@ export const partyTurn = (stage: PartyView, me: string) => {
       return bluffTurn(stage, me);
     case "tale":
       return taleTurn(stage, me);
+    case "sketch":
+      return stage.step === "ready" && stage.artist === me ? `${stage.id} ${stage.no}` : null;
+    case "dial":
+      return dialTurn(stage, me);
     // why: a bomb in the hand has an alarm of its own.
     case "bomb":
       return null;
@@ -47,6 +56,10 @@ export const partyDone = (stage: PartyView) => {
         of: `${stage.id} ${stage.step} ${stage.no}`,
         people: stage.step === "writing" ? stage.written : stage.voted,
       };
+    case "sketch":
+      return { of: `${stage.id} ${stage.no}`, people: stage.found };
+    case "dial":
+      return { of: `${stage.id} ${stage.no}`, people: stage.aimed };
     case "taboo":
     case "bomb":
       return { of: "", people: [] };

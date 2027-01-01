@@ -8,6 +8,16 @@
   border-top: 2px solid var(--salt-shade);
 }
 
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .no {
   color: var(--ink-soft);
   font-size: 16px;

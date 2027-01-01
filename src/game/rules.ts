@@ -23,6 +23,8 @@ export const CONTESTS: readonly Segment[] = [
   "taboo",
   "bomb",
   "bluff",
+  "sketch",
+  "dial",
 ];
 export const SHARES: readonly Segment[] = ["poll", "talk", "story", "wisdom", "funny", "tale"];
 export const FAREWELLS: readonly Segment[] = ["kind"];
@@ -61,7 +63,16 @@ export const isHuntKind = (segment: Segment): segment is HuntKind => segment ===
 export const isRoundKind = (segment: Segment): segment is RoundKind =>
   isChoiceKind(segment) || isPuzzleKind(segment) || segment === "same" || segment === "mates";
 
-const PARTY_KINDS: readonly Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"] satisfies PartyKind[];
+const PARTY_KINDS: readonly Segment[] = [
+  "outsider",
+  "taboo",
+  "bomb",
+  "bluff",
+  "funny",
+  "tale",
+  "sketch",
+  "dial",
+] satisfies PartyKind[];
 export const isPartyKind = (segment: Segment): segment is PartyKind => PARTY_KINDS.includes(segment);
 
 export const FACES = 16;
@@ -149,6 +160,27 @@ export const TELL_SECONDS = 90;
 export const JUDGE_SECONDS = 30;
 export const JUDGED_POINTS = 5;
 export const BELIEVED_POINTS = 3;
+
+export const SKETCH_SECONDS = 80;
+// why: the fourth and everyone after them get the same, or a big table would end with nothing to guess for.
+export const SKETCH_POINTS = [10, 8, 6] as const;
+export const LATER_SKETCH_POINTS = 5;
+// why: whoever draws takes nothing from a drawing that nobody can read, and no more than whoever knew it first.
+export const ARTIST_POINTS = 3;
+export const MOST_ARTIST_POINTS = 9;
+export const SKETCH_TRIES_SHOWN = 6;
+
+export const HINT_SECONDS = 75;
+export const AIM_SECONDS = 40;
+// why: nobody hits one place out of a hundred, so what is near enough counts in full.
+export const DIAL_ZONES = [
+  { within: 5, points: 10 },
+  { within: 12, points: 6 },
+  { within: 20, points: 3 },
+] as const;
+export const TARGET_EDGE = 6;
+export const GIVER_POINTS = 3;
+export const MOST_GIVER_POINTS = 9;
 
 export const HUNTS_PER_ROUND = 3;
 export const HIT_POINTS = 2;

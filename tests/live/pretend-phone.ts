@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 import { BankSchema } from "#content/schema.ts";
 import type { Command, GameView, Refusal } from "#game/index.ts";
+import { NO_DRAWING, withInk, type InkMessage } from "#protocol/ink.ts";
 import { PROTOCOL, type ClientMessage, type ServerMessage } from "#protocol/messages.ts";
 
 const PATIENCE_MS = 8000;
@@ -22,6 +23,7 @@ export class Phone {
   isSlow = false;
   closed: number | null = null;
   views = 0;
+  drawing = NO_DRAWING;
   private socket: WebSocket | null = null;
   private moves = 0;
   private readonly acks = new Map<string, Refusal | null>();
@@ -66,6 +68,7 @@ export class Phone {
     if (this.cookie === "") await this.visit();
     this.closed = null;
     this.view = null;
+    this.drawing = NO_DRAWING;
     const url = `${this.address.replace("http", "ws")}/api/rooms/${code}/live?protocol=${protocol}`;
     const socket = new WebSocket(isScreen ? `${url}&screen` : url, { headers: { cookie: this.cookie } });
     this.socket = socket;
@@ -119,6 +122,10 @@ export class Phone {
     return stage?.kind === "round" ? stage.ask : null;
   }
 
+  ink(message: Omit<InkMessage, "type">) {
+    this.raw(JSON.stringify({ type: "ink", ...message } satisfies ClientMessage));
+  }
+
   giveVoice() {
     this.raw(JSON.stringify({ type: "voice" } satisfies ClientMessage));
   }
@@ -136,6 +143,7 @@ export class Phone {
     if (data === "pong") return;
     const message = JSON.parse(data) as ServerMessage;
     if (message.type === "ack") this.acks.set(message.id, message.refusal);
+    if (message.type === "ink") this.drawing = withInk(this.drawing, message);
     if (message.type === "view") {
       this.view = message.view;
       this.code = message.code;

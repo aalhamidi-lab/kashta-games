@@ -1,0 +1,102 @@
+.gauge {
+  --edge: calc(var(--bar, 76px) * 0.34);
+
+  display: grid;
+  gap: var(--gauge-gap, 8px);
+}
+
+.strip {
+  position: relative;
+  overflow: hidden;
+  height: var(--bar, 76px);
+  border: var(--gauge-edge, 5px) solid var(--ink);
+  border-radius: calc(var(--bar, 76px) * 0.34);
+  background: var(--salt);
+}
+
+/* why: a needle at either end still stands on the strip, so its places begin a little inside. */
+.inner {
+  position: absolute;
+  top: 0;
+  right: var(--edge);
+  bottom: 0;
+  left: var(--edge);
+}
+
+.zone {
+  position: absolute;
+  top: 0;
+  right: var(--place);
+  bottom: 0;
+  width: var(--wide);
+  background: #ffe9a8;
+  animation: open 420ms var(--settle);
+}
+
+.zone[data-points="6"] {
+  background: var(--sun);
+}
+
+.zone[data-points="10"] {
+  background: #5fd39e;
+}
+
+.star {
+  position: absolute;
+  top: 50%;
+  right: var(--place);
+  width: calc(var(--bar, 76px) * 0.56);
+  height: calc(var(--bar, 76px) * 0.56);
+  fill: var(--chili);
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  transform: translate(50%, -50%);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--ends-text, 20px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ends span:last-child {
+  text-align: end;
+}
+
+.needles {
+  --needle-face: var(--needle, 36px);
+
+  position: relative;
+  height: calc(var(--needle-face) * var(--lanes) + var(--needle-face) * 0.4);
+  margin-inline: calc(var(--edge) + var(--gauge-edge, 5px));
+}
+
+.needles li {
+  --face-size: var(--needle-face);
+
+  position: absolute;
+  right: var(--place);
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(50%);
+}
+
+.needles li::after {
+  width: calc(var(--needle-face) * 0.11);
+  height: calc(var(--needle-face) * (var(--lane) + 0.4));
+  background: currentcolor;
+  content: "";
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}

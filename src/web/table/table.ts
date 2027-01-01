@@ -1,4 +1,5 @@
 import type { Command, GameView, Refusal } from "#game/index.ts";
+import type { InkBoard } from "#web/table/ink-board.ts";
 
 const PROBLEMS = ["noRoom", "noCookies", "crowded", "oldPage"] as const;
 export type Problem = (typeof PROBLEMS)[number];
@@ -23,6 +24,7 @@ export interface Table {
   getState: () => TableState;
   act: (command: Command) => Promise<Refusal | null>;
   now: () => number;
+  ink: InkBoard;
   open: () => void;
   close: () => void;
 }

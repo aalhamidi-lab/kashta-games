@@ -26,6 +26,10 @@ const begin = (table: Table, segment: Segment) => {
   if (stage?.kind === "bomb") table.host({ type: "push", game: stage.id, step: `${stage.step}${stage.no}` });
   if (stage?.kind === "taboo")
     table.act(phoneOf(table, stage.speaker), { type: "describe", game: stage.id, no: stage.no });
+  if (stage?.kind === "sketch" || stage?.kind === "dial") {
+    const person = stage.kind === "sketch" ? stage.artist : stage.giver;
+    table.act(phoneOf(table, person), { type: "takeTurn", game: stage.id, no: stage.no });
+  }
 };
 
 const drawnBy = (segment: Segment, level: Chosen, seed: number) => {

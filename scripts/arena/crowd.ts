@@ -34,6 +34,7 @@ import { isPartyView } from "#web/table/party-view.ts";
 import { Phone } from "../../tests/live/pretend-phone.ts";
 import { linesIn } from "./letters.ts";
 import { between, oneOf, partyKey, partyMoves, type Move } from "./party.ts";
+import { reviewMoves } from "./review.ts";
 
 const LOOK_EVERY_MS = 300;
 // why: the room takes a phone that stopped its pings for one that left, and shows its player in gray.
@@ -212,13 +213,6 @@ const turnMoves = ({ id, phase, speaker, raters, myRating }: TurnView, me: strin
   return [{ after: between(1000, 3500), command: () => ({ type: "rate", turn: id, value }) }];
 };
 
-const reviewMoves = ({ id, played, mine }: ClosingView): Move[] => {
-  if (mine !== null) return [];
-  const best = played[oneOf(played.length)] ?? null;
-  const score = 6 + oneOf(5);
-  return [{ after: between(2000, 6000), command: () => ({ type: "review", evening: id, score, best }) }];
-};
-
 const keyOf = (stage: StageView) => {
   if (isPartyView(stage)) return partyKey(stage);
   if (stage.kind === "round" && stage.ask.kind === "dish") return `${stage.ask.id}-${stage.ask.turnAt}`;
@@ -258,8 +252,12 @@ const play = (phone: Phone, player: Player) => {
     if (view === null || stage === null || handled.has(keyOf(stage))) return;
     if (stage.kind === "round" && Date.now() < startOf(stage.ask)) return;
     handled.add(keyOf(stage));
-    for (const { after, command } of movesOn(stage, view, player)) {
-      setTimeout(() => void act(phone, stage, command(Date.now())).catch(() => null), after);
+    for (const move of movesOn(stage, view, player)) {
+      const go = () =>
+        "ink" in move
+          ? phone.raw(JSON.stringify(move.ink))
+          : void act(phone, stage, move.command(Date.now())).catch(() => null);
+      setTimeout(go, move.after);
     }
   };
   setInterval(look, LOOK_EVERY_MS);

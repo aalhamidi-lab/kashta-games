@@ -5,7 +5,7 @@ import { partsAs, withFewest, withPart } from "#game/parts.ts";
 import { atTable, personAt, withPerson } from "#game/people.ts";
 import type { CalledFor, Game, Lap, LapPart, Part, Person, Turn } from "#game/types.ts";
 
-const allTalks = ({ parts: { friend, letter, describe, judge, tale, mates, ...talks } }: Person) =>
+const allTalks = ({ parts: { friend, letter, describe, judge, tale, sketch, dial, mates, ...talks } }: Person) =>
   Object.values(talks).reduce((sum, count) => sum + count, 0);
 
 const orAllOf = (people: Person[], suits: (person: Person) => boolean) => {

@@ -1,0 +1,33 @@
+/* why: the thumb is as wide as both ends of the strip together, so it stands exactly where the star is measured. */
+.needle {
+  --thumb: calc(var(--bar, 76px) * 0.68);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: repeating-linear-gradient(to left, transparent 0 9.7%, rgb(14 27 44 / 14%) 9.7% 10%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.needle::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: calc(var(--bar, 76px) - 10px);
+  appearance: none;
+  border: 5px solid var(--salt);
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--ink) 44%, var(--sun) 44% 56%, var(--ink) 56%);
+}
+
+.needle::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: calc(var(--bar, 76px) - 10px);
+  border: 5px solid var(--salt);
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--ink) 44%, var(--sun) 44% 56%, var(--ink) 56%);
+}

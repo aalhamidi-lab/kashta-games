@@ -33,6 +33,8 @@ export const newGame = (settings: Settings, hosts: string[], isOnePhone = false)
     bluffs: [],
     openings: [],
     tales: [],
+    sketches: [],
+    dials: [],
     signs: [],
   },
   lastSpeaker: null,

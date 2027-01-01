@@ -29,6 +29,13 @@ describe("what is new", () => {
     for (const { news } of RELEASES) expect(news.length).toBeGreaterThan(0);
   });
 
+  it("gives every release that went out its day, and only the newest may still wait for one", () => {
+    const days = RELEASES.slice(1).map(({ day }) => day ?? "none");
+    for (const day of days) expect(day).toMatch(/^\d{4}-\d\d-\d\d$/);
+    const newest = RELEASES[0]?.day ?? "9999";
+    expect([newest, ...days]).toEqual([newest, ...days].sort((a, b) => b.localeCompare(a)));
+  });
+
   const missedBy = (news: Awaited<ReturnType<typeof visit>>, removed: readonly Segment[] = []) =>
     news.missedReleases(news.seenNews.get(), removed).map(({ no }) => no);
 
@@ -54,10 +61,10 @@ describe("what is new", () => {
 
   it("names what came since the last visit and nothing older, with the segments first", async () => {
     const { headline, missedReleases } = await visit();
-    expect(headline(missedReleases("٢٫٠٣", []))).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
-    const played: Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"];
+    expect(headline(missedReleases("٢٫٠٣", []))).toBe("«ارسمها!»، و«قرّبت!»، وغيرها");
+    const played: Segment[] = ["sketch", "dial", "outsider", "taboo", "bomb", "bluff", "funny", "tale"];
     expect(headline(missedReleases("٢٫٠٣", played))).toContain("بجوالاتكم أو من جوال واحد");
-    expect(headline(missedReleases(null, ["outsider"]))).not.toContain("برا السالفة");
+    expect(headline(missedReleases(null, ["sketch"]))).not.toContain("ارسمها");
   });
 
   it("keeps quiet about a segment that was taken away", () => {

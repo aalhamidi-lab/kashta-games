@@ -3,9 +3,10 @@ import * as v from "valibot";
 import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
 import { LONGEST_CODE } from "#protocol/codes.ts";
+import { InkSchema } from "#protocol/ink.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 24;
+export const PROTOCOL = 25;
 
 export const PING = "ping";
 export const PONG = "pong";
@@ -33,6 +34,7 @@ export const ClientMessageSchema = v.variant("type", [
   v.object({ type: v.literal("voice") }),
   // why: messages arrive in order, so after this one no earlier tap of the same phone can follow for a closing question.
   v.object({ type: v.literal("settled"), ask: v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID)) }),
+  InkSchema,
 ]);
 
 export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;
@@ -49,6 +51,7 @@ export const ServerMessageSchema = v.variant("type", [
     refusal: v.custom<Refusal | null>(value => value === null || typeof value === "string"),
   }),
   v.object({ type: v.literal("time"), sentAt: v.number(), now: v.number() }),
+  InkSchema,
 ]);
 
 export type ServerMessage = v.InferOutput<typeof ServerMessageSchema>;

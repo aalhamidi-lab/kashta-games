@@ -41,6 +41,7 @@ const CALM: ReadonlySet<Segment> = new Set([
   "story",
   "wisdom",
   "tale",
+  "dial",
   "kind",
 ]);
 const LIVELY: ReadonlySet<Segment> = new Set([
@@ -61,6 +62,8 @@ const LIVELY: ReadonlySet<Segment> = new Set([
   "poll",
   "funny",
   "tale",
+  "sketch",
+  "dial",
 ]);
 
 interface Table {
@@ -105,6 +108,8 @@ const SECONDS: Partial<Record<Segment, Seconds>> = {
   bluff: () => BLUFFS_PER_ROUND * 130,
   funny: () => FUNNIES_PER_ROUND * 130,
   tale: ({ people }) => people * 110,
+  sketch: ({ people }) => people * 95,
+  dial: ({ people }) => people * 95,
   closing: () => 180,
 };
 

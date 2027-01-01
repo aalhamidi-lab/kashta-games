@@ -4,10 +4,12 @@ import { isHandedAround } from "#game/asks/in-turn.ts";
 import { bluffView, type BluffView } from "#game/bluff-view.ts";
 import { bombView, type BombView } from "#game/bomb-view.ts";
 import { closingView, type ClosingView } from "#game/closing.ts";
+import { dialView, sketchView, type DialView, type SketchView } from "#game/craft-view.ts";
 import { excusedIn, mayMiss, type ExcusedIn } from "#game/excused.ts";
 import { funnyView, type FunnyView } from "#game/funny-view.ts";
 import { lapEnd, type LapEnd } from "#game/lap-end.ts";
 import { heldBy, isLapPart, openLaps, type OpenLap } from "#game/lap.ts";
+import type { PartyStage } from "#game/party-types.ts";
 import { outsiderView, tabooView, type OutsiderView, type TabooView } from "#game/party-view.ts";
 import { isDismissed, personOn } from "#game/people.ts";
 import type { Plan } from "#game/plan.ts";
@@ -69,7 +71,9 @@ export type StageView =
   | BombView
   | BluffView
   | FunnyView
-  | TaleView;
+  | TaleView
+  | SketchView
+  | DialView;
 
 export interface GameView {
   settings: Settings;
@@ -131,18 +135,34 @@ const roundView = (game: Game, round: Round, actor: Actor, context: Context): Ro
   return { ...shown, mayMiss: mayMissTurn, ask: askView(game, round, actor, context) };
 };
 
+const partyStageView = (game: Game, stage: PartyStage, actor: Actor, context: Context): StageView => {
+  switch (stage.kind) {
+    case "outsider":
+      return outsiderView(game, stage, actor, context);
+    case "taboo":
+      return tabooView(game, stage, actor, context);
+    case "bomb":
+      return bombView(game, stage, actor, context);
+    case "bluff":
+      return bluffView(game, stage, actor, context);
+    case "funny":
+      return funnyView(game, stage, actor, context);
+    case "tale":
+      return taleView(game, stage, actor, context);
+    case "sketch":
+      return sketchView(game, stage, actor, context);
+    case "dial":
+      return dialView(game, stage, actor, context);
+  }
+};
+
 const stageView = (game: Game, actor: Actor, context: Context): StageView | null => {
   const { stage } = game;
   if (stage === null) return null;
   if (stage.kind === "round") return roundView(game, stage, actor, context);
   if (stage.kind === "closing") return closingView(game, stage, actor, context);
-  if (stage.kind === "outsider") return outsiderView(game, stage, actor, context);
-  if (stage.kind === "taboo") return tabooView(game, stage, actor, context);
-  if (stage.kind === "bomb") return bombView(game, stage, actor, context);
-  if (stage.kind === "bluff") return bluffView(game, stage, actor, context);
-  if (stage.kind === "funny") return funnyView(game, stage, actor, context);
-  if (stage.kind === "tale") return taleView(game, stage, actor, context);
-  return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
+  if (stage.kind === "turn") return turnView(game, stage, personOn(game, actor.device)?.id ?? null, context);
+  return partyStageView(game, stage, actor, context);
 };
 
 // why: this is all a phone ever receives, so an answer that is not out yet must never be in it.

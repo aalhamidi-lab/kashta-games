@@ -13,6 +13,9 @@ export const MAX_TOPIC = 40;
 // why: up to fourteen of these stand on one television at once.
 export const MAX_ENDING = 60;
 export const MAX_ON_BALLOON = 18;
+export const MAX_ALSO = 6;
+// why: the word stands above the dial on every screen, and a long one would describe the place outright.
+export const MAX_HINT = 24;
 export const FEWEST_BALLOONS = 4;
 export const MAX_BALLOONS = 40;
 
@@ -181,6 +184,19 @@ export const BombSchema = v.pipe(
   v.check(({ answer, wrong }) => distinct([answer, ...wrong]), "repeatedOption")
 );
 
+export const SketchSchema = v.object({
+  id: ItemIdSchema,
+  level,
+  word: line(MAX_TOPIC),
+  // why: other names for the same thing are right answers too.
+  alike: v.optional(v.pipe(v.array(line(MAX_TOPIC)), v.maxLength(MAX_ALSO)), []),
+});
+
+export const DialSchema = v.pipe(
+  v.object({ id: ItemIdSchema, level, from: line(MAX_ON_BALLOON), to: line(MAX_ON_BALLOON) }),
+  v.check(({ from, to }) => from !== to, "repeatedOption")
+);
+
 export const FEWEST_DECOYS = 3;
 export const MOST_DECOYS = 6;
 export const MOST_ALIKE = 20;
@@ -227,6 +243,8 @@ export const BankSchema = v.object({
   bluffs: v.optional(v.array(BluffSchema), []),
   openings: v.optional(v.array(PromptSchema), []),
   tales: v.optional(v.array(PromptSchema), []),
+  sketches: v.optional(v.array(SketchSchema), []),
+  dials: v.optional(v.array(DialSchema), []),
   images: v.optional(v.array(v.string()), []),
   // what: the segments that the owner took out of the game. Their content stays where it is.
   removed: v.optional(SegmentsSchema, []),

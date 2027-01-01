@@ -55,6 +55,8 @@ const partyMoment = (stage: PartyView): Moment | null => {
     case "taboo":
     case "funny":
     case "tale":
+    case "sketch":
+    case "dial":
       return null;
   }
 };

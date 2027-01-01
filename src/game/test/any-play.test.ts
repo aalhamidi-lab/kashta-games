@@ -35,7 +35,7 @@ const LAP_SEGMENTS: Segment[] = ["talk", "story", "wisdom", "poll", "taboo", "ta
 const MOVES = 400;
 const GAMES = Array.from({ length: 60 }, (_, place) => place + 1);
 // why: chance reaches some segments in one game out of sixty, so finding them all takes many more games.
-const MANY_GAMES = Array.from({ length: 300 }, (_, place) => place + 1);
+const MANY_GAMES = Array.from({ length: 400 }, (_, place) => place + 1);
 
 const randomFrom = (seed: number) => {
   const state = { value: seed * 7919 + 13 };
@@ -245,8 +245,17 @@ const checkTurns = ({ queue, gains, no, total, ask, boards }: Round, here: strin
   else expect(total).toBeGreaterThanOrEqual(no);
 };
 
+const checkStage = ({ stage }: Table["game"], here: string[]) => {
+  if (stage?.kind !== "round") return;
+  expect(stage.no).toBeLessThanOrEqual(stage.total);
+  // why: a lap that was cut ends with its results, also when nobody is left to play the rest of it.
+  if (stage.isOver) return;
+  expect(stage.no).toBeGreaterThan(0);
+  checkTurns(stage, here);
+};
+
 const checkTable = (table: Table) => {
-  const { people, ledger, stage } = table.game;
+  const { people, ledger } = table.game;
   const total = people.reduce((sum, { points }) => sum + points, 0);
   const awarded = ledger
     .filter(({ person, lap }) => lap === undefined && people.some(({ id }) => id === person))
@@ -265,16 +274,10 @@ const checkTable = (table: Table) => {
 
   const wake = nextWake(table.game);
   if (wake !== null) expect(wake).toBeGreaterThan(table.now);
-  if (stage?.kind === "round") {
-    expect(stage.no).toBeGreaterThan(0);
-    expect(stage.no).toBeLessThanOrEqual(stage.total);
-  }
-  if (stage?.kind === "round" && !stage.isOver) {
-    checkTurns(
-      stage,
-      here.map(({ id }) => id)
-    );
-  }
+  checkStage(
+    table.game,
+    here.map(({ id }) => id)
+  );
   expect(() => table.view("أ")).not.toThrow();
 };
 

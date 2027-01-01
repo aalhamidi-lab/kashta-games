@@ -22,4 +22,6 @@ export type Pool =
   | "bluffs"
   | "openings"
   | "tales"
+  | "sketches"
+  | "dials"
   | "signs";

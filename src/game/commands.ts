@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { MAX_ENDING, MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS, MAX_TOPIC } from "#content/schema.ts";
+import { MAX_ENDING, MAX_HINT, MAX_LINE_WORDS, MAX_SHORT, MAX_SIGHTS, MAX_TOPIC } from "#content/schema.ts";
 import { LETTERS } from "#game/letters.ts";
 import { LONGEST_PLAN } from "#game/plan.ts";
 import { BOXES } from "#game/prize.ts";
@@ -12,11 +12,13 @@ const MOST_OPTIONS = 6;
 const MOST_TARGETS = 60;
 const MOST_CELLS = 100;
 const MOST_PAIRS = 1000;
+const WHOLE_DIAL = 100;
 
 const idSchema = v.pipe(v.string(), v.minLength(1), v.maxLength(LONGEST_ID));
 const textSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_SHORT));
 const turnSchema = v.pipe(v.number(), v.integer(), v.minValue(0));
 const lieSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_TOPIC));
+const hintSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_HINT));
 const endingSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(MAX_ENDING));
 const momentSchema = v.pipe(v.number(), v.finite());
 const ratingSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_RATING));
@@ -53,6 +55,8 @@ const segmentSchema = v.picklist([
   "bluff",
   "funny",
   "tale",
+  "sketch",
+  "dial",
 ]);
 
 const PlayerCommandSchema = v.variant("type", [
@@ -162,6 +166,26 @@ const PartyCommandSchema = v.variant("type", [
   v.object({ type: v.literal("changeTale"), game: idSchema, no: turnSchema }),
   v.object({ type: v.literal("endTale"), game: idSchema, no: turnSchema }),
   v.object({ type: v.literal("judgeTale"), game: idSchema, no: turnSchema, person: idSchema, isTrue: v.boolean() }),
+  v.object({ type: v.literal("takeTurn"), game: idSchema, no: turnSchema }),
+  v.object({ type: v.literal("changeCard"), game: idSchema, no: turnSchema }),
+  v.object({
+    type: v.literal("guessSketch"),
+    game: idSchema,
+    no: turnSchema,
+    person: idSchema,
+    text: lieSchema,
+    at: momentSchema,
+  }),
+  v.object({ type: v.literal("knewSketch"), game: idSchema, no: turnSchema, person: idSchema }),
+  v.object({ type: v.literal("giveHint"), game: idSchema, no: turnSchema, text: hintSchema }),
+  v.object({
+    type: v.literal("aim"),
+    game: idSchema,
+    no: turnSchema,
+    person: idSchema,
+    place: placeSchema(WHOLE_DIAL + 1),
+    isFinal: v.boolean(),
+  }),
   v.object({ type: v.literal("push"), game: idSchema, step: idSchema }),
 ]);
 

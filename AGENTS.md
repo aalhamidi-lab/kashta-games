@@ -131,6 +131,13 @@ Whether a tale is true is `mine`, on the phone of whoever tells it and nowhere e
 in a view, and neither is which answer of a bluff is the true one before `shown`: not even for a host who checks them. **A host who plays reads
 nothing before the others:** the step `checking` is there only for a host who is here and plays no part in the question (`hasReader` in `src/game/writers.ts`).
 
+**Change the two that are played in turns.** `sketch` («ارسمها!») and `dial` («قرّبت!») are party games too, and everyone plays each of them once as
+the one who draws or gives the word. Their rules are in `src/game/sketch.ts` and `dial.ts`, their commands in `craft-moves.ts`, and what a
+phone may see in `craft-view.ts`: the word is for whoever draws, and the star for whoever gives the word, until `shown`. The words are `bank.sketches` and `bank.dials`.
+**The drawing is not part of the game's record.** It has a message of its own, `ink` in `src/protocol/ink.ts`, since a finger moves far more often than a game changes:
+`InkBoard` in `src/web/table/ink-board.ts` sends new lines five times a second, and `src/server/ink.ts` passes them on, only from the phone that
+draws (`mayDraw`), and keeps them for whoever opens the page later. The screens are in `src/web/stage/sketch/` and `src/web/stage/dial/`.
+
 **Change the narrator.** What he says is in `src/web/sound/narrator-script.ts`, when he says it in `narration.ts`, and `voices.ts` plays
 `src/web/sound/voice/<moment>-<number>.mp3`. A line without a recording is silent, and with no recordings at all the setting for him is not shown.
 Only the device that speaks for the room says anything, and never beside a verse, a prophet or a religious question.

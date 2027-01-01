@@ -1,5 +1,6 @@
 import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TabooView, TaleView } from "#game/index.ts";
 import { againSteps } from "#web/host/again-steps.ts";
+import { dialSteps, sketchSteps } from "#web/host/craft-steps.ts";
 import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
 import type { PartyView } from "#web/table/party-view.ts";
@@ -142,5 +143,9 @@ export const partySteps = (stage: PartyView, view: GameView): Steps => {
       return bluffSteps(stage);
     case "tale":
       return taleSteps(stage, view);
+    case "sketch":
+      return sketchSteps(stage, view);
+    case "dial":
+      return dialSteps(stage, view);
   }
 };

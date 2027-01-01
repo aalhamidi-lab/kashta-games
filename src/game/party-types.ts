@@ -1,4 +1,4 @@
-export type PartyKind = "outsider" | "taboo" | "bomb" | "bluff" | "funny" | "tale";
+export type PartyKind = "outsider" | "taboo" | "bomb" | "bluff" | "funny" | "tale" | "sketch" | "dial";
 
 export interface Pair {
   from: string;
@@ -166,4 +166,49 @@ export interface Tale {
   gains: Record<string, number>;
 }
 
-export type PartyStage = Outsider | Taboo | Bomb | Bluff | Funny | Tale;
+export interface SketchTry {
+  id: string;
+  person: string;
+  text: string;
+}
+
+export interface Sketch {
+  kind: "sketch";
+  id: string;
+  step: "ready" | "drawing" | "shown" | "over";
+  no: number;
+  total: number;
+  queue: string[];
+  artist: string;
+  card: { id: string; word: string; alike: string[] } | null;
+  isSwapped: boolean;
+  // why: another word brings another sheet for the lines, and its name says nothing of the word.
+  paper: string;
+  holder: string | null;
+  found: Record<string, number>;
+  tries: SketchTry[];
+  endsAt: number | null;
+  gains: Record<string, number>;
+}
+
+export interface Dial {
+  kind: "dial";
+  id: string;
+  step: "ready" | "hinting" | "aiming" | "shown" | "over";
+  no: number;
+  total: number;
+  queue: string[];
+  giver: string;
+  ends: { id: string; from: string; to: string } | null;
+  target: number;
+  isSwapped: boolean;
+  holder: string | null;
+  hint: string;
+  order: string[];
+  aims: Record<string, number>;
+  leans: Record<string, number>;
+  endsAt: number | null;
+  gains: Record<string, number>;
+}
+
+export type PartyStage = Outsider | Taboo | Bomb | Bluff | Funny | Tale | Sketch | Dial;

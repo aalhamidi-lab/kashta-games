@@ -1,25 +1,32 @@
 import {
+  ARTIST_POINTS,
   BELIEVED_POINTS,
   CAUGHT_POINTS,
   CLUE_POINTS,
   DESCRIBED_POINTS,
+  DIAL_ZONES,
   FIND_POINTS,
   FOOLED_POINTS,
   FOUND_ALL_POINTS,
   FULL_POINTS,
+  GIVER_POINTS,
   HIT_POINTS,
   JUDGED_POINTS,
   KNOWN_POINTS,
   LAST_LETTER_POINTS,
   LATER_LINE_POINTS,
+  LATER_SKETCH_POINTS,
   LAUGH_POINTS,
   LETTER_POINTS,
   MAX_RATING,
   MIN_WORD_POINTS,
+  MOST_ARTIST_POINTS,
+  MOST_GIVER_POINTS,
   NEAR_POINTS,
   PASS_POINTS,
   RECALL_POINTS,
   SAFE_POINTS,
+  SKETCH_POINTS,
   START_PURSE,
   SURE_POINTS,
   TRUTH_POINTS,
@@ -152,6 +159,21 @@ const AMONG_PHONES: Record<Segment, Scoring> = {
     rules: [gives(JUDGED_POINTS, "لكل حكم صح"), gives(BELIEVED_POINTS, "للي سولف عن كل واحد حكمه غلط")],
     brief: `الحكم الصح ${arabicNumber(JUDGED_POINTS)}، وللي سولف ${arabicNumber(BELIEVED_POINTS)} عن كل غلط`,
   },
+  sketch: {
+    rules: [
+      { points: SKETCH_POINTS.map(arabicNumber).join(" ثم "), text: "لأول ثلاثة يعرفونها، بالترتيب" },
+      gives(LATER_SKETCH_POINTS, "لكل واحد يعرفها بعدهم"),
+      gives(ARTIST_POINTS, `للرسام عن كل واحد عرفها، وأكثرها ${arabicNumber(MOST_ARTIST_POINTS)}`),
+    ],
+    brief: `الأول ${full}، والرسام ${arabicNumber(ARTIST_POINTS)} عن كل من عرفها`,
+  },
+  dial: {
+    rules: [
+      { points: DIAL_ZONES.map(({ points }) => arabicNumber(points)).join(" أو "), text: "حسب قربك من النجمة" },
+      gives(GIVER_POINTS, `لصاحب الكلمة عن كل واحد قرّب، وأكثرها ${arabicNumber(MOST_GIVER_POINTS)}`),
+    ],
+    brief: `الأقرب ${full}، وصاحب الكلمة ${arabicNumber(GIVER_POINTS)} عن كل من قرّب`,
+  },
 };
 
 // why: on one phone the answers are said out loud, and the host gives the points by pressing a name.
@@ -170,6 +192,10 @@ const ALL_FOUND: Scoring = {
 };
 const ALOUD: Partial<Record<Segment, Scoring>> = {
   search: ALL_FOUND,
+  sketch: {
+    rules: [gives(FULL_POINTS, "لأول واحد يعرفها"), gives(ARTIST_POINTS, "للرسام إذا انعرفت")],
+    brief: `أول من يعرفها ${full}، والرسام ${arabicNumber(ARTIST_POINTS)}`,
+  },
   fast: firstAloud("يقولها"),
   word: { rules: [gives(FULL_POINTS, "لأول واحد يقولها صح"), LESS_BY_LETTER], brief: "" },
   line: firstAloud("يقوله"),

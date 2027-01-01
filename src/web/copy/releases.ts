@@ -7,13 +7,18 @@ export type NewsItem = { text: string } & ({ segment: Segment } | { title: strin
 
 export interface Release {
   no: string;
+  // why: a release that is still on the trial copy has no day yet, and gets it when it goes out.
+  day: string | null;
   news: NewsItem[];
 }
 
 // why: the number on the page comes from here, so no release can go out without saying what is new in it.
 const NEWEST: Release = {
   no: "٢٫٠٥",
+  day: null,
   news: [
+    { segment: "sketch", text: "واحد يرسم بإصبعه، والباقين يكتبون وش يرسم. والأسرع ياخذ أكثر." },
+    { segment: "dial", text: "كلمة وحدة تدلّهم على مكان المؤشر، واللي يقرّب أكثر ياخذ أكثر." },
     {
       title: "بجوالاتكم أو من جوال واحد",
       icon: "phone",
@@ -49,6 +54,7 @@ export const RELEASES: Release[] = [
   NEWEST,
   {
     no: "٢٫٠٤",
+    day: "2026-12-31",
     news: [
       { segment: "outsider", text: "كلكم تعرفون السالفة إلا واحد. اسألوا بعض واكشفوه." },
       { segment: "taboo", text: "وصّلوا الكلمة للربع بدون الكلمات الممنوعة." },
@@ -96,14 +102,17 @@ export const RELEASES: Release[] = [
   },
   {
     no: "٢٫٠٣",
+    day: "2026-12-26",
     news: [{ title: "اللعبة بين تطبيقاتك", icon: "install", text: "من «ضيفها لجوالك» في الصفحة الرئيسية، بدون متجر." }],
   },
   {
     no: "٢٫٠٢",
+    day: "2026-12-26",
     news: [{ title: "وش أقل فقرة أعجبتكم؟", icon: "talk", text: "سؤال جديد مع التقييم، وعلى جوابكم نحسّن الفقرات." }],
   },
   {
     no: "٢٫٠١",
+    day: "2026-12-26",
     news: [
       { segment: "land", text: "رتّب الحروف، واعرف المكان من بلادنا." },
       { segment: "prophet", text: "تلميح بعد تلميح، لين تعرف من هو." },
@@ -114,6 +123,7 @@ export const RELEASES: Release[] = [
   },
   {
     no: "٢٫٠٠",
+    day: "2026-12-25",
     news: [
       { title: "ملح اللمّة من جديد", icon: "new", text: "رسوم وشخصيات جديدة، وكل واحد يلعب من جواله." },
       { title: "شاشة للتلفزيون", icon: "tv", text: "افتح اللعبة على الشاشة الكبيرة، والربع يشوفون السؤال والنقاط." },
@@ -141,7 +151,8 @@ export const isNewSegment = (segment: Segment) => FRESH.has(segment);
 
 // what: the releases without the segments that the owner has taken away, since nobody could play them.
 export const releasesWithout = (removed: readonly Segment[]) =>
-  RELEASES.map(({ no, news }) => ({
+  RELEASES.map(({ no, day, news }) => ({
     no,
+    day,
     news: news.filter(item => !("segment" in item && removed.includes(item.segment))),
   })).filter(({ news }) => news.length > 0);

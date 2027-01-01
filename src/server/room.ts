@@ -1,13 +1,15 @@
 import { DurableObject } from "cloudflare:workers";
 
-import { atTable, tally, viewFor, type Command, type Settings } from "#game/index.ts";
+import { atTable, mayDraw, tally, viewFor, type Command, type Settings } from "#game/index.ts";
 import { keyOf } from "#protocol/codes.ts";
+import type { InkMessage } from "#protocol/ink.ts";
 import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
 import { BankKeeper } from "#server/bank-keeper.ts";
 import { BorrowedCode, type Standing } from "#server/borrowed-code.ts";
 import { siteOf, type Env } from "#server/env.ts";
 import type { Failure } from "#server/http.ts";
 import { randomHex } from "#server/identity.ts";
+import { Ink } from "#server/ink.ts";
 import { deviceOn, parseMessage, Phones, send } from "#server/phones.ts";
 import {
   catchUp,
@@ -37,6 +39,7 @@ export class Room extends DurableObject<Env> {
   private readonly phones: Phones;
   private readonly keeper: BankKeeper;
   private readonly borrowed: BorrowedCode;
+  private readonly ink: Ink;
   private record: RoomRecord | null;
   private alarmAt = 0;
   private reported = 0;
@@ -49,6 +52,7 @@ export class Room extends DurableObject<Env> {
     this.phones = new Phones(ctx);
     this.keeper = new BankKeeper(ctx.storage, env);
     this.borrowed = new BorrowedCode(ctx.storage, env);
+    this.ink = new Ink(ctx.storage);
     const saved = ctx.storage.kv.get<RoomRecord>("record");
     this.record = isReadable(saved) ? saved : null;
     this.counted = ctx.storage.kv.get<string | null>("counted") ?? null;
@@ -99,6 +103,7 @@ export class Room extends DurableObject<Env> {
 
   async closeGame() {
     this.record = null;
+    this.ink.forget();
     for (const socket of this.phones.all()) socket.close(CLOSE.noRoom);
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
@@ -127,6 +132,8 @@ export class Room extends DurableObject<Env> {
 
     this.phones.accept(server, device, new URL(request.url).searchParams.has("screen"));
     await this.change({ ...this.record, touchedAt: Date.now() }, this.moment());
+    const { stage } = this.record.game;
+    if (stage?.kind === "sketch") this.ink.showTo(server, stage.paper);
     return response;
   }
 
@@ -140,6 +147,7 @@ export class Room extends DurableObject<Env> {
     if (message?.type === "do") await this.move(socket, message);
     if (message?.type === "time") await this.tellTime(socket, message.sentAt);
     if (message?.type === "voice") await this.giveVoice(socket);
+    if (message?.type === "ink") this.hearInk(socket, message);
     if (message?.type === "settled") await this.settle(deviceOn(socket), message.ask);
   }
 
@@ -183,6 +191,15 @@ export class Room extends DurableObject<Env> {
 
     const isNewPlayer = command.type === "join" && atTable(record.game).length > atTable(before.game).length;
     if (isNewPlayer) this.inBackground(siteOf(this.env).count("players"));
+  }
+
+  private hearInk(socket: WebSocket, message: InkMessage) {
+    if (this.record === null) return;
+    const device = deviceOn(socket);
+    const { game } = this.record;
+    const actor = { device, isHost: game.hosts.includes(device) };
+    const context = contextFor(this.record, this.moment(), this.tools());
+    if (mayDraw(game, actor, message.paper, context)) this.ink.hear(socket, message, this.phones.all());
   }
 
   private async giveVoice(socket: WebSocket) {

@@ -2,7 +2,17 @@ import type { Level } from "#game/ladder.ts";
 
 // what: the games of fingers, where one phone serves whoever has none.
 export type HandPart = "balloons" | "whack" | "globe" | "sure" | "search";
-export type LapPart = "talk" | "story" | "wisdom" | "poll" | "describe" | "tale" | "mates" | HandPart;
+export type LapPart =
+  | "talk"
+  | "story"
+  | "wisdom"
+  | "poll"
+  | "describe"
+  | "tale"
+  | "sketch"
+  | "dial"
+  | "mates"
+  | HandPart;
 
 // what: how hard it is, which is the same for everyone who plays in one lap.
 export interface Terms {

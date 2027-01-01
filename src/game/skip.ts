@@ -1,8 +1,10 @@
 import { isHandedAround } from "#game/asks/in-turn.ts";
+import { goOnWithoutGiver } from "#game/dial.ts";
 import { isHereNow, missTurn } from "#game/excused.ts";
 import { isLapPart, lapPartIn, spendTurn } from "#game/lap.ts";
 import { atTable, personOn } from "#game/people.ts";
 import { dropTurn } from "#game/round.ts";
+import { goOnWithoutArtist } from "#game/sketch.ts";
 import { goOnWithoutSpeaker } from "#game/taboo.ts";
 import { goOnWithoutTeller } from "#game/tale.ts";
 import { callAfter } from "#game/talk.ts";
@@ -46,6 +48,12 @@ const calledNow = (game: Game, context: Context): Called | null => {
       table: game,
       goOn: (after, now) => goOnWithoutSpeaker(after, stage, now),
     };
+  }
+  if (stage?.kind === "sketch" && stage.step === "ready") {
+    return { person: stage.artist, part: "sketch", table: game, goOn: after => goOnWithoutArtist(after, stage) };
+  }
+  if (stage?.kind === "dial" && stage.step === "ready") {
+    return { person: stage.giver, part: "dial", table: game, goOn: after => goOnWithoutGiver(after, stage) };
   }
   return stage?.kind === "tale" && stage.step === "ready"
     ? { person: stage.teller, part: "tale", table: game, goOn: (after, now) => goOnWithoutTeller(after, stage, now) }

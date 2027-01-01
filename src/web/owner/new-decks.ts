@@ -18,18 +18,24 @@ import {
   MIN_SIGHTS,
 } from "#content/schema.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
+import { CRAFT_DECK_FORMS } from "#web/owner/craft-decks.ts";
 import type { DeckForm } from "#web/owner/decks.ts";
-
-const splitBy = (separator: RegExp, text = "") =>
-  text
-    .split(separator)
-    .map(part => part.trim())
-    .filter(Boolean);
+import { splitBy } from "#web/owner/split-by.ts";
 
 // why: a clue may hold a comma of its own, so the clues are one to a line.
 const lines = (text = "") => splitBy(/\n/, text);
 
-type NewDeck = "towns" | "prophets" | "sights" | "searches" | "outsiders" | "taboos" | "bombs" | "bluffs";
+type NewDeck =
+  | "towns"
+  | "prophets"
+  | "sights"
+  | "searches"
+  | "outsiders"
+  | "taboos"
+  | "bombs"
+  | "bluffs"
+  | "sketches"
+  | "dials";
 
 export const NEW_DECK_FORMS: Record<NewDeck, DeckForm> = {
   towns: {
@@ -195,6 +201,7 @@ export const NEW_DECK_FORMS: Record<NewDeck, DeckForm> = {
       decoys: lines(decoys),
     }),
   },
+  ...CRAFT_DECK_FORMS,
   sights: {
     title: "صور «تذكّر»",
     one: "مجموعة صور",
