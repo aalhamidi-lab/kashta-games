@@ -3,9 +3,11 @@ import {
   newGame,
   nextWake,
   play,
+  upgradeGame,
   type Command,
   type Context,
   type Game,
+  type GameOf204,
   type Refusal,
   type Settings,
   type Settled,
@@ -13,6 +15,7 @@ import {
 import { OPEN_DOOR, type Door } from "#server/door.ts";
 
 const RECORD_VERSION = 26;
+const VERSION_OF_204 = 22;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -56,7 +59,19 @@ export const newRecord = (code: string, settings: Settings, device: string, now:
   handled: [],
 });
 
-export const isReadable = (record: RoomRecord | undefined): record is RoomRecord => record?.version === RECORD_VERSION;
+interface RecordOf204 extends Omit<RoomRecord, "version" | "game" | "door"> {
+  version: typeof VERSION_OF_204;
+  game: GameOf204;
+}
+
+export type SavedRecord = RoomRecord | RecordOf204;
+
+// why: a table that stops for the night comes back to its points, also when a release came out in between.
+export const openRecord = (saved: SavedRecord | undefined): RoomRecord | null => {
+  if (saved?.version === RECORD_VERSION) return saved;
+  if (saved?.version !== VERSION_OF_204) return null;
+  return { ...saved, version: RECORD_VERSION, game: upgradeGame(saved.game), door: OPEN_DOOR };
+};
 
 const isHostAmong = ({ game }: RoomRecord, devices: ReadonlySet<string>) => game.hosts.some(host => devices.has(host));
 

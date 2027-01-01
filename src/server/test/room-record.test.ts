@@ -10,6 +10,7 @@ import {
   HOST_AWAY_MS,
   IDLE_MS,
   newRecord,
+  openRecord,
   receive,
   wakeAt,
   type RoomRecord,
@@ -67,6 +68,14 @@ describe("a room", () => {
     box.room = setRoom();
     box.room.connect("host", "a", "b", "c");
     for (const name of ["a", "b", "c"]) box.room.send(name, "join", { type: "join", name, isReturning: false });
+  });
+
+  it("opens what this release or the one before it saved, and nothing older", () => {
+    const { record } = setRoom();
+    const { door, ...before } = record;
+    expect(openRecord(record)).toBe(record);
+    expect(openRecord({ ...before, version: 22 })).toMatchObject({ version: record.version, code: "ABCDE", door });
+    expect(openRecord(undefined)).toBeNull();
   });
 
   it("counts a repeated move once", () => {

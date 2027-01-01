@@ -1,7 +1,18 @@
 import * as v from "valibot";
 
 import type { Bank } from "#content/schema.ts";
-import { advance, newGame, nextWake, play, viewFor, type Command, type Game, type Settings } from "#game/index.ts";
+import {
+  advance,
+  newGame,
+  nextWake,
+  play,
+  upgradeGame,
+  viewFor,
+  type Command,
+  type Game,
+  type GameOf204,
+  type Settings,
+} from "#game/index.ts";
 import { newKey } from "#web/new-key.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
@@ -11,16 +22,26 @@ import type { Table, TableState } from "#web/table/table.ts";
 
 const SAVED_AS = "solo-game";
 const SAVED_VERSION = 26;
+const VERSION_OF_204 = 22;
 const CLOSED_MS = 700;
 const THIS_PHONE = "this-phone";
 const HOST = { device: THIS_PHONE, isHost: true };
 
-const SavedGameSchema = v.object({
-  version: v.literal(SAVED_VERSION),
-  game: v.custom<Game>(game => typeof game === "object" && game !== null),
-});
+const isObject = (game: unknown) => typeof game === "object" && game !== null;
 
-const savedGame = () => readSaved(SAVED_AS, SavedGameSchema)?.game ?? null;
+const SavedGameSchema = v.variant("version", [
+  v.object({ version: v.literal(SAVED_VERSION), game: v.custom<Game>(isObject) }),
+  v.object({ version: v.literal(VERSION_OF_204), game: v.custom<GameOf204>(isObject) }),
+]);
+
+const savedGame = () => {
+  const saved = readSaved(SAVED_AS, SavedGameSchema);
+  try {
+    return saved?.version === VERSION_OF_204 ? upgradeGame(saved.game, true) : (saved?.game ?? null);
+  } catch {
+    return null;
+  }
+};
 
 // what: the same rules as a room, run by this phone alone and kept on it.
 export class SoloTable implements Table {

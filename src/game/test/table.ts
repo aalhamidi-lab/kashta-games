@@ -1,7 +1,7 @@
 import { bundledBank } from "#content/bundled.ts";
 import { COUNTRIES } from "#content/countries.ts";
 import { advance, DEFAULT_SETTINGS, newGame, nextWake, play, SURE_MS, viewFor } from "#game/index.ts";
-import type { Command, GameView, Refusal, RoundKind, Segment, Settings } from "#game/index.ts";
+import type { Command, Game, GameView, Refusal, RoundKind, Segment, Settings } from "#game/index.ts";
 
 const HOST = "host-phone";
 const START = 1_800_000_000_000;
@@ -18,17 +18,20 @@ interface Options {
   seed?: number;
   settings?: Partial<Settings>;
   removed?: Segment[];
+  // why: a game that an older release left is played on from where it stood.
+  from?: { game: Game; now: number };
 }
 
 // what: a table of pretend phones around the real engine, with a clock the test moves by hand.
-export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}) => {
+export const setTable = ({ seed = 7, settings = {}, removed = [], from }: Options = {}) => {
   const random = seededRandom(seed);
   const bank = { ...bundledBank, removed };
   const present = new Set<string>([HOST]);
   const table = {
-    game: newGame({ ...DEFAULT_SETTINGS, ...settings }, [HOST]),
-    now: START,
-    ids: 0,
+    game: from?.game ?? newGame({ ...DEFAULT_SETTINGS, ...settings }, [HOST]),
+    now: from?.now ?? START,
+    // why: in a game that goes on, the ids it has given out already must not come again.
+    ids: from === undefined ? 0 : 1_000_000,
     isHostAway: false,
     settled: { ask: "", devices: new Set<string>() },
   };

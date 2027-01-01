@@ -1,0 +1,532 @@
+{
+  "rated": {
+    "now": 1800000260033,
+    "game": {
+      "settings": {
+        "title": "ملح اللمّة",
+        "tagline": "منافسة ووناسة في جمعاتكم وطلعاتكم",
+        "seats": 8,
+        "talkSeconds": 60,
+        "rateSeconds": 10,
+        "topics": "mix",
+        "answerSeconds": 30,
+        "quizCount": 2,
+        "fastCount": 2,
+        "level": null,
+        "categories": [],
+        "hasNasheed": true,
+        "hasNasheedInPlay": false,
+        "hasNarrator": true,
+        "prizes": []
+      },
+      "hosts": ["host-phone"],
+      "dismissed": [],
+      "people": [
+        {
+          "name": "أ",
+          "device": "أ",
+          "face": 0,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 1,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id1",
+          "isGone": false,
+          "isPassed": false,
+          "points": 18
+        },
+        {
+          "name": "ب",
+          "device": "ب",
+          "face": 6,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 2,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id2",
+          "isGone": false,
+          "isPassed": false,
+          "points": 1
+        },
+        {
+          "name": "د",
+          "device": "د",
+          "face": 15,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 2,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id5",
+          "isGone": false,
+          "isPassed": false,
+          "points": 1
+        }
+      ],
+      "segment": "wisdom",
+      "stage": {
+        "kind": "turn",
+        "id": "id8",
+        "deck": "wisdom",
+        "speaker": "id5",
+        "topic": {
+          "kind": "text",
+          "text": "«يد وحدة ما تصفق» (مثل)"
+        },
+        "isChanged": true,
+        "phase": "rating",
+        "endsAt": null,
+        "ratings": {
+          "id1": 2,
+          "id2": 4
+        },
+        "score": null,
+        "round": null
+      },
+      "used": {
+        "questions": [],
+        "talk": [],
+        "stories": [],
+        "wisdom": ["w-c952c6cb", "w-e4b6d563", "w-6ad17390", "w-b205b978", "w-26c90560", "w-b2f4ef5e"],
+        "polls": [],
+        "habits": [],
+        "hellos": [],
+        "tastes": [],
+        "words": [],
+        "lines": [],
+        "balloons": [],
+        "places": [],
+        "towns": [],
+        "prophets": [],
+        "sights": [],
+        "searches": [],
+        "outsiders": [],
+        "taboos": [],
+        "bombs": [],
+        "bluffs": [],
+        "openings": [],
+        "tales": [],
+        "signs": []
+      },
+      "lastSpeaker": "id5",
+      "laps": {
+        "wisdom": {
+          "members": ["id1", "id2", "id5"],
+          "had": ["id2", "id5"],
+          "first": null
+        }
+      },
+      "finishedLap": {
+        "part": "wisdom",
+        "hasPoints": true,
+        "here": ["id1", "id2", "id5"],
+        "during": "wisdom id6"
+      },
+      "excused": [],
+      "ledger": [
+        {
+          "person": "id2",
+          "points": 1
+        },
+        {
+          "person": "id1",
+          "points": 10,
+          "ask": "none"
+        },
+        {
+          "person": "id1",
+          "points": 8
+        },
+        {
+          "person": "id5",
+          "points": 1
+        },
+        {
+          "person": "id2",
+          "points": 10,
+          "lap": "wisdom"
+        }
+      ],
+      "played": {
+        "wisdom": 1800000260033
+      },
+      "evening": null,
+      "plan": {
+        "done": [],
+        "rest": []
+      }
+    }
+  },
+  "onePhone": {
+    "now": 1800000847320,
+    "game": {
+      "settings": {
+        "title": "ملح اللمّة",
+        "tagline": "منافسة ووناسة في جمعاتكم وطلعاتكم",
+        "seats": 8,
+        "talkSeconds": 60,
+        "rateSeconds": 10,
+        "topics": "mix",
+        "answerSeconds": 30,
+        "quizCount": 2,
+        "fastCount": 2,
+        "level": null,
+        "categories": [],
+        "hasNasheed": true,
+        "hasNasheedInPlay": false,
+        "hasNarrator": true,
+        "prizes": []
+      },
+      "hosts": ["host-phone"],
+      "dismissed": [],
+      "people": [
+        {
+          "name": "أ",
+          "device": "أ",
+          "face": 0,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 3,
+            "friend": 4,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id1",
+          "isGone": false,
+          "isPassed": false,
+          "points": 0
+        },
+        {
+          "name": "ضيف 1",
+          "device": null,
+          "face": 10,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 3,
+            "friend": 4,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id12",
+          "isGone": false,
+          "isPassed": false,
+          "points": 20
+        },
+        {
+          "name": "ضيف 5",
+          "device": null,
+          "face": 15,
+          "parts": {
+            "hello": 0,
+            "talk": 0,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 3,
+            "friend": 4,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id13",
+          "isGone": false,
+          "isPassed": false,
+          "points": 10
+        }
+      ],
+      "segment": "dish",
+      "stage": {
+        "kind": "round",
+        "id": "id16",
+        "segment": "dish",
+        "no": 1,
+        "total": 3,
+        "isOver": false,
+        "gains": {},
+        "queue": [],
+        "board": 0,
+        "boards": 0,
+        "terms": null,
+        "ask": {
+          "opensAt": 1800000848143,
+          "endsAt": 1800000858143,
+          "closedAt": null,
+          "revealsAt": null,
+          "isRevealed": false,
+          "nextAt": null,
+          "awards": [],
+          "kind": "dish",
+          "id": "id17",
+          "hint": "دولة",
+          "word": "المغرب",
+          "tries": [],
+          "turnAt": 0,
+          "cook": "id13",
+          "next": "id12"
+        }
+      },
+      "used": {
+        "questions": [],
+        "talk": [],
+        "stories": ["s-0d0051d2"],
+        "wisdom": ["w-074e9f8d"],
+        "polls": [],
+        "habits": [],
+        "hellos": [],
+        "tastes": [],
+        "words": ["c-94b11d17"],
+        "lines": [],
+        "balloons": [],
+        "places": [],
+        "towns": [],
+        "prophets": [],
+        "sights": [],
+        "searches": [],
+        "outsiders": [],
+        "taboos": [],
+        "bombs": [],
+        "bluffs": [],
+        "openings": [],
+        "tales": [],
+        "signs": []
+      },
+      "lastSpeaker": "id12",
+      "laps": {
+        "wisdom": {
+          "members": ["id1"],
+          "had": [],
+          "first": "id1"
+        },
+        "story": {
+          "members": ["id1", "id12", "id13"],
+          "had": [],
+          "first": "id12"
+        }
+      },
+      "finishedLap": null,
+      "excused": [],
+      "ledger": [
+        {
+          "person": "id12",
+          "points": 10,
+          "ask": "none"
+        },
+        {
+          "person": "id13",
+          "points": 10,
+          "ask": "none"
+        },
+        {
+          "person": "id12",
+          "points": 10,
+          "ask": "none"
+        }
+      ],
+      "played": {
+        "kind": 1800000223816,
+        "wisdom": 1800000223816,
+        "story": 1800000831042
+      },
+      "evening": null,
+      "plan": {
+        "done": [],
+        "rest": []
+      }
+    }
+  },
+  "mixed": {
+    "now": 1800000173702,
+    "game": {
+      "settings": {
+        "title": "ملح اللمّة",
+        "tagline": "منافسة ووناسة في جمعاتكم وطلعاتكم",
+        "seats": 8,
+        "talkSeconds": 60,
+        "rateSeconds": 10,
+        "topics": "mix",
+        "answerSeconds": 30,
+        "quizCount": 2,
+        "fastCount": 2,
+        "level": null,
+        "categories": [],
+        "hasNasheed": true,
+        "hasNasheedInPlay": false,
+        "hasNarrator": true,
+        "prizes": []
+      },
+      "hosts": ["host-phone"],
+      "dismissed": [],
+      "people": [
+        {
+          "name": "أ",
+          "device": "أ",
+          "face": 0,
+          "parts": {
+            "hello": 0,
+            "talk": 1,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id1",
+          "isGone": false,
+          "isPassed": false,
+          "points": 0
+        },
+        {
+          "name": "ب",
+          "device": "ب",
+          "face": 11,
+          "parts": {
+            "hello": 0,
+            "talk": 1,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id2",
+          "isGone": false,
+          "isPassed": false,
+          "points": 1
+        },
+        {
+          "name": "ضيف 2",
+          "device": null,
+          "face": 13,
+          "parts": {
+            "hello": 0,
+            "talk": 1,
+            "story": 0,
+            "wisdom": 0,
+            "poll": 0,
+            "kind": 0,
+            "friend": 0,
+            "letter": 0,
+            "describe": 0,
+            "judge": 0,
+            "tale": 0,
+            "mates": 0
+          },
+          "id": "id5",
+          "isGone": false,
+          "isPassed": false,
+          "points": 10
+        }
+      ],
+      "segment": "hello",
+      "stage": null,
+      "used": {
+        "questions": [],
+        "talk": ["t-16a5f689", "t-1c993dab", "t-eb888f2d", "t-2176949d"],
+        "stories": [],
+        "wisdom": [],
+        "polls": [],
+        "habits": [],
+        "hellos": [],
+        "tastes": [],
+        "words": [],
+        "lines": [],
+        "balloons": [],
+        "places": [],
+        "towns": [],
+        "prophets": [],
+        "sights": [],
+        "searches": [],
+        "outsiders": [],
+        "taboos": [],
+        "bombs": [],
+        "bluffs": [],
+        "openings": [],
+        "tales": [],
+        "signs": []
+      },
+      "lastSpeaker": "id5",
+      "laps": {},
+      "finishedLap": {
+        "part": "talk",
+        "hasPoints": false,
+        "here": ["id1", "id2", "id5"],
+        "during": "talk id6"
+      },
+      "excused": [],
+      "ledger": [
+        {
+          "person": "id2",
+          "points": 1
+        },
+        {
+          "person": "id5",
+          "points": 10,
+          "ask": "none"
+        }
+      ],
+      "played": {
+        "talk": 1800000073590
+      },
+      "evening": null,
+      "plan": {
+        "done": [],
+        "rest": []
+      }
+    }
+  }
+}

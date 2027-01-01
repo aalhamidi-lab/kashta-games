@@ -18,7 +18,7 @@ const withNameBack = (game: Game, { id, name, parts }: Person): Game => {
   return withPerson(game, id, { isGone: false, kept: undefined, parts: partsOnArrival(people, parts) });
 };
 
-const aroundOne = (game: Game): Game => {
+export const aroundOne = (game: Game): Game => {
   const lent = game.people.map(person => (person.isGone ? person : { ...person, device: null, kept: person.device }));
   const putAway = game.people.filter(({ isGone, kept }) => isGone && kept === null);
   return putAway.reduce(withNameBack, { ...game, people: lent });

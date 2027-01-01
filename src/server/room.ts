@@ -19,12 +19,13 @@ import {
   expiresAt,
   IDLE_MS,
   isAnyoneIn,
-  isReadable,
   newRecord,
+  openRecord,
   receive,
   wakeAt,
   type Moment,
   type RoomRecord,
+  type SavedRecord,
   type Tools,
 } from "#server/room-record.ts";
 
@@ -54,8 +55,7 @@ export class Room extends DurableObject<Env> {
     this.keeper = new BankKeeper(ctx.storage, env);
     this.borrowed = new BorrowedCode(ctx.storage, env);
     this.ink = new Ink(ctx.storage);
-    const saved = ctx.storage.kv.get<RoomRecord>("record");
-    this.record = isReadable(saved) ? saved : null;
+    this.record = openRecord(ctx.storage.kv.get<SavedRecord>("record"));
     this.counted = ctx.storage.kv.get<string | null>("counted") ?? null;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
@@ -171,7 +171,7 @@ export class Room extends DurableObject<Env> {
 
   override async alarm() {
     this.alarmAt = 0;
-    // why: a game that an older release kept cannot be opened any more, and the names in it go too.
+    // why: a game that nobody can open any more goes, and the names in it go too.
     if (this.record !== null && Date.now() < expiresAt(this.record)) {
       await this.change(this.record, this.moment());
       return;

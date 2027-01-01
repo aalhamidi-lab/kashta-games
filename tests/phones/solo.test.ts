@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
+import games from "../../src/game/test/games-of-204.json" with { type: "json" };
 import { addPeople, answersOn, choose, optionsOf, press, stopRound } from "./game.ts";
 import { brokenWords, roomAbove } from "./measure.ts";
 import { openOwnLine } from "./own-line.ts";
@@ -20,6 +21,15 @@ test("one phone runs the whole game", async ({ page }) => {
   await page.reload();
   await page.getByRole("button", { name: "النقاط" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "منيرة" })).toContainText("١٠");
+});
+
+test("a game that the last release left on the phone is still there with its points", async ({ page }) => {
+  const saved = JSON.stringify({ version: 22, game: games.onePhone.game });
+  await page.goto("/");
+  await page.evaluate(kept => localStorage.setItem("milh:solo-game", kept), saved);
+  await page.goto("/solo");
+  await page.getByRole("button", { name: "النقاط" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "ضيف 1" }).first()).toContainText("٢٠");
 });
 
 test("eight names to press show at once, below the right answer, on a small phone", async ({ page }) => {

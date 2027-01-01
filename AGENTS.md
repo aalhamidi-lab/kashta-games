@@ -222,7 +222,10 @@ the page (`tests/note-nasheed.js`).
 when they are out, and every list of points reads `useUnveiledPeople` in the place of `people`.
 
 **Change what a saved game looks like.** Raise `RECORD_VERSION` in `src/server/room-record.ts` and `SAVED_VERSION` in
-`src/web/table/solo-table.ts`. Rooms that are open at that moment end, so publish it when nobody is playing.
+`src/web/table/solo-table.ts`. A table that stopped for the night comes back to its points, so a game that the live release saved
+has to open in the next one: teach `upgradeGame` in `src/game/upgrade.ts` what is new, and keep a few games that the live release
+itself wrote beside `src/game/test/upgrade.test.ts`. A question that is on at that moment starts again, so publish when nobody is
+playing.
 
 **Change a message or a view in a way an open page would misread.** Raise `PROTOCOL` in `src/protocol/messages.ts`. Open
 pages then reload by themselves.

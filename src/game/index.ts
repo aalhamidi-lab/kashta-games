@@ -74,3 +74,4 @@ export type {
   Topic,
 } from "#game/types.ts";
 export { viewFor, type GameView, type PersonView, type RoundView, type StageView, type TurnView } from "#game/view.ts";
+export { upgradeGame, type GameOf204 } from "#game/upgrade.ts";
