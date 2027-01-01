@@ -3,10 +3,9 @@ import { arabicNumber } from "#web/copy/arabic.ts";
 import { scoringFor } from "#web/copy/points.ts";
 import { ROUND_ITEM } from "#web/copy/segments.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
-import { startOf } from "#web/stage/start-of.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnCountdown } from "#web/stage/turn/turn-countdown.tsx";
-import { useSecondsLeft } from "#web/table/use-clock.ts";
+import { useLeadLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { PointRules } from "#web/ui/point-rules.tsx";
@@ -17,7 +16,7 @@ const itemName = ({ segment }: RoundView) => ROUND_ITEM[segment].many;
 
 export const Countdown = ({ round }: { round: RoundView }) => {
   const { no, total, ask, segment } = round;
-  const seconds = useSecondsLeft(startOf(ask));
+  const seconds = useLeadLeft(round);
   const view = useView();
   const isFirst = no === 1;
   if (isHuntView(ask) || ("player" in ask && turnCall(ask, view) !== null)) {

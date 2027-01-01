@@ -11,6 +11,7 @@ import { WelcomeBack } from "#web/news/welcome-back.tsx";
 import { Invite } from "#web/room/invite.tsx";
 import { MyCharacter } from "#web/room/my-character.tsx";
 import { Seated } from "#web/room/seated.tsx";
+import { SoloNotes } from "#web/room/solo-notes.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -39,7 +40,7 @@ export const Lobby = () => {
         <MyCharacter />
         {!isOnePhone && <Invite besideCode={isHost && <ChangeCode />}>{isHost && <HostWays />}</Invite>}
         <MixCard />
-        {isSolo && <p className={styles.aside}>تبونها على التلفزيون؟ ابدأ لمّة جديدة واختر «من جوال واحد».</p>}
+        {isSolo && <SoloNotes />}
         {isHost && !isSolo && <NewsStrip removed={removed} />}
       </div>
       {!isHost && <WelcomeBack removed={removed} />}

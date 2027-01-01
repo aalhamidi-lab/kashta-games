@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { longestLead, type RoundView } from "#game/index.ts";
+import { startOf } from "#web/stage/start-of.ts";
 import { useTable } from "#web/table/use-table.ts";
 
 const TICK_MS = 100;
@@ -26,6 +28,10 @@ export const useSecondsLeft = (at: number | null) => {
   const { now } = useTable();
   return useSyncExternalStore(subscribe, () => (at === null ? 0 : Math.max(0, Math.ceil((at - now()) / SECOND_MS))));
 };
+
+// why: a count to a question never begins above its own length, whatever the clock of the device says.
+export const useLeadLeft = ({ ask, segment }: RoundView) =>
+  Math.min(useSecondsLeft(startOf(ask)), longestLead(segment) / SECOND_MS);
 
 const STEPS = 240;
 

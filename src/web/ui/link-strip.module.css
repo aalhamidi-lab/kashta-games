@@ -18,14 +18,19 @@
   color: var(--ink);
 }
 
-.news svg {
+.news > svg {
   color: var(--chili);
 }
 
-.strip svg {
+.strip > svg {
   width: 34px;
   height: 34px;
   grid-row: span 2;
+}
+
+.strip small {
+  justify-self: start;
+  grid-column: 2;
 }
 
 .strip strong {

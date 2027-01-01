@@ -1,0 +1,21 @@
+.note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ready {
+  background: var(--mint);
+  color: #fff;
+}
+
+.note svg {
+  width: 16px;
+  height: 16px;
+}

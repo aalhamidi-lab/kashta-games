@@ -8,6 +8,7 @@ import { InstallStrip } from "#web/install/install-strip.tsx";
 import { UpdateNotice } from "#web/news/update-notice.tsx";
 import { VersionButton } from "#web/news/version-button.tsx";
 import { WelcomeBack } from "#web/news/welcome-back.tsx";
+import { OfflineNote } from "#web/offline/offline-note.tsx";
 import { Art } from "#web/ui/art.tsx";
 import { Credit } from "#web/ui/credit.tsx";
 import { Grains } from "#web/ui/grains.tsx";
@@ -39,12 +40,9 @@ export const HomePage = () => {
         <p className={styles.under}>تصير مدير اللمّة من جوالك، وترسل الرابط لربعك يسجّلون أسماءهم ويلعبون من جوالاتهم.</p>
       </section>
       <CodeForm />
-      <LinkStrip
-        href="/solo"
-        icon="phone"
-        title="نلعب من جوال واحد"
-        text="بدون رابط ولا تسجيل، وتشتغل حتى لو راح النت"
-      />
+      <LinkStrip href="/solo" icon="phone" title="نلعب من جوال واحد" text="بدون رابط ولا تسجيل">
+        <OfflineNote />
+      </LinkStrip>
       <InstallStrip />
       <Directions />
       <Ingredients removed={removed} />

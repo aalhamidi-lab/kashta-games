@@ -213,6 +213,9 @@ export const COUNTDOWN_MS = 3000;
 export const LEAD_MS = 1200;
 // why: the phone has to reach the next person before their turn begins.
 export const HANDOVER_MS = 8000;
+
+// why: a page whose clock is wrong would otherwise count to a question from any number at all.
+export const longestLead = (segment: Segment) => (needsFingers(segment) ? HANDOVER_MS : COUNTDOWN_MS);
 export const LETTER_MS = 6000;
 export const REVEAL_MS = 6000;
 export const PUZZLE_REVEAL_MS = 8000;

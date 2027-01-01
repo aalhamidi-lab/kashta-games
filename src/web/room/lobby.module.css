@@ -21,6 +21,18 @@
   text-align: center;
 }
 
+.solo {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.solo {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
 .mascot {
   width: 116px;
   height: 121px;
@@ -54,6 +66,12 @@
     gap: 14px;
   }
 
+  .solo {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+
   .mascot {
     width: 92px;
     height: 96px;
@@ -68,6 +86,12 @@
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
     text-align: start;
+  }
+
+  .solo {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
   }
 
   .mascot {
@@ -95,6 +119,12 @@
 
   .hero {
     align-self: start;
+  }
+
+  .solo {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
   }
 
   .mascot {

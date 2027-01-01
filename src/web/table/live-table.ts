@@ -1,15 +1,17 @@
 import * as v from "valibot";
 
 import type { Command } from "#game/index.ts";
-import { CLOSE, PING, PONG, PROTOCOL, ServerMessageSchema, type ClientMessage } from "#protocol/messages.ts";
+import { CLOSE, PING, PONG, ServerMessageSchema, type ClientMessage, type ServerMessage } from "#protocol/messages.ts";
 import { visit } from "#web/api.ts";
 import { readSaved, save } from "#web/saved.ts";
 import { isTouched } from "#web/sound/cues.ts";
+import { addressOf } from "#web/table/address-of.ts";
 import { closingAsk } from "#web/table/closing-ask.ts";
 import { InkBoard } from "#web/table/ink-board.ts";
+import { momentOf } from "#web/table/moment-of.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { PROBLEM_FOR } from "#web/table/problem-for.ts";
-import { ServerClock } from "#web/table/server-clock.ts";
+import { ServerClock, steadyNow } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
 import { asksForKey, isMiss, isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
 
@@ -20,7 +22,6 @@ const CHECK_MS = 1000;
 const PING_EVERY_MS = 12_000;
 const SILENCE_MS = 17_000;
 const ANSWER_PATIENCE_MS = 5000;
-const TIME_EVERY_MS = 60_000;
 const FIRST_SAMPLES_MS = [0, 150, 500] as const;
 const ASLEEP_MS = 5000;
 const KNOCK_MS = 4000;
@@ -37,19 +38,13 @@ const NOTHING_YET: TableState = {
   isSpeaker: false,
 };
 
-const addressOf = (code: string, key: string | null, isScreen: boolean) => {
-  const { protocol, host } = window.location;
-  const address = `${protocol === "https:" ? "wss" : "ws"}://${host}/api/rooms/${code}/live?protocol=${PROTOCOL}`;
-  return `${address}${isScreen ? "&screen" : ""}${key === null ? "" : `&key=${key}`}`;
-};
-
 export class LiveTable implements Table {
   readonly isSolo = false;
   readonly ink = new InkBoard(message => this.transmit(message));
   private readonly code: string;
   private readonly isScreen: boolean;
   private readonly store = new Store<TableState>(NOTHING_YET);
-  private readonly clock = new ServerClock();
+  private readonly clock: ServerClock;
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
   private stopVoice: () => void = () => undefined;
@@ -62,7 +57,6 @@ export class LiveTable implements Table {
   private lostAt: number | null = null;
   private heardAt = 0;
   private pingedAt = 0;
-  private timedAt = 0;
   private hiddenAt: number | null = null;
   private watch: number | undefined;
   private retry: number | undefined;
@@ -71,11 +65,12 @@ export class LiveTable implements Table {
     this.code = code;
     this.key = key;
     this.isScreen = isScreen;
+    this.clock = new ServerClock(isScreen);
   }
 
   readonly subscribe = this.store.subscribe;
   readonly getState = this.store.get;
-  readonly now = this.clock.now;
+  readonly now = () => this.clock.now();
 
   readonly act = (command: Command) => {
     const { id, answer } = this.outbox.add(command);
@@ -151,10 +146,10 @@ export class LiveTable implements Table {
     this.socket = socket;
     this.isFresh = true;
     this.settledAsk = "";
-    this.heardAt = Date.now();
-    this.lostAt ??= Date.now();
+    this.heardAt = steadyNow();
+    this.lostAt ??= steadyNow();
     socket.addEventListener("open", () => {
-      this.heardAt = Date.now();
+      this.heardAt = steadyNow();
       for (const wait of FIRST_SAMPLES_MS) window.setTimeout(() => this.askTime(), wait);
     });
     socket.addEventListener("message", ({ data }) => {
@@ -166,18 +161,21 @@ export class LiveTable implements Table {
   }
 
   private hear(text: string) {
-    this.heardAt = Date.now();
+    this.heardAt = steadyNow();
     if (text === PONG) return;
     const message = v.parse(ServerMessageSchema, JSON.parse(text));
 
     if (message.type === "ack") this.outbox.settle(message.id, message.refusal);
-    if (message.type === "view") {
-      const { type: _, ...latest } = message;
-      this.latest = latest;
-    }
+    if (message.type === "view") this.take(message);
     if (message.type === "time") this.clock.hear(message.sentAt, message.now);
     if (message.type === "ink") this.ink.hear(message);
     if (message.type === "view" || message.type === "time") this.show();
+  }
+
+  // why: a clock that stopped or moved since the last question would count to this one from the wrong number.
+  private take({ type: _, ...latest }: Extract<ServerMessage, { type: "view" }>) {
+    this.latest = latest;
+    if (this.clock.isNew(momentOf(latest.view))) this.askTime();
   }
 
   // why: a question shown before the clocks agree would count down from the wrong moment.
@@ -213,7 +211,7 @@ export class LiveTable implements Table {
 
   private async lose(reason: number) {
     this.socket = null;
-    this.lostAt ??= Date.now();
+    this.lostAt ??= steadyNow();
     if (reason === CLOSE.oldPage) this.renew();
     const problem = PROBLEM_FOR.get(reason);
     if (problem !== undefined && !this.isStillLocked(problem)) this.giveUp(problem);
@@ -245,7 +243,7 @@ export class LiveTable implements Table {
   }
 
   private readonly check = () => {
-    const now = Date.now();
+    const now = steadyNow();
     const { link } = this.store.get();
     if (asksForKey(link)) this.knock(now);
     if (isProblem(link)) return;
@@ -256,7 +254,7 @@ export class LiveTable implements Table {
 
     if (this.isDead(this.socket, now - this.heardAt)) this.reconnect();
     else if (now - this.pingedAt > PING_EVERY_MS) this.ping(now);
-    if (now - this.timedAt > TIME_EVERY_MS) this.askTime();
+    if (this.clock.isDue) this.askTime();
   };
 
   // why: a host may take the number off the door, and whoever waits outside is let in without touching anything.
@@ -273,6 +271,8 @@ export class LiveTable implements Table {
 
   // why: a weak connection may need many seconds to open, and starting over each time would never let it finish.
   private isDead({ readyState }: WebSocket, silence: number) {
+    // why: after a sleep the line is often dead, and a clock that was set again is a sign of a sleep.
+    if (this.clock.hasJumped) return true;
     const isUnanswered = readyState === WebSocket.OPEN && this.outbox.isStuck(ANSWER_PATIENCE_MS);
     return silence > (isUnanswered ? ANSWER_PATIENCE_MS : SILENCE_MS);
   }
@@ -283,8 +283,7 @@ export class LiveTable implements Table {
   }
 
   private askTime() {
-    this.timedAt = Date.now();
-    this.transmit({ type: "time", sentAt: Date.now() });
+    this.transmit({ type: "time", sentAt: this.clock.ask() });
   }
 
   private transmit(message: ClientMessage) {

@@ -7,6 +7,7 @@ import { App } from "#web/app.tsx";
 import { mountArt } from "#web/art/mount-art.ts";
 import { keepInstallOffer } from "#web/install/offer.ts";
 import { welcomeNewcomer } from "#web/news/seen-news.ts";
+import { keepForOffline } from "#web/offline/shelf.ts";
 import { sendReviews } from "#web/review/kept-reviews.ts";
 import { openSoundOnFirstTouch, soundPresses } from "#web/sound/cues.ts";
 import { ignoreDoublePresses } from "#web/ui/double-press.ts";
@@ -27,7 +28,7 @@ window.addEventListener("load", () => {
   // why: until it comes a verse stands in taller letters, and the options would move under the finger that picks one.
   void document.fonts.load('20px "KFGQPC Hafs"', "ٱ").catch(() => null);
   // why: some browsers forbid it in private windows, and the game works without it while there is a connection.
-  if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => null);
+  void keepForOffline();
 });
 
 const root = document.querySelector("#root");

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, type Plugin, type Rolldown } from "vite";
 
 import { RELEASES, titleOf } from "#web/copy/releases.ts";
 
@@ -44,6 +44,11 @@ const tellVersion = (): Plugin => ({
   },
 });
 
+const weightOf = (file: Rolldown.OutputAsset | Rolldown.OutputChunk | undefined) => {
+  if (file === undefined) return 0;
+  return Buffer.byteLength(file.type === "chunk" ? file.code : file.source);
+};
+
 const listFiles = (): Plugin => ({
   name: "list-files",
   generateBundle(_options, bundle) {
@@ -51,7 +56,8 @@ const listFiles = (): Plugin => ({
     if (worker?.type !== "chunk") return;
     // why: the nasheed and the pictures are heavier than all the rest together, and few phones ever need them.
     const files = Object.keys(bundle).filter(file => file.startsWith("assets/") && !/\.(?:mp3|webp)$/.test(file));
-    worker.code = `const FILES = ${JSON.stringify(files.map(file => `/${file}`))};\n${worker.code}`;
+    const list = files.map(file => [`/${file}`, weightOf(bundle[file])]);
+    worker.code = `const FILES = ${JSON.stringify(list)};\n${worker.code}`;
   },
 });
 

@@ -1,5 +1,6 @@
 import type { Command, Refusal } from "#game/index.ts";
 import { newKey } from "#web/new-key.ts";
+import { steadyNow } from "#web/table/server-clock.ts";
 
 interface Letter {
   id: string;
@@ -18,7 +19,7 @@ export class Outbox {
     this.count += 1;
     const id = `${this.page}-${this.count}`;
     const answer = new Promise<Refusal | null>(settle => {
-      this.letters.set(id, { id, command, sentAt: Date.now(), settle });
+      this.letters.set(id, { id, command, sentAt: steadyNow(), settle });
     });
     return { id, answer };
   }
@@ -33,6 +34,6 @@ export class Outbox {
   }
 
   isStuck(patience: number) {
-    return this.waiting().some(({ sentAt }) => Date.now() - sentAt > patience);
+    return this.waiting().some(({ sentAt }) => steadyNow() - sentAt > patience);
   }
 }

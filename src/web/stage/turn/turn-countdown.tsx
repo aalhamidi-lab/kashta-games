@@ -1,11 +1,10 @@
 import type { GlobeView, HuntView, RoundView, SearchView, SureView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
-import { startOf } from "#web/stage/start-of.ts";
 import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnGoal } from "#web/stage/turn/turn-goal.tsx";
 import { TurnPlayer } from "#web/stage/turn/turn-player.tsx";
-import { useSecondsLeft } from "#web/table/use-clock.ts";
+import { useLeadLeft } from "#web/table/use-clock.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -20,7 +19,7 @@ interface TurnCountdownProps {
 // why: what to hit shows before it comes up, but a question has to wait until the phone is in the right hands.
 export const TurnCountdown = ({ round, ask }: TurnCountdownProps) => {
   const { no, total } = round;
-  const seconds = useSecondsLeft(startOf(ask));
+  const seconds = useLeadLeft(round);
   const view = useView();
   const isTurn = turnCall(ask, view) !== null;
   return (

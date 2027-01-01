@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { expect } from "@playwright/test";
+import { expect, type Browser } from "@playwright/test";
 
 import { answersOn, choose, newPhone, openGame, optionsOf, press, sitDown } from "./game.ts";
 import { lineOf, WEAK } from "./line.ts";
@@ -183,3 +183,43 @@ test("a player writes the next word while the last one is still on its way", asy
   await expect(noura.getByText("مو هي، جرّب مرة ثانية")).toBeVisible();
   await expect(box).toHaveValue("قهوة");
 });
+
+// what: a page whose own clocks a test can stop or set, the way a television does.
+const openScreen = async (browser: Browser, link: string) => {
+  const screen = await newPhone(browser);
+  await screen.addInitScript(() => {
+    const moved = { wall: 0, steady: 0 };
+    const wall = Date.now.bind(Date);
+    const steady = performance.now.bind(performance);
+    Date.now = () => wall() + moved.wall;
+    performance.now = () => steady() + moved.steady;
+    window.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
+      Object.assign(moved, data);
+    });
+  });
+  await screen.goto(`/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await expect(screen.getByText("نورة").first()).toBeVisible();
+  return screen;
+};
+
+const TROUBLES = [
+  { name: "sets its clock back", wall: -45_000, steady: 0 },
+  { name: "sets its clock ahead", wall: 45_000, steady: 0 },
+  { name: "slept, and its clocks with it", wall: -45_000, steady: -45_000 },
+] as const;
+
+for (const { name, ...moved } of TROUBLES) {
+  test(`a television that ${name} still counts with the phones`, async ({ browser }) => {
+    const { host, link } = await openGame(browser, ["سعد", "نورة"]);
+    const screen = await openScreen(browser, link);
+    await choose(host, "المسابقة");
+    await screen.evaluate(by => window.postMessage(by, "*"), moved);
+    await press(host, /ابدأ/);
+    await expect(screen.getByText("استعدوا")).toBeVisible();
+    await expect(screen.locator("p[class*=number]")).toHaveText(/^[١-٣]$/);
+    await expect(optionsOf(host).first()).toBeEnabled();
+    await expect(screen.getByRole("timer")).toBeVisible({ timeout: 1500 });
+    const times = async () => Promise.all([screen, host].map(async one => one.getByRole("timer").innerText()));
+    await expect.poll(async () => new Set(await times()).size, { timeout: 4000 }).toBe(1);
+  });
+}

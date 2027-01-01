@@ -77,6 +77,9 @@ test("«try again» goes away when the answer comes", async ({ browser }) => {
   await box.waitFor();
   // why: these words leave by themselves after a while, so on this phone the time stands still.
   await noura.clock.install();
+  // why: changing the clocks of an open page looks like a phone that slept, and it would connect again.
+  await noura.reload();
+  await box.waitFor();
   await noura.clock.pauseAt(new Date(Date.now() + 1000));
   await box.fill("غلط");
   await box.press("Enter");

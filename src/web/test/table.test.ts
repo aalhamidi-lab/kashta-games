@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { counted, POINTS, scoreText } from "#web/copy/arabic.ts";
 import { Outbox } from "#web/table/outbox.ts";
-import { ServerClock } from "#web/table/server-clock.ts";
+import { ServerClock, steadyNow } from "#web/table/server-clock.ts";
 
 const SERVER_AHEAD_MS = 7000;
 
@@ -11,7 +11,7 @@ describe("the clock every phone counts from", () => {
   afterEach(() => vi.useRealTimers());
 
   const ask = (clock: ServerClock, there: number, back: number) => {
-    const sentAt = Date.now();
+    const sentAt = steadyNow();
     vi.advanceTimersByTime(there);
     const serverNow = Date.now() + SERVER_AHEAD_MS;
     vi.advanceTimersByTime(back);
@@ -24,6 +24,26 @@ describe("the clock every phone counts from", () => {
     ask(clock, 20, 20);
     ask(clock, 60, 1200);
     expect(clock.now() - Date.now()).toBe(SERVER_AHEAD_MS);
+  });
+
+  it("keeps the time when the device sets its own clock again, and says that it was set", () => {
+    const clock = new ServerClock();
+    ask(clock, 10, 10);
+    const before = clock.now();
+    expect(clock.hasJumped).toBe(false);
+    vi.setSystemTime(Date.now() - 45_000);
+    expect(clock.now()).toBe(before);
+    expect(clock.hasJumped).toBe(true);
+    clock.reset();
+    expect(clock.hasJumped).toBe(false);
+  });
+
+  it("drops what it heard before its own pace stopped for a while", () => {
+    const clock = new ServerClock();
+    ask(clock, 5, 5);
+    const truth = clock.now() + 45_000;
+    clock.hear(steadyNow() - 400, truth - 200);
+    expect(Math.abs(clock.now() - truth)).toBeLessThanOrEqual(200);
   });
 
   it("starts over after a new connection", () => {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { Bank } from "#content/schema.ts";
 import { DEFAULT_SETTINGS } from "#game/index.ts";
-import { fetchBank } from "#web/api.ts";
+import { freshQuestions, keptQuestions } from "#web/offline/questions.ts";
 import { SoloTable } from "#web/table/solo-table.ts";
 import type { Table } from "#web/table/table.ts";
 
@@ -17,7 +17,7 @@ export const useSoloTable = () => {
   useEffect(() => {
     const opened: { table: Table | null; isOver: boolean } = { table: null, isOver: false };
     const open = async () => {
-      const { bank, settings } = await fetchBank().catch(bundled);
+      const { bank, settings } = await freshQuestions().catch(keptQuestions).catch(bundled);
       if (opened.isOver) return;
       opened.table = new SoloTable(bank, settings);
       opened.table.open();
