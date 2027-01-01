@@ -69,6 +69,12 @@ test("two who ask for games are told that the rest of them need a third", async 
   await sheet.getByRole("button", { name: "نبي ألعاب" }).click();
   await sheet.getByRole("button", { name: "اخلطها" }).click();
   await expect(sheet.getByText("باقي الألعاب تحتاج ٣ لاعبين أو أكثر")).toBeVisible();
+
+  // why: an hour takes everything that two can play, and a button that does nothing looks broken.
+  const swap = sheet.getByRole("button", { name: /^بدّل/ }).nth(1);
+  await expect(swap).toBeDisabled();
+  await sheet.getByRole("button", { name: /^شيل/ }).nth(2).click();
+  await expect(swap).toBeEnabled();
 });
 
 test("two people are given only what two can play, and add another from the list of its group", async ({ page }) => {

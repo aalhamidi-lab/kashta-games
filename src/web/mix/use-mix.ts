@@ -82,6 +82,8 @@ export const useMix = (onDone: () => void) => {
     startOver: () => setDraft(null),
     moveUp: (place: number) => change(segments => moved(segments, place)),
     remove: (segment: Segment) => change(segments => segments.filter(one => one !== segment)),
+    // why: with few people and a long evening everything that suits them may already be in it.
+    canSwap: (segment: Segment) => swapFor(segment, draft ?? [], { ...wish, random: () => 0 }) !== null,
     swap: (segment: Segment) =>
       change(segments => {
         const other = swapFor(segment, segments, wish);

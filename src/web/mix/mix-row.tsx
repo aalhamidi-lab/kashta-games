@@ -15,7 +15,7 @@ interface MixRowProps {
 }
 
 export const MixRow = ({ mixing, segment, place }: MixRowProps) => {
-  const { table, moveUp, swap, remove, ask } = mixing;
+  const { table, moveUp, canSwap, swap, remove, ask } = mixing;
   const name = SEGMENT_NAME[segment];
   return (
     <li className={styles.row} data-segment={segment}>
@@ -46,7 +46,7 @@ export const MixRow = ({ mixing, segment, place }: MixRowProps) => {
           icon="swap"
           label={`بدّل «${name}»`}
           tone="mist"
-          disabled={segment === "closing"}
+          disabled={segment === "closing" || !canSwap(segment)}
           onClick={() => swap(segment)}
         />
         <IconButton icon="close" label={`شيل «${name}»`} tone="mist" onClick={() => remove(segment)} />
