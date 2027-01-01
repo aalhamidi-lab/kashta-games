@@ -44,6 +44,12 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
 
   await expect(noura.getByRole("heading", { name: "كم تستاهل اللعبة من ١٠؟" })).toBeVisible();
   await expect(screen.getByText("قيّموا من جوالاتكم")).toBeVisible();
+  // why: on a phone whose boxes are out of sight, the way to them stands where the count does until one is open.
+  await host
+    .getByRole("button", { name: /^الصندوق/ })
+    .first()
+    .dispatchEvent("click");
+  await expect(host.getByText("جائزة الفايز!")).toBeVisible();
   await rate(noura, "٩");
   await expect(host.getByText("قيّم ١ من ٢")).toBeVisible();
   const remark = `أبي أسئلة أكثر ${Date.now()}`;
