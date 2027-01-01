@@ -6,17 +6,22 @@ import { useHasPassed } from "#web/table/use-clock.ts";
 import { useTable } from "#web/table/use-table.ts";
 
 // why: the other two open after the prize, and a question that comes with them would take all eyes off the boxes.
-const PRIZE_SEEN_MS = 4500;
+const PRIZE_SEEN_MS = 6000;
 // why: a winner who walked away must not keep the question from everyone else.
 const LONGEST_WAIT_MS = 30_000;
+// why: it pushes the boxes down, and a finger on its way to one of them would land on a mark.
+const LANDS_MS = 1500;
 
-export const ratingDueAt = ({ calledAt, openedAt }: Pick<ClosingView, "calledAt" | "openedAt">) =>
-  Math.min(calledAt + LONGEST_WAIT_MS, openedAt === null ? Infinity : openedAt + OPENS_MS + PRIZE_SEEN_MS);
+// why: once a box is pressed the prize comes first, however little of the long wait was left.
+export const ratingDueAt = ({ calledAt, openedAt }: Pick<ClosingView, "calledAt" | "openedAt">) => {
+  const longest = calledAt + LONGEST_WAIT_MS;
+  return openedAt === null || openedAt >= longest ? longest : openedAt + OPENS_MS + PRIZE_SEEN_MS;
+};
 
-// what: whether it is time to ask what the game is worth. Marks from earlier in the evening keep the question out.
+// what: whether it is time to ask what the game is worth, and whether a press on an answer counts yet.
 export const useRatingDue = (closing: ClosingView) => {
-  const hasPassed = useHasPassed(ratingDueAt(closing));
-  return hasPassed || closing.count > 0;
+  const dueAt = ratingDueAt(closing);
+  return { isDue: useHasPassed(dueAt), isStill: useHasPassed(dueAt + LANDS_MS) };
 };
 
 // what: brings the question into sight when it comes in above the open box that the page was led to.

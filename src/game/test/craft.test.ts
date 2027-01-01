@@ -191,7 +191,7 @@ describe("«قرّبت!»", () => {
     expect(hint(table, "70")).toBe("hintHasNumber");
     expect(hint(table, "تسعين بالمية")).toBe("hintHasNumber");
     const teens =
-      "احدعش اثنعش ثلطعش أربعتعش خمسطعش خمستعش خَمسطعشر ستطعش سبعتعش ثمنتعش تسعتعش اثنعشر ثلاثعشر خمسعشر ثنعش خمستاشر خمسطاعش عشر".split(
+      "احدعش اثنعش ثلطعش أربعتعش خمسطعش خمستعش خَمسطعشر ستطعش سبعتعش ثمنتعش تسعتعش اثنعشر ثلاثعشر خمسعشر ثنعش خمستاشر خمسطاعش اثناعش عشر".split(
         " "
       );
     expect(teens.filter(teen => hint(table, teen) !== "hintHasNumber")).toEqual([]);

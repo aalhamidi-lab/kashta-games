@@ -7,7 +7,7 @@ const NUMBER_WORDS = [
 ];
 
 // why: from eleven on people write them as they say them, such as «خمسطعش», «اثنعشر» and «خمستاشر».
-const TEENS = /(?:[تطد]عشر?|[ثط]نعشر?|[نثسع]عشر|[تطد]اشر|[تط]اعشر?)(?![\u0621-\u064A])/;
+const TEENS = /(?:[تطد]عشر?|[ثط]نا?عشر?|[نثسع]عشر|[تطد]اشر|[تط]اعشر?)(?![\u0621-\u064A])/;
 const MARKS = /[\u064B-\u065F\u0640]/g;
 // why: «انتعش» and «يرتعش» end like a number and are none.
 const REVIVED = /(?<before>^|[^\u0621-\u064A])[والبفسك]{0,3}[أاينتم]?[نر]تعش(?![\u0621-\u064A])/g;

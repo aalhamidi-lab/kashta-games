@@ -21,7 +21,7 @@ export const TvClosing = ({ closing }: { closing: ClosingView }) => {
   const askNote = isOnePhone ? table.note : "قيّموا من جوالاتكم";
   // why: once somebody has rated, the rest are told how many are still awaited.
   const note = rated.length > 0 && !isOnePhone ? table.title : askNote;
-  const isDue = useRatingDue(closing);
+  const { isDue } = useRatingDue(closing);
   useRevealSound();
   return (
     <>

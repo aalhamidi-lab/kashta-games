@@ -16,7 +16,6 @@ import { cx } from "#web/ui/cx.ts";
 import { Grains } from "#web/ui/grains.tsx";
 import { Icon } from "#web/ui/icon.tsx";
 import { useIsUnder } from "#web/ui/use-is-under.ts";
-import { useSettled } from "#web/ui/use-settled.ts";
 
 import styles from "#web/stage/closing/closing-stage.module.css";
 
@@ -26,10 +25,8 @@ export const ClosingStage = ({ closing }: { closing: ClosingView }) => {
   const areUnder = useIsUnder(boxesRef);
   // why: the average can wait for the box, and the question that follows it would push the boxes further down.
   const isLed = closing.canOpen && areUnder;
-  const isDue = useRatingDue(closing);
+  const { isDue, isStill } = useRatingDue(closing);
   const cardRef = useGlideTo();
-  // why: the question comes in where a finger may be on its way to a box.
-  const isStill = useSettled(isDue ? "asked" : "waiting");
   return (
     <section className={styles.closing}>
       <Grains kind="rain" />

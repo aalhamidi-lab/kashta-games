@@ -60,7 +60,7 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   // why: the prize has the eyes of everyone first, and only then are they asked about the game.
   await expect(question).toHaveCount(0);
   await expect(screen.getByText("كم تستاهل اللعبة من ١٠؟")).toHaveCount(0);
-  await expect(question).toBeVisible();
+  await expect(question).toBeVisible({ timeout: 9000 });
   await expect(screen.getByText("قيّموا من جوالاتكم")).toBeVisible();
   await rate(noura, "٩");
   await expect(host.getByText("قيّم ١ من ٢")).toBeVisible();
