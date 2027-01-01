@@ -15,6 +15,15 @@ const PATIENCE_MS = 4000;
 
 const pathOf = ({ url }: Request) => new URL(url).pathname;
 
+// why: once a newer version is out, its page needs files that only its own worker knows.
+const fetchPage = async () => {
+  const page = await fetch(new Request(PAGE, { cache: "reload" }));
+  const needed = (await page.clone().text()).match(/\/assets\/[\w.-]+/g) ?? [];
+  const isOurs = needed.length > 0 && needed.every(file => FILES.some(([path]) => path === file));
+  if (!page.ok || !isOurs) throw new Error("this page is not of this version");
+  return page;
+};
+
 // why: a file's name changes with its content, so what is already kept is never downloaded again.
 const keepFiles = async () => {
   const cache = await caches.open(NAME);
@@ -24,8 +33,18 @@ const keepFiles = async () => {
   // why: each is kept as soon as it arrives, so a network that comes and goes still gets to the end.
   await Promise.all(FILES.filter(([file]) => !kept.has(file)).map(async ([file]) => cache.add(file)));
   // why: the page goes in last, so it never points to a file that is not kept yet.
-  await cache.add(new Request(PAGE, { cache: "reload" }));
+  await cache.put(PAGE, await fetchPage());
   await cache.put(KEPT, new Response(list));
+};
+
+const work: { running: Promise<void> | null } = { running: null };
+
+// why: the page asks again while it waits, and a slow network must not carry the same files twice.
+const keepFilesOnce = async () => {
+  work.running ??= keepFiles().finally(() => {
+    work.running = null;
+  });
+  return work.running;
 };
 
 const dropOldFiles = async () => {
@@ -53,9 +72,9 @@ const freshPage = async (request: Request) => {
 
 const keptFile = async (request: Request) => (await caches.match(request)) ?? fetch(request);
 
-self.addEventListener("install", event => event.waitUntil(keepFiles()));
+self.addEventListener("install", event => event.waitUntil(keepFilesOnce()));
 // why: a phone that runs out of room throws files away, and only the page can tell that some are gone.
-self.addEventListener("message", event => event.waitUntil(keepFiles()));
+self.addEventListener("message", event => event.waitUntil(keepFilesOnce()));
 self.addEventListener("activate", event => event.waitUntil(dropOldFiles()));
 self.addEventListener("fetch", event => {
   const { request } = event;

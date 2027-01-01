@@ -14,6 +14,8 @@ const textFor = (shelf: Shelf) => {
       return "جاهزة بدون نت";
     case "stuck":
       return "ما كمل التحميل، افتح النت شوي";
+    case "slow":
+      return "النت بطيء، خلّ الصفحة مفتوحة";
     case "coming":
       return `نجهّزها للعب بدون نت… ${arabicNumber(shelf.percent)}٪`;
   }

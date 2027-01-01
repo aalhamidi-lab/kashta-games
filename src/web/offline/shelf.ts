@@ -4,12 +4,12 @@ import { hasQuestions, openShelf, renewQuestions } from "#web/offline/questions.
 import { Store } from "#web/table/store.ts";
 
 const LOOK_MS = 500;
-const STUCK_MS = 8000;
+const SLOW_MS = 8000;
 const LOOK_AGAIN_MS = 5000;
 
 const FilesSchema = v.array(v.tuple([v.string(), v.number()]));
 
-export type Shelf = { state: "unknown" | "ready" | "stuck" } | { state: "coming"; percent: number };
+export type Shelf = { state: "unknown" | "ready" | "stuck" | "slow" } | { state: "coming"; percent: number };
 
 const store = new Store<Shelf>({ state: "unknown" });
 const progress = { percent: -1, grewAt: 0 };
@@ -36,8 +36,8 @@ const look = async (): Promise<Shelf> => {
   const percent = Math.min(99, Math.floor(share * 100));
   const now = performance.now();
   if (percent !== progress.percent) Object.assign(progress, { percent, grewAt: now });
-  const isStuck = !navigator.onLine || now - progress.grewAt > STUCK_MS;
-  return isStuck ? { state: "stuck" } : { state: "coming", percent };
+  if (!navigator.onLine) return { state: "stuck" };
+  return now - progress.grewAt > SLOW_MS ? { state: "slow" } : { state: "coming", percent };
 };
 
 // why: one that is installing is already at it, and one that works alone is told to fetch again what is gone.
@@ -53,16 +53,18 @@ const show = (shelf: Shelf) => {
   if (JSON.stringify(before) !== JSON.stringify(shelf)) store.set(shelf);
 };
 
+const fill = async () => {
+  if ((await look()).state !== "ready") await askWorker();
+  await renewQuestions();
+};
+
+// why: what failed on a bad network is asked for again for as long as the page is open.
 const watch = async () => {
   const shelf = await look();
   show(shelf);
   if (shelf.state === "ready") return;
-  window.setTimeout(() => void watch().catch(() => null), shelf.state === "stuck" ? LOOK_AGAIN_MS : LOOK_MS);
-};
-
-const fill = async () => {
-  if ((await look()).state !== "ready") await askWorker();
-  await renewQuestions();
+  if (shelf.state === "slow") await fill().catch(() => null);
+  window.setTimeout(() => void watch().catch(() => null), shelf.state === "coming" ? LOOK_MS : LOOK_AGAIN_MS);
 };
 
 // why: some browsers forbid it in private windows, and the game works without it while there is a connection.
@@ -70,7 +72,8 @@ export const keepForOffline = async () => {
   if (!("serviceWorker" in navigator) || !("caches" in window)) return;
   window.addEventListener("online", () => void fill().catch(() => null));
   await navigator.serviceWorker.register("/sw.js").catch(() => null);
-  await fill().then(watch, () => null);
+  void fill().catch(() => null);
+  await watch().catch(() => null);
 };
 
 export const { subscribe, get: getShelf } = store;
