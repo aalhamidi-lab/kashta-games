@@ -25,17 +25,17 @@ export const winnerWords = (people: PersonView[], mostNamed = Infinity) => {
     .map(({ person }) => person);
   const [first] = winners;
   if (first === undefined) {
-    return { winners, caption: "سهرة بدون نقاط", title: "الفايز اللمّة كلها", detail: "" };
+    return { winners, caption: "بدون نقاط هالمرة", title: "الفايز اللمّة كلها", detail: "" };
   }
   const names = inWords(winners.map(({ name }) => name));
   const points = counted(first.points, POINTS);
-  if (winners.length === 1) return { winners, caption: "المركز الأول في السهرة", title: names, detail: points };
+  if (winners.length === 1) return { winners, caption: "المركز الأول في اللمّة", title: names, detail: points };
   if (winners.length > mostNamed) {
     const detail = `${counted(winners.length, PLAYERS)}، ولكل واحد ${points}`;
-    return { winners, caption: "المركز الأول في السهرة", title: "تعادل!", detail };
+    return { winners, caption: "المركز الأول في اللمّة", title: "تعادل!", detail };
   }
   return names.length > LONGEST_TITLE
-    ? { winners, caption: "المركز الأول في السهرة", title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
+    ? { winners, caption: "المركز الأول في اللمّة", title: "تعادل!", detail: `${names}، ولكل واحد ${points}` }
     : { winners, caption: "المركز الأول بالتعادل", title: names, detail: `لكل واحد ${points}` };
 };
 
@@ -50,7 +50,7 @@ const favouriteText = (favourites: Segment[]) => {
 export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingView, isOnePhone: boolean) => {
   if (average !== null) {
     const mark = arabicNumber(average);
-    return { mark, title: `عطيتوها ${mark} من ١٠`, note: favouriteText(favourites) };
+    return { mark, title: `تقييمكم ${mark} من ١٠`, note: favouriteText(favourites) };
   }
   if (isOnePhone) return { mark: "؟", title: "تقييمكم لـ«ملح اللمّة»", note: "اتفقوا على رقم واحد من ١٠" };
   const total = rated.length + waiting.length;

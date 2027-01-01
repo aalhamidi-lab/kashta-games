@@ -36,7 +36,7 @@ export const ScoreSheet = ({ onClose }: { onClose: () => void }) => {
       )}
       {canClose && (
         <Button tone="sun" onClick={closeEvening}>
-          اختم السهرة وتوّج الفايز
+          اختم اللمّة وتوّج الفايز
         </Button>
       )}
     </Sheet>

@@ -60,7 +60,7 @@ export const GROUP_NOTE: Record<Shelf, string> = {
   contests: "اللي يعرف الجواب ياخذ النقاط",
   games: "ما تحتاج معلومات، بس حيلة وسرعة وضحك",
   shares: "كل واحد بكلامه، والنقاط من تقييم الربع أو تصويتهم",
-  ending: "آخر السهرة، قبل ما تقومون",
+  ending: "آخر اللمّة، قبل ما تقومون",
 };
 
 export const UNSCORED = "بدون نقاط";
@@ -69,7 +69,7 @@ export const UNSCORED = "بدون نقاط";
 export const segmentSort = (segment: Segment) => {
   if (CONTESTS.includes(segment)) return "مسابقة";
   if (GAMES.includes(segment)) return "لعبة";
-  if (FAREWELLS.includes(segment)) return "ختام السهرة";
+  if (FAREWELLS.includes(segment)) return "ختام اللمّة";
   if (WARMUPS.includes(segment)) return isScored(segment) ? "تعارف بنقاط" : `تعارف ${UNSCORED}`;
   if (!isScored(segment)) return `سوالف ${UNSCORED}`;
   return isPartyKind(segment) ? "سوالف بتصويت الربع" : "سوالف بتقييم الربع";

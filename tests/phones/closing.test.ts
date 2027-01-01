@@ -52,7 +52,7 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
   await playOne(host);
   await host.getByRole("button", { name: "النقاط", exact: true }).click();
-  await host.getByRole("button", { name: "اختم السهرة وتوّج الفايز" }).click();
+  await host.getByRole("button", { name: "اختم اللمّة وتوّج الفايز" }).click();
 
   const question = noura.getByRole("heading", { name: "كم يستاهل «ملح اللمّة» من ١٠؟" });
   await expect(screen.getByText("وش في الصندوق؟")).toBeVisible();
@@ -72,7 +72,7 @@ test("an evening closes: everyone rates, the average comes out, and the owner re
   await rate(host, "٦");
   await cardOn(host).getByRole("button", { name: "توزيع النقاط" }).click();
   await cardOn(host).getByRole("button", { name: "ما عندي" }).click();
-  await Promise.all([host, noura, screen].map(async one => expect(one.getByText("عطيتوها ٧٫٥ من ١٠")).toBeVisible()));
+  await Promise.all([host, noura, screen].map(async one => expect(one.getByText("تقييمكم ٧٫٥ من ١٠")).toBeVisible()));
 
   await openOwnersTab(page);
   const row = page.getByRole("listitem").filter({ hasText: remark });
@@ -201,7 +201,7 @@ test("two taps in one place answer one question, and an answer can be changed", 
   await cardOn(page).getByRole("button", { name: "ما عندي" }).click();
   await cardOn(page).getByRole("button", { name: "غيّر رأيك" }).click();
   await rate(page, "٨");
-  await expect(page.getByText("عطيتوها ٨ من ١٠")).toBeVisible();
+  await expect(page.getByText("تقييمكم ٨ من ١٠")).toBeVisible();
 });
 
 // why: a PNG tells its width and height in its first bytes.
@@ -344,5 +344,5 @@ test("the way to the boxes stays above the host's bar, however long the names of
   await expect(lead).toHaveCount(0);
   await box.dispatchEvent("click");
   await expect(page.getByText("جائزة الفايز!")).toBeVisible();
-  await expect(page.getByText("عطيتوها ١٠ من ١٠")).toBeVisible();
+  await expect(page.getByText("تقييمكم ١٠ من ١٠")).toBeVisible();
 });

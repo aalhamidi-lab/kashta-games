@@ -16,7 +16,7 @@ import { RatingGrid } from "#web/ui/rating-grid.tsx";
 
 import styles from "#web/stage/closing/review-card.module.css";
 
-const BEST = "وش أحلى فقرة في السهرة؟";
+const BEST = "وش أحلى فقرة في اللمّة؟";
 const LEAST = "وش أقل فقرة أعجبتك؟";
 const TROUBLE = "وش أكثر شي أتعبك في الإدارة؟";
 
@@ -45,7 +45,7 @@ export const ReviewCard = ({ closing, cardRef, isStill }: ReviewCardProps) => {
     >
       {step === "score" && (
         <>
-          <h2 className={styles.question}>كم يستاهل «ملح اللمّة» من ١٠؟</h2>
+          <h2 className={styles.question}>{"كم يستاهل «ملح\u00a0اللمّة» من ١٠؟"}</h2>
           <RatingGrid tone="mist" value={review?.score ?? null} onChoose={give} />
           <p className={styles.note}>
             {isOnePhone ? "رأيكم يوصل لصاحب «ملح اللمّة» بدون أسماء" : "رأيك يوصل لصاحب «ملح اللمّة» بدون اسمك"}

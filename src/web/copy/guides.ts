@@ -5,7 +5,7 @@ export const stepsIn = (guide: string) => guide.replace(/\.$/, "").split(". ");
 
 const TITLES_GUIDE = "كل واحد منكم له لقب على اللي سوّاه الليلة. يطلع اسمه، ثم لقبه وسببه. هذي الفقرة بدون نقاط.";
 const CLOSING_GUIDE =
-  "يتوّج صاحب المركز الأول في السهرة ويختار صندوق من ثلاثة، والباقية تنفتح بعده. وتقيّمون «ملح اللمّة» من ١٠.";
+  "يتوّج صاحب المركز الأول في اللمّة ويختار صندوق من ثلاثة، والباقية تنفتح بعده. وتقيّمون «ملح اللمّة» من ١٠.";
 
 // why: with nobody else at the table there is no one to say it to, and no one to rate it.
 export const ALONE_POLL_GUIDE =

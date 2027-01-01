@@ -46,8 +46,8 @@ const dayOf = (now: number) =>
   );
 
 const ownTitle = (steps: Step[]) => {
-  if (steps.length === 0) return "سهرة حلوة";
-  return steps.flatMap(({ people }) => people).length > 1 ? "أبطال السهرة" : "نتيجة السهرة";
+  if (steps.length === 0) return "ل\u200Dمّة حلوة";
+  return steps.flatMap(({ people }) => people).length > 1 ? "أبطال اللمّة" : "نتيجة اللمّة";
 };
 
 export type Named = Pick<Settings, "title" | "tagline">;
