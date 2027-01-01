@@ -2,7 +2,7 @@ import { MAX_NAME, type PersonView } from "#game/index.ts";
 import { useRename } from "#web/room/use-rename.ts";
 import { Button } from "#web/ui/button.tsx";
 
-import styles from "#web/host/add-guest.module.css";
+import styles from "#web/host/add-name.module.css";
 
 interface NameFormProps {
   person: PersonView;

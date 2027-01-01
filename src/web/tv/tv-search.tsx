@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import type { RoundView, SearchView } from "#game/index.ts";
-import { HiddenBoard } from "#web/stage/search/hidden-board.tsx";
 import { SearchBoard } from "#web/stage/search/search-board.tsx";
 import { SearchWords } from "#web/stage/search/search-words.tsx";
 import { nextIn } from "#web/stage/turn/turn-call.ts";
@@ -35,7 +34,7 @@ export const TvSearch = ({ round, ask, note, clock }: TvSearchProps) => (
           <h2 className={stage.question}>{ask.topic}</h2>
           <SearchWords ask={ask} />
         </div>
-        {ask.isHidden ? <HiddenBoard player={ask.player} /> : <SearchBoard ask={ask} />}
+        <SearchBoard ask={ask} />
       </div>
     </Fit>
     {ask.isRevealed ? endOf(ask, nextIn(round)) : <TvHunters ask={ask} />}

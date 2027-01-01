@@ -17,8 +17,7 @@ describe("the table", () => {
 
   it("puts another name to someone and keeps their points, and never the name of another", () => {
     const table = setTable();
-    table.join("سعد", "نورة");
-    table.host({ type: "seat", name: "جدتي" });
+    table.join("سعد", "نورة", "جدتي");
     const [saad = "", , grandma = ""] = table.game.people.map(({ id }) => id);
     table.host({ type: "award", person: saad });
     expect(table.act("سعد", { type: "name", name: " أبو  سعود " })).toBeNull();
@@ -43,7 +42,9 @@ describe("the table", () => {
 
   it("lets someone the host added by name take their seat with a phone", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "أبوي" });
+    table.seat("أبوي");
+    expect(table.act("dad", { type: "join", name: "ابوي", isReturning: true })).toBe("onePhone");
+    table.host({ type: "way", isOnePhone: false });
     expect(table.act("dad", { type: "join", name: "ابوي", isReturning: true })).toBeNull();
     expect(table.view("dad").me).toBe(table.game.people[0]?.id);
   });
@@ -129,17 +130,16 @@ describe("points for an answer given out loud", () => {
     return stage?.kind === "round" ? stage.ask.awards.map(({ person, points }) => [person, points]) : [];
   };
 
-  it("put a guest among those who got it right, until they are taken back", () => {
+  it("put whoever said it among those who got it right, until they are taken back", () => {
     const table = setTable();
-    table.join("أ", "ب");
-    table.host({ type: "seat", name: "جدي" });
+    table.seat("نورة", "جدي");
     openRound(table, "quiz");
-    const { id, right } = choiceOn(table);
-    const [first, , grandpa] = table.game.people.map(person => person.id);
-    table.act("أ", { type: "answer", ask: id, option: right, at: table.now });
+    const { id } = choiceOn(table);
+    const [first = "", grandpa = ""] = table.game.people.map(person => person.id);
     table.host({ type: "reveal", ask: id });
     table.wait(TRAVEL_MS);
-    table.host({ type: "award", person: grandpa ?? "", ask: id });
+    table.host({ type: "award", person: first, ask: id });
+    table.host({ type: "award", person: grandpa, ask: id });
     const both = [
       [first, 10],
       [grandpa, 10],
@@ -152,7 +152,7 @@ describe("points for an answer given out loud", () => {
 
   it("are for that question alone, and points from the sheet are for none", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدي" });
+    table.seat("جدي");
     const person = table.game.people[0]?.id ?? "";
     openRound(table, "quiz");
     const { id } = choiceOn(table);

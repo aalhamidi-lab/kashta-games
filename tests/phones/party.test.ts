@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, addPeople, bank, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
+import { aroundOne, addPeople, bank, choose, dock, newPhone, openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const OUT = "أنت برا السالفة";
@@ -65,18 +65,26 @@ test("one of four is out of it, is found by the others and picks the word", asyn
   await expect(host.getByRole("listitem").filter({ hasText: suspect }).filter({ hasText: "+٥" })).toBeVisible();
 });
 
-test("a card for someone without a phone opens on the host's only when they hold it", async ({ browser }) => {
-  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
-  await addGuests(host, ["الجد"]);
-  await choose(host, "برا السالفة");
-  await press(host, "ابدأ الجولة");
-  await Promise.all([host, ...players].map(readCard));
-  await expect(host.getByRole("heading", { name: "عطوا الجد الجوال" })).toBeVisible();
+const readInTurn = async (host: Page, left: number): Promise<void> => {
+  if (left === 0) return;
+  const title = host.getByRole("heading", { name: /^عطوا .+ الجوال$/ });
+  const name = (await title.innerText()).replace(/^عطوا | الجوال$/g, "");
   await expect(host.getByText(/^السالفة عن: /)).toBeHidden();
   await host.waitForTimeout(500);
-  await host.getByRole("button", { name: "أنا الجد" }).click();
+  await host.getByRole("button", { name: `أنا ${name}` }).click();
   await expect(host.getByText(/^السالفة عن: /)).toBeVisible();
   await hide(host);
+  await readInTurn(host, left - 1);
+};
+
+test("around one phone each card opens only for whoever holds it, and no other page shows it", async ({ browser }) => {
+  const { host, link } = await openGame(browser, ["سعد"]);
+  await aroundOne(host, ["نورة", "الجد"]);
+  const other = await newPhone(browser, link);
+  await choose(host, "برا السالفة");
+  await press(host, "ابدأ الجولة");
+  await readInTurn(host, 3);
+  await expect(other.getByText(/السالفة عن: /)).toHaveCount(0);
   await expect(host.getByText("سؤال ١ من ٣")).toBeVisible();
 });
 

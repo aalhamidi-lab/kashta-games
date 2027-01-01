@@ -21,7 +21,7 @@ export const roundLength = (game: Game, segment: RoundKind) => {
   const { settings } = game;
   if (segment === "poll") return pollsToCome(game);
   if (segment === "dish") return DISHES_PER_ROUND;
-  if (hasBoards(segment)) return boardsFor(segment, 0);
+  if (hasBoards(segment)) return boardsFor(segment);
   if (isPuzzleKind(segment)) return PUZZLES_PER_ROUND;
   if (segment === "same") return SAMES_PER_ROUND;
   return segment === "fast" ? settings.fastCount : settings.quizCount;

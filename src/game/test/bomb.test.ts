@@ -160,10 +160,10 @@ describe("the bomb", () => {
     expect(pointsOf(table, first)).toBe(0);
   });
 
-  it("is held by a host for somebody who has no phone", () => {
+  it("is answered on the phone of the host, whoever holds it", () => {
     const { table } = begin("أ", "ب");
     table.host({ type: "stopRound", round: bombOn(table).id });
-    table.host({ type: "seat", name: "جدتي" });
+    table.seat("جدتي");
     table.host({ type: "startRound" });
     push(table);
     for (const _ of bombOn(table).order) expect(answer(table, true)).toBeNull();

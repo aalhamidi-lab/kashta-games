@@ -2,7 +2,18 @@ import { expect, type Browser, type Page } from "@playwright/test";
 
 import { countryName } from "#content/countries.ts";
 
-import { addGuests, answersOn, bank, choose, newPhone, openGame, optionsOf, press, questionOn } from "./game.ts";
+import {
+  aroundOne,
+  answersOn,
+  bank,
+  choose,
+  newPhone,
+  openGame,
+  optionsOf,
+  press,
+  sitDown,
+  questionOn,
+} from "./game.ts";
 import { brokenWords } from "./measure.ts";
 import { answerWith, askedOn, globeOn } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
@@ -124,11 +135,15 @@ test("twelve people have room on the smallest phone held sideways", async ({ bro
   await tools.getByRole("button", { name: "الإعدادات" }).click();
   await tools.getByRole("button", { name: "زوّد" }).click({ clickCount: 4 });
   await tools.getByRole("button", { name: "إغلاق" }).click();
-  await addGuests(host, ELEVEN);
   const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
   await screen.setViewportSize(SMALLEST);
+  await Promise.all(ELEVEN.map(async name => sitDown(await newPhone(browser, link), name)));
   await expect(crowdOn(screen)).toHaveCount(12);
   await expect.poll(() => crowdedOn(screen)).toBe(0);
+  await expect.poll(() => cutOff(screen)).toEqual([]);
+  // why: around one phone the same twelve are a list of names beside the segments.
+  await host.getByRole("button", { name: "من جوال واحد" }).click();
+  await expect(screen.getByText("و٥ لاعبين غيرهم")).toBeVisible();
   await expect.poll(() => cutOff(screen)).toEqual([]);
 });
 
@@ -148,12 +163,7 @@ test("the text is as large on a phone that asks for less motion", async ({ brows
 test("nothing is cut off while one phone goes around", async ({ browser }) => {
   const { host, link } = await openGame(browser, ["سعد"]);
   const screen = await openScreen(browser, `/tv?g=${codeIn(link)}`);
-  await press(host, "الإدارة");
-  const tools = host.getByRole("dialog");
-  await tools.getByRole("textbox", { name: "اسم لاعب بدون جوال" }).fill("نورة بنت عبدالرحمن");
-  await tools.getByRole("button", { name: "ضيفه" }).click();
-  await expect(crowdOn(screen)).toHaveCount(2);
-  await tools.getByRole("button", { name: "إغلاق" }).click();
+  await aroundOne(host, ["نورة بنت عبدالرحمن"]);
   await choose(host, "افقع البالون");
   await press(host, /ابدأ/);
   await expect(screen.getByText(/^الدور على/)).toBeVisible();

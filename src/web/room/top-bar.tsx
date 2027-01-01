@@ -4,7 +4,7 @@ import { InviteSheet } from "#web/room/invite-sheet.tsx";
 import { MeSheet } from "#web/room/me-sheet.tsx";
 import { ScoreSheet } from "#web/room/score-sheet.tsx";
 import { SoundButton } from "#web/room/sound-button.tsx";
-import { useMe, useTable, useTableState } from "#web/table/use-table.ts";
+import { useMe, useTableState, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
@@ -21,7 +21,7 @@ interface TopBarProps {
 }
 
 export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
-  const { isSolo } = useTable();
+  const { isOnePhone } = useView();
   const { code } = useTableState();
   const me = useMe();
   const [open, setOpen] = useState<"invite" | "scores" | "me" | null>(null);
@@ -37,7 +37,7 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
           <Icon name="trophy" />
         </button>
       )}
-      {!isSolo && (
+      {!isOnePhone && (
         <button
           type="button"
           className={cx(styles.round, code.length > SHORT && styles.long)}
@@ -47,7 +47,7 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
           {code}
         </button>
       )}
-      {me !== null && !isSolo && (
+      {me !== null && (
         <button type="button" className={cx(styles.round, styles.me)} aria-label="أنت" onClick={() => setOpen("me")}>
           <Face face={me.face} size={40} />
           <span className={styles.pen}>
@@ -55,7 +55,7 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
           </span>
         </button>
       )}
-      {me === null && !isSolo && !isJoining && (
+      {me === null && !isOnePhone && !isJoining && (
         <button type="button" className={styles.round} onClick={onJoin}>
           العب
         </button>

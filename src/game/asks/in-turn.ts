@@ -1,6 +1,6 @@
-import { atTable, isOnOnePhone } from "#game/people.ts";
+import { atTable } from "#game/people.ts";
 import type { Progress } from "#game/round-types.ts";
-import type { Ask, Context, Game, GlobeAsk, HuntAsk, SearchAsk, SureAsk } from "#game/types.ts";
+import type { Ask, Game, GlobeAsk, HuntAsk, SearchAsk, SureAsk } from "#game/types.ts";
 
 type TurnAsk = HuntAsk | GlobeAsk | SureAsk | SearchAsk;
 
@@ -16,17 +16,17 @@ export interface Slot {
 }
 
 // why: somebody who plays alone has nobody to hand the phone to, and gets a whole round.
-const aloneOnOnePhone = (game: Game, context: Context) => {
+const aloneOnOnePhone = (game: Game) => {
   const [first, ...others] = atTable(game);
-  return isOnOnePhone(game, context) && others.length === 0 ? first?.id : undefined;
+  return game.isOnePhone && others.length === 0 ? first?.id : undefined;
 };
 
-export const slotFor = (game: Game, { no, queue, terms }: Progress, context: Context): Slot => {
+export const slotFor = (game: Game, { no, queue, terms }: Progress): Slot => {
   const [next] = queue;
   const grade = terms?.grade ?? null;
   return {
     no: terms?.step ?? no,
-    player: next ?? aloneOnOnePhone(game, context) ?? null,
+    player: next ?? aloneOnOnePhone(game) ?? null,
     isTurn: next !== undefined || grade !== null,
     grade,
   };

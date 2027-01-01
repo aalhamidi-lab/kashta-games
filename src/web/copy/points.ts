@@ -28,7 +28,7 @@ import {
   type Segment,
 } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { hasGuests, isAlone, isOnOnePhone } from "#web/table/one-phone.ts";
+import { isAlone } from "#web/table/one-phone.ts";
 
 export interface PointRule {
   points: string;
@@ -163,7 +163,13 @@ const AGREED: Scoring = {
   rules: [{ points: `من ${arabicNumber(MAX_RATING)}`, text: "الدرجة اللي تتفقون عليها" }],
   brief: RATED.brief,
 };
+// why: whoever plays after the others has nobody to be faster than, so everyone gets the extra.
+const ALL_FOUND: Scoring = {
+  rules: [gives(FIND_POINTS, "لكل كلمة تلقاها"), gives(FOUND_ALL_POINTS, "زيادة لكل واحد يلقاها كلها")],
+  brief: `الكلمة ${arabicNumber(FIND_POINTS)}، واللي يكمّلها ${arabicNumber(FOUND_ALL_POINTS)} زيادة`,
+};
 const ALOUD: Partial<Record<Segment, Scoring>> = {
+  search: ALL_FOUND,
   fast: firstAloud("يقولها"),
   word: { rules: [gives(FULL_POINTS, "لأول واحد يقولها صح"), LESS_BY_LETTER], brief: "" },
   line: firstAloud("يقوله"),
@@ -175,21 +181,10 @@ const ALOUD: Partial<Record<Segment, Scoring>> = {
   poll: AGREED,
 };
 
-const ALL_FOUND: Scoring = {
-  rules: [gives(FIND_POINTS, "لكل كلمة تلقاها"), gives(FOUND_ALL_POINTS, "زيادة لكل واحد يلقاها كلها")],
-  brief: `الكلمة ${arabicNumber(FIND_POINTS)}، واللي يكمّلها ${arabicNumber(FOUND_ALL_POINTS)} زيادة`,
-};
+// what: where the points of a segment come from, each way of playing it.
+export const eveningScoring = (segment: Segment, isOnePhone: boolean) =>
+  (isOnePhone ? ALOUD[segment] : undefined) ?? AMONG_PHONES[segment];
 
-// why: an evening is planned before anyone has arrived, so there is no table yet to ask.
-export const eveningScoring = (segment: Segment, isSolo: boolean) =>
-  (isSolo ? ALOUD[segment] : undefined) ?? AMONG_PHONES[segment];
-
-// what: where the points of a segment come from, for the people who are at this table now.
-export const scoringFor = (segment: Segment, view: Pick<GameView, "people">, isSolo = false) => {
-  // why: with nobody else at the table there is no one to rate the answer.
-  if (segment === "poll" && isAlone(view)) return NONE;
-  const isAloud = isSolo || isOnOnePhone(view);
-  // why: whoever plays after the others has nobody to be faster than, so everyone gets the extra.
-  if (segment === "search" && (isAloud || hasGuests(view))) return ALL_FOUND;
-  return eveningScoring(segment, isAloud);
-};
+// why: with nobody else at the table there is no one to rate the answer.
+export const scoringFor = (segment: Segment, view: Pick<GameView, "people" | "isOnePhone">) =>
+  segment === "poll" && isAlone(view) ? NONE : eveningScoring(segment, view.isOnePhone);

@@ -6,6 +6,8 @@ export type Refusal =
   | "nameTaken"
   | "nameAway"
   | "tableFull"
+  | "onePhone"
+  | "ownPhones"
   | "dismissed"
   | "unknownPerson"
   | "faceTaken"

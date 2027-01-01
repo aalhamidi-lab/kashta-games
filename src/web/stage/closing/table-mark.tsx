@@ -1,14 +1,14 @@
 import type { ClosingView } from "#game/index.ts";
 import { tableMarkWords } from "#web/copy/closing.ts";
 import { useRevealSound } from "#web/stage/closing/use-reveal-sound.ts";
-import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
 import styles from "#web/stage/closing/table-mark.module.css";
 
 // why: the average lands in a place that was kept for it, so nothing under a finger moves when the last one rates.
 export const TableMark = ({ closing }: { closing: ClosingView }) => {
-  const isOnePhone = useIsOnePhone();
+  const { isOnePhone } = useView();
   const { mark, title, note } = tableMarkWords(closing, isOnePhone);
   const isOut = closing.average !== null;
   useRevealSound();

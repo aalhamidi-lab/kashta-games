@@ -11,7 +11,7 @@ import { recallAwards } from "#game/asks/recall.ts";
 import { searchAwards } from "#game/asks/search.ts";
 import { choosesAt, startPurses, sureAwards, withChosen, withSwings } from "#game/asks/sure.ts";
 import { wordAwards } from "#game/asks/word.ts";
-import { asksIn, boardsIn } from "#game/boards.ts";
+import { boardsIn } from "#game/boards.ts";
 import { notePlayed } from "#game/closing.ts";
 import { isExcused, withoutAbsent } from "#game/excused.ts";
 import { heldIn, isHandPart, lapPartIn, pay, queueFor, spendTurn, withNobodyExcused } from "#game/lap.ts";
@@ -34,9 +34,9 @@ const turnsFor = (game: Game, segment: RoundKind, context: Context) => {
 const newRound = (table: Game, segment: RoundKind, context: Context): Progress => {
   const queue = turnsFor(table, segment, context);
   const isInTurn = queue.length > 0;
-  const boards = isInTurn ? 0 : boardsIn(table, segment, context);
+  const boards = isInTurn ? 0 : boardsIn(table, segment);
   const isEven = isInTurn && needsFingers(segment);
-  const start: Progress = {
+  return {
     kind: "round",
     id: context.newId(),
     segment,
@@ -49,7 +49,6 @@ const newRound = (table: Game, segment: RoundKind, context: Context): Progress =
     boards,
     terms: isEven ? termsFor(table, segment, context) : null,
   };
-  return boards > 0 ? { ...start, total: asksIn(table, start) } : start;
 };
 
 const whyNotStart = (game: Game, segment: RoundKind) => {
@@ -128,7 +127,7 @@ export const reveal = (game: Game, round: Round, context: Context): Game => {
   const purses = ask.kind === "sure" ? startPurses(round, ask).filter(isSitting) : [];
   const nextAt = isHostPaced(game, round, context) ? null : now + revealPause(segment);
   const revealed: Ask = { ...ask, isRevealed: true, closedAt: ask.closedAt ?? now, nextAt, awards };
-  const players = withPlayers(game, ask.kind === "sure" ? withSwings(round, awards) : round);
+  const players = withPlayers(ask.kind === "sure" ? withSwings(round, awards) : round);
   const shown = withAsk(notePlayed(game, segment, context), players, revealed);
   // why: whoever is asked about cannot guess, so the points of the others wait until everyone has been asked about.
   if (ask.kind === "mates") return pay(spendTurn(shown, "mates", ask.about), "mates", awards);
@@ -155,12 +154,6 @@ export const revealNow = (game: Game, id: string, context: Context): Outcome => 
   return now < ask.opensAt ? "tooEarly" : close(game, round, now, context);
 };
 
-const withQueue = (game: Game, round: Round, queue: string[]): Round => ({
-  ...round,
-  queue,
-  total: asksIn(game, { ...round, queue }),
-});
-
 const ownerOf = (ask: Ask) => {
   if (ask.kind === "mates") return ask.about;
   return isHandedAround(ask) ? ask.player : null;
@@ -173,13 +166,13 @@ const stillToGuess = (game: Game, ask: MatesAsk, queue: string[]) => {
 };
 
 export const withEveryTurn = (game: Game, round: Round): Round => {
-  const { ask, queue, total, boards } = round;
+  const { ask, queue, no, total } = round;
   const owner = ownerOf(ask);
-  if (owner === null && boards === 0) return round;
+  if (owner === null) return round;
   const now = ask.kind === "mates" ? stillToGuess(game, ask, queue) : queueNow(game, round, owner);
-  const next = withQueue(game, round, now);
+  const next: Round = { ...round, queue: now, total: no + now.length };
   // why: whoever plays alone has a whole round before them and no queue, and that count stays as it is.
-  const isLonely = boards === 0 && atTable(game).length < 2;
+  const isLonely = atTable(game).length < 2;
   const isSame = now.join(" ") === queue.join(" ") && (isLonely || next.total === total);
   return isSame ? round : next;
 };
@@ -198,7 +191,7 @@ export const isPlayerGone = (game: Game, ask: Ask) => {
 
 // why: a turn that nobody played does not count among those of the round.
 export const dropTurn = (game: Game, round: Round, context: Context) =>
-  nextAsk(game, withQueue(game, { ...round, no: round.no - 1 }, round.queue), context);
+  nextAsk(game, { ...round, no: round.no - 1, total: round.no - 1 + round.queue.length }, context);
 
 // why: whoever stepped out plays at the end of the round, the way it is with a talk, and loses nothing.
 export const passTurn = (game: Game, id: string, context: Context): Outcome => {

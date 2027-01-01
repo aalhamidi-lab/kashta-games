@@ -4,11 +4,11 @@ import { choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import { verdictWords } from "#web/stage/verdict-words.ts";
 
 const wordsOn = (table: Table, device: string) => {
-  const { stage, people, me } = table.view(device);
+  const { stage, people, me, isOnePhone } = table.view(device);
   if (stage?.kind !== "round") throw new Error("no question on stage");
   const { kind } = stage.ask;
   if (kind !== "choice" && kind !== "word" && kind !== "line") throw new Error("this one ends in its own words");
-  return verdictWords(stage.ask, { people, me, segment: stage.segment, isSolo: false });
+  return verdictWords(stage.ask, { people, me, segment: stage.segment, isOnePhone });
 };
 
 const missedBy = (table: Table) => {
@@ -26,14 +26,16 @@ describe("the words after a question that nobody got right", () => {
     expect(wordsOn(missedBy(table), "نورة")).toMatchObject({ title: "ما صابت", detail: "ما أحد جابها صح" });
   });
 
-  it("speak only of the phones when someone has none, because the host may still give them the points", () => {
+  it("ask who knew it around one phone, until the host has given the points", () => {
     const table = setTable();
-    table.join("نورة", "سعد");
-    table.host({ type: "seat", name: "جدي" });
-    missedBy(table);
+    table.join("نورة");
+    table.seat("سعد", "جدي");
+    openRound(table, "quiz");
+    table.host({ type: "reveal", ask: choiceOn(table).id });
+    table.wait(1000);
+    expect(wordsOn(table, "نورة").detail).toBe("مين جابها صح؟");
     const grandpa = table.game.people.find(({ name }) => name === "جدي")?.id ?? "";
-    table.host({ type: "award", person: grandpa });
-    expect(table.points()).toContain(10);
-    expect(wordsOn(table, "سعد").detail).toBe("ما أحد جابها صح من جواله");
+    table.host({ type: "award", person: grandpa, ask: choiceOn(table).id });
+    expect(wordsOn(table, "نورة").detail).toBe("اللي جابها صح: جدي");
   });
 });

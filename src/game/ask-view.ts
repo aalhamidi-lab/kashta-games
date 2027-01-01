@@ -244,7 +244,7 @@ export const askView = (game: Game, round: Round, actor: Actor, context: Context
     case "recall":
       return recallView(ask, me, base);
     case "search":
-      return searchView(round, ask, playerOn(game, ask, actor, context)?.id ?? null, base);
+      return searchView(ask, playerOn(game, ask, actor, context)?.id ?? null, base);
     case "same":
       return sameView(round, ask, me, base);
     case "mates":

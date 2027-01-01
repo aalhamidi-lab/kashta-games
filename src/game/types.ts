@@ -58,8 +58,10 @@ export interface Person {
   id: string;
   name: string;
   face: number;
-  // why: whoever holds this phone plays this seat. A person the host added by name has none.
+  // why: whoever holds this phone plays this seat. Around one phone nobody has any.
   device: string | null;
+  // why: the other way of playing finds the phone of this seat here, or null for somebody who was only a name.
+  kept?: string | null | undefined;
   isGone: boolean;
   points: number;
   // why: everyone is to get the same number of each, so each is counted.
@@ -260,6 +262,8 @@ export interface FinishedLap {
 
 export interface Game {
   settings: Settings;
+  // why: either everyone plays on a phone or nobody does, so that a question is the same game for the whole table.
+  isOnePhone: boolean;
   hosts: string[];
   // why: whoever a host sends out still has the link, so their phone stays out until a host lets it in.
   dismissed: { id: string; name: string; device: string }[];

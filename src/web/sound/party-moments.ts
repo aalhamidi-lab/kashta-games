@@ -1,6 +1,5 @@
 import type { BluffView, BombView, FunnyView, GameView, OutsiderView, TaleView } from "#game/index.ts";
 import type { Cue } from "#web/sound/effects.ts";
-import { isOnOnePhone } from "#web/table/one-phone.ts";
 import { isPartyView, type PartyView } from "#web/table/party-view.ts";
 
 const outsiderTurn = ({ id, step, turn, pair, order, voted }: OutsiderView, me: string) => {
@@ -58,7 +57,7 @@ const bombCue = (before: BombView, after: BombView, view: GameView, isSpeaker: b
   if (after.step === "boom" && before.step === "burning") return "boom";
   const isPassed = after.step === "burning" && (after.holder !== before.holder || before.step !== "burning");
   if (!isPassed) return null;
-  if (after.isHolding && !isOnOnePhone(view)) return "hot";
+  if (after.isHolding && !view.isOnePhone) return "hot";
   return isSpeaker ? "toss" : null;
 };
 

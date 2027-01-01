@@ -90,7 +90,7 @@ describe("the closing of an evening", () => {
 
   it("takes one mark for the whole table when the only phone is the host's", () => {
     const table = setTable();
-    for (const name of ["سعد", "نورة"]) table.host({ type: "seat", name });
+    table.seat("سعد", "نورة");
     close(table);
     mark(table, "host-phone", 9);
     expect(seenBy(table, "host-phone")).toMatchObject({ isRevealed: true, average: 9 });

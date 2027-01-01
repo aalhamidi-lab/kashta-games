@@ -174,7 +174,7 @@ describe("the quiz", () => {
 
   it("stays on the answer until the host moves on when nobody has a phone", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "أ" });
+    table.seat("أ");
     openRound(table, "quiz");
     table.untilNext();
     expect(table.untilNext()).toBe(true);

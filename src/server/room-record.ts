@@ -11,7 +11,7 @@ import {
   type Settled,
 } from "#game/index.ts";
 
-const RECORD_VERSION = 23;
+const RECORD_VERSION = 24;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -114,7 +114,10 @@ export const expiresAt = ({ touchedAt }: RoomRecord) => touchedAt + IDLE_MS;
 
 // why: once somebody holds the first code, changing it would only confuse them. The hosts themselves do not count.
 export const isAnyoneIn = ({ game }: RoomRecord) =>
-  game.people.some(({ device }) => device !== null && !game.hosts.includes(device));
+  game.people.some(({ device, kept }) => {
+    const phone = device ?? kept ?? null;
+    return phone !== null && !game.hosts.includes(phone);
+  });
 
 // what: the next moment this room has something to do, even with nobody pressing anything.
 export const wakeAt = (record: RoomRecord, { now, connected }: Moment) => {

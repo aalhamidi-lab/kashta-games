@@ -68,8 +68,8 @@ describe("the words at the end of a sky", () => {
 
   it("name whoever has the phone, and who takes it next", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "سعد" });
-    table.host({ type: "seat", name: "نورة" });
+    table.seat("سعد");
+    table.seat("نورة");
     openRound(table, "balloons");
     popFirst(table, "host-phone", true);
     huntOver(table);

@@ -20,17 +20,16 @@ import { useCeremony } from "#web/stage/closing/ceremony.ts";
 import { useUnveiling } from "#web/stage/party/use-unveiled.ts";
 import { StageSwitch } from "#web/stage/stage-switch.tsx";
 import { useLiveStage } from "#web/stage/use-verdict-sound.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Curtain } from "#web/ui/curtain.tsx";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/room/game-screen.module.css";
 
 export const GameScreen = () => {
-  const { isSolo } = useTable();
-  const { segment, me, isHost, isHostAway } = useView();
+  const { segment, me, isHost, isHostAway, isOnePhone } = useView();
   const [isWatching, setIsWatching] = useState(false);
-  const isJoining = !isSolo && me === null && !isWatching;
+  const isJoining = !isOnePhone && me === null && !isWatching;
   const hasDock = isHost && !isJoining;
   const isHostless = isHostAway && !isHost;
   const shown = isJoining ? "idle" : segment;

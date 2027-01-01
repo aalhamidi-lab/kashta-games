@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, addPeople, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
+import { addPeople, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const talkOn = async (page: Page, mark: string) => {
@@ -20,16 +20,15 @@ const cut = (page: Page) => page.getByRole("dialog", { name: "اللفّة ما 
 test("a lap that is cut keeps its points for later, says so to everyone, and goes on with the rest", async ({
   browser,
 }) => {
-  const { host, players } = await openGame(browser, ["سعد", "نورة"]);
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد", "هيا"]);
   const [noura = host] = players;
-  await addGuests(host, ["فهد", "هيا"]);
   await choose(host, "اسحب وسولف");
   await press(host, "اسحب");
   await press(host, /^ابدأ/);
   await press(host, "انتهى الكلام");
   // why: whoever speaks has no marks to give, and the others get theirs a moment after each other.
   await expect(async () => {
-    await Promise.all([host, noura].map(rateIfAsked));
+    await Promise.all([host, ...players].map(rateIfAsked));
     await expect(host.getByText("الربع عطوا")).toBeVisible({ timeout: 700 });
   }).toPass();
 

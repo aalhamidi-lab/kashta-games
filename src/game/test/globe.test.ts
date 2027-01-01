@@ -156,7 +156,7 @@ describe("the globe on one phone", () => {
   const seated = (...names: string[]) => {
     const table = setTable();
     table.present.clear();
-    for (const name of names) table.host({ type: "seat", name });
+    table.seat(...names);
     openRound(table, "globe");
     return table;
   };
@@ -199,22 +199,6 @@ describe("the globe on one phone", () => {
     expect(table.host({ type: "passTurn", ask: globeOn(table).id })).toBeNull();
     expect(globeOn(table)).toMatchObject({ level: 1 });
     expect(globeOn(table).player).not.toBe(player);
-  });
-
-  it("is played by the one in turn only, on their own phone if they have one", () => {
-    const table = setTable();
-    table.join("أ");
-    table.host({ type: "seat", name: "ضيف" });
-    openRound(table, "globe");
-    const own = table.game.people[0]?.id;
-    while (isPlaying(table)) {
-      table.wait(Math.max(0, globeOn(table).opensAt - table.now));
-      const isOwn = globeOn(table).player === own;
-      expect(seenBy(table, "أ").canPlay).toBe(isOwn);
-      expect(press(table, isOwn ? HOST : "أ", "JP")).toBe("notYourTurn");
-      expect(press(table, isOwn ? "أ" : HOST, "JP")).toBeNull();
-      endAsk(table);
-    }
   });
 
   it("asks for players when there are none", () => {

@@ -1,5 +1,5 @@
 import { FULL_POINTS, type GlobeView, type PersonView } from "#game/index.ts";
-import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
+import { inWords, namesOf, NOBODY, pointsOf } from "#web/stage/awards.ts";
 import { afterTurn } from "#web/stage/turn/turn-call.ts";
 import { winnersText, type VerdictWords } from "#web/stage/verdict-words.ts";
 
@@ -39,7 +39,7 @@ const outcomeFor = (ask: GlobeView, person: string | null): Outcome => {
 
 const whoWon = (ask: GlobeView, people: PersonView[]) => {
   const winners = ask.awards.filter(({ points }) => points >= FULL_POINTS).map(({ person }) => person);
-  return winners.length === 0 ? nobodyText(people) : winnersText(namesOf(people, winners));
+  return winners.length === 0 ? NOBODY : winnersText(namesOf(people, winners));
 };
 
 // what: the line that ends a question on the globe: how close I came, and who found it or who is next.

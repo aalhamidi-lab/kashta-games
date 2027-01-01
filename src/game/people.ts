@@ -1,6 +1,6 @@
 import { pickOne } from "#game/chance.ts";
-import { partsOnArrival } from "#game/parts.ts";
-import { FACES, MAX_NAME, takesTurns } from "#game/rules.ts";
+import { isOneByOne, partsOnArrival } from "#game/parts.ts";
+import { FACES, MAX_NAME } from "#game/rules.ts";
 import { isSameText, tidyName } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome, Person, Round, Turn } from "#game/types.ts";
 
@@ -23,12 +23,6 @@ export const personOn = (game: Game, device: string) => atTable(game).find(perso
 
 export const phonesHere = (game: Game, { present }: Context) =>
   atTable(game).filter(({ device }) => device !== null && present.has(device));
-
-export const withoutPhone = (game: Game) => atTable(game).filter(({ device }) => device === null);
-
-// why: a phone that goes around is there for the whole table, and a second one that is here ends that.
-export const isOnOnePhone = (game: Game, context: Context) =>
-  takesTurns(withoutPhone(game).length, phonesHere(game, context).length);
 
 export const withPerson = (game: Game, id: string, change: Partial<Person>): Game => ({
   ...game,
@@ -56,11 +50,12 @@ const takeSeat = (game: Game, newcomer: Newcomer, sitting: Person, context: Cont
   return newcomer.isReturning ? withPerson(game, sitting.id, { device: newcomer.device }) : "nameAway";
 };
 
-// why: a turn that is drawn is as good as taken, or a newcomer would end up two introductions behind.
+// why: a turn that is drawn is as good as taken, or a newcomer would end up two turns behind.
 const withDrawnTurn = ({ stage }: Game, people: Person[]) => {
-  const speaker = stage?.kind === "turn" && stage.deck === "hello" && stage.phase === "ready" ? stage.speaker : null;
+  if (stage?.kind !== "turn" || stage.phase !== "ready" || !isOneByOne(stage.deck)) return people;
+  const { deck, speaker } = stage;
   return people.map(person =>
-    person.id === speaker ? { ...person, parts: { ...person.parts, hello: person.parts.hello + 1 } } : person
+    person.id === speaker ? { ...person, parts: { ...person.parts, [deck]: person.parts[deck] + 1 } } : person
   );
 };
 
@@ -69,7 +64,7 @@ const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game
   const leftBefore = game.people.find(person => person.isGone && isSameText(person.name, name));
   if (leftBefore !== undefined) {
     const parts = partsOnArrival(people, leftBefore.parts);
-    return withPerson(game, leftBefore.id, { name, device, parts, isGone: false });
+    return withPerson(game, leftBefore.id, { name, device, parts, isGone: false, kept: undefined });
   }
 
   const seat = { name, device, face: freeFace(game, context.random), parts: partsOnArrival(people) };
@@ -80,6 +75,8 @@ const newSeat = (game: Game, { name, device }: Newcomer, context: Context): Game
 export const sit = (game: Game, newcomer: Newcomer, context: Context): Outcome => {
   const name = tidyName(newcomer.name).slice(0, MAX_NAME);
   if (name === "") return "nameEmpty";
+  // why: a name without a phone among phones would be played another way, and a phone among names as well.
+  if (game.isOnePhone !== (newcomer.device === null)) return game.isOnePhone ? "onePhone" : "ownPhones";
   if (newcomer.device !== null && isDismissed(game, newcomer.device)) return "dismissed";
   if (newcomer.device !== null && personOn(game, newcomer.device) !== undefined) return "alreadySeated";
 
@@ -95,7 +92,7 @@ const turnOf = ({ stage }: Game, id: string): Turn | null =>
 export const leave = (game: Game, id: string): Outcome => {
   if (personAt(game, id) === undefined) return "unknownPerson";
 
-  const left = withPerson(game, id, { isGone: true, device: null });
+  const left = withPerson(game, id, { isGone: true, device: null, kept: undefined });
   const turn = turnOf(game, id);
   // why: a round goes on without whoever has left, and someone else is called about the same answer.
   return turn === null ? left : { ...left, stage: turn.round };

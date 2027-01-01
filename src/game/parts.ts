@@ -40,6 +40,10 @@ export const withFewest = (people: Person[], count: Count) => {
   return people.filter(person => count(person) === fewest);
 };
 
+const ONE_BY_ONE = new Set<Part>(["hello", "talk", "story", "wisdom"]);
+
+export const isOneByOne = (part: Part) => ONE_BY_ONE.has(part);
+
 // why: where people are called one by one, whoever comes after the last of them still gets their turn.
 const calledOnArrival = (people: Person[], part: Part, before: number) => {
   const counts = people.length === 0 ? [0] : people.map(partsAs(part));
@@ -49,14 +53,15 @@ const calledOnArrival = (people: Person[], part: Part, before: number) => {
 // why: whoever comes late joins the lap as it stands, and whoever comes back does not get a second turn in it.
 export const partsOnArrival = (people: Person[], before = NO_PARTS): Record<Part, number> => {
   const level = (part: Part) => {
+    if (isOneByOne(part)) return calledOnArrival(people, part, before[part]);
     const fewest = people.length === 0 ? 0 : Math.min(...people.map(partsAs(part)));
     return Math.min(Math.max(before[part], fewest), fewest + 1);
   };
   return {
-    hello: calledOnArrival(people, "hello", before.hello),
-    talk: calledOnArrival(people, "talk", before.talk),
-    story: calledOnArrival(people, "story", before.story),
-    wisdom: calledOnArrival(people, "wisdom", before.wisdom),
+    hello: level("hello"),
+    talk: level("talk"),
+    story: level("story"),
+    wisdom: level("wisdom"),
     poll: level("poll"),
     kind: level("kind"),
     friend: level("friend"),

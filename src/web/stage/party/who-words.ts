@@ -1,6 +1,5 @@
 import type { GameView, TabooView } from "#game/index.ts";
 import { nameOf } from "#web/stage/party/party-words.ts";
-import { isOnOnePhone } from "#web/table/one-phone.ts";
 
 type Around = Pick<GameView, "people" | "me" | "isHost">;
 
@@ -15,6 +14,6 @@ export const whoWords = (taboo: TabooView, view: Around) => {
   if (step === "talking") return { title: `الوصف عند ${name}`, hint: "خمّنوا الكلمة بصوتكم" };
   const judge = judgeText(taboo, view);
   const hint = isDescribing && isJudging ? `${judge}. وتشوفون الشاشة سوا` : judge;
-  if (speaker === view.me && !isOnOnePhone(view)) return { title: "دورك توصف!", hint };
+  if (speaker === view.me) return { title: "دورك توصف!", hint };
   return { title: isDescribing ? `عطوا ${name} الجوال` : `الدور على ${name}`, hint };
 };

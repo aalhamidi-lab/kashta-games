@@ -1,33 +1,66 @@
 import { expect, type Page } from "@playwright/test";
 
-import { openGame } from "./game.ts";
+import { aroundOne, choose, dock, newPhone, openGame, press, sitDown } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
-test("the waiting page tells the host about people without a phone and about the television", async ({ browser }) => {
+const wayOn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const namesOn = (page: Page) => page.getByRole("complementary").getByRole("listitem");
+const ONE = "من جوال واحد";
+const EACH = "كل واحد من جواله";
+
+test("the host says how they play, and the page has only what that way needs", async ({ browser }) => {
   const { host, players } = await openGame(browser, ["سعد", "نورة"]);
   const [noura = host] = players;
-  const forGuests = host.getByRole("button", { name: "لاعب بدون جوال" });
+  const invite = host.getByRole("button", { name: "أرسل الرابط للربع" });
+  const box = host.getByRole("textbox", { name: "اسم اللاعب" });
   const forScreen = host.getByRole("button", { name: "على التلفزيون" });
-
-  // why: what the host has to scroll for is what the host never finds.
-  await host.setViewportSize({ width: 390, height: 664 });
-  expect(await roomAboveBar(host, forGuests)).toBeGreaterThan(0);
-  await host.setViewportSize({ width: 375, height: 553 });
-  expect(await roomAboveBar(host, forScreen)).toBeGreaterThan(0);
-
-  const sheet = host.getByRole("dialog");
-  await forGuests.click();
-  await sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" }).fill("جدتي");
-  await sheet.getByRole("button", { name: "ضيفه" }).click();
-  await expect(sheet.getByRole("listitem").filter({ hasText: "جدتي" })).toBeVisible();
-  await sheet.getByRole("button", { name: "إغلاق" }).click();
-
-  await forScreen.click();
-  await expect(sheet.getByRole("button", { name: "أرسل رابط الشاشة" })).toBeVisible();
-
+  await expect(wayOn(host, EACH)).toHaveAttribute("aria-pressed", "true");
+  await expect(invite).toBeVisible();
+  await expect(box).toBeHidden();
+  await expect(wayOn(noura, ONE)).toBeHidden();
   await expect(noura.getByRole("button", { name: "أرسل الرابط للربع" })).toBeVisible();
   await expect(noura.getByRole("button", { name: "على التلفزيون" })).toBeHidden();
+
+  // why: what the host has to scroll for is what the host never finds.
+  await host.setViewportSize({ width: 375, height: 553 });
+  expect(await roomAboveBar(host, wayOn(host, ONE))).toBeGreaterThan(0);
+  await wayOn(host, ONE).click();
+  await expect(invite).toBeHidden();
+  await expect.poll(async () => roomAboveBar(host, box)).toBeGreaterThan(0);
+  expect(await roomAboveBar(host, forScreen)).toBeGreaterThan(0);
+
+  await forScreen.click();
+  await expect(host.getByRole("dialog").getByRole("button", { name: "أرسل رابط الشاشة" })).toBeVisible();
+});
+
+test("phones become names around one phone, and their owners come back with the phones", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة"]);
+  const [noura = host] = players;
+  const names = namesOn(host);
+  await aroundOne(host, ["جدتي"]);
+  await expect(names).toHaveText([/سعد/, /نورة/, /جدتي/]);
+  await expect(noura.getByText("اللعب الحين من جوال المدير، وأنت تتفرج من هنا")).toBeVisible();
+  const late = await newPhone(browser, link);
+  await expect(late.getByText("اللعب الحين من جوال المدير، وأنت تتفرج من هنا")).toBeVisible();
+  await expect(late.getByRole("textbox", { name: "اسمك" })).toBeHidden();
+
+  await choose(host, "المسابقة");
+  await press(host, /ابدأ/);
+  await expect(host.getByRole("group", { name: "الخيارات" }).getByRole("button").first()).toBeVisible();
+  await press(host, "الإدارة");
+  const sheet = host.getByRole("dialog");
+  await expect(sheet.getByText("طريقة اللعب تتغيّر بعد ما تخلص الفقرة")).toBeVisible();
+  await sheet.getByRole("button", { name: "إغلاق" }).click();
+
+  const { host: other, players: others, link: way } = await openGame(browser, ["فهد", "هيا"]);
+  const [haya = other] = others;
+  await aroundOne(other, ["جدتي"]);
+  await wayOn(other, EACH).click();
+  await expect(namesOn(other)).toHaveText([/فهد/, /هيا/]);
+  await expect(haya.getByRole("button", { name: "أنت", exact: true })).toBeVisible();
+  const grandma = await newPhone(browser, way);
+  await sitDown(grandma, "جدتي");
 });
 
 // why: a hurried finger comes down again after the sheet is there, and long before anyone has read it.
@@ -37,24 +70,18 @@ const tapTwice = async (page: Page, x: number, y: number) => {
   await page.mouse.click(x, y);
 };
 
+const wordsAt = async (page: Page, x: number, y: number) =>
+  page.evaluate(([left = 0, top = 0]) => document.elementFromPoint(left, top)?.closest("button")?.textContent, [x, y]);
+
 test("two quick taps on the same place open the sheet and press nothing in it", async ({ browser }) => {
-  const { host } = await openGame(browser, ["بدر", "سلطان"]);
+  const { host } = await openGame(browser, ["بدر"]);
   await host.setViewportSize({ width: 390, height: 664 });
   const sheet = host.getByRole("dialog");
-  const box = await host.getByRole("button", { name: "لاعب بدون جوال" }).boundingBox();
+  const box = await dock(host).getByRole("button", { name: "اختر فقرة" }).boundingBox();
   if (box === null) throw new Error("the button is not there");
-  const y = box.y + box.height / 2;
-
-  // why: the middle of the button used to land on «طلّعه» in the host's own row, and its right side on «+١٠».
-  await tapTwice(host, box.x + box.width / 2, y);
-  await expect(sheet.getByRole("button", { name: "ضيفه" })).toBeVisible();
-  // why: the question goes away by itself after a while, so waiting for it to be gone would prove nothing.
-  await host.waitForTimeout(200);
-  expect(await sheet.getByText(/أكيد؟ يطلع/).count()).toBe(0);
-  await sheet.getByRole("button", { name: "إغلاق" }).click();
-
+  const [x, y] = [box.x + box.width / 4, box.y + box.height / 2];
+  await tapTwice(host, x, y);
   await host.waitForTimeout(600);
-  await tapTwice(host, box.x + box.width - 24, y);
-  await host.waitForTimeout(400);
-  await expect(sheet.getByRole("button", { name: "تراجع عن آخر نقاط" })).toBeDisabled();
+  await expect(sheet, "no segment was chosen by the second tap").toBeVisible();
+  expect(await wordsAt(host, x, y), "one lies right under the finger").toBeTruthy();
 });

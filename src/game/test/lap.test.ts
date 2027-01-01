@@ -154,7 +154,7 @@ describe("a lap in which everyone gets a turn", () => {
 
   it("puts off people without phones for as long as it is pressed, and leaves them out only when it is said", () => {
     const table = setTable();
-    for (const name of ["نورة", "سعد", "فهد"]) table.host({ type: "seat", name });
+    table.seat("نورة", "سعد", "فهد");
     table.host({ type: "segment", segment: "talk" });
     table.host({ type: "draw", after: null });
     const { id, speaker: first } = turnOn(table);
@@ -179,7 +179,7 @@ describe("a lap in which everyone gets a turn", () => {
 
   it("forgets who was not here as soon as the next lap opens, and lets anyone in it change places", () => {
     const table = setTable();
-    for (const name of ["نورة", "سعد", "فهد"]) table.host({ type: "seat", name });
+    table.seat("نورة", "سعد", "فهد");
     table.host({ type: "segment", segment: "wisdom" });
     table.host({ type: "draw", after: null });
     const speakOnce = () => {

@@ -57,8 +57,6 @@ export interface RoundView {
   queue: string[];
   boards: number;
   mayMiss: boolean;
-  // why: everyone plays now, and whoever had the phone of the host has to give it back first.
-  isBack: boolean;
   ask: AskView;
 }
 
@@ -75,6 +73,7 @@ export type StageView =
 
 export interface GameView {
   settings: Settings;
+  isOnePhone: boolean;
   people: PersonView[];
   segment: Segment;
   stage: StageView | null;
@@ -129,9 +128,7 @@ const roundView = (game: Game, round: Round, actor: Actor, context: Context): Ro
   const { terms, board, ...shown } = round;
   const { ask, queue } = round;
   const mayMissTurn = isHandedAround(ask) && mayMiss(game, ask.player, queue.length === 0, context);
-  // why: more questions than boards means that somebody has just played on the phone of the host.
-  const isBack = round.boards > 0 && round.no > board && !isHandedAround(ask);
-  return { ...shown, mayMiss: mayMissTurn, isBack, ask: askView(game, round, actor, context) };
+  return { ...shown, mayMiss: mayMissTurn, ask: askView(game, round, actor, context) };
 };
 
 const stageView = (game: Game, actor: Actor, context: Context): StageView | null => {
@@ -153,6 +150,7 @@ export const viewFor = (game: Game, actor: Actor, context: Context): GameView =>
   const me = personOn(game, actor.device)?.id ?? null;
   return {
     settings: game.settings,
+    isOnePhone: game.isOnePhone,
     people: game.people.map(person => personView(game, person, context)),
     segment: game.segment,
     stage: stageView(game, actor, context),

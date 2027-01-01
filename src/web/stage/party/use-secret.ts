@@ -2,8 +2,7 @@ import { useState } from "react";
 
 import type { OutsiderView } from "#game/index.ts";
 import { playCue } from "#web/sound/cues.ts";
-import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
-import { useAct } from "#web/table/use-table.ts";
+import { useAct, useView } from "#web/table/use-table.ts";
 import { useSinglePress } from "#web/ui/use-single-press.ts";
 
 // what: the people this phone plays for: first its own person, and then those without a phone.
@@ -13,7 +12,7 @@ export const playedHere = ({ mine, guests }: OutsiderView) => [...(mine === null
 export const useSecret = (game: OutsiderView) => {
   const act = useAct();
   const pressOnce = useSinglePress();
-  const isOnePhone = useIsOnePhone();
+  const { isOnePhone } = useView();
   const [opened, setOpened] = useState<string | null>(null);
   const { id, mine, held, seen } = game;
   const reader = playedHere(game).find(person => !seen.includes(person)) ?? null;

@@ -191,7 +191,7 @@ describe("«قول بس لا تقول»", () => {
 
   it("is played on one phone, with the judge beside whoever holds it", () => {
     const table = setTable();
-    for (const name of ["سعد", "نورة", "الجد"]) table.host({ type: "seat", name });
+    table.seat("سعد", "نورة", "الجد");
     table.host({ type: "segment", segment: "taboo" });
     table.host({ type: "startRound" });
     describeNow(table);

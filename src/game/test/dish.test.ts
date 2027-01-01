@@ -106,13 +106,11 @@ describe("a dish", () => {
     expect(dishOn(table).tries).toMatchObject([{ letter, isRight: true }]);
   });
 
-  it("lets the host press for whoever has no phone here", () => {
+  it("is played on the phone of the host around one phone", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدتي" });
     table.join("أ");
+    table.seat("جدتي");
     openRound(table, "dish");
-    if (cookOn(table) !== "جدتي") cookPicks(table, true);
-    expect(cookOn(table)).toBe("جدتي");
     expect(cookPicks(table, true, "أ")).toBe("notYourTurn");
     expect(cookPicks(table, true, "host-phone")).toBeNull();
   });

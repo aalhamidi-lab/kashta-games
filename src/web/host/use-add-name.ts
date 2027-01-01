@@ -11,7 +11,7 @@ const hostText = (refusal: Refusal, name: string) => {
   return refusal === "nameTaken" ? `الاسم «${name.trim()}» موجود، اكتب اسم ثاني` : REFUSAL_TEXT[refusal];
 };
 
-export const useAddGuest = () => {
+export const useAddName = () => {
   const table = useTable();
   const [name, setName] = useState("");
   const add = async () => {

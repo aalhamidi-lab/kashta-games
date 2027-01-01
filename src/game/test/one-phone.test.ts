@@ -10,7 +10,7 @@ const GUESTS = ["سعد", "نورة", "خالد", "ريم"];
 const seated = (guests = GUESTS) => {
   const table = setTable();
   table.present.clear();
-  for (const name of guests) table.host({ type: "seat", name });
+  table.seat(...guests);
   openRound(table, "balloons");
   return table;
 };
@@ -89,14 +89,9 @@ describe("one phone that goes around", () => {
   it("gives whoever comes in the middle one turn as well, at the end", () => {
     const table = seated();
     endTurn(table);
-    table.join("بدر");
-    table.host({ type: "seat", name: "دانة" });
+    table.seat("بدر", "دانة");
     expect(table.game.stage).toMatchObject({ no: 2, total: GUESTS.length + 2 });
-    const played = playOut(table, () => {
-      const isOwnPhone = balloonsOn(table).player === idOf(table, "بدر");
-      expect(balloonsSeenBy(table, "بدر").canPlay).toBe(isOwnPhone);
-      expect(balloonsSeenBy(table, HOST).canPlay).toBe(!isOwnPhone);
-    });
+    const played = playOut(table);
     expect(played.slice(-2)).toEqual([idOf(table, "بدر"), idOf(table, "دانة")]);
     expect(new Set(played).size).toBe(GUESTS.length + 1);
     expect(played).toHaveLength(GUESTS.length + 1);
@@ -106,7 +101,7 @@ describe("one phone that goes around", () => {
     const table = seated(["سعد", "نورة"]);
     endTurn(table);
     huntOver(table);
-    table.join("بدر");
+    table.seat("بدر");
     table.host({ type: "next", ask: askOn(table).id });
     expect(balloonsOn(table).player).toBe(idOf(table, "بدر"));
     endTurn(table);
@@ -180,16 +175,15 @@ describe("one phone that goes around", () => {
     expect(passTurn(table)).toBe("movedOn");
   });
 
-  it("is only for the one whose turn it is", () => {
+  it("is played on the phone of the host, whoever else has the page open", () => {
     const table = setTable();
     table.join("أ");
-    table.host({ type: "seat", name: "ضيف" });
+    table.seat("ضيف");
     openRound(table, "balloons");
     playOut(table, () => {
-      const isGuest = balloonsOn(table).player === idOf(table, "ضيف");
       const [right = -1] = targetsOf(table, true);
-      expect(hit(table, isGuest ? "أ" : HOST, right)).toBe("notYourTurn");
-      expect(hit(table, isGuest ? HOST : "أ", right)).toBeNull();
+      expect(hit(table, "أ", right)).toBe("notYourTurn");
+      expect(hit(table, HOST, right)).toBeNull();
     });
     expect(table.points()).toEqual([2, 2]);
   });
@@ -236,7 +230,7 @@ describe("one phone that goes around", () => {
   it("goes around as soon as somebody sits down beside whoever played alone", () => {
     const table = seated(["سعد"]);
     endTurn(table);
-    table.host({ type: "seat", name: "نورة" });
+    table.seat("نورة");
     expect(table.game.stage).toMatchObject({ no: 2, total: 3 });
     endTurn(table);
     expect(balloonsOn(table)).toMatchObject({ player: idOf(table, "نورة"), opensAt: table.now + HANDOVER_MS });
@@ -244,10 +238,9 @@ describe("one phone that goes around", () => {
     expect(isPlaying(table)).toBe(false);
   });
 
-  it("is not needed when two phones can play together, and asks for players when there are none", () => {
+  it("is not needed when everyone has a phone, and asks for players when there are none", () => {
     const table = setTable();
     table.join("أ", "ب");
-    table.host({ type: "seat", name: "ضيف" });
     openRound(table, "balloons");
     expect(balloonsOn(table).player).toBeNull();
     expect(hit(table, HOST, targetsOf(table, true)[0] ?? -1)).toBe("notSeated");

@@ -10,11 +10,13 @@ import styles from "#web/host/screen-panel.module.css";
 // what: how the host brings the game up on a television. Most will mirror an iPhone, so its steps come first.
 export const ScreenPanel = () => {
   const { code } = useTableState();
-  const { settings } = useView();
+  const { settings, isOnePhone } = useView();
   const screen = screenOf(code, settings.title);
   return (
     <>
-      <p className={styles.lead}>الأسئلة والوقت والنقاط تطلع كبيرة على التلفزيون، والكل يلعب من جواله.</p>
+      <p className={styles.lead}>
+        {`الأسئلة والوقت والنقاط تطلع كبيرة على التلفزيون، ${isOnePhone ? "وتلعبون من جوالك" : "والكل يلعب من جواله"}.`}
+      </p>
       <ol className={styles.steps}>
         <li>
           أرسل الرابط لجوال ثاني أو آيباد، وافتحه منه

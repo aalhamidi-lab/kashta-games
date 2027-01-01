@@ -56,18 +56,9 @@ describe("the words of «تعرّف على ربعك»", () => {
     expect(endOn(table, second)).toMatchObject({ mood: "oops", title: "ما صابت" });
   });
 
-  it("do not say that nobody knew it while spoken guesses are still to be counted", () => {
-    const { table, about, first, second } = open();
-    table.host({ type: "seat", name: "جدتي" });
-    pick(table, about, 1);
-    pick(table, first, 0);
-    pick(table, second, 0);
-    table.wait(1000);
-    const { ask, people } = viewOn(table, "host-phone");
-    expect(nobodyGuessedOnTv(ask, people)).toBe("مين توقعها صح؟");
-    expect(endOn(table, first).detail).toBe("ما أحد توقعها صح من جواله");
-    const phones = people.filter(({ name }) => name !== "جدتي");
-    expect(nobodyGuessedOnTv(ask, phones)).toBe("ما أحد توقعها صح");
+  it("say on the television that nobody knew it only when the phones have told", () => {
+    expect(nobodyGuessedOnTv({ isAloud: false })).toBe("ما أحد توقعها صح");
+    expect(nobodyGuessedOnTv({ isAloud: true })).toBe("مين توقعها صح؟");
   });
 
   it("send the host to ask whoever has not said it, with a way to go on without them", () => {

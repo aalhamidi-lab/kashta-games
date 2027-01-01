@@ -2,7 +2,6 @@ import type { ClosingView } from "#game/index.ts";
 import { tableMarkWords, winnerWords } from "#web/copy/closing.ts";
 import { Crowned } from "#web/stage/closing/crowned.tsx";
 import { useRevealSound } from "#web/stage/closing/use-reveal-sound.ts";
-import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvBoxes } from "#web/tv/tv-boxes.tsx";
@@ -14,9 +13,8 @@ import { Grains } from "#web/ui/grains.tsx";
 import styles from "#web/tv/tv-closing.module.css";
 
 export const TvClosing = ({ closing }: { closing: ClosingView }) => {
-  const { people } = useView();
+  const { people, isOnePhone } = useView();
   const { winners, caption, title, detail } = winnerWords(people);
-  const isOnePhone = useIsOnePhone();
   const table = tableMarkWords(closing, isOnePhone);
   const { average, rated } = closing;
   const askNote = isOnePhone ? table.note : "قيّموا من جوالاتكم";

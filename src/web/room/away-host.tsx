@@ -6,11 +6,11 @@ import styles from "#web/room/game-screen.module.css";
 // why: the game must not end because the host's phone did.
 export const AwayHost = () => {
   const act = useAct();
-  const { me } = useView();
+  const { me, isOnePhone } = useView();
   return (
     <div role="status" className={styles.away}>
       <span>المدير طلع من اللعبة</span>
-      {me !== null && (
+      {(me !== null || isOnePhone) && (
         <Button size="small" tone="sun" onClick={() => void act({ type: "takeOver" })}>
           أنا أكمّل الإدارة
         </Button>

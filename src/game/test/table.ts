@@ -111,6 +111,14 @@ export const setTable = ({ seed = 7, settings = {}, removed = [] }: Options = {}
         act(name, { type: "join", name, isReturning: false });
       }
     },
+    // why: only a table around the phone of the host takes names.
+    seat: (...names: string[]) => {
+      if (names.length > 0) act(HOST, { type: "way", isOnePhone: true });
+      for (const name of names) {
+        const refusal = act(HOST, { type: "seat", name });
+        if (refusal !== null) throw new Error(refusal);
+      }
+    },
     drop: (device: string) => {
       present.delete(device);
       settle();

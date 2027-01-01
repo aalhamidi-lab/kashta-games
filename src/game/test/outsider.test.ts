@@ -174,25 +174,27 @@ describe("«برا السالفة»", () => {
     expect(table.view("host-phone").stage).toMatchObject({ step: "done", hasLeft: true });
   });
 
-  it("leaves the card of someone without a phone open while the others hide theirs", () => {
-    const { table } = begin("أ", "ب");
-    table.host({ type: "seat", name: "الجد" });
-    table.host({ type: "startRound" });
+  it("leaves the card of someone whose phone is away open while the others hide theirs", () => {
+    const { table } = begin("أ", "ب", "ج");
+    table.drop("ج");
+    table.wait(60_000);
     const { id: game } = outsiderOn(table);
-    const [one, , guest] = table.game.people.map(({ id }) => id);
-    table.host({ type: "openCard", game, person: guest ?? "" });
+    const [one, , away] = table.game.people.map(({ id }) => id);
+    expect(table.host({ type: "openCard", game, person: away ?? "" })).toBeNull();
     table.act("أ", { type: "closeCard", game, person: one ?? "" });
-    expect(table.view("host-phone").stage).toMatchObject({ held: { person: guest }, seen: [one] });
+    expect(table.view("host-phone").stage).toMatchObject({ held: { person: away }, seen: [one] });
   });
 
-  it("shows the card of someone without a phone on the host's, and only while it is open", () => {
-    const { table } = begin("أ", "ب");
-    table.host({ type: "seat", name: "الجد" });
+  it("shows each card on the phone that goes around, and only while it is open", () => {
+    const table = setTable();
+    table.join("أ");
+    table.seat("نورة", "الجد");
+    table.host({ type: "segment", segment: "outsider" });
     table.host({ type: "startRound" });
     const { id: game, word, outsider } = outsiderOn(table);
-    const guest = table.game.people.find(({ device }) => device === null)?.id ?? "";
+    const [guest = "", ...rest] = table.game.people.map(({ id }) => id);
     const card = { person: guest, word: guest === outsider ? null : word };
-    expect(table.view("host-phone").stage).toMatchObject({ guests: [guest], held: null });
+    expect(table.view("host-phone").stage).toMatchObject({ guests: [guest, ...rest], held: null });
     expect(table.act("أ", { type: "openCard", game, person: guest })).toBe("notYourTurn");
     expect(table.host({ type: "openCard", game, person: guest })).toBeNull();
     expect(table.view("host-phone").stage).toMatchObject({ held: card });

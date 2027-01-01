@@ -189,11 +189,11 @@ describe("«مشّها عليهم!»", () => {
     expect(bluffOn(table).step).toBe("over");
   });
 
-  it("has a clock only where everybody has a phone", () => {
+  it("has no clock around one phone", () => {
     const { table } = begin("أ", "ب", "ج");
     expect(bluffOn(table).endsAt).not.toBeNull();
     table.host({ type: "stopRound", round: bluffOn(table).id });
-    table.host({ type: "seat", name: "جدتي" });
+    table.seat("جدتي");
     table.host({ type: "startRound" });
     expect(bluffOn(table).endsAt).toBeNull();
     expect(write(table, "جدتي", "كذبة الجدة")).toBeNull();

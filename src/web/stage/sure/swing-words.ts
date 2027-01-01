@@ -4,19 +4,14 @@ import { arabicNumber, counted, POINTS } from "#web/copy/arabic.ts";
 type Swinging = Pick<RoundView, "swings" | "gains">;
 
 // why: whoever won ten by one question may be left with five, and without this it looks as if points were lost.
-export const swingNote = ({ swings = {}, gains }: Swinging) => {
-  // why: whoever has no phone answers out loud, starts with nothing and loses nothing.
-  const isEveryone = Object.keys(gains).every(person => person in swings);
-  const who = isEveryone ? "كل واحد بدأ" : "اللي لعب من جواله بدأ";
-  return `${who} الجولة ومعه ${arabicNumber(START_PURSE)}، والنتيجة هي اللي بقي بعد الكسب والخسارة.`;
-};
+export const SWING_NOTE = `كل واحد بدأ الجولة ومعه ${arabicNumber(START_PURSE)}، والنتيجة هي اللي بقي بعد الكسب والخسارة.`;
 
 export const leftText = (points: number) => `المركز الأول في الجولة: بقي معه ${counted(points, POINTS)}`;
 
 // what: what somebody won and lost, when that is all there is behind what they are left with.
 export const swingText = ({ swings, gains }: Swinging, person: string) => {
   const swing = swings?.[person];
-  if (swing === undefined) return swings === undefined ? null : "بدون جوال، بدأ من صفر";
+  if (swing === undefined) return null;
   const { won, lost } = swing;
   // why: points that a host gave by hand, or that came from a round that was cut, are not part of this sum.
   if (START_PURSE + won - lost !== gains[person]) return null;

@@ -1,7 +1,7 @@
 import { signed } from "#web/stage/awards.ts";
 import { hidesFaces } from "#web/stage/plain-faces.ts";
 import type { HandAwarding } from "#web/stage/use-hand-awards.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Icon } from "#web/ui/icon.tsx";
@@ -15,17 +15,15 @@ interface HandAwardsProps {
   place?: "page" | "card" | "beside";
 }
 
-// why: whoever has no phone answers out loud, so the host gives them the points by hand.
-export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place = "page" }: HandAwardsProps) => {
-  const { isSolo } = useTable();
+// why: around one phone the answers are said out loud, so the host gives the points by hand.
+export const HandAwards = ({ awarding: { people, title, give, takeBack }, place = "page" }: HandAwardsProps) => {
   const isPlain = hidesFaces(useView().stage);
   const isInCard = place !== "page";
   const tone = isInCard ? "mist" : "salt";
   return (
     <section className={cx(styles.panel, isInCard && styles.inCard, place === "card" && styles.alone)}>
       <h3 className={styles.title}>
-        <span>{title ?? (isSolo ? "مين جاوب صح؟" : "جاوب صح بدون جوال؟")}</span>{" "}
-        <span className={styles.hint}>اضغط اسمه</span>
+        <span>{title ?? "مين جاوب صح؟"}</span> <span className={styles.hint}>اضغط اسمه</span>
       </h3>
       <Button
         size="small"
@@ -39,7 +37,7 @@ export const HandAwards = ({ awarding: { guests, title, give, takeBack }, place 
         <span className={styles.undoWord}>تراجع</span>
       </Button>
       <div className={styles.names}>
-        {guests.map(({ id, name, face, isGiven, points }) => (
+        {people.map(({ id, name, face, isGiven, points }) => (
           <Button
             key={id}
             size="small"

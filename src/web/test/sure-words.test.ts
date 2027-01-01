@@ -89,7 +89,7 @@ describe("the words after a question that people were more or less sure of", () 
 
   it("call whoever played by name when one phone goes around, and then whoever is next", () => {
     const table = setTable();
-    for (const name of ["جدي", "ريان"]) table.host({ type: "seat", name });
+    table.seat("جدي", "ريان");
     openRound(table, "sure");
     const playerNow = () => table.game.people.find(({ id }) => id === sureOn(table).player)?.name ?? "";
     const first = playerNow();

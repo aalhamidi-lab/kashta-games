@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 import {
-  addGuests,
   addPeople,
   answersOn,
   bank,
@@ -157,23 +156,18 @@ test("the line and the word show whole above eight names, also after the phone i
   await expectAboveBar(page, [card.getByRole("button", { name: "المهندسة" })]);
 });
 
-test("a host who plays sees the right answer above their own result and the names", async ({ browser }) => {
+test("a host who plays sees the right answer above their own result", async ({ browser }) => {
   const { host } = await openGame(browser, ["أبو فهد"]);
   await host.setViewportSize({ width: 568, height: 320 });
-  await addGuests(host, EIGHT.slice(1));
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(optionsOf(host)).toHaveCount(4);
   const { right } = await answersOn(host);
   await press(host, "اكشف الجواب");
-  const card = host.getByRole("status").filter({ hasText: "جاوب صح بدون جوال؟" });
+  const card = host.getByRole("status").filter({ hasText: "فاتك السؤال" });
   await expectAboveCard(card, right);
   await expect(card.getByText("فاتك السؤال")).toBeInViewport({ ratio: 1 });
-  // why: whoever does not fit can be scrolled to, and pressing them moves nobody.
-  const last = card.getByRole("button", { name: "المهندسة" });
-  await last.click();
-  await expect(last).toContainText("+١٠");
-  await expectAboveBar(host, [last]);
+  await expectAboveBar(host, [card.getByText("فاتك السؤال")]);
 });
 
 test("whoever holds the bomb sees the question with all its answers", async ({ page }) => {

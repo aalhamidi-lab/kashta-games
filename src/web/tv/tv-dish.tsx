@@ -21,9 +21,9 @@ interface TvDishProps {
 }
 
 export const TvDish = ({ ask, note, clock }: TvDishProps) => {
-  const { people } = useView();
+  const { people, isOnePhone } = useView();
   // why: a television in the host's own browser speaks to the whole room, and not to the host.
-  const call = callFor(ask, { people, me: null, isHost: false });
+  const call = callFor(ask, { people, isOnePhone, me: null, isHost: false });
   const about = call === null ? {} : { title: call.title, face: call.face };
   return (
     <>

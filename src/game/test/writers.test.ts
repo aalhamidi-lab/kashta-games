@@ -17,7 +17,7 @@ const written = ({ segment, type, on }: Played, { host, seated }: { host: string
   const table = setTable();
   table.join("أ", "ب", "ج");
   if (host !== null) table.host({ type: "join", name: host, isReturning: false });
-  if (seated !== undefined) table.host({ type: "seat", name: seated });
+  if (seated !== undefined) table.seat(seated);
   table.host({ type: "segment", segment });
   table.host({ type: "startRound" });
   const { id: game, no } = on(table);

@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, choose, newPhone, openGame, press, sitDown } from "./game.ts";
+import { aroundOne, choose, newPhone, openGame, press, sitDown } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -35,10 +35,9 @@ test("a player who waits for the game is offered another character", async ({ br
   await expect(characters(host).getByRole("button", { name: taken, exact: true })).toBeDisabled();
 });
 
-test("a wrong name is put right by its owner, and by the host for whoever has no phone", async ({ browser }) => {
+test("a wrong name is put right by its owner, and by the host around one phone", async ({ browser }) => {
   const { host, players, link } = await openGame(browser, ["سعد", "نوره"]);
   const [noura = host] = players;
-  await addGuests(host, ["جدي"]);
   const screen = await newPhone(browser, link.replace("?g=", "tv?g="));
   const names = screen.getByRole("list", { name: "اللاعبين", exact: true });
   await expect(names).toContainText("نوره");
@@ -56,11 +55,12 @@ test("a wrong name is put right by its owner, and by the host for whoever has no
   await rename(noura, "أم فهد");
   await expect(names).toContainText("أم فهد");
 
+  await aroundOne(host, ["جدي"]);
   await press(host, "الإدارة");
   const grandpa = host.getByRole("dialog").getByRole("listitem").filter({ hasText: "جدي" });
   await grandpa.getByRole("button", { name: "عدّل الاسم" }).click();
   await rename(host, "جدي صالح");
-  await expect(names).toContainText("جدي صالح");
+  await expect(screen.getByRole("complementary")).toContainText("جدي صالح");
 });
 
 test("a player who comes in the middle of a segment finds the characters behind their own face", async ({

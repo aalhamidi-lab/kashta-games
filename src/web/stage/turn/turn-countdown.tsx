@@ -2,8 +2,7 @@ import type { GlobeView, HuntView, RoundView, SearchView, SureView } from "#game
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { isHuntView } from "#web/stage/hunt/hunt-view.ts";
 import { startOf } from "#web/stage/start-of.ts";
-import { PhoneReturn } from "#web/stage/turn/phone-return.tsx";
-import { isComingBack, turnCall } from "#web/stage/turn/turn-call.ts";
+import { turnCall } from "#web/stage/turn/turn-call.ts";
 import { TurnGoal } from "#web/stage/turn/turn-goal.tsx";
 import { TurnPlayer } from "#web/stage/turn/turn-player.tsx";
 import { useSecondsLeft } from "#web/table/use-clock.ts";
@@ -23,11 +22,10 @@ export const TurnCountdown = ({ round, ask }: TurnCountdownProps) => {
   const { no, total } = round;
   const seconds = useSecondsLeft(startOf(ask));
   const view = useView();
-  const isReturned = isComingBack(round, view);
-  const isTurn = isReturned || turnCall(ask, view) !== null;
+  const isTurn = turnCall(ask, view) !== null;
   return (
     <div className={cx(styles.box, styles.turn)}>
-      {isReturned ? <PhoneReturn /> : <TurnPlayer ask={ask} />}
+      <TurnPlayer ask={ask} />
       <p key={seconds} className={cx(styles.number, isTurn && styles.small)}>
         <Art name="badge" />
         <span>{arabicNumber(Math.max(1, seconds))}</span>

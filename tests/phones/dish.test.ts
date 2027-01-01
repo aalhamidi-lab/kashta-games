@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { keyFor, LETTERS } from "#game/index.ts";
 
-import { addGuests, addPeople, bank, choose, newPhone, openGame, pageWhere, press, questionOn } from "./game.ts";
+import { aroundOne, addPeople, bank, choose, newPhone, openGame, pageWhere, press, questionOn } from "./game.ts";
 import { brokenWords, roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -92,7 +92,7 @@ for (const [width, height] of [
 ] as const) {
   test(`every letter has room above the bar on a screen of ${width} by ${height}`, async ({ browser }) => {
     const { host } = await openGame(browser, ["أبو عبدالرحمن"]);
-    await addGuests(host, ["أم عبدالعزيز"]);
+    await aroundOne(host, ["أم عبدالعزيز"]);
     await host.setViewportSize({ width, height });
     await choose(host, SEGMENT);
     await press(host, /ابدأ/);

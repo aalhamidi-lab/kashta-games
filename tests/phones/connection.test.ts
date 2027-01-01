@@ -113,11 +113,13 @@ test("someone else can run the game when the host does not come back", async ({ 
 
 test("a host writes the next name while the last one is still on its way", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد"]);
+  await host.getByRole("button", { name: "من جوال واحد" }).click();
+  await host.getByRole("textbox", { name: "اسم اللاعب" }).waitFor();
   const line = await lineOf(host);
   await host.reload();
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  const box = sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" });
+  const box = sheet.getByRole("textbox", { name: "اسم اللاعب" });
   line.goDead();
   await box.fill("جدتي");
   await box.press("Enter");
@@ -146,11 +148,13 @@ test("quick taps on the number of players all count on a slow line", async ({ br
 
 test("moves arrive in the order they were made", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد"]);
+  await host.getByRole("button", { name: "من جوال واحد" }).click();
+  await host.getByRole("textbox", { name: "اسم اللاعب" }).waitFor();
   const line = await lineOf(host);
   await host.reload();
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  const box = sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" });
+  const box = sheet.getByRole("textbox", { name: "اسم اللاعب" });
   line.goDead();
   await box.fill("جدتي");
   await box.press("Enter");

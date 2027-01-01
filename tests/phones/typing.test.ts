@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { addGuests, choose, openGame, press } from "./game.ts";
+import { choose, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -67,7 +67,7 @@ test("whoever pulls the page away from the box and writes on sees the letters ag
   await expect.poll(async () => roomAboveBar(host, box)).toBeGreaterThanOrEqual(0);
 });
 
-test("the button that lets a guest in stays in sight above the keyboard", async ({ browser, page }) => {
+test("the button that lets a player in stays in sight above the keyboard", async ({ browser, page }) => {
   const { link } = await openGame(browser, ["سعد"]);
   await page.setViewportSize({ width: SMALL.width, height: 640 });
   await page.goto(link);
@@ -90,14 +90,16 @@ test("whoever pulls the page past the box to a button is left there", async ({ p
 test("a host adds a name in a sheet that keeps its room over the keyboard", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد"]);
   const tall = host.viewportSize() ?? LARGE;
+  await host.getByRole("button", { name: "من جوال واحد" }).click();
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  const box = sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" });
+  const box = sheet.getByRole("textbox", { name: "اسم اللاعب" });
   await writeOn(host, box, SMALL);
   await writeOn(host, box, SIDEWAYS);
   await host.setViewportSize(tall);
-  await sheet.getByRole("button", { name: "إغلاق" }).click();
-  await addGuests(host, ["جدي"]);
+  await box.fill("جدي");
+  await sheet.getByRole("button", { name: "ضيفه" }).click();
+  await expect(sheet.getByRole("listitem").filter({ hasText: "جدي" })).toBeVisible();
 });
 
 test("the button that saves the name of the game shows above the keyboard of the smallest phone", async ({

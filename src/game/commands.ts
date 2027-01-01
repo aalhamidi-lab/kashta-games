@@ -121,6 +121,7 @@ const HostCommandSchema = v.variant("type", [
   v.object({ type: v.literal("award"), person: idSchema, ask: v.optional(idSchema) }),
   v.object({ type: v.literal("undo") }),
   v.object({ type: v.literal("clearPoints") }),
+  v.object({ type: v.literal("way"), isOnePhone: v.boolean() }),
   v.object({ type: v.literal("seat"), name: v.string() }),
   v.object({ type: v.literal("rename"), person: idSchema, name: v.string() }),
   v.object({ type: v.literal("unseat"), person: idSchema }),

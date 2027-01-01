@@ -25,9 +25,11 @@ import styles from "#web/tv/tv.module.css";
 
 export const TvScreen = () => {
   const { link } = useTableState();
-  const { segment, stage, people } = useView();
+  const { segment, stage, people, isOnePhone } = useView();
   const isAwake = useIsAwake();
   const isWaiting = stage === null && segment === "idle";
+  // why: around one phone nobody else comes in, so the board has the names from the start.
+  const isWayIn = isWaiting && !isOnePhone;
   useGround(segment);
   useGameSounds();
   useMoments();
@@ -44,7 +46,7 @@ export const TvScreen = () => {
       <div className={styles.slack} />
       <div className={cx(styles.units, styles.sizes, styles.screen)}>
         <main className={styles.main}>{isWaiting ? <TvLobby /> : <TvStage />}</main>
-        <TvSide isWide={isWaiting} isSlim={isWaiting && people.some(({ isGone }) => !isGone)} />
+        <TvSide isWide={isWayIn} isSlim={isWayIn && people.some(({ isGone }) => !isGone)} />
         {link === "weak" && (
           <p role="status" className={styles.weak}>
             الاتصال ضعيف، نحاول نرجّعه…
@@ -54,7 +56,7 @@ export const TvScreen = () => {
         <Curtain segment={segment} />
         <TvTurn />
         <TvControls />
-        <FullScreenIcon board={isWaiting ? "way-in" : "names"} isResting={!isAwake} />
+        <FullScreenIcon board={isWayIn ? "way-in" : "names"} isResting={!isAwake} />
       </div>
     </>
   );

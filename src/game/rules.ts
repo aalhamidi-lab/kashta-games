@@ -170,20 +170,12 @@ export const CHOSEN_ALONE_MS = 900;
 // why: whoever has less than the least plays for that much anyway, or they would only watch from there on.
 export const canPlayFor = (purse: number, points: number) => points === LEAST_SURE || points <= purse;
 
-// why: whoever has no phone plays each board after the others, on the phone of the host, and the round must not get long.
 export const hasBoards = (segment: Segment) => isHuntKind(segment) || segment === "search";
-export const boardsFor = (segment: Segment, without: number) => {
-  if (without === 0) return segment === "search" ? SEARCHES_PER_ROUND : HUNTS_PER_ROUND;
-  return segment === "search" ? 1 : Math.max(1, HUNTS_PER_ROUND + 1 - without);
-};
-
-export const boardAsks = (segment: Segment, without: number) => boardsFor(segment, without) * (1 + without);
+export const boardsFor = (segment: Segment) => (segment === "search" ? SEARCHES_PER_ROUND : HUNTS_PER_ROUND);
 
 // why: with one phone for the whole table, whatever needs a finger each has to go around.
 const FINGERS_EACH: ReadonlySet<Segment> = new Set(["globe", "sure", "search"]);
 export const needsFingers = (segment: Segment) => isHuntKind(segment) || FINGERS_EACH.has(segment);
-// why: a phone that only sleeps is still its owner's, and the table does not send another one around for it.
-export const takesTurns = (without: number, phones: number) => phones < 2 && without > 0;
 
 export const COUNTDOWN_MS = 3000;
 export const LEAD_MS = 1200;

@@ -1,6 +1,6 @@
 import type { PersonView, SureView } from "#game/index.ts";
 import { counted, POINTS } from "#web/copy/arabic.ts";
-import { inWords, namesOf, nobodyText, pointsOf } from "#web/stage/awards.ts";
+import { inWords, namesOf, NOBODY, pointsOf } from "#web/stage/awards.ts";
 import { afterTurn } from "#web/stage/turn/turn-call.ts";
 import { winnersText, type VerdictWords } from "#web/stage/verdict-words.ts";
 
@@ -43,7 +43,7 @@ const outcomeFor = (ask: SureView, person: string | null): Outcome => {
 
 const whoWon = ({ awards }: SureView, people: PersonView[]) => {
   const winners = awards.filter(({ points }) => points > 0).map(({ person }) => person);
-  return winners.length === 0 ? nobodyText(people) : winnersText(namesOf(people, winners));
+  return winners.length === 0 ? NOBODY : winnersText(namesOf(people, winners));
 };
 
 // what: the line that ends such a question: what it did to my points, and who was right or plays next.

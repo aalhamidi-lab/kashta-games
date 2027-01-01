@@ -5,7 +5,6 @@ import { DeclineButton } from "#web/stage/decline-button.tsx";
 import { PassPhone } from "#web/stage/party/pass-phone.tsx";
 import { TrueOrNot } from "#web/stage/party/true-or-not.tsx";
 import { useTale } from "#web/stage/party/use-tale.ts";
-import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { useSinglePress } from "#web/ui/use-single-press.ts";
@@ -14,8 +13,7 @@ import styles from "#web/stage/party/bluff.module.css";
 
 // what: whoever tells it says in secret whether it will be true, before anyone hears a word.
 export const TaleChoice = ({ tale }: { tale: TaleView }) => {
-  const { me } = useView();
-  const isOnePhone = useIsOnePhone();
+  const { me, isOnePhone } = useView();
   const pressOnce = useSinglePress();
   const { choose, change } = useTale(tale);
   const [isReady, setIsReady] = useState(false);

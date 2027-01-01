@@ -3,25 +3,24 @@ import { useState } from "react";
 import type { PersonView } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { NameForm } from "#web/room/name-form.tsx";
-import { useAct, useTable } from "#web/table/use-table.ts";
+import { useAct } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 import { Face } from "#web/ui/face.tsx";
 
 import styles from "#web/host/people-panel.module.css";
 
-const noteFor = ({ isHost, hasPhone, isHere }: PersonView, isSolo: boolean) => {
-  if (isSolo) return "";
-  if (!hasPhone) return "بدون جوال";
+const noteFor = ({ isHost, hasPhone, isHere }: PersonView) => {
+  // why: around one phone everybody is only a name.
+  if (!hasPhone) return "";
   const place = isHere ? "" : "جواله مو متصل";
   return isHost ? ["مدير", place].filter(Boolean).join(" · ") : place;
 };
 
 export const PersonRow = ({ person }: { person: PersonView }) => {
-  const { isSolo } = useTable();
   const act = useAct();
   const { id, name, face, points, hasPhone, isHere, isHost } = person;
-  const note = noteFor(person, isSolo);
+  const note = noteFor(person);
   const [isNaming, setIsNaming] = useState(false);
   return (
     <li className={styles.person}>

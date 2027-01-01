@@ -14,7 +14,7 @@ export const AskEnd = ({ round, ask }: { round: RoundView; ask: AnswerView }) =>
   if (ask.kind === "dish") return null;
   return (
     <>
-      {awarding.guests.length > 0 && <HandAwards awarding={awarding} />}
+      {awarding.people.length > 0 && <HandAwards awarding={awarding} />}
       {playerOf(ask) === null && <Waiting ask={ask} />}
     </>
   );

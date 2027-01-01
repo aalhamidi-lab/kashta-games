@@ -2,8 +2,9 @@ import { NO_PLAN } from "#game/plan.ts";
 import type { Settings } from "#game/settings.ts";
 import type { Game } from "#game/types.ts";
 
-export const newGame = (settings: Settings, hosts: string[]): Game => ({
+export const newGame = (settings: Settings, hosts: string[], isOnePhone = false): Game => ({
   settings,
+  isOnePhone,
   hosts,
   dismissed: [],
   people: [],

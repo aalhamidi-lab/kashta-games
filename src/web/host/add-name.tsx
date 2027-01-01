@@ -1,15 +1,12 @@
 import { MAX_NAME } from "#game/index.ts";
-import { useAddGuest } from "#web/host/use-add-guest.ts";
-import { useTable } from "#web/table/use-table.ts";
+import { useAddName } from "#web/host/use-add-name.ts";
 import { Button } from "#web/ui/button.tsx";
 
-import styles from "#web/host/add-guest.module.css";
+import styles from "#web/host/add-name.module.css";
 
-// what: seats someone who has no phone of their own.
-export const AddGuest = () => {
-  const { isSolo } = useTable();
-  const { name, setName, submit } = useAddGuest();
-  const label = isSolo ? "اسم اللاعب" : "اسم لاعب بدون جوال";
+// what: seats somebody by name, where everyone plays around one phone.
+export const AddName = () => {
+  const { name, setName, submit } = useAddName();
   return (
     <form className={styles.form} onSubmit={submit}>
       <input
@@ -17,8 +14,8 @@ export const AddGuest = () => {
         value={name}
         onChange={({ target }) => setName(target.value)}
         maxLength={MAX_NAME}
-        aria-label={label}
-        placeholder={label}
+        aria-label="اسم اللاعب"
+        placeholder="اسم اللاعب"
         autoComplete="off"
         enterKeyHint="done"
       />

@@ -1,6 +1,6 @@
 import type { SureView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { nobodyText } from "#web/stage/awards.ts";
+import { NOBODY } from "#web/stage/awards.ts";
 import { isWithoutFaces } from "#web/stage/plain-faces.ts";
 import { reckoningOf } from "#web/stage/sure/reckoning.ts";
 import { useReckoned } from "#web/stage/sure/use-reckoned.ts";
@@ -25,7 +25,7 @@ export const TvReckoning = ({ ask }: { ask: SureView }) => {
   useVerdictSound(isWon ? "cheer" : "oops", isPlain);
   return (
     <div role="status" className={styles.strip}>
-      <p className={styles.title}>{isWon ? "النتيجة" : nobodyText(people)}</p>
+      <p className={styles.title}>{isWon ? "النتيجة" : NOBODY}</p>
       {shown.map(({ person, points, stake }, place) => (
         <TvWinner
           key={person.id}

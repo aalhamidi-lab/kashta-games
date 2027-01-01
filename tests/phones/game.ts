@@ -66,19 +66,16 @@ export const press = async (page: Page, name: string | RegExp) => {
   pressedAt.set(page, Date.now());
 };
 
-const fillGuests = async (sheet: Locator, names: string[]) => {
-  const [name, ...rest] = names;
-  if (name === undefined) return;
-  await sheet.getByRole("textbox", { name: "اسم لاعب بدون جوال" }).fill(name);
-  await sheet.getByRole("button", { name: "ضيفه" }).click();
-  await sheet.getByRole("listitem").filter({ hasText: name }).waitFor();
-  await fillGuests(sheet, rest);
-};
-
-export const addGuests = async (page: Page, names: string[]) => {
-  await press(page, "الإدارة");
-  await fillGuests(page.getByRole("dialog"), names);
-  await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
+// why: around one phone nobody else joins, so the host writes every name beside their own.
+export const aroundOne = async (host: Page, names: string[]) => {
+  await host.getByRole("button", { name: "من جوال واحد" }).click();
+  await addPeople(host, names);
+  await expect(
+    host
+      .getByRole("list")
+      .getByRole("listitem")
+      .filter({ hasText: names.at(-1) ?? "" })
+  ).toBeVisible();
 };
 
 // why: «أكيد؟» stays for a few seconds only, and a slow machine may take longer than that between two presses.

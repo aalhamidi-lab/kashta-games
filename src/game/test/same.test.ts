@@ -40,13 +40,13 @@ describe("«أنا بعد!»", () => {
     expect(table.points()).toEqual([0, 0, 0]);
   });
 
-  it("lets the host raise and lower the hand of whoever has no phone, also after the phones are done", () => {
+  it("lets the host raise and lower the hand of whoever is without their phone, also after the phones are done", () => {
     const table = setTable();
-    table.join("أ");
-    table.host({ type: "seat", name: "جدتي" });
+    table.join("أ", "جدتي");
     openRound(table, "same");
+    table.drop("جدتي");
     say(table, "أ", true);
-    table.wait(1000);
+    table.wait(120_000);
     expect(seenBy(table, "أ").isRevealed).toBe(true);
     expect(raise(table, "جدتي")).toBeNull();
     expect(seenBy(table, "أ").alike).toHaveLength(2);
@@ -60,7 +60,7 @@ describe("«أنا بعد!»", () => {
 
   it("waits for nobody where only hands go up, and goes on with one press", () => {
     const table = setTable();
-    for (const name of ["جدي", "جدتي"]) table.host({ type: "seat", name });
+    table.seat("جدي", "جدتي");
     openRound(table, "same");
     const first = askOn(table).id;
     table.wait(120_000);
@@ -80,7 +80,7 @@ describe("«أنا بعد!»", () => {
 
   it("ends with the two who said it together most often", () => {
     const table = setTable();
-    for (const name of ["أ", "ب", "ج"]) table.host({ type: "seat", name });
+    table.seat("أ", "ب", "ج");
     openRound(table, "same");
     const hands = [["أ", "ب", "ج"], ["أ", "ج"], ["ج", "أ"], ["ب"], [], ["ب", "ج"], [], ["أ"]];
     expect(hands).toHaveLength(SAMES_PER_ROUND);
@@ -102,7 +102,7 @@ describe("«أنا بعد!»", () => {
 
   it("prefers two who share what few others said, when several pairs said it equally often", () => {
     const table = setTable();
-    for (const name of ["أ", "ب", "ج", "د"]) table.host({ type: "seat", name });
+    table.seat("أ", "ب", "ج", "د");
     openRound(table, "same");
     for (const up of [["أ", "ب", "ج"], ["ج", "أ", "د"], ["أ", "ب"], [], [], [], [], []]) {
       for (const name of up) raise(table, name);
@@ -114,7 +114,7 @@ describe("«أنا بعد!»", () => {
 
   it("takes three who always agree for one group, and leaves out whoever agreed with nobody", () => {
     const table = setTable();
-    for (const name of ["أ", "ب", "ج", "د", "هـ"]) table.host({ type: "seat", name });
+    table.seat("أ", "ب", "ج", "د", "هـ");
     openRound(table, "same");
     const trio = ["أ", "ب", "ج"];
     for (const up of [trio, trio, ["د"], trio, ["هـ"], trio, trio, []]) {
@@ -129,7 +129,7 @@ describe("«أنا بعد!»", () => {
 
   it("keeps pairs apart when somebody agreed with two who did not agree with each other", () => {
     const table = setTable();
-    for (const name of ["أ", "ب", "ج"]) table.host({ type: "seat", name });
+    table.seat("أ", "ب", "ج");
     openRound(table, "same");
     for (const up of [["أ", "ب"], ["أ", "ب"], ["ب", "ج"], ["ب", "ج"], [], [], [], []]) {
       for (const name of up) raise(table, name);
@@ -142,14 +142,14 @@ describe("«أنا بعد!»", () => {
 
   it("needs two, since nobody is alike alone", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدي" });
+    table.seat("جدي");
     table.host({ type: "segment", segment: "same" });
     expect(table.host({ type: "startRound" })).toBe("needsTwoPlayers");
   });
 
   it("shows no sentence twice before all of them were shown", () => {
     const table = setTable();
-    for (const name of ["جدي", "جدتي"]) table.host({ type: "seat", name });
+    table.seat("جدي", "جدتي");
     const seen = new Set<string>();
     for (let round = 0; round < 8; round += 1) {
       openRound(table, "same");

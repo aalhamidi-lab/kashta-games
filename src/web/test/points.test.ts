@@ -4,7 +4,7 @@ import { isScored, SEGMENTS, type Segment } from "#game/index.ts";
 import { askOn, openRound, rightLetters, setTable, type Table } from "#game/test/table.ts";
 import { eveningScoring, scoringFor } from "#web/copy/points.ts";
 import { endWords } from "#web/stage/results/round-words.ts";
-import { swingNote, swingText } from "#web/stage/sure/swing-words.ts";
+import { SWING_NOTE, swingText } from "#web/stage/sure/swing-words.ts";
 import { verdictWords } from "#web/stage/verdict-words.ts";
 
 const SAYS_ITS_WORTH: Segment[] = ["word", "prophet"];
@@ -38,8 +38,8 @@ const answerSure = (table: Table, name: string, points: 5 | 10 | 20, isRight: bo
 
 describe("where points come from", () => {
   it.each(SEGMENTS)("is told before %s, if it has any", segment => {
-    for (const isSolo of [false, true]) {
-      const { rules } = eveningScoring(segment, isSolo);
+    for (const isOnePhone of [false, true]) {
+      const { rules } = eveningScoring(segment, isOnePhone);
       expect(rules.length > 0).toBe(isScored(segment));
       expect(new Set(rules.map(({ text }) => text)).size).toBe(rules.length);
     }
@@ -52,8 +52,8 @@ describe("where points come from", () => {
 
   it("is ten for the first and nothing for the rest when the answers are said out loud", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدي" });
-    table.host({ type: "seat", name: "جدتي" });
+    table.seat("جدي");
+    table.seat("جدتي");
     expect(scoringFor("land", table.view("host-phone")).rules.map(({ points }) => points)).toEqual(["١٠"]);
     expect(scoringFor("poll", table.view("host-phone")).rules).toHaveLength(1);
   });
@@ -71,7 +71,7 @@ describe("whoever gets less than they expected", () => {
     const { ask } = roundIn(table, "نورة");
     if (ask.kind !== "land") throw new Error("no place in view");
     const { people, me } = table.view("نورة");
-    const words = verdictWords(ask, { people, me, segment: "land", isSolo: false });
+    const words = verdictWords(ask, { people, me, segment: "land", isOnePhone: false });
     expect(words).toEqual({ mood: "cheer", title: "صح، وسبقك واحد", detail: "الأول سعد، وله ١٠ نقاط" });
   });
 
@@ -93,21 +93,7 @@ describe("whoever gets less than they expected", () => {
     expect(round.gains[me]).toBe(5);
     expect(swingText(round, me)).toBe("كسب ١٠ وخسر ٢٥");
     expect(endWords(view, round, false).detail).toBe("المركز الأول في الجولة: بقي معه ٥ نقاط");
-    expect(swingNote(round)).toContain("كل واحد بدأ الجولة ومعه ٢٠");
-  });
-
-  it("does not read that a guest without a phone started with twenty", () => {
-    const table = setTable();
-    table.join("سعد", "نورة");
-    table.host({ type: "seat", name: "جدتي" });
-    openRound(table, "sure");
-    answerSure(table, "نورة", 10, true);
-    const guest = table.view("host-phone").people.find(({ name }) => name === "جدتي")?.id ?? "";
-    table.host({ type: "award", person: guest, ask: askOn(table).id });
-    const round = roundIn(table, "نورة");
-    expect(round.gains[guest]).toBe(10);
-    expect(swingText(round, guest)).toBe("بدون جوال، بدأ من صفر");
-    expect(swingNote(round)).toContain("اللي لعب من جواله بدأ الجولة ومعه ٢٠");
+    expect(SWING_NOTE).toContain("كل واحد بدأ الجولة ومعه ٢٠");
   });
 });
 
@@ -115,16 +101,15 @@ describe("points that the host gives by hand", () => {
   it("are what the screen says that the answer is worth", () => {
     for (const segment of ["word", "prophet"] as const) {
       const table = setTable();
-      table.join("سعد", "نورة");
-      table.host({ type: "seat", name: "جدتي" });
+      table.seat("سعد", "جدتي");
       openRound(table, segment);
       table.wait(25_000);
-      const { ask } = roundIn(table, "نورة");
+      const { ask } = roundIn(table, "host-phone");
       if (!("worth" in ask)) throw new Error("no worth on the screen");
       expect(ask.worth).toBeLessThan(10);
       const guest = table.view("host-phone").people.find(({ name }) => name === "جدتي")?.id ?? "";
       table.host({ type: "award", person: guest, ask: ask.id });
-      expect(roundIn(table, "نورة").gains[guest]).toBe(ask.worth);
+      expect(roundIn(table, "host-phone").gains[guest]).toBe(ask.worth);
     }
   });
 });

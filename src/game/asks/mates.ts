@@ -1,6 +1,5 @@
 import { UNTIMED, type NewAsk } from "#game/asks/new-ask.ts";
 import { drawFresh } from "#game/chance.ts";
-import { isOnOnePhone } from "#game/people.ts";
 import { FULL_POINTS } from "#game/rules.ts";
 import type { Ask, Award, Context, Game, MatesAsk } from "#game/types.ts";
 
@@ -13,7 +12,7 @@ export const newMates = (game: Game, { queue }: { queue: string[] }, context: Co
   if (drawn === null || about === undefined) return null;
 
   const { text, options } = drawn.item;
-  const isAloud = isOnOnePhone(game, context);
+  const isAloud = game.isOnePhone;
   return {
     used: { ...game.used, tastes: drawn.used },
     ask: {

@@ -13,6 +13,7 @@ export const signed = (points: number) => `${points < 0 ? "–" : "+"}${arabicNu
 
 export const undoText = (points: number, name: string) => `تراجع عن ${signed(points)} لـ${name}`;
 
-// why: the host gives points by hand to whoever has no phone, so only the phones are known to have missed it.
-export const nobodyText = (people: PersonView[]) =>
-  people.some(({ hasPhone, isGone }) => !hasPhone && !isGone) ? "ما أحد جابها صح من جواله" : "ما أحد جابها صح";
+export const NOBODY = "ما أحد جابها صح";
+
+// why: around one phone the host is still to give the points, so nobody is known to have missed it.
+export const nobodyText = (isOnePhone: boolean) => (isOnePhone ? "مين جابها صح؟" : NOBODY);

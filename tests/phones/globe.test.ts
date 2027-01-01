@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { countryName } from "#content/countries.ts";
 
-import { addGuests, addPeople, choose, newPhone, openGame, press } from "./game.ts";
+import { addPeople, choose, newPhone, openGame, press } from "./game.ts";
 import { roomAboveBar, sightOf } from "./measure.ts";
 import { answerWith, askedOn, globeOn, pointAt } from "./on-globe.ts";
 import { test } from "./phone-test.ts";
@@ -100,35 +100,6 @@ for (const [width, height] of [
     await expect.poll(async () => roomAboveBar(host, resultOn(host).getByText("+٣"))).toBeGreaterThanOrEqual(0);
     await expect(nameOn(host, country)).toBeInViewport(WHOLE);
     if (width < height) await expect.poll(async () => sightOf(nameOn(host, country), resultOn(host))).toBe("in sight");
-  });
-}
-
-for (const [width, height] of [
-  [390, 664],
-  [320, 568],
-  [667, 331],
-] as const) {
-  test(`the answer and five people without a phone share a screen of ${width} by ${height}`, async ({ browser }) => {
-    const { host, players } = await openGame(browser, ["سعد", "منيرة"]);
-    const [player = host] = players;
-    await host.setViewportSize({ width, height });
-    await addGuests(host, ["جدتي", "خالتي نوف", "عبدالمحسن", "ريان", "أم خالد"]);
-    await choose(host, SEGMENT);
-    await press(host, /ابدأ/);
-    await expect(globeOn(host)).toBeVisible();
-    const { country, near } = await askedOn(host);
-    await answerWith(host, country);
-    await answerWith(player, near);
-
-    const card = resultOn(host);
-    await expect(card).toContainText("جاوب صح بدون جوال؟");
-    const bar = host.getByRole("navigation");
-    const over = width < height ? card : bar;
-    // why: on its way up the card covers nothing yet, so the page has to come to rest first.
-    await expect.poll(async () => sightOf(card.getByRole("button", { name: "جدتي" }), bar)).toBe("in sight");
-    await expect.poll(async () => sightOf(globeOn(host), over)).toBe("in sight");
-    await expect(globeOn(host)).toBeInViewport(WHOLE);
-    await expect(nameOn(host, country)).toBeInViewport(WHOLE);
   });
 }
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { MatesView } from "#game/index.ts";
 import { MatesCard } from "#web/stage/mates/mates-card.tsx";
-import { hasSpokenGuesses, matesStatus, SPEAK_UP } from "#web/stage/mates/mates-words.ts";
+import { matesStatus } from "#web/stage/mates/mates-words.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvAnswers } from "#web/tv/tv-answers.tsx";
@@ -24,7 +24,6 @@ export const TvMates = ({ ask, note, clock }: TvMatesProps) => {
   // why: a television in the host's own browser speaks to the whole room, and not to the host.
   const shown = { ...ask, canTell: false };
   const waiting = ask.isAloud ? "كل واحد يقول توقعه بصوته" : matesStatus(shown, people, { picked: null, me: null });
-  const isHinted = !ask.isRevealed && hasSpokenGuesses(ask, people);
   return (
     <>
       <TvHead segment="mates" note={note} clock={clock} />
@@ -37,9 +36,9 @@ export const TvMates = ({ ask, note, clock }: TvMatesProps) => {
             <TvOption key={option} ask={shown} place={place} isVerse={false} />
           ))}
         </ol>
-        {(ask.isUntold || isHinted) && (
+        {ask.isUntold && (
           <p role="status" className={round.worth}>
-            {ask.isUntold ? waiting : SPEAK_UP}
+            {waiting}
           </p>
         )}
       </Fit>

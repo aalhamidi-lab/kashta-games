@@ -72,19 +72,6 @@ describe("saying why", () => {
     expect(called.slice(0, 2).every(([, hasChosen]) => hasChosen)).toBe(true);
   });
 
-  it("calls people without a phone as early as anyone, for they never choose on a phone", () => {
-    const firsts = new Set<string>();
-    for (let seed = 1; seed <= 40; seed += 1) {
-      const table = setTable({ seed });
-      table.join("أ", "ب");
-      table.host({ type: "seat", name: "جدتي" });
-      openRound(table, "poll");
-      vote(table, ["أ", "ب"]);
-      firsts.add(nameOf(table, toWhy(table).speaker));
-    }
-    expect([...firsts]).toContain("جدتي");
-  });
-
   it("calls everyone once, pays the mark in the middle, and ends with the lap", () => {
     const table = pollFor(PEOPLE);
     const called = PEOPLE.map(() => {
@@ -151,7 +138,7 @@ describe("saying why", () => {
 
   it("lets the table agree on a rating when only one phone is here", () => {
     const table = setTable();
-    for (const name of ["خالد", "نورة"]) table.host({ type: "seat", name });
+    table.seat("خالد", "نورة");
     openRound(table, "poll");
     table.host({ type: "reveal", ask: askOn(table).id });
     table.wait(60_000);

@@ -2,7 +2,7 @@ import type { HuntView, RoundView } from "#game/index.ts";
 import { pointsOf } from "#web/stage/awards.ts";
 import { AllHit } from "#web/stage/hunt/all-hit.tsx";
 import { huntParts } from "#web/stage/hunt/hunt-parts.tsx";
-import { hasFoundAll, readerOf } from "#web/stage/hunt/hunt-view.ts";
+import { hasFoundAll } from "#web/stage/hunt/hunt-view.ts";
 import { huntWords } from "#web/stage/hunt/hunt-words.ts";
 import { useHits } from "#web/stage/hunt/use-hits.ts";
 import { RoundClock } from "#web/stage/round-clock.tsx";
@@ -20,12 +20,10 @@ interface HuntStageProps {
 }
 
 export const HuntStage = ({ round, ask }: HuntStageProps) => {
-  const view = useView();
-  const { people, me } = view;
+  const { people, me } = useView();
   const { hit, outcomeOf } = useHits(ask);
-  const reader = readerOf(ask, view);
   const onHit = ask.canPlay && !ask.isClosing ? hit : undefined;
-  const { goal, field, end } = huntParts(ask, reader, { outcomeOf, onHit });
+  const { goal, field, end } = huntParts(ask, me, { outcomeOf, onHit });
   return (
     <section className={cx(stage.round, styles.sideways, ask.kind === "whack" && styles.beside)}>
       <div className={styles.head}>
@@ -36,7 +34,7 @@ export const HuntStage = ({ round, ask }: HuntStageProps) => {
       {!ask.isRevealed && (hasFoundAll(ask) ? <AllHit ask={ask} /> : field)}
       {ask.isRevealed && (
         <VerdictCard
-          words={huntWords(ask, { people, me: reader, next: nextIn(round) })}
+          words={huntWords(ask, { people, me: me, next: nextIn(round) })}
           points={pointsOf(ask, ask.player ?? me)}
         />
       )}

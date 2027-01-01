@@ -44,6 +44,7 @@ import { withPatch } from "#game/settings.ts";
 import { decline, miss } from "#game/skip.ts";
 import { changeTopic, drawTurn, finishTalking, judge, rate, startTalking } from "#game/talk.ts";
 import type { Actor, Context, Game, Outcome, Person, Segment } from "#game/types.ts";
+import { changeWay } from "#game/way.ts";
 import { cutTurn } from "#game/whose-turn.ts";
 import { afterAsk, afterWhy, passWhy } from "#game/why.ts";
 
@@ -155,6 +156,8 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
       return undoAward(game);
     case "clearPoints":
       return clearPoints(game);
+    case "way":
+      return changeWay(game, command.isOnePhone);
     case "seat":
       return sit(game, { name: command.name, device: null, isReturning: false }, context);
     case "rename":
@@ -165,7 +168,7 @@ const playTable = (game: Game, command: HostCommand, context: Context): Outcome 
       return letBack(game, command.person);
     case "newGame":
       // why: the same group plays again, so questions they already saw stay out.
-      return { ...newGame(game.settings, game.hosts), used: game.used, dismissed: game.dismissed };
+      return { ...newGame(game.settings, game.hosts, game.isOnePhone), used: game.used, dismissed: game.dismissed };
     case "promote":
       return promote(game, command.person);
     default:
@@ -219,8 +222,9 @@ const playTalk = (game: Game, actor: Actor, command: PlayerCommand, context: Con
 
 const playFromSeat = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {
   const person = personOn(game, actor.device);
-  if (person === undefined) return "notSeated";
-  return command.type === "takeOver" ? takeOver(game, actor, context) : playSeat(game, person, command, context);
+  // why: around one phone nobody else has a seat, and the game must not end because that phone did.
+  if (command.type === "takeOver" && (person !== undefined || game.isOnePhone)) return takeOver(game, actor, context);
+  return person === undefined ? "notSeated" : playSeat(game, person, command, context);
 };
 
 const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context: Context): Outcome => {

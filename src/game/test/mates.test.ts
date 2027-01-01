@@ -32,10 +32,10 @@ const goOn = (table: Table) => {
 
 const isOver = ({ game: { stage } }: Table) => stage?.kind === "round" && stage.isOver;
 
-const open = (phones: string[], guests: string[] = []) => {
+const open = (phones: string[], names: string[] = []) => {
   const table = setTable();
   table.join(...phones);
-  for (const name of guests) table.host({ type: "seat", name });
+  table.seat(...names);
   openRound(table, "mates");
   return table;
 };
@@ -77,8 +77,9 @@ describe("«تعرّف على ربعك»", () => {
     expect(seen.sort()).toEqual(["أ", "ب", "ج", "د"]);
   });
 
-  it("waits for the host to press what somebody without a phone says, once the guesses are in", () => {
-    const table = open(["أ", "ب"], ["جدي"]);
+  it("waits for the host to press what somebody whose phone is away says, once the guesses are in", () => {
+    const table = open(["أ", "ب", "جدي"]);
+    table.drop("جدي");
     while (aboutOn(table) !== "جدي") {
       for (const name of ["أ", "ب"]) pick(table, name, 0);
       table.wait(1000);

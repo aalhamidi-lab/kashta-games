@@ -15,6 +15,12 @@
   gap: 12px;
 }
 
+.aside {
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .mascot {
   width: 116px;
   height: 121px;

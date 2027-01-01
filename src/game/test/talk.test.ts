@@ -80,8 +80,8 @@ describe("a turn to talk", () => {
 
   it("lets the host enter an agreed rating when there are no phones to rate from", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "أمي" });
-    table.host({ type: "seat", name: "أبوي" });
+    table.seat("أمي");
+    table.seat("أبوي");
     const turn = drawIn(table, "talk");
     table.host({ type: "begin", turn });
     table.host({ type: "finish", turn });

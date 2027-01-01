@@ -1,0 +1,10 @@
+.way {
+  display: grid;
+  gap: 6px;
+}
+
+.note {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}

@@ -31,16 +31,14 @@ const titlesOn = (table: Table, devices: string[]) => {
 };
 
 describe("whose turn it is to pick a letter", () => {
-  it("is clear to a host who also presses for someone without a phone", () => {
+  it("is clear to everyone on their own phone", () => {
     const table = setTable();
     table.act(HOST, { type: "join", name: "سعد", isReturning: false });
     table.join("نورة");
-    table.host({ type: "seat", name: "جدتي" });
     expect(titlesOn(table, [HOST, "نورة"])).toEqual(
       new Map([
         ["سعد", ["دورك!", "الدور على سعد"]],
         ["نورة", ["الدور على نورة", "دورك!"]],
-        ["جدتي", ["اضغط حرف جدتي", "الدور على جدتي"]],
       ])
     );
   });
@@ -48,7 +46,7 @@ describe("whose turn it is to pick a letter", () => {
   it("goes by name on one phone, which nobody owns", () => {
     const table = setTable();
     table.act(HOST, { type: "join", name: "سعد", isReturning: false });
-    table.host({ type: "seat", name: "جدتي" });
+    table.seat("جدتي");
     expect(titlesOn(table, [HOST])).toEqual(
       new Map([
         ["سعد", ["الدور على سعد"]],

@@ -198,7 +198,7 @@ describe("whoever is on the signs", () => {
 describe("the pots with one phone", () => {
   it("go around, with the same speed and as many right ones for everyone", () => {
     const table = setTable();
-    for (const name of NAMES.slice(0, 4)) table.host({ type: "seat", name });
+    table.seat(...NAMES.slice(0, 4));
     openRound(table, "whack");
     const played = new Set<string | null>();
     const speeds = new Set<number>();
@@ -220,7 +220,7 @@ describe("the pots with one phone", () => {
 
   it("stay with somebody who plays alone, for a whole round", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "سعد" });
+    table.seat("سعد");
     openRound(table, "whack");
     expect(table.game.stage).toMatchObject({ no: 1, total: HUNTS_PER_ROUND, queue: [] });
     expect(boardOn(table).player).toBe(idOf(table, "سعد"));

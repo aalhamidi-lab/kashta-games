@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, bank, choose, openGame, press } from "./game.ts";
+import { aroundOne, bank, choose, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -46,7 +46,7 @@ test("everyone says who they are once, with one change of card, and the segment 
 
 test("a lap whose last one stepped out ends with one press, and their turn waits for them", async ({ browser }) => {
   const { host } = await openGame(browser, ["سعد"]);
-  await addGuests(host, ["جدتي"]);
+  await aroundOne(host, ["جدتي"]);
   await choose(host, "حيّ من جانا");
   await press(host, "اسحب");
   await pressNext(host, "ابدأ");

@@ -21,7 +21,7 @@ const tableOf = ({ host, phones = [], guests = [] }: Seats) => {
   const table = setTable();
   if (host !== undefined) table.act(HOST, { type: "join", name: host, isReturning: false });
   table.join(...phones);
-  for (const name of guests) table.host({ type: "seat", name });
+  table.seat(...guests);
   return table;
 };
 
@@ -45,17 +45,17 @@ const callsOn = (table: Table, device: string) => {
 describe("balloons with one phone", () => {
   it.each<Seats>([
     { host: "سعد", guests: ["جدي", "ريان"] },
-    { host: "سعد", phones: ["نورة"], guests: ["جدي"] },
+    { host: "سعد", phones: ["نورة"] },
     { phones: ["نورة"], guests: ["جدي"] },
     { guests: ["جدي", "ريان"] },
-    { host: "سعد" },
+    { guests: ["سعد"] },
   ])("tell the host how many turns there will be, the way the game counts them: %j", seats => {
     const table = tableOf(seats);
     const told = turnsToCome(table.view(HOST));
     openRound(table, "balloons");
-    const { stage } = table.game;
-    const total = stage?.kind === "round" ? stage.total : 0;
-    expect(told).toBe(balloonsOn(table).player === null ? 0 : total);
+    const { stage, people } = table.game;
+    const isAround = balloonsOn(table).player !== null && people.length > 1;
+    expect(told).toBe(stage?.kind === "round" && isAround ? stage.total : 0);
   });
 
   it("call the host by name too, because the phone is still with whoever played before", () => {
@@ -63,55 +63,33 @@ describe("balloons with one phone", () => {
     expect(callsOn(table, HOST)).toEqual(new Set([`الدور على سعد${PASS_IT}`, `الدور على جدي${PASS_IT}`]));
   });
 
-  it("say «your turn» to a player who has a phone of their own", () => {
-    const seats = { phones: ["نورة"], guests: ["جدي"] };
-    expect(callsOn(tableOf(seats), "نورة")).toEqual(new Set(["دورك!", "الدور على جدي"]));
-    expect(callsOn(tableOf(seats), HOST)).toEqual(new Set(["الدور على نورة", `الدور على جدي${PASS_IT}`]));
-  });
-
-  it("are explained as a phone that goes around, on the television too, for as long as there is only one", () => {
-    const alone = tableOf({ host: "سعد", guests: ["جدي"] });
-    expect(guideFor("balloons", alone.view(HOST), false)).toBe(SOLO_GUIDE.balloons);
-    expect(roomGuideFor("balloons", alone.view("television"))).toBe(SOLO_GUIDE.balloons);
-    alone.join("نورة");
-    expect(guideFor("quiz", alone.view(HOST), false)).toContain(HOST_GUIDE.quiz);
-    expect(roomGuideFor("quiz", alone.view("television"))).toContain(PLAYER_GUIDE.quiz);
-  });
-
-  it("tell everyone of the turns after theirs, and promise the first to finish nothing more than the others", () => {
+  it("are explained as a phone that goes around, on the television too, for as long as the host keeps it so", () => {
     const table = tableOf({ host: "سعد", phones: ["نورة"], guests: ["جدي"] });
-    const guides = [
-      guideFor("search", table.view(HOST), false),
-      guideFor("search", table.view("نورة"), false),
-      roomGuideFor("search", table.view("television")),
-    ];
-    for (const guide of guides) {
-      expect(guide).toContain("واللي بدون جوال ياخذ دوره بعدكم");
-    }
-    const extraIn = (view: ReturnType<Table["view"]>) => scoringFor("search", view).rules.at(-1)?.text;
-    expect(extraIn(table.view(HOST))).toBe("زيادة لكل واحد يلقاها كلها");
-    expect(extraIn(tableOf({ phones: ["نورة", "سعد"] }).view(HOST))).toBe("زيادة لأول واحد يلقاها كلها");
-    expect(guideFor("globe", table.view(HOST), false)).toContain("وإذا صح اضغط اسمه ياخذ ١٠");
-    expect(guideFor("recall", table.view(HOST), false)).toContain("وإذا جابها كلها اضغط اسمه ياخذ ١٠");
-    expect(roomGuideFor("sure", table.view("television"))).toContain("اللي بدون جوال يقول جوابه قبل الكشف، والصح بـ١٠");
-    expect(guideFor("quiz", table.view(HOST), false)).toContain(HOST_GUIDE.quiz);
+    expect(guideFor("balloons", table.view(HOST))).toBe(SOLO_GUIDE.balloons);
+    expect(roomGuideFor("balloons", table.view("television"))).toBe(SOLO_GUIDE.balloons);
+    const extraIn = () => scoringFor("search", table.view(HOST)).rules.at(-1)?.text;
+    expect(extraIn()).toBe("زيادة لكل واحد يلقاها كلها");
+    table.host({ type: "way", isOnePhone: false });
+    expect(guideFor("quiz", table.view(HOST))).toBe(HOST_GUIDE.quiz);
+    expect(roomGuideFor("quiz", table.view("television"))).toBe(PLAYER_GUIDE.quiz);
+    expect(extraIn()).toBe("زيادة لأول واحد يلقاها كلها");
   });
 
   it("say nothing of turns to somebody who plays alone, and promise as many topics as there will be", () => {
     const table = tableOf({ guests: ["جدي"] });
     table.host({ type: "segment", segment: "balloons" });
     expect(stepsFor(table.view(HOST), false).main?.label).toBe("ابدأ ٣ مواضيع");
-    expect(guideFor("balloons", table.view(HOST), true)).toBe(PLAYER_GUIDE.balloons);
-    expect(guideFor("quiz", table.view(HOST), true)).toBe(SOLO_GUIDE.quiz);
+    expect(guideFor("balloons", table.view(HOST))).toBe(PLAYER_GUIDE.balloons);
+    expect(guideFor("quiz", table.view(HOST))).toBe(SOLO_GUIDE.quiz);
     expect(callsOn(table, HOST)).toEqual(new Set([""]));
   });
 
   it("promise nobody a rating in a poll that is played alone", () => {
     const table = tableOf({ guests: ["جدي"] });
-    expect(guideFor("poll", table.view(HOST), true)).toBe(ALONE_POLL_GUIDE);
+    expect(guideFor("poll", table.view(HOST))).toBe(ALONE_POLL_GUIDE);
     expect(roomGuideFor("poll", table.view("television"))).toBe(ALONE_POLL_GUIDE);
-    table.host({ type: "seat", name: "جدتي" });
-    expect(guideFor("poll", table.view(HOST), true)).toBe(SOLO_GUIDE.poll);
+    table.seat("جدتي");
+    expect(guideFor("poll", table.view(HOST))).toBe(SOLO_GUIDE.poll);
   });
 
   it("let the host put a turn off while the phone is on its way, and not once the balloons fly", () => {

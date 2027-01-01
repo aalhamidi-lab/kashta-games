@@ -1,9 +1,10 @@
 import { arabicNumber } from "#web/copy/arabic.ts";
-import { AddGuest } from "#web/host/add-guest.tsx";
+import { AddName } from "#web/host/add-name.tsx";
 import { Dismissed } from "#web/host/dismissed.tsx";
 import { PersonRow } from "#web/host/person-row.tsx";
+import { WayChoice } from "#web/host/way-choice.tsx";
 import { undoText } from "#web/stage/awards.ts";
-import { useAct, useView } from "#web/table/use-table.ts";
+import { useAct, useTable, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { ConfirmButton } from "#web/ui/confirm-button.tsx";
 import { Icon } from "#web/ui/icon.tsx";
@@ -12,7 +13,8 @@ import styles from "#web/host/people-panel.module.css";
 
 export const PeoplePanel = () => {
   const act = useAct();
-  const { people, settings, lastAward } = useView();
+  const { isSolo } = useTable();
+  const { people, settings, lastAward, isOnePhone } = useView();
   const seated = people.filter(({ isGone }) => !isGone);
   const lastName = people.find(({ id }) => id === lastAward?.person)?.name;
   // why: the button is always there, so the list does not move when the first points are given.
@@ -20,7 +22,8 @@ export const PeoplePanel = () => {
   if (seated.length === 0) {
     return (
       <>
-        <AddGuest />
+        {!isSolo && <WayChoice />}
+        {isOnePhone && <AddName />}
         <p className={styles.empty}>ما فيه لاعبين لين الحين</p>
         <Dismissed />
       </>
@@ -28,7 +31,8 @@ export const PeoplePanel = () => {
   }
   return (
     <>
-      <AddGuest />
+      {!isSolo && <WayChoice />}
+      {isOnePhone && <AddName />}
       <Button tone="mist" size="small" disabled={undoable === null} onClick={() => void act({ type: "undo" })}>
         <Icon name="undo" />
         {undoable ?? "تراجع عن آخر نقاط"}

@@ -1,6 +1,6 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { addGuests, choose, openGame, press } from "./game.ts";
+import { aroundOne, choose, openGame, press } from "./game.ts";
 import { roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -11,10 +11,7 @@ const SMALL = [
   [568, 320],
 ] as const;
 
-test("how to play every segment shows whole above the host's bar on the smallest phones", async ({ browser }) => {
-  const { host } = await openGame(browser, ["سعد", "نورة"]);
-  // why: with someone who has no phone the guides are at their longest.
-  await addGuests(host, ["جدتي"]);
+const lookAtAll = async (host: Page) => {
   const cards = host.getByRole("dialog").getByRole("listitem").getByRole("button");
   const sizes = SMALL.map(([width, height]) => ({ width, height }));
   const covered: string[] = [];
@@ -46,6 +43,17 @@ test("how to play every segment shows whole above the host's bar on the smallest
   );
   expect(count).toBeGreaterThan(20);
   expect(covered).toEqual([]);
+};
+
+test("how to play every segment shows whole above the host's bar on the smallest phones", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد", "نورة"]);
+  await lookAtAll(host);
+});
+
+test("how to play every segment around one phone shows whole as well", async ({ browser }) => {
+  const { host } = await openGame(browser, ["سعد"]);
+  await aroundOne(host, ["جدتي", "نورة"]);
+  await lookAtAll(host);
 });
 
 // why: the countdown is over in seconds, so nobody can scroll to points that stand under the edge.

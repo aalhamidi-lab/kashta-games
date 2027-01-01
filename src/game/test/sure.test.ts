@@ -219,7 +219,7 @@ describe("how sure are you, and then the question", () => {
 describe("how sure are you, when one phone goes around", () => {
   const seated = (...names: string[]) => {
     const table = setTable();
-    for (const name of names) table.host({ type: "seat", name });
+    table.seat(...names);
     openRound(table, "sure");
     return table;
   };
@@ -258,12 +258,11 @@ describe("how sure are you, when one phone goes around", () => {
 describe("each on their own phone", () => {
   const HOST = "host-phone";
 
-  // what: the host's phone, others who have none, and whoever else came in with a phone that sleeps by now.
-  const begun = (guests: string[], sleeping: string[] = []) => {
+  // what: the host's phone, and whoever else came in with a phone that sleeps by now.
+  const begun = (...sleeping: string[]) => {
     const table = setTable();
     table.join(HOST, ...sleeping);
     for (const name of sleeping) table.drop(name);
-    for (const name of guests) table.host({ type: "seat", name });
     openRound(table, "sure");
     return table;
   };
@@ -280,7 +279,7 @@ describe("each on their own phone", () => {
   };
 
   it("does not send the host's phone around because another one sleeps", () => {
-    const table = begun([], ["ب"]);
+    const table = begun("ب");
     expect(sureOn(table).player).toBeNull();
     wake(table, "ب");
     expect(say(table, "ب", 20)).toBeNull();
@@ -288,30 +287,5 @@ describe("each on their own phone", () => {
     expect(say(table, HOST, 5)).toBeNull();
     expect(say(table, "ب", 5)).toBeNull();
     expect(sureOn(table).step).toBe("chosen");
-  });
-
-  it("ends the lap with a turn for each, on their own phone once they have one", () => {
-    const table = begun(["جدتي"], ["ب"]);
-    wake(table, "ب");
-    const called: (string | null)[] = [];
-    for (let question = 0; question < 3; question += 1) {
-      const { player } = sureOn(table);
-      called.push(player);
-      const isOwn = player === table.game.people.find(({ device }) => device === "ب")?.id;
-      expect(say(table, "ب", 5)).toBe(isOwn ? null : "notYourTurn");
-      expect(say(table, HOST, 5)).toBe(isOwn ? "notYourTurn" : null);
-      letPass(table);
-    }
-    expect(table.game.stage).toMatchObject({ isOver: true });
-    expect(new Set(called)).toEqual(new Set(table.game.people.map(({ id }) => id)));
-
-    openRound(table, "sure");
-    expect(sureOn(table).player).toBeNull();
-  });
-
-  it("goes around as long as the other phone stays away", () => {
-    const table = begun(["جدتي"], ["ب"]);
-    letPass(table);
-    expect(sureOn(table).player).not.toBeNull();
   });
 });

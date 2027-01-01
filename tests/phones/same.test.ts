@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addGuests, addPeople, bank, choose, newPhone, openGame, press, questionOn } from "./game.ts";
+import { addPeople, bank, choose, newPhone, openGame, press, questionOn } from "./game.ts";
 import { brokenWords, roomAboveBar } from "./measure.ts";
 import { test } from "./phone-test.ts";
 
@@ -13,17 +13,15 @@ const say = async (page: Page, isMe: boolean) =>
     .click();
 const handsOn = (page: Page) => page.getByRole("main").getByRole("status");
 
-test("a hand goes up everywhere at once, and the host puts up those of people without phones", async ({ browser }) => {
-  const { host, players, link } = await openGame(browser, ["سعد", "منيرة"]);
-  const [other = host] = players;
-  await addGuests(host, ["جدتي"]);
+test("a hand goes up everywhere at once", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "منيرة", "جدتي"]);
+  const [other = host, grandma = host] = players;
   const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
   await screen.setViewportSize({ width: 1280, height: 720 });
   await choose(host, SEGMENT);
   await press(host, /ابدأ/);
 
-  const grandma = host.getByRole("main").getByRole("button", { name: "جدتي" });
-  await expect(grandma).toBeVisible();
+  await expect(host.getByRole("main").getByRole("button", { name: "مو أنا" })).toBeVisible();
   expect(bank.habits.map(({ text }) => text)).toContain(await questionOn(host));
   await say(other, true);
   await Promise.all([
@@ -31,15 +29,13 @@ test("a hand goes up everywhere at once, and the host puts up those of people wi
     expect(handsOn(other)).toHaveText("منيرة!"),
     expect(handsOn(screen)).toHaveText("منيرة!"),
   ]);
-  await say(host, false);
-  await expect(host.getByText("خذوا راحتكم")).toBeVisible();
-  await grandma.click();
+  await say(grandma, true);
   await Promise.all([
-    expect(handsOn(host)).toHaveText("منيرة وجدتي!"),
+    expect(handsOn(other)).toHaveText("منيرة وجدتي!"),
     expect(handsOn(screen)).toHaveText("منيرة وجدتي!"),
   ]);
-  await grandma.click();
-  await expect(handsOn(screen)).toHaveText("بس منيرة!");
+  await say(host, false);
+  await expect(handsOn(host)).toHaveText("منيرة وجدتي!");
   await expect(host.getByRole("navigation").getByRole("button", { name: "التالي" })).toBeEnabled();
 });
 
@@ -78,8 +74,7 @@ for (const [width, height] of [
   [667, 331],
 ] as const) {
   test(`the sentence and both buttons have room on a screen of ${width} by ${height}`, async ({ browser }) => {
-    const { host } = await openGame(browser, ["سعد"]);
-    await addGuests(host, ["جدتي", "جدي"]);
+    const { host } = await openGame(browser, ["سعد", "جدتي", "جدي"]);
     await host.setViewportSize({ width, height });
     await choose(host, SEGMENT);
     await press(host, /ابدأ/);

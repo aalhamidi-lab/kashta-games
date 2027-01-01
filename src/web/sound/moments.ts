@@ -2,7 +2,6 @@ import type { GameView, TurnView } from "#game/index.ts";
 import type { Cue } from "#web/sound/effects.ts";
 import { partyCue, partyDone, partyTurn } from "#web/sound/party-moments.ts";
 import { callFor, playerOf } from "#web/stage/turn/turn-call.ts";
-import { isOnOnePhone } from "#web/table/one-phone.ts";
 import { isPartyView } from "#web/table/party-view.ts";
 
 const atTable = ({ people }: GameView) => people.filter(({ isGone }) => !isGone).length;
@@ -74,7 +73,7 @@ const cueForAll = (before: GameView, after: GameView): Cue | null => {
 const cueForRoom = (before: GameView, after: GameView): Cue | null => {
   if (after.stage === null && atTable(after) > atTable(before)) return "arrive";
   // why: around one phone everyone sees who has just answered.
-  return !isOnOnePhone(after) && hasMoreAnswers(before, after) ? "drop" : null;
+  return !after.isOnePhone && hasMoreAnswers(before, after) ? "drop" : null;
 };
 
 // what: the sound of what has just changed at the table, or nothing. One device alone speaks for the whole room.

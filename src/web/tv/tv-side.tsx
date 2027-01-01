@@ -1,6 +1,6 @@
 import { QrCode } from "#web/room/qr-code.tsx";
 import { linkTo, siteName } from "#web/room/share.ts";
-import { useTableState } from "#web/table/use-table.ts";
+import { useTableState, useView } from "#web/table/use-table.ts";
 import { TvStanding } from "#web/tv/tv-standing.tsx";
 import { cx } from "#web/ui/cx.ts";
 
@@ -15,24 +15,27 @@ interface TvSideProps {
 // what: the label of the pack, with the way in where a pack has its barcode. Before the game it is all way in.
 export const TvSide = ({ isWide, isSlim }: TvSideProps) => {
   const { code } = useTableState();
+  const { isOnePhone } = useView();
   return (
     <aside
       className={cx(styles.label, isWide && styles.wide, isSlim && styles.slim)}
       aria-label={isWide ? "كيف تدخل" : "اللاعبين والنقاط"}
     >
       {!isWide && <TvStanding />}
-      <div className={styles.join}>
-        <p className={styles.call}>{isWide && !isSlim ? "صوّر الباركود وادخل" : "ادخل معنا"}</p>
-        <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />
-        {isWide && (
-          <p className={styles.or}>
-            أو افتح <bdi>{siteName()}</bdi> واكتب الرمز
+      {!isOnePhone && (
+        <div className={styles.join}>
+          <p className={styles.call}>{isWide && !isSlim ? "صوّر الباركود وادخل" : "ادخل معنا"}</p>
+          <QrCode text={linkTo(code)} label="باركود رابط اللعبة" className={styles.qr} />
+          {isWide && (
+            <p className={styles.or}>
+              أو افتح <bdi>{siteName()}</bdi> واكتب الرمز
+            </p>
+          )}
+          <p className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
+            {code}
           </p>
-        )}
-        <p className={styles.code} style={{ "--letters": code.length }} aria-label={`رمز اللعبة ${code}`}>
-          {code}
-        </p>
-      </div>
+        </div>
+      )}
     </aside>
   );
 };

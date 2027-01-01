@@ -1,6 +1,5 @@
 import type { MatesView, PersonView } from "#game/index.ts";
 import { inWords, namesOf, pointsOf } from "#web/stage/awards.ts";
-import { isByHand } from "#web/stage/same/by-hand.ts";
 import { winnersText, type VerdictWords } from "#web/stage/verdict-words.ts";
 
 export const nameOf = (people: PersonView[], id: string) => namesOf(people, [id])[0] ?? "";
@@ -28,19 +27,12 @@ export const matesStatus = (ask: MatesView, people: PersonView[], { picked, me }
   return picked === null ? "وش تتوقع؟" : "وصل توقعك، ننتظر الباقين";
 };
 
-export const hasSpokenGuesses = ({ about, isAloud }: MatesView, people: PersonView[]) =>
-  !isAloud && people.some(person => !person.isGone && person.id !== about && isByHand(person));
-
-export const SPEAK_UP = "اللي بدون جوال يقول توقعه بصوته";
-
 // why: with guesses said aloud nobody has missed it until the host has pressed the names.
-export const nobodyGuessed = (ask: MatesView, people: PersonView[]) => {
-  if (ask.isAloud) return `اسألوا ${nameOf(people, ask.about)} ليش`;
-  return hasSpokenGuesses(ask, people) ? "ما أحد توقعها صح من جواله" : "ما أحد توقعها صح";
-};
+export const nobodyGuessed = ({ about, isAloud }: MatesView, people: PersonView[]) =>
+  isAloud ? `اسألوا ${nameOf(people, about)} ليش` : "ما أحد توقعها صح";
 
-export const nobodyGuessedOnTv = (ask: MatesView, people: PersonView[]) =>
-  ask.isAloud || hasSpokenGuesses(ask, people) ? "مين توقعها صح؟" : "ما أحد توقعها صح";
+export const nobodyGuessedOnTv = ({ isAloud }: Pick<MatesView, "isAloud">) =>
+  isAloud ? "مين توقعها صح؟" : "ما أحد توقعها صح";
 
 const aboutMe = (ask: MatesView, names: string[]): VerdictWords => {
   if (Object.keys(ask.guesses).length === 0) return { mood: "hello", title: "انكشف جوابك", detail: "قل لهم ليش" };

@@ -56,7 +56,7 @@ describe("what is new", () => {
     const { headline, missedReleases } = await visit();
     expect(headline(missedReleases("٢٫٠٣", []))).toBe("«برا السالفة»، و«قول بس لا تقول»، وغيرها");
     const played: Segment[] = ["outsider", "taboo", "bomb", "bluff", "funny", "tale"];
-    expect(headline(missedReleases("٢٫٠٣", played))).toContain("تعرف كم تاخذ");
+    expect(headline(missedReleases("٢٫٠٣", played))).toContain("بجوالاتكم أو من جوال واحد");
     expect(headline(missedReleases(null, ["outsider"]))).not.toContain("برا السالفة");
   });
 

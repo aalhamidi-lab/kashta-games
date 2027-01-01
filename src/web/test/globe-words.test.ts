@@ -62,7 +62,7 @@ describe("the words after a question on the globe", () => {
 
   it("call whoever played by name when one phone goes around, and then whoever is next", () => {
     const table = setTable();
-    for (const name of ["جدي", "ريان"]) table.host({ type: "seat", name });
+    table.seat("جدي", "ريان");
     openRound(table, "globe");
     const playerNow = () => table.game.people.find(({ id }) => id === globeOn(table).player)?.name ?? "";
     const first = playerNow();
@@ -83,7 +83,7 @@ describe("the words after a question on the globe", () => {
 
   it("say nothing of turns to somebody who plays alone", () => {
     const table = setTable();
-    table.host({ type: "seat", name: "جدي" });
+    table.seat("جدي");
     openRound(table, "globe");
     press(table, HOST, globeOn(table).country);
     reveal(table);

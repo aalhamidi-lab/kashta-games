@@ -1,5 +1,5 @@
 import {
-  boardAsks,
+  boardsFor,
   hasBoards,
   isHuntKind,
   isPartyKind,
@@ -23,7 +23,7 @@ import { partySteps } from "#web/host/party-steps.ts";
 import { withPlan } from "#web/host/planned-step.ts";
 import { skipSteps } from "#web/host/skip-steps.ts";
 import type { Step, Steps } from "#web/host/step.ts";
-import { isAlone, isOnOnePhone, turnsToCome } from "#web/table/one-phone.ts";
+import { isAlone, turnsToCome } from "#web/table/one-phone.ts";
 import { isPartyView } from "#web/table/party-view.ts";
 
 const drawStep = (label: string, after: string | null): Step => ({ label, command: { type: "draw", after } });
@@ -105,10 +105,6 @@ const turnSteps = (turn: TurnView, view: GameView): Steps => {
   return turn.round === null ? steps : { ...steps, stop: stopStep(turn.round.id) };
 };
 
-// why: somebody who plays alone has a whole round, with a phone or without one.
-const guestsAt = (view: GameView) =>
-  isAlone(view) ? 0 : view.people.filter(({ isGone, hasPhone }) => !isGone && !hasPhone).length;
-
 const itemsIn = (segment: RoundKind, view: GameView) => {
   const turns = turnsToCome(view);
   if (needsFingers(segment) && turns > 0) return counted(turns, TURNS);
@@ -116,7 +112,7 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
   if (segment === "poll") return "المواقف";
   if (segment === "mates") return counted(peopleAt(view), ROUND_ITEM[segment]);
   if (segment === "same") return counted(SAMES_PER_ROUND, ROUND_ITEM[segment]);
-  if (hasBoards(segment)) return counted(boardAsks(segment, guestsAt(view)), ROUND_ITEM[segment]);
+  if (hasBoards(segment)) return counted(boardsFor(segment), ROUND_ITEM[segment]);
   if (segment === "dish") return counted(DISHES_PER_ROUND, ROUND_ITEM[segment]);
   const { quizCount, fastCount } = view.settings;
   const count = segment === "fast" ? fastCount : quizCount;
@@ -126,9 +122,8 @@ const itemsIn = (segment: RoundKind, view: GameView) => {
 const startSteps = (segment: RoundKind, view: GameView): Steps => {
   const command = { type: "startRound" } as const;
   if (view.stage === null) return { main: { label: `ابدأ ${itemsIn(segment, view)}`, command } };
-  // why: whoever has no phone gets a turn, and the points of everyone wait for it.
   const isInTurn = needsFingers(segment) && turnsToCome(view) > 0;
-  const isLap = segment === "poll" || segment === "mates" || isInTurn || (hasBoards(segment) && guestsAt(view) > 0);
+  const isLap = segment === "poll" || segment === "mates" || isInTurn;
   return isLap ? againSteps(view, "جولة ثانية", command) : { main: { label: "جولة ثانية", command } };
 };
 
@@ -137,7 +132,7 @@ const HUNTING = { balloons: "البالونات طايرة…", whack: "الجل
 // why: with one phone the answers are said out loud, and there is no count of them to show.
 const pollLabel = (view: GameView) => {
   if (isAlone(view)) return "جاوبت";
-  return isOnOnePhone(view) ? "الكل جاوب" : "اعرض النتيجة";
+  return view.isOnePhone ? "الكل جاوب" : "اعرض النتيجة";
 };
 
 const revealLabel = ({ segment, ask }: RoundView, view: GameView, isOpen: boolean) => {

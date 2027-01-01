@@ -35,7 +35,7 @@ interface Around {
   people: PersonView[];
   me: string | null;
   segment: RoundKind;
-  isSolo: boolean;
+  isOnePhone: boolean;
 }
 
 const LONGEST_LIST = 32;
@@ -58,8 +58,8 @@ export const winnersText = (names: string[]) => {
 };
 
 // why: nearly everyone remembers something, so the line speaks of points and not of being right.
-const detailFor = (ask: WrittenView, people: PersonView[], names: string[]) => {
-  if (names.length === 0) return ask.kind === "recall" ? "ما أحد أخذ نقاط" : nobodyText(people);
+const detailFor = (ask: WrittenView, names: string[], isOnePhone: boolean) => {
+  if (names.length === 0) return ask.kind === "recall" && !isOnePhone ? "ما أحد أخذ نقاط" : nobodyText(isOnePhone);
   return ask.kind === "recall" ? `أخذوا نقاط: ${inWords(names)}` : winnersText(names);
 };
 
@@ -107,9 +107,9 @@ const MOOD = { won: "cheer", after: "cheer", late: "hello", wrong: "oops", misse
 export const pollText = (people: PersonView[]) =>
   isAlone({ people }) ? "وش اللي خلاك تختاره؟" : "ونختار واحد منكم يقول ليش";
 
-export const pollTitle = (people: PersonView[], isSolo: boolean) => {
+export const pollTitle = (people: PersonView[], isOnePhone: boolean) => {
   if (isAlone({ people })) return "هذا رأيك";
-  return isSolo ? "سمعنا آراءكم" : "هذي آراءكم";
+  return isOnePhone ? "سمعنا آراءكم" : "هذي آراءكم";
 };
 
 const recallTitle = ({ mine, points, count }: RecallView, outcome: Outcome) => {
@@ -123,10 +123,12 @@ const titleFor = (ask: WrittenView, outcome: Outcome, me: string | null) => {
 };
 
 // what: the line that ends a question: what happened to me, and who took the points.
-export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: Around): VerdictWords => {
+export const verdictWords = (ask: WrittenView, { people, me, segment, isOnePhone }: Around): VerdictWords => {
   // why: on one phone the answers are said out loud, so there are no votes to show.
-  if (segment === "poll") return { mood: "hello", title: pollTitle(people, isSolo), detail: pollText(people) };
-  if (isSolo) return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
+  if (segment === "poll") return { mood: "hello", title: pollTitle(people, isOnePhone), detail: pollText(people) };
+  const isEmpty = people.every(({ isGone }) => isGone);
+  if (isOnePhone && isEmpty)
+    return { mood: "hello", title: TITLE.watched, detail: "ضيفوا أسماءكم من «الإدارة» وتنحسب النقاط" };
 
   const names = namesOf(
     people,
@@ -136,6 +138,6 @@ export const verdictWords = (ask: WrittenView, { people, me, segment, isSolo }: 
   return {
     mood: MOOD[outcome],
     title: titleFor(ask, outcome, me),
-    detail: outcome === "after" ? firstText(ask, people) : detailFor(ask, people, names),
+    detail: outcome === "after" ? firstText(ask, people) : detailFor(ask, names, isOnePhone),
   };
 };

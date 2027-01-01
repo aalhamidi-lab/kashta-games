@@ -21,13 +21,13 @@ const isSaid = (segment: Segment): segment is Exclude<Segment, "idle" | "verse" 
 // why: in these alone a question has one right answer, and everyone gives theirs on a phone.
 const HAS_RIGHT: ReadonlySet<RoundKind> = new Set<RoundKind>(["quiz", "fast", "word", "line", "land", "sure", "globe"]);
 
-// why: whoever has no phone answers aloud, and the host may still give them the point.
-const canJudge = (segment: RoundKind, table: PersonView[]) =>
-  table.length >= FEW && HAS_RIGHT.has(segment) && table.every(({ hasPhone }) => hasPhone);
+// why: around one phone the answers are said aloud, and the host is still to give the points.
+const canJudge = (segment: RoundKind, table: PersonView[], isOnePhone: boolean) =>
+  table.length >= FEW && HAS_RIGHT.has(segment) && !isOnePhone;
 
-const verdictOn = ({ segment, ask }: RoundView, { people }: GameView): Moment | null => {
+const verdictOn = ({ segment, ask }: RoundView, { people, isOnePhone }: GameView): Moment | null => {
   const table = people.filter(({ isGone }) => !isGone);
-  if (!canJudge(segment, table)) return null;
+  if (!canJudge(segment, table, isOnePhone)) return null;
   const right = new Set(ask.awards.filter(({ points }) => points > 0).map(({ person }) => person));
   if (table.every(({ id }) => right.has(id))) return "allRight";
   return right.size === 0 && ask.done.length >= FEW ? "noneRight" : null;

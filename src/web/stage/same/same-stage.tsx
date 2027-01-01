@@ -7,7 +7,7 @@ import { SameCrowd } from "#web/stage/same/same-crowd.tsx";
 import { sameStatus } from "#web/stage/same/same-words.ts";
 import { useSame } from "#web/stage/same/use-same.ts";
 import { StageName } from "#web/stage/stage-name.tsx";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 
@@ -20,13 +20,11 @@ interface SameStageProps {
 }
 
 export const SameStage = ({ round, ask }: SameStageProps) => {
-  const { isSolo } = useTable();
-  const { people, me, isHost } = useView();
+  const { people, me, isHost, isOnePhone } = useView();
   const { isMe, say, raise } = useSame(ask);
-  const isPlaying = me !== null && !isSolo;
-  const here = people.filter(({ isGone }) => !isGone);
-  const hasGuests = isHost && here.some(isByHand);
-  const hint = here.every(isByHand) ? "اللي يرفع يده، اضغط اسمه" : "اللي يرفع يده بدون جوال، اضغط اسمه";
+  const isPlaying = me !== null;
+  const isRaising = isHost && people.some(person => !person.isGone && isByHand(person));
+  const hint = isOnePhone ? "اللي يرفع يده، اضغط اسمه" : "اللي جواله مقفّل يرفع يده، واضغط اسمه";
   return (
     <section className={cx(stage.round, isHost && stage.hosted)}>
       <header className={stage.head}>
@@ -46,7 +44,7 @@ export const SameStage = ({ round, ask }: SameStageProps) => {
           <p role="status" className={styles.status}>
             {sameStatus(ask, { isMe, isPlaying }, people)}
           </p>
-          {hasGuests && <p className={styles.hint}>{hint}</p>}
+          {isRaising && <p className={styles.hint}>{hint}</p>}
           <SameCrowd ask={ask} onRaise={raise} />
         </div>
       </div>

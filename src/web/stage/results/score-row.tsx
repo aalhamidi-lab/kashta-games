@@ -2,7 +2,7 @@ import type { PersonView } from "#game/index.ts";
 import { arabicNumber, scoreText } from "#web/copy/arabic.ts";
 import { GainMark } from "#web/stage/results/gain-mark.tsx";
 import { isWinner, type Standing } from "#web/stage/results/standings.ts";
-import { useTable, useView } from "#web/table/use-table.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 import { Face } from "#web/ui/face.tsx";
@@ -22,7 +22,6 @@ const countsFrom = ({ points, held }: PersonView, gain: number, isCounted: boole
   held > 0 && !isCounted ? points : Math.max(0, points - gain);
 
 export const ScoreRow = ({ standing, gain, story, turn }: ScoreRowProps) => {
-  const { isSolo } = useTable();
   const { me, laps, segment } = useView();
   const { person, place } = standing;
   const { id, name, face, points, held, isGone, hasPhone, isHere } = person;
@@ -42,7 +41,7 @@ export const ScoreRow = ({ standing, gain, story, turn }: ScoreRowProps) => {
       </span>
       <span className={styles.name}>
         {name}
-        {id === me && !isSolo && <small>أنت</small>}
+        {id === me && <small>أنت</small>}
         {story !== null && <small>{story}</small>}
         {isGone && <small>خارج اللعبة</small>}
       </span>

@@ -5,6 +5,7 @@ import type { Context, Game, Person } from "#game/types.ts";
 
 const byLetters = partsAs("letter");
 
+// why: around one phone everybody sits at it.
 const isWithUs = ({ device }: Person, { present }: Context) => device === null || present.has(device);
 
 // why: a letter waits ten seconds, so nobody is asked whose phone is closed, as long as somebody else is there.

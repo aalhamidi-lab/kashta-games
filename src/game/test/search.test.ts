@@ -142,7 +142,7 @@ describe("وين الكلمة؟", () => {
 
   it("goes around on one phone, with the points for whoever holds it", () => {
     const table = setTable();
-    for (const name of ["جدي", "ريان"]) table.host({ type: "seat", name });
+    table.seat("جدي", "ريان");
     openRound(table, "search");
     const { player } = searchOn(table);
     traceAll(table, HOST);

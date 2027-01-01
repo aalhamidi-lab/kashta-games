@@ -123,7 +123,7 @@ winner's phone or a host.
 **Change the party games.** `outsider` («برا السالفة»), `taboo` («قول بس لا تقول»), `bomb` («القنبلة»), `bluff` («مشّها عليهم!»), `funny` («ضحّكنا!») and `tale` («صدق ولا هياط؟») are stages of their own beside `Round` and `Turn`,
 since most of them is played aloud. Types are in `src/game/party-types.ts`, rules in a file named after each, who may do what in `party.ts`,
 and what each phone may see in `party-view.ts`. **A secret leaves the server only for the phone it belongs to:** `mine` is the card of the
-phone's own person, `held` the card of someone without a phone while a host's phone is in their hand, and `card` is for whoever describes
+phone's own person, `held` the card of whoever holds the host's phone, when it goes around, and `card` is for whoever describes
 and the judge. A host's phone that has to stand in for a lost one first gets `mustHandOver`, and the card only after `takeCard`. The television draws none of the three, also when it runs on a host's phone. The screens are in
 `src/web/stage/party/`, the bar in `src/web/host/party-steps.ts`. Whoever is out of it is drawn at random each time, the one exception
 to equal turns. The words are `bank.outsiders`, `bank.taboos`, `bank.bombs`, `bank.bluffs`, `bank.openings` and `bank.tales`.
@@ -178,10 +178,11 @@ the name of their lap, `settleLaps` counts them once the lap waits for nobody, a
 hand there. A new segment with a turn for each person goes into `LAPS`. Whatever takes the stage away in the middle of a turn gives it back with
 `returnTurn`. `src/game/test/lap.test.ts` guards it. A turn is worth the `median` of its ratings, so one mark far from the rest does nothing.
 
-**Change who plays when somebody has no phone.** `src/game/boards.ts` and `turns.ts`. With one phone everyone has a turn on it. With more, `balloons`,
-`whack` and `search` go in boards: one for everyone at once, then one for each person without a phone on the phone of the host, and
-the next board after that (`board` of `boards`, and `queue` for whoever is still to play this one). `payBoard` holds the points until all of
-them have. `Round.terms` keeps the level the same for a whole lap, also after a cut. `src/game/test/even-boards.test.ts` guards it.
+**Change how people play.** The owner's rule: everyone on a phone of their own, or everyone around the host's, and never both at once.
+`Game.isOnePhone` says which, `src/game/way.ts` changes it between segments, and screens read `useView().isOnePhone`. Around one phone every
+person is only a name, and `Person.kept` remembers the phone they lent, so that it gets them back. Each of them has a turn
+(`turns.ts`), and with phones everybody gets the same board at once (`boards.ts`). `Round.terms` keeps the level the same for a whole lap,
+also after a cut. `src/game/test/way.test.ts` and `laps-around.test.ts` guard it. Do not add a button or a rule for one person without a phone.
 
 **Change a sound.** `src/web/sound/effects.ts` makes them all out of noise and slides. The owner wants effects and no music, so
 none of them may hold a tune.
@@ -303,8 +304,8 @@ take its picture in `src/web/looks` again: «خلطة اللمّة» shows it to
 | near    | A country next door, by land or over a short stretch of sea. It gives a few points                        |
 | pick    | The country that somebody pressed. A pin shows it once the answer is out                                  |
 | queue   | Who still has to play when one phone goes around for a hunt, the `globe` or `sure`                        |
-| board   | One sky, one row of pots or one square of letters that everybody gets, first together and then the guests |
-| guest   | A person without a phone, who plays on the phone of the host                                              |
+| board   | One sky, one row of pots or one square of letters that everybody gets together                            |
+| way     | How a table plays: everyone on their own phone, or all around the phone of the host                       |
 | terms   | How hard a lap is. It is set as the lap starts and holds until everyone has played                        |
 | crowd   | Pretend people in the arena                                                                               |
 | screen  | The game on a television, at `/tv`. It takes no part in the game                                          |

@@ -6,7 +6,7 @@ import { RemarkForm } from "#web/stage/closing/remark-form.tsx";
 import { maybeLeast } from "#web/stage/closing/review-steps.ts";
 import { SegmentQuestion } from "#web/stage/closing/segment-question.tsx";
 import { useReview } from "#web/stage/closing/use-review.ts";
-import { useIsOnePhone } from "#web/table/use-is-one-phone.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
 import { Chips } from "#web/ui/chips.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -24,7 +24,7 @@ const CAN_SKIP: ReadonlySet<Step> = new Set(["best", "least", "trouble"]);
 export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
   const { step, review, isSettled, isSent, give, pickBest, pickLeast, pickTrouble, say, startAgain } =
     useReview(closing);
-  const isOnePhone = useIsOnePhone();
+  const { isOnePhone } = useView();
   return (
     <div
       role="group"
