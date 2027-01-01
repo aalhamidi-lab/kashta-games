@@ -71,6 +71,21 @@ test("two who want to laugh are told that the rest of their hour is something el
   await sheet.getByRole("button", { name: "اخلطها" }).click();
   await expect(sheet.getByText("فقرات الضحك ما غطّت وقتكم، فكمّلنا لكم من الحماس")).toBeVisible();
 
+  // why: the same words over segments that all make them laugh would be about something they cannot see.
+  const filler = sheet.getByRole("button", {
+    name: /^شيل «(المسابقة|أسرع إجابة|لا تملّحها!|من الرابح الأكبر؟|وين الدولة؟|افقع البالون|القنبلة|تذكّر|وين الكلمة؟)»$/,
+  });
+  const fillers = await filler.count();
+  expect(fillers).toBeGreaterThan(0);
+  await Array.from({ length: fillers }).reduce<Promise<void>>(async (before, _, gone) => {
+    await before;
+    // why: a second tap on the same place right after the first is taken for a slip.
+    await page.waitForTimeout(700);
+    await filler.last().click();
+    await expect(filler).toHaveCount(fillers - gone - 1);
+  }, Promise.resolve());
+  await expect(sheet.getByText("فقرات الضحك ما غطّت وقتكم، فكمّلنا لكم من الحماس")).toBeHidden();
+
   // why: this hour takes everything lively that two can play, and a button that does nothing looks broken.
   await sheet.getByRole("button", { name: "خلطة ثانية" }).click();
   await sheet.getByRole("button", { name: "حماس" }).click();

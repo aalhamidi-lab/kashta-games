@@ -24,6 +24,8 @@ const WISH = "mix-wish";
 const WishSchema = v.object({
   minutes: v.picklist(TIMES.map(({ minutes }) => minutes)),
   mood: v.picklist(MOODS.map(({ mood }) => mood)),
+  count: v.optional(v.number()),
+  fillers: v.optional(v.array(v.string())),
 });
 
 const moved = (segments: Segment[], place: number): Segment[] =>
@@ -52,24 +54,27 @@ export const useMix = (onDone: () => void) => {
   const [kept] = useState(() => (isKept ? readSaved(WISH, WishSchema) : null));
   const [minutes, setMinutes] = useState(kept?.minutes ?? USUAL_MINUTES);
   const [mood, setMood] = useState<Mood>(kept?.mood ?? "mixed");
-  const [count, setCount] = useState(seated > 1 ? seated : USUAL_PEOPLE);
+  const [count, setCount] = useState(Math.max(seated, kept?.count ?? (seated > 1 ? seated : USUAL_PEOPLE)));
   const [draft, setDraft] = useState<Segment[] | null>(isKept ? plan.rest : null);
+  const [before, setBefore] = useState<Segment[]>([]);
   const [isShort, setIsShort] = useState(false);
-  const [hasFillers, setHasFillers] = useState(false);
+  // why: the host is told of those that came from another mood, but not of what they added themselves.
+  const [fillers, setFillers] = useState<readonly string[]>(kept?.fillers ?? []);
   const [asked, setAsked] = useState<Segment | null>(null);
   const table = { people: count, settings };
+  const total = planMinutes(draft ?? [], table);
   const wish = { mood, people: count, settings, removed, random: Math.random };
 
   const change = (edit: (segments: Segment[]) => Segment[]) => setDraft(now => now && edit(now));
   const keep = (rest: Segment[]) => {
-    save(WISH, { minutes, mood });
+    save(WISH, { minutes, mood, count, fillers: [...fillers] });
     void act({ type: "plan", rest });
     onDone();
   };
   const mix = () => {
-    const evening = mixEvening({ ...wish, minutes });
+    const evening = mixEvening({ ...wish, minutes }, before);
     setIsShort(isMuchShorter(planMinutes(evening, table), minutes));
-    setHasFillers(evening.some(segment => segment !== "closing" && !suitsMood(segment, mood)));
+    setFillers(evening.filter(segment => segment !== "closing" && !suitsMood(segment, mood)));
     setDraft(evening);
   };
   return {
@@ -81,23 +86,27 @@ export const useMix = (onDone: () => void) => {
     addPeople: (more: number) => setCount(now => Math.min(MOST, Math.max(FEWEST, now + more))),
     draft,
     table,
-    total: planMinutes(draft ?? [], table),
-    isShort,
-    hasFillers,
+    total,
+    isShort: isShort && isMuchShorter(total, minutes),
+    hasFillers: draft?.some(segment => fillers.includes(segment)) ?? false,
     // what: the segment that the host wants to know more about.
     asked,
     ask: setAsked,
     mix,
-    startOver: () => setDraft(null),
+    startOver: () => {
+      setBefore(draft ?? []);
+      setDraft(null);
+    },
     moveUp: (place: number) => change(segments => moved(segments, place)),
     remove: (segment: Segment) => change(segments => segments.filter(one => one !== segment)),
     // why: with few people and a long evening everything that suits them may already be in it.
     canSwap: (segment: Segment) => swapFor(segment, draft ?? [], { ...wish, random: () => 0 }) !== null,
-    swap: (segment: Segment) =>
-      change(segments => {
-        const other = swapFor(segment, segments, wish);
-        return other === null ? segments : segments.map(one => (one === segment ? other : one));
-      }),
+    swap: (segment: Segment) => {
+      const other = swapFor(segment, draft ?? [], wish);
+      if (other === null) return;
+      if (!suitsMood(other, mood)) setFillers(now => [...now, other]);
+      change(segments => segments.map(one => (one === segment ? other : one)));
+    },
     add: (segment: Segment) => change(segments => withAdded(segments, segment)),
     keep,
     isKept,

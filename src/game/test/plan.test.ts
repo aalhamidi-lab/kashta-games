@@ -62,6 +62,36 @@ describe("«خلطة اللمّة»", () => {
   });
 
   const SEEDS = Array.from({ length: 60 }, (_, seed) => seed + 1);
+
+  it("gives whoever mixes again something else, and no less than they had", () => {
+    for (const mood of ["calm", "lively", "laughs", "mixed"] as const) {
+      for (const people of [2, 5, 12]) {
+        for (const seed of SEEDS) {
+          const wanted = wish(15, mood, people, seed);
+          const before = mixEvening(wanted);
+          const again = mixEvening(wanted, before);
+          expect(again.some(one => !before.includes(one))).toBe(true);
+          expect(again.length).toBeGreaterThan(2);
+        }
+      }
+    }
+  });
+
+  it("has no segment that comes up in nearly every mix while others wait", () => {
+    for (const [mood, minutes] of [
+      ["lively", 15],
+      ["lively", 30],
+      ["calm", 15],
+      ["calm", 30],
+      ["mixed", 30],
+    ] as const) {
+      // why: seeds that are this small all begin with nearly the same number.
+      const evenings = SEEDS.map(seed => mixEvening(wish(minutes, mood, 5, seed * 7_919_393)));
+      for (const segment of PLAYABLE.filter(one => one !== "titles")) {
+        expect(evenings.filter(evening => evening.includes(segment)).length).toBeLessThan(SEEDS.length * 0.75);
+      }
+    }
+  });
   const middleOf = (wanted: ReturnType<typeof wish>) =>
     mixEvening(wanted).filter(segment => [...CONTESTS, ...GAMES, ...SHARES].includes(segment));
 

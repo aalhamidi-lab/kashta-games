@@ -183,9 +183,12 @@ const orAll = (some: Segment[], all: Segment[]) => (some.length > 0 ? some : all
 
 const KINDS = [CONTESTS, GAMES, SHARES];
 
-// why: whoever wants to laugh is given a game first, and two of them for every one of the rest.
-const weighed = (kind: readonly Segment[], had: number, mood: Mood) =>
-  mood === "laughs" && kind === GAMES ? (had - 1) / 2 : had;
+// why: laughing takes a game first and two for every one of the rest, and the few calm games would be in every evening.
+const weighed = (kind: readonly Segment[], had: number, mood: Mood) => {
+  if (kind !== GAMES) return had;
+  if (mood === "laughs") return (had - 1) / 2;
+  return mood === "calm" ? had + 1 : had;
+};
 
 // why: left to chance, an evening could pass without a single game, or without anyone telling a story.
 const leastHad = (picked: Segment[], choices: Segment[], mood: Mood) => {
@@ -197,18 +200,16 @@ const leastHad = (picked: Segment[], choices: Segment[], mood: Mood) => {
   return kinds.filter(({ had }) => had === least).flatMap(({ open }) => open);
 };
 
+// why: with fewer to choose from the same one would come up every time.
+const ENOUGH_TO_CHOOSE = 3;
+
 // why: after a lively one people want to sit back, and after a calm one they want to be woken up.
 const nextFor = (picked: Segment[], all: Segment[], { mood, random }: Wish) => {
   const choices = leastHad(picked, all, mood);
   const last = picked.at(-1);
   const wasCalm = last === undefined || CALM.has(last);
-  return pickOne(
-    orAll(
-      choices.filter(segment => CALM.has(segment) !== wasCalm),
-      choices
-    ),
-    random
-  );
+  const others = choices.filter(segment => CALM.has(segment) !== wasCalm);
+  return pickOne(mood === "mixed" && others.length >= ENOUGH_TO_CHOOSE ? others : choices, random);
 };
 
 // why: one segment and a crowning is no mix, so the first leaves room for another whenever it can.
@@ -230,7 +231,7 @@ const fill = (mixing: Mixing, choices: Choices, wish: Wish): Segment[] => {
 };
 
 // what: an evening that opens with getting to know each other, goes up and down, and ends with the crowning.
-export const mixEvening = (wish: Wish): Segment[] => {
+const mixOnce = (wish: Wish): Segment[] => {
   const choices = choicesFor(wish);
   const isLong = wish.minutes >= LONG_EVENING;
   const openers = choices.filter(segment => OPENERS.has(segment) && minutesOf(segment, wish) <= wish.minutes / 4);
@@ -244,6 +245,21 @@ export const mixEvening = (wish: Wish): Segment[] => {
   const middle = { own: choices.filter(isMiddle), fillers: fillersFor(wish).filter(isMiddle) };
   const picked = fill({ picked: first, left }, middle, wish);
   return [...picked, ...ending];
+};
+
+const TRIES = 20;
+
+// why: whoever asks for another mix wants something else in it, even when only the same few suit their time.
+export const mixEvening = (wish: Wish, before: readonly Segment[] = []): Segment[] => {
+  const hasNews = (evening: Segment[]) => before.length === 0 || evening.some(segment => !before.includes(segment));
+  const other = Array.from({ length: TRIES }, () => mixOnce(wish)).find(hasNews);
+  if (other !== undefined) return other;
+  // why: one that they had makes room for a new one, as long as the evening does not lose by it.
+  const without = before
+    .filter(segment => segment !== "closing")
+    .map(old => mixOnce({ ...wish, removed: [...wish.removed, old] }))
+    .filter(evening => hasNews(evening) && evening.length >= before.length);
+  return pickOne(without, wish.random) ?? mixOnce(wish);
 };
 
 export const swapFor = (segment: Segment, plan: readonly Segment[], wish: Omit<Wish, "minutes">) => {
