@@ -88,10 +88,8 @@ interface Meant {
 // why: «كلب كبير» is still «كلب», but «يصير كبير» is the very opposite of «يصير صغير».
 const meantIn = (text: string): Meant => {
   const all = asSpans(withDigits(wordsOf(PHRASES.reduce((said, [phrase, word]) => said.replace(phrase, word), text))));
-  const looks = new Set(all.flatMap(word => LOOKS.get(openOf(word)) ?? []));
-  const telling = all.filter(
-    (word, place) => !(place === 0 && COVERS.has(openOf(word))) && !EMPTY.has(word) && !LOOKS.has(openOf(word))
-  );
+  const looks = new Set(all.slice(1).flatMap(word => LOOKS.get(openOf(word)) ?? []));
+  const telling = all.filter((word, place) => !EMPTY.has(word) && !(place === 0 ? COVERS : LOOKS).has(openOf(word)));
   return telling.length === 0 ? { words: all.map(meant), looks: new Set() } : { words: telling.map(meant), looks };
 };
 
@@ -146,7 +144,13 @@ export const saysSame = (a: string, b: string) => {
 };
 
 // why: an answer of ours is chosen freely, so it stays away from whatever only shares a word with one of theirs.
-export const isNearAnswer = (a: string, b: string) => {
+export const sharesWord = (a: string, b: string) => {
   const [one, other] = [meantIn(a).words, meantIn(b).words];
   return one.some(word => other.some(another => isSameWord(word, another)));
+};
+
+// why: «طائرة» is spelled like «طائر» with an ending, yet both are known, and as two things.
+export const isAnotherThing = (text: string, other: string) => {
+  const { words } = meantIn(other);
+  return meantIn(text).words.some(word => word.meaning !== undefined && !words.some(one => isSameWord(word, one)));
 };

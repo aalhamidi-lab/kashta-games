@@ -1,4 +1,4 @@
-import { isNearAnswer, saysSame } from "#game/alike.ts";
+import { isAnotherThing, saysSame, sharesWord } from "#game/alike.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { leanOn, withLeans } from "#game/leans.ts";
@@ -72,7 +72,8 @@ export const startBluff = (game: Game, context: Context): Outcome => {
 
 // why: «البرتقال الأحمر» still says the truth, but a lie may well hold a word that is only like it.
 export const isNearTruth = (text: string, { answer, alike }: Pick<BluffQuestion, "answer" | "alike">) =>
-  isWithin(answer, text) || [answer, ...alike].some(truth => isWithin(text, truth) || saysSame(text, truth));
+  isWithin(answer, text) ||
+  [answer, ...alike].some(truth => saysSame(text, truth) || (isWithin(text, truth) && !isAnotherThing(text, truth)));
 
 export const writeLie = (game: Game, stage: Bluff, person: string, text: string): Outcome => {
   const { step, lies, order, question } = stage;
@@ -105,9 +106,12 @@ const asAnswer = (group: Lie[], newId: () => string): BluffAnswer => ({
 
 // why: with few people, or few who wrote, the truth would stand almost alone, so the game adds some of its own.
 const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { newId, random }: Context) => {
-  const free = shuffle(question.decoys, random).filter(
-    decoy => ![...answers.map(({ text }) => text), ...gone].some(text => isNearAnswer(text, decoy))
-  );
+  const written = [...answers.flatMap(({ kind, text }) => (kind === "lie" ? text : [])), ...gone];
+  const told = [...answers.map(({ text }) => text), ...gone];
+  const other = shuffle(question.decoys, random).filter(decoy => !told.some(text => saysSame(text, decoy)));
+  const isFar = (decoy: string) => !written.some(text => sharesWord(text, decoy));
+  // why: «٣٠ يوم» is still better than nothing when everyone wrote of days, for then only the truth would be left.
+  const free = [...other.filter(isFar), ...other.filter(decoy => !isFar(decoy))];
   const missing = Math.max(0, BLUFF_ANSWERS - answers.length);
   return [
     ...answers,

@@ -139,6 +139,24 @@ describe("«مشّها عليهم!»", () => {
     expect(table.points()).toEqual([6, 6, 6, 0, 0]);
   });
 
+  it("never leaves the truth almost alone, even when everyone wrote the same number of days", () => {
+    const asked = new Set<string>();
+    for (let seed = 1; seed < 400; seed += 1) {
+      const { table } = beginWith(seed, "أ", "ب", "ج");
+      asked.add(bluffOn(table).question.id);
+      for (const [name, text] of [
+        ["أ", "١٠ أيام"],
+        ["ب", "عشر ايام"],
+        ["ج", "عشرة ايام"],
+      ] as const) {
+        write(table, name, text);
+      }
+      push(table);
+      expect(bluffOn(table).answers, bluffOn(table).question.text).toHaveLength(BLUFF_ANSWERS);
+    }
+    expect(asked.size).toBe(bundledBank.bluffs.length);
+  });
+
   it("adds no answer of its own that says what somebody wrote", () => {
     for (let seed = 1; seed < 40; seed += 1) {
       const { table } = beginWith(seed, "أ", "ب", "ج");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isNearAnswer, saysSame } from "#game/alike.ts";
+import { saysSame, sharesWord } from "#game/alike.ts";
 
 describe("two answers", () => {
   it.each([
@@ -32,6 +32,8 @@ describe("two answers", () => {
     ["ينكسر", "يتكسر"],
     ["دراجة", "دراجات هوائية"],
     ["نص يوم", "١٢ ساعة"],
+    ["كبسة", "كبسة لحم"],
+    ["بيض", "بيضة فاسدة"],
     ["سنتان", "سنتين"],
   ])("«%s» and «%s» look the same", (one, other) => {
     expect(saysSame(one, other)).toBe(true);
@@ -69,6 +71,8 @@ describe("two answers", () => {
     ["يصير كبير", "يصير صغير", "يصير غريب"],
     ["حمار", "أحمر", "أصفر"],
     ["وردي", "وردة", "ورق"],
+    ["كبسة دجاج", "كبسة لحم", "لحم"],
+    ["طائرة", "طائر", "مطار"],
     ["شعر", "شعير", "شاعر"],
   ])("«%s», «%s» and «%s» are three", (...texts) => {
     for (const one of texts) {
@@ -81,7 +85,7 @@ describe("two answers", () => {
   });
 
   it("are near once they share one word", () => {
-    expect(isNearAnswer("ريحة البحر", "صوت البحر")).toBe(true);
-    expect(isNearAnswer("حصان", "حمار")).toBe(false);
+    expect(sharesWord("ريحة البحر", "صوت البحر")).toBe(true);
+    expect(sharesWord("حصان", "حمار")).toBe(false);
   });
 });
