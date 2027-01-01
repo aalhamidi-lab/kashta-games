@@ -20,6 +20,8 @@ const sameDigits = (text: string) => text.replaceAll(/[٠-٩]/g, digit => WESTER
 const withoutArticle = (word: string) =>
   word.length > LONGEST_BARE_WORD && word.startsWith(ARTICLE) ? word.slice(ARTICLE.length) : word;
 
+export const wordsOf = (text: string) => sameLetters(sameDigits(text)).map(word => word.toLowerCase());
+
 // why: people type hamzas, the final ta and «ال» in different ways, and all of them know the word.
 export const isSameAnswer = (a: string, b: string) => {
   const plain = (text: string) => sameLetters(sameDigits(text)).map(withoutArticle).join(" ").toLowerCase();

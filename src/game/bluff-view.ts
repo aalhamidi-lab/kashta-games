@@ -23,10 +23,17 @@ export interface BluffView extends Pick<
   dropped: string[];
   // what: for everyone who is played for here, the answer that is theirs, since nobody votes for their own.
   own: Record<string, string>;
+  // why: whoever is played for here may find their answer in the words of another, and has to know it is theirs.
+  shared: string[];
   // why: who wrote what, and which one is true, leaves the server only when everyone has chosen.
   found: BluffFound[];
   reference: string;
 }
+
+const sharedIn = ({ step, answers }: Bluff, here: string[]) =>
+  step === "choosing"
+    ? answers.flatMap(({ authors }) => (authors.length > 1 ? authors : [])).filter(one => here.includes(one))
+    : [];
 
 const foundIn = ({ answers, votes }: Bluff): BluffFound[] =>
   answers.map(answer => ({ ...answer, voters: Object.keys(votes).filter(person => votes[person] === answer.id) }));
@@ -54,6 +61,7 @@ export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Conte
     answers: mayRead ? answers.map(answer => ({ id: answer.id, text: answer.text })) : [],
     dropped: isReading ? stage.dropped : [],
     own: mayRead ? Object.fromEntries(own) : {},
+    shared: sharedIn(stage, here),
     found: isShown ? foundIn(stage) : [],
     reference: isShown ? question.reference : "",
   };

@@ -53,6 +53,29 @@ test("three write lies, all see them at once, and each is paid for who believed 
   await expect(noura.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
 });
 
+test("two who say the same in other words stand there as one, and only they are told", async ({ browser }) => {
+  const { host, players } = await openGame(browser, ["سعد", "نورة", "فهد"]);
+  const [noura = host, fahd = host] = players;
+  await choose(host, "مشّها عليهم!");
+  await press(host, "ابدأ الجولة");
+  await write(noura, "حوت كبير يطير");
+  await write(host, "حوت يطير");
+  await write(fahd, "مظلات");
+  const told = "فيه من كتب مثلك، فصار جوابكم واحد";
+  const own = answers(noura).getByRole("button", { name: "حوت يطير" });
+  await expect(own).toBeDisabled();
+  await expect(own).toContainText("جوابك");
+  await expect(answers(noura).getByRole("button", { name: "حوت" })).toHaveCount(1);
+  await expect(noura.getByText(told)).toBeVisible();
+  await expect(host.getByText(told)).toBeVisible();
+  await expect(fahd.getByText(told)).toBeHidden();
+  await pick(fahd, "حوت يطير");
+  await pick(host, "مظلات");
+  await pick(noura, "مظلات");
+  await expect(noura.getByText("جوابك المخترع مشى على واحد، وأخذت ٣ نقاط!")).toBeVisible();
+  await expect(host.getByText("جوابك المخترع مشى على واحد، وأخذت ٣ نقاط!")).toBeVisible();
+});
+
 test("one phone goes around, and covers what was written before it is handed on", async ({ page }) => {
   await page.goto("/solo");
   await addPeople(page, ["سعد", "نورة", "فهد"]);

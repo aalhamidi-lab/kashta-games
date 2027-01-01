@@ -1,3 +1,4 @@
+import { looksSame, saysSame } from "#game/alike.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { leanOn, withLeans } from "#game/leans.ts";
@@ -14,7 +15,7 @@ import {
   TRUTH_POINTS,
   WRITE_SECONDS,
 } from "#game/rules.ts";
-import { isSameAnswer, isWithin } from "#game/same-text.ts";
+import { isSameAnswer, isWithin, wordsOf } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
 import { endOf, hasReader, hereIn } from "#game/writers.ts";
 
@@ -71,7 +72,9 @@ export const startBluff = (game: Game, context: Context): Outcome => {
 
 // why: «البرتقال الأحمر» still says the truth, but a lie may well hold a word that is only like it.
 export const isNearTruth = (text: string, { answer, alike }: Pick<BluffQuestion, "answer" | "alike">) =>
-  isWithin(answer, text) || [answer, ...alike].some(truth => isWithin(text, truth));
+  isWithin(answer, text) ||
+  looksSame(answer, text) ||
+  [answer, ...alike].some(truth => isWithin(text, truth) || saysSame(text, truth));
 
 export const writeLie = (game: Game, stage: Bluff, person: string, text: string): Outcome => {
   const { step, lies, order, question } = stage;
@@ -83,18 +86,26 @@ export const writeLie = (game: Game, stage: Bluff, person: string, text: string)
   return onStage(game, stage, { lies: { ...lies, [person]: text } });
 };
 
-const alike = (answers: BluffAnswer[], text: string) => answers.some(answer => isSameAnswer(answer.text, text));
+type Lie = [person: string, text: string];
 
-// why: when two invent the same thing it stands there once, and whoever falls for it was fooled by both.
-const withLie = (answers: BluffAnswer[], [person, text]: [string, string], newId: () => string): BluffAnswer[] =>
-  alike(answers, text)
-    ? answers.map(one => (isSameAnswer(one.text, text) ? { ...one, authors: [...one.authors, person] } : one))
-    : [...answers, { id: newId(), text, kind: "lie", authors: [person] }];
+// why: «كلب» brings «كلب بوليسي» and «كلب شرطة» together, which would otherwise stand there as two.
+const withLie = (groups: Lie[][], lie: Lie): Lie[][] => {
+  const isLike = (group: Lie[]) => group.some(([, text]) => looksSame(text, lie[1]));
+  return [...groups.filter(group => !isLike(group)), [...groups.filter(isLike).flat(), lie]];
+};
+
+// why: when several invent the same thing it stands there once, in the fewest words, and all of them are paid.
+const asAnswer = (group: Lie[], newId: () => string): BluffAnswer => {
+  const [text = ""] = group
+    .map(([, written]) => written)
+    .sort((one, other) => wordsOf(one).length - wordsOf(other).length);
+  return { id: newId(), text, kind: "lie", authors: group.map(([person]) => person) };
+};
 
 // why: with few people, or few who wrote, the truth would stand almost alone, so the game adds some of its own.
 const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { newId, random }: Context) => {
   const free = shuffle(question.decoys, random).filter(
-    text => !alike(answers, text) && !gone.some(one => isSameAnswer(one, text))
+    decoy => ![...answers.map(({ text }) => text), ...gone].some(text => looksSame(text, decoy))
   );
   const missing = Math.max(0, BLUFF_ANSWERS - answers.length);
   return [
@@ -106,8 +117,10 @@ const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { n
 const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   const { question, lies } = stage;
   const truth: BluffAnswer = { id: context.newId(), text: question.answer, kind: "true", authors: [] };
-  const written = Object.entries(lies).reduce((all, lie) => withLie(all, lie, context.newId), [truth]);
-  const answers = shuffle(filled(written, stage, [], context), context.random);
+  const made = Object.entries(lies)
+    .reduce<Lie[][]>(withLie, [])
+    .map(group => asAnswer(group, context.newId));
+  const answers = shuffle(filled([truth, ...made], stage, [], context), context.random);
   return onStage(game, stage, { step: "checking", answers, endsAt: null });
 };
 

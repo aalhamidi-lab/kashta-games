@@ -5,7 +5,7 @@ import { Button } from "#web/ui/button.tsx";
 import styles from "#web/stage/party/bluff.module.css";
 
 interface AnswerListProps {
-  bluff: Pick<BluffView, "id" | "answers" | "own" | "written">;
+  bluff: Pick<BluffView, "id" | "answers" | "own" | "written"> & Partial<Pick<BluffView, "shared">>;
   person: string;
   ask?: string;
   confirm?: string;
@@ -23,6 +23,7 @@ export const AnswerList = ({
   const isTakenAway = bluff.written.includes(person) && bluff.own[person] === undefined;
   return (
     <>
+      {bluff.shared?.includes(person) === true && <p className={styles.note}>فيه من كتب مثلك، فصار جوابكم واحد</p>}
       {isTakenAway && <p className={styles.note}>{`المدير شال ${mine} من القائمة`}</p>}
       <div className={styles.answers} role="group" aria-label="الأجوبة">
         {bluff.answers.map(({ id, text }) => {

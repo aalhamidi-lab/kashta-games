@@ -27,25 +27,13 @@ export interface Release {
 
 // why: the number on the page comes from here, so no release can go out without saying what is new in it.
 const NEWEST: Release = {
-  no: "٢٫٠٦",
-  day: "2027-01-01",
+  no: "٢٫٠٧",
+  day: null,
   news: [
-    { title: "قسم جديد: ألعاب", icon: "dice", text: "المسابقات لمعلوماتكم، والألعاب لحيلتكم وسرعتكم." },
     {
-      title: "وش جو اللمّة؟",
+      title: "«مشّها عليهم!» ما تكشفكم",
       icon: "mix",
-      text: "في «خلطة اللمّة» تختارون الجو: حماس أو روقان أو ضحك أو مشكّل. وإذا ما أعجبتكم، «خلطة ثانية» تجيب لكم شي جديد.",
-    },
-    {
-      title: "جاهزة بدون نت",
-      icon: "phone",
-      text: "تحت «نلعب من جوال واحد» تشوف إذا كمل التحميل، وبعدها تلعبون في أي مكان حتى لو راح النت.",
-    },
-    { title: "عدّاد التلفزيون مضبوط", icon: "tv", text: "يمشي مع الجوالات، حتى لو نام التلفزيون ورجع." },
-    {
-      title: "«رمز اللعبة» صار «رمز اللمّة»",
-      icon: "edit",
-      text: "ومثله «مدير اللمّة». كل شي مكانه، بس الاسم أقرب لجمعتكم.",
+      text: "إذا كتب اثنين نفس الفكرة بكلام مختلف، يصير جوابهم واحد في القائمة، وكل واحد ياخذ نقاطه.",
     },
   ],
 };
@@ -53,6 +41,29 @@ const NEWEST: Release = {
 // what: what players find new, newest first. Each line is for whoever plays, and not for whoever builds.
 export const RELEASES: Release[] = [
   NEWEST,
+  {
+    no: "٢٫٠٦",
+    day: "2027-01-01",
+    news: [
+      { title: "قسم جديد: ألعاب", icon: "dice", text: "المسابقات لمعلوماتكم، والألعاب لحيلتكم وسرعتكم." },
+      {
+        title: "وش جو اللمّة؟",
+        icon: "mix",
+        text: "في «خلطة اللمّة» تختارون الجو: حماس أو روقان أو ضحك أو مشكّل. وإذا ما أعجبتكم، «خلطة ثانية» تجيب لكم شي جديد.",
+      },
+      {
+        title: "جاهزة بدون نت",
+        icon: "phone",
+        text: "تحت «نلعب من جوال واحد» تشوف إذا كمل التحميل، وبعدها تلعبون في أي مكان حتى لو راح النت.",
+      },
+      { title: "عدّاد التلفزيون مضبوط", icon: "tv", text: "يمشي مع الجوالات، حتى لو نام التلفزيون ورجع." },
+      {
+        title: "«رمز اللعبة» صار «رمز اللمّة»",
+        icon: "edit",
+        text: "ومثله «مدير اللمّة». كل شي مكانه، بس الاسم أقرب لجمعتكم.",
+      },
+    ],
+  },
   {
     no: "٢٫٠٥",
     day: "2027-01-01",
@@ -190,7 +201,7 @@ export const VERSION = releaseName(RELEASE_NO);
 
 export const titleOf = (item: NewsItem) => ("segment" in item ? SEGMENT_NAME[item.segment] : item.title);
 
-const FRESH_RELEASES = 2;
+const FRESH_RELEASES = 3;
 
 const FRESH = new Set(
   RELEASES.slice(0, FRESH_RELEASES).flatMap(({ news }) =>

@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import { bundledBank } from "#content/bundled.ts";
+import { looksSame } from "#game/alike.ts";
 import { isNearTruth } from "#game/bluff.ts";
 import { BLUFF_ANSWERS, SETTLE_MS, WRITE_SECONDS } from "#game/index.ts";
 import { bluffOn, phoneOf } from "#game/test/party.ts";
 import { setTable, type Table } from "#game/test/table.ts";
 
-const begin = (...names: string[]) => {
-  const table = setTable();
+const beginWith = (seed: number, ...names: string[]) => {
+  const table = setTable({ seed });
   table.join(...names);
   table.host({ type: "segment", segment: "bluff" });
   const refusal = table.host({ type: "startRound" });
   return { table, refusal };
 };
+
+const begin = (...names: string[]) => beginWith(7, ...names);
 
 const idOf = (table: Table, name: string) => table.game.people.find(person => person.name === name)?.id ?? "";
 
@@ -114,6 +117,38 @@ describe("«مشّها عليهم!»", () => {
     choose(table, "أ", answerWith(table, "غيرها"));
     choose(table, "ب", answerWith(table, "غيرها"));
     expect(table.points()).toEqual([3, 3, 6]);
+  });
+
+  it("makes one answer of three that say the same in other words, and tells only those who wrote it", () => {
+    const { table } = begin("أ", "ب", "ج", "د", "هـ");
+    const { question } = bluffOn(table);
+    write(table, "أ", "حوت كبير");
+    write(table, "ب", "حوت يطير");
+    write(table, "ج", "الحوت");
+    write(table, "د", "مظلات");
+    write(table, "هـ", "مظله");
+    push(table);
+    const lies = bluffOn(table).answers.filter(({ kind }) => kind === "lie");
+    const told = lies.map(({ text, authors }) => `${text} ${authors.length}`);
+    expect(new Set(told), question.text).toEqual(new Set(["الحوت 3", "مظلات 2"]));
+    expect(table.view("أ").stage).toMatchObject({ shared: [idOf(table, "أ")] });
+    expect(table.view("stranger").stage).toMatchObject({ shared: [] });
+    expect(choose(table, "ب", answerWith(table, "الحوت"))).toBe("ownAnswer");
+    for (const name of ["د", "هـ"]) choose(table, name, answerWith(table, "الحوت"));
+    push(table);
+    expect(table.points()).toEqual([6, 6, 6, 0, 0]);
+  });
+
+  it("adds no answer of its own that says what somebody wrote", () => {
+    for (let seed = 1; seed < 40; seed += 1) {
+      const { table } = beginWith(seed, "أ", "ب", "ج");
+      const { question } = bluffOn(table);
+      const [decoy = ""] = question.decoys;
+      expect(write(table, "أ", `${decoy} كبير`), question.text).toBeNull();
+      push(table);
+      const like = bluffOn(table).answers.filter(({ text }) => looksSame(text, decoy));
+      expect(like, question.text).toMatchObject([{ kind: "lie" }]);
+    }
   });
 
   it("fills up with answers of its own when few have written", () => {
