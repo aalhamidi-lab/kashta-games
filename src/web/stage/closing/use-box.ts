@@ -6,9 +6,9 @@ import { useBoxOpening } from "#web/stage/closing/use-box-opening.ts";
 import { useAct } from "#web/table/use-table.ts";
 
 // what: the box that this phone pressed, shown at once while the press travels to the table.
-export const useBox = ({ id, box }: Pick<ClosingView, "id" | "box">) => {
+export const useBox = ({ id, box, openedAt }: Pick<ClosingView, "id" | "box" | "openedAt">) => {
   const act = useAct();
-  const { isOpening, isOpen } = useBoxOpening({ box });
+  const { isOpening, isOpen } = useBoxOpening({ box, openedAt });
   const [pressed, setPressed] = useState<number | null>(null);
   // why: the next closing has shut boxes again, and none of them has been pressed.
   if (box !== null && pressed !== null) setPressed(null);

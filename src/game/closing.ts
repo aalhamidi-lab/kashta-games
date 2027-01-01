@@ -31,6 +31,7 @@ export const openClosing = (game: Game, context: Context): Outcome => {
     isRevealed: false,
     boxes: boxesFor(game, context),
     box: null,
+    openedAt: null,
   } as const;
   return { ...game, segment: "closing", evening, stage };
 };

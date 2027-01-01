@@ -51,11 +51,11 @@ interface Opening {
   box: number;
 }
 
-export const openBox = (game: Game, actor: Actor, { evening, box }: Opening): Outcome => {
+export const openBox = (game: Game, actor: Actor, { evening, box }: Opening, { now }: Context): Outcome => {
   const { stage } = game;
   if (stage?.kind !== "closing" || stage.id !== evening || stage.box !== null) return "movedOn";
   if (!canOpenBox(game, actor)) return "notYourTurn";
   if (box >= stage.boxes.length) return "movedOn";
-  const opened: Closing = { ...stage, box };
+  const opened: Closing = { ...stage, box, openedAt: now };
   return { ...game, stage: opened };
 };

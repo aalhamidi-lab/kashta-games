@@ -16,7 +16,7 @@ export const leftText = (points: number) => `المركز الأول في الج
 // what: what somebody won and lost, when that is all there is behind what they are left with.
 export const swingText = ({ swings, gains }: Swinging, person: string) => {
   const swing = swings?.[person];
-  if (swing === undefined) return swings === undefined ? null : "جاوب بدون جوال، وبدأ من صفر";
+  if (swing === undefined) return swings === undefined ? null : "بدون جوال، بدأ من صفر";
   const { won, lost } = swing;
   // why: points that a host gave by hand, or that came from a round that was cut, are not part of this sum.
   if (START_PURSE + won - lost !== gains[person]) return null;

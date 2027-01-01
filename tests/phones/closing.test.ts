@@ -223,3 +223,32 @@ test("the winner is out at once on every screen, with the points of everyone bel
   await expect(player.getByRole("main").getByRole("listitem").filter({ hasText: "نورة" })).toBeVisible();
   await expect(player.getByRole("button", { name: "شارك النتائج صورة" })).toBeVisible();
 });
+
+test("whoever is to choose a box is led to the boxes, and a page that loads meanwhile keeps the secret", async ({
+  browser,
+}) => {
+  const { host, link } = await openGame(browser, ["سعد", "نورة"]);
+  const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await choose(host, "التتويج");
+  const lead = host.getByRole("button", { name: "اختر صندوق من الثلاثة!" });
+  await host.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
+  await host.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
+  await host.setViewportSize({ width: 844, height: 390 });
+  const boxes = host.getByRole("button", { name: /^الصندوق/ });
+  await expect(marksOn(host).filter({ hasText: "١٠" })).toBeInViewport({ ratio: 1 });
+  await expect(screen.getByText("مدير اللعبة يختار واحد")).toBeVisible();
+  await expect.poll(() => roomAboveBar(host, lead)).toBeGreaterThan(0);
+  await lead.click();
+  await expect(boxes.first()).toBeInViewport({ ratio: 1 });
+  await expect(lead).toHaveCount(0);
+  await expect(host.getByText("اختر صندوق من الثلاثة!")).toBeVisible();
+  // why: the boxes swing until one is chosen, and the finger does not wait for them to stand still.
+  await boxes.first().dispatchEvent("click");
+  await expect(screen.getByText("وش بيطلع؟")).toBeVisible();
+  await screen.reload();
+  await expect(screen.getByText("وش بيطلع؟")).toBeVisible({ timeout: 1900 });
+  await expect(screen.getByText("جائزة الفايز!")).toBeVisible();
+  await expect(host.getByText("جائزة الفايز!")).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import type { ClosingView } from "#game/index.ts";
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { boxCall, OPENING_CALL } from "#web/copy/closing.ts";
+import { BoxCall } from "#web/stage/closing/box-call.tsx";
 import { useBox } from "#web/stage/closing/use-box.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
@@ -15,7 +16,11 @@ export const PrizeBoxes = ({ closing }: { closing: ClosingView }) => {
   const { people, me } = useView();
   return (
     <section className={styles.prizes} aria-label="صناديق الجائزة">
-      <p className={styles.call}>{isOpening ? OPENING_CALL : boxCall(closing, people, me)}</p>
+      <BoxCall
+        text={isOpening ? OPENING_CALL : boxCall(closing, people, me)}
+        canChoose={canOpen && shaking === null}
+        rowRef={rowRef}
+      />
       <div ref={rowRef} className={styles.row}>
         {boxes.map((prize, place) => {
           const isChosen = box === place;
@@ -27,7 +32,7 @@ export const PrizeBoxes = ({ closing }: { closing: ClosingView }) => {
               type="button"
               className={cx(
                 styles.box,
-                shaking === place && styles.shaking,
+                shaking !== null && (shaking === place ? styles.shaking : styles.waiting),
                 isOpen && styles.open,
                 isChosen && styles.chosen,
                 isOpen && !isChosen && styles.missed

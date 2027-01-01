@@ -21,4 +21,6 @@ export interface Closing {
   // why: whoever won opens one of these boxes, and the others open after it so the table sees what was missed.
   boxes: string[];
   box: number | null;
+  // why: every screen shakes the box until the same moment, and one that loads meanwhile does not tell the prize early.
+  openedAt: number | null;
 }

@@ -24,6 +24,7 @@ const closing = (change: Partial<ClosingView> = {}): ClosingView => ({
   isRevealed: false,
   boxes: [null, null, null],
   box: null,
+  openedAt: null,
   canOpen: false,
   played: ["quiz", "balloons"],
   canRate: true,

@@ -60,10 +60,28 @@ export const tableMarkWords = ({ average, rated, waiting, favourites }: ClosingV
 
 export const OPENING_CALL = "وش بيطلع؟";
 
-export const boxCall = ({ box, canOpen }: ClosingView, people: PersonView[], me: string | null) => {
-  if (box !== null) return "جائزة الفايز!";
+const CALLS = {
+  nobody: { phone: "مدير اللعبة يختار لكم صندوق", screen: "وش في الصندوق؟ مدير اللعبة يختار واحد" },
+  one: { phone: "ننتظر الفايز يختار صندوقه", screen: "وش في الصندوق؟ الفايز يختار واحد" },
+  several: { phone: "ننتظر واحد من الفايزين يختار", screen: "وش في الصندوق؟ أول فايز يضغط يختار عن الباقين" },
+};
+
+const callFor = (people: PersonView[]) => {
   const { winners } = winnerWords(people);
-  if (!canOpen) return winners.length === 0 ? "مدير اللعبة يختار لكم صندوق" : "ننتظر الفايز يختار صندوقه";
-  if (winners.length === 0 || winners.some(({ id }) => id === me)) return "اختر صندوق من الثلاثة!";
+  if (winners.length === 0) return CALLS.nobody;
+  return winners.length === 1 ? CALLS.one : CALLS.several;
+};
+
+const WON_CALL = "جائزة الفايز!";
+
+export const screenBoxCall = (isOpen: boolean, people: PersonView[]) => (isOpen ? WON_CALL : callFor(people).screen);
+
+export const boxCall = ({ box, canOpen }: ClosingView, people: PersonView[], me: string | null) => {
+  if (box !== null) return WON_CALL;
+  const { winners } = winnerWords(people);
+  if (!canOpen) return callFor(people).phone;
+  const isMine = winners.length === 0 || winners.some(({ id }) => id === me);
+  // why: there is one prize, and two who share the first place may otherwise wait for a box each.
+  if (isMine) return winners.length > 1 ? "أول فايز يضغط يختار عن الباقين!" : "اختر صندوق من الثلاثة!";
   return winners.some(({ isHere }) => isHere) ? "الفايز يختار من جواله، أو افتح عنه" : "اسأل الفايز وافتح له صندوق";
 };

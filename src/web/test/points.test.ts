@@ -106,7 +106,7 @@ describe("whoever gets less than they expected", () => {
     table.host({ type: "award", person: guest, ask: askOn(table).id });
     const round = roundIn(table, "نورة");
     expect(round.gains[guest]).toBe(10);
-    expect(swingText(round, guest)).toBe("جاوب بدون جوال، وبدأ من صفر");
+    expect(swingText(round, guest)).toBe("بدون جوال، بدأ من صفر");
     expect(swingNote(round)).toContain("اللي لعب من جواله بدأ الجولة ومعه ٢٠");
   });
 });

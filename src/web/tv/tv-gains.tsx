@@ -25,7 +25,7 @@ export const TvGains = ({ gains, storyOf }: TvGainsProps) => {
         <li key={id} className={styles.one}>
           <Face face={face} />
           <span className={styles.name}>
-            {name}
+            <span>{name}</span>
             {storyOf !== undefined && <small>{storyOf(id)}</small>}
           </span>
           <span className={styles.gain}>{signed(gain)}</span>

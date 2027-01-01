@@ -59,13 +59,18 @@
 }
 
 .name {
-  max-width: calc(var(--u) * 260);
-  overflow: hidden;
+  min-width: 0;
   font-size: calc(var(--u) * 38);
   font-weight: 800;
   line-height: 1.5;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.name span {
+  display: block;
+  max-width: calc(var(--u) * 260);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gain {

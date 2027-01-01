@@ -168,7 +168,7 @@ describe("the prize boxes", () => {
     expect(table.view("ب").stage).toMatchObject({ canOpen: false });
     expect(table.act("ب", { type: "openBox", evening: closing.id, box: 0 })).toBe("notYourTurn");
     expect(table.act("أ", { type: "openBox", evening: closing.id, box: 1 })).toBeNull();
-    expect(table.view("ب").stage).toMatchObject({ box: 1, boxes: closing.boxes, canOpen: false });
+    expect(table.view("ب").stage).toMatchObject({ box: 1, boxes: closing.boxes, canOpen: false, openedAt: table.now });
     expect(table.act("أ", { type: "openBox", evening: closing.id, box: 2 })).toBe("movedOn");
   });
 

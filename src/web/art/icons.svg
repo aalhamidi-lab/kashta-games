@@ -67,6 +67,9 @@
   <symbol id="icon-up" viewBox="0 0 24 24">
     <path d="M12 20V5M5.500 11.500L12 5L18.500 11.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24">
+    <path d="M12 4V19M5.500 12.500L12 19L18.500 12.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
   <symbol id="icon-mix" viewBox="0 0 24 24">
     <path d="M3 11H21C21 16.500 17.500 20 12 20S3 16.500 3 11Z" fill="currentColor" />
     <path d="M13 9L18 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />

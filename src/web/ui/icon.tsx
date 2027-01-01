@@ -27,6 +27,7 @@ export type IconName =
   | "stop"
   | "swap"
   | "up"
+  | "down"
   | "mix"
   | "about"
   | "grow"

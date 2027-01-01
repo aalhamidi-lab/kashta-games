@@ -1,18 +1,19 @@
 import type { ClosingView } from "#game/index.ts";
-import { OPENING_CALL } from "#web/copy/closing.ts";
+import { OPENING_CALL, screenBoxCall } from "#web/copy/closing.ts";
 import { useBoxOpening } from "#web/stage/closing/use-box-opening.ts";
+import { useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
 
 import styles from "#web/tv/tv-boxes.module.css";
 
 // what: the three boxes for the whole room, shut until whoever won opens one from their own phone.
-export const TvBoxes = ({ closing: { boxes, box } }: { closing: ClosingView }) => {
-  const { isOpening, isOpen } = useBoxOpening({ box });
-  const lastCall = isOpen ? "جائزة الفايز!" : "وش في الصندوق؟ الفايز يختار واحد";
+export const TvBoxes = ({ closing: { boxes, box, openedAt } }: { closing: ClosingView }) => {
+  const { isOpening, isOpen } = useBoxOpening({ box, openedAt });
+  const { people } = useView();
   return (
     <section className={styles.prizes} aria-label="صناديق الجائزة">
-      <p className={styles.call}>{isOpening ? OPENING_CALL : lastCall}</p>
+      <p className={styles.call}>{isOpening ? OPENING_CALL : screenBoxCall(isOpen, people)}</p>
       <ul className={styles.row}>
         {boxes.map((prize, place) => (
           <li

@@ -244,7 +244,7 @@ const playAsPlayer = (game: Game, actor: Actor, command: PlayerCommand, context:
     case "review":
       return giveMark(game, actor, command, context);
     case "openBox":
-      return openBox(game, actor, command);
+      return openBox(game, actor, command, context);
     case "decline":
       return decline(game, actor, command, context);
     case "changeTopic":
