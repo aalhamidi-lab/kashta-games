@@ -20,7 +20,7 @@ export const Waiting = ({ ask }: { ask: AskView }) => {
           {(isDone || note !== null) && (
             <span className={cx(styles.tick, note !== null && styles.note)}>{note ?? <Icon name="check" />}</span>
           )}
-          <span className="hiddenText">{isDone ? `${name} جاوب` : `ننتظر ${name}`}</span>
+          <span className="hiddenText">{isDone ? `وصل جواب ${name}` : `ننتظر ${name}`}</span>
         </li>
       ))}
     </ul>

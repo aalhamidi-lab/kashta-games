@@ -42,9 +42,9 @@ export const Join = ({ onWatch }: { onWatch: () => void }) => {
         </form>
       ) : (
         <div className={styles.same}>
-          <p>{`فيه لاعب اسمه «${awayName}» جواله مو متصل. هو أنت؟`}</p>
+          <p>{`الاسم «${awayName}» مسجّل، والجوال مو متصل. هذا أنت؟`}</p>
           <Button tone="chili" onClick={sayItIsMe}>
-            إيه، أنا هو
+            إيه، هذا أنا
           </Button>
           <Button tone="mist" onClick={sayItIsNotMe}>
             لا، بكتب اسم ثاني

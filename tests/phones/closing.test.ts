@@ -129,7 +129,7 @@ test("a mark that was given without a connection reaches the owner once it is ba
   await choose(page, "التتويج");
   await page.context().setOffline(true);
   await rate(page, "٤");
-  await cardOn(page).getByRole("button", { name: "تخطَّ" }).click();
+  await cardOn(page).getByRole("button", { name: "تخطّ" }).click();
   const remark = `بدون نت ${Date.now()}`;
   await page.getByRole("textbox", { name: "عندك ملاحظة لصاحب اللعبة؟" }).fill(remark);
   await page.getByRole("button", { name: "أرسل" }).click();
@@ -312,6 +312,10 @@ test("the way to the boxes stays above the host's bar, however long the names of
   // why: one mark is enough for the average of a table with one phone, and the boxes are still shut then.
   await ten.click();
   await expect(cardOn(page).getByRole("heading")).not.toHaveText("كم تستاهل اللعبة من ١٠؟");
+  // why: a question with many answers is taller than a phone held sideways, and the winner stands beside it.
+  await page.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 390, height: 664 });
   await expect.poll(() => roomAboveBar(page, lead)).toBeGreaterThan(0);
   await lead.click();
   const box = page.getByRole("button", { name: /^الصندوق/ }).first();

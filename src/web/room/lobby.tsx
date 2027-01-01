@@ -10,6 +10,7 @@ import { UpdateNotice } from "#web/news/update-notice.tsx";
 import { WelcomeBack } from "#web/news/welcome-back.tsx";
 import { Invite } from "#web/room/invite.tsx";
 import { MyCharacter } from "#web/room/my-character.tsx";
+import { Seated } from "#web/room/seated.tsx";
 import { useTable, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 
@@ -33,6 +34,7 @@ export const Lobby = () => {
       <div className={styles.cards}>
         {isHost && !isSolo && <WayChoice />}
         {isHost && isOnePhone && <AddName />}
+        {isHost && isOnePhone && <Seated />}
         {isHost && isOnePhone && !isSolo && <ScreenButton />}
         <MyCharacter />
         {!isOnePhone && <Invite besideCode={isHost && <ChangeCode />}>{isHost && <ScreenButton />}</Invite>}

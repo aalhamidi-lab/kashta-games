@@ -29,14 +29,14 @@ export const LapCard = ({ lap, onResume }: LapCardProps) => {
               <Face face={face} size={40} isAway={hasPhone && !isHere} />
               <span className={styles.name}>{name}</span>
               {isHere ? (
-                <span className={styles.here}>جواله مفتوح</span>
+                <span className={styles.here}>الجوال مفتوح</span>
               ) : (
                 <ConfirmButton
                   size="small"
                   question="أكيد؟"
                   onConfirm={() => void act({ type: "excuse", segment, person: id })}
                 >
-                  مو موجود
+                  مو هنا
                 </ConfirmButton>
               )}
             </li>

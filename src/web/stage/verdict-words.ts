@@ -91,7 +91,7 @@ const afterTitle = ({ awards }: WrittenView, me: string | null) =>
 const firstText = ({ awards }: WrittenView, people: PersonView[]) => {
   const [first] = awards;
   if (first === undefined) return "";
-  return `الأول ${inWords(namesOf(people, [first.person]))}، وله ${counted(first.points, POINTS)}`;
+  return `الأسرع: ${inWords(namesOf(people, [first.person]))}، ${counted(first.points, POINTS)}`;
 };
 
 const outcomeFor = (ask: WrittenView, me: string | null): Outcome => {

@@ -25,7 +25,7 @@ export const RatingPart = ({ turn }: { turn: TurnView }) => {
           {raters.map(({ id, face, name, hasRated }) => (
             <li key={id} className={hasRated ? undefined : styles.pending}>
               <Face face={face} size={40} />
-              <span className="hiddenText">{hasRated ? `${name} قيّم` : `ننتظر ${name}`}</span>
+              <span className="hiddenText">{hasRated ? `وصل تقييم ${name}` : `ننتظر ${name}`}</span>
             </li>
           ))}
         </ul>

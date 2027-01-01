@@ -15,7 +15,7 @@ export const SketchPart = ({ sketch }: { sketch: SketchView }) => {
         person={sketch.artist}
         own="دورك ترسم!"
         others="الرسم عند"
-        hint="تطلع كلمة للرسام لحاله، ويرسمها بدون حروف ولا أرقام"
+        hint="الكلمة سر، وتنرسم بدون حروف ولا أرقام"
         onStart={start}
       />
     );

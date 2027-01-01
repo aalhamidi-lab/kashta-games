@@ -1,6 +1,6 @@
 import type { GameView } from "#game/index.ts";
 
-const atTable = ({ people }: Pick<GameView, "people">) => people.filter(({ isGone }) => !isGone);
+export const atTable = ({ people }: Pick<GameView, "people">) => people.filter(({ isGone }) => !isGone);
 
 export const isAlone = (view: Pick<GameView, "people">) => atTable(view).length === 1;
 

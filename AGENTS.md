@@ -66,6 +66,9 @@ same `play`, `advance` and `viewFor` in the browser (`src/web/table/solo-table.t
 - **Styling** takes its colours and sizes from `src/web/styles/tokens.css`.
 - **Arabic**: Saudi dialect, short, direct. Digits go through `arabicNumber`, counted things through `counted`, points
   through `scoreText`. Never put «·» or a tatweel next to a digit: they look like a zero.
+- **Names have no gender.** The game never asks whether a player is a man or a woman, and a name does not tell. A sentence about a player
+  suits both: «ننتظر كلمة نورة», not «نورة يفكّر», and «وصل جواب فهد», not «فهد جاوب». A sentence to the player in front of the phone («اكتب»، «دورك») is
+  in the masculine, as in most Arabic games.
 - **Verses** are shown through `Scripture`, in the Mushaf font, with no jokes, no mascot and no faces beside them (`isWithoutFaces`, which covers the prophets too). Never retype a
   verse or a hadith: copy it from its source, and record the source in `docs/religious-review.csv`.
 

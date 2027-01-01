@@ -90,8 +90,8 @@ export const lineView = (ask: LineAsk, me: string | null, base: AskViewBase): Li
 
 export const searchView = (ask: SearchAsk, player: string | null, base: AskViewBase): SearchView => {
   const { isRevealed, found, words, topic, size, letters } = ask;
-  // why: when one phone goes around, everyone sees how that one player did as soon as it is over.
-  const mine = found[player ?? (isRevealed ? ask.player : null) ?? ""] ?? [];
+  // why: when one phone goes around, the others have nothing to look for, and the television cheers with every word.
+  const mine = found[player ?? ask.player ?? ""] ?? [];
   return {
     ...base,
     kind: "search",

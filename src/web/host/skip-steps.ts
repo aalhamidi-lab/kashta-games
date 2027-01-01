@@ -11,7 +11,7 @@ interface Called {
 export const skipSteps = (change: Step, { stage, person, mayMiss, isLast }: Called): Step[] => {
   if (!mayMiss) return isLast ? [] : [change];
   const miss: Step = {
-    label: "مو موجود",
+    label: "مو هنا",
     command: { type: "miss", stage, person },
     isAsked: true,
     question: "أكيد؟",

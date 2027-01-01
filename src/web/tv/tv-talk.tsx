@@ -13,19 +13,19 @@ import { SaltTimer } from "#web/ui/salt-timer.tsx";
 
 import styles from "#web/tv/tv-talk.module.css";
 
-const noteOn = (turn: TurnView) => {
-  if (turn.phase === "rating") return "قيّموا من جوالاتكم";
+const noteOn = (turn: TurnView, isOnePhone: boolean) => {
+  if (turn.phase === "rating") return isOnePhone ? "اتفقوا على تقييم من ١٠" : "قيّموا من جوالاتكم";
   return lapText(turn) ?? false;
 };
 
 export const TvTalk = ({ turn }: { turn: TurnView }) => {
-  const { people, settings } = useView();
+  const { people, settings, isOnePhone } = useView();
   const { deck, phase, score, topic } = turn;
   const clock = turnClock(turn, settings);
   const speaker = people.find(({ id }) => id === turn.speaker);
   return (
     <>
-      <TvHead segment={deck} note={noteOn(turn)} clock={clock !== null && <SaltTimer {...clock} />} />
+      <TvHead segment={deck} note={noteOn(turn, isOnePhone)} clock={clock !== null && <SaltTimer {...clock} />} />
       <Fit>
         <div className={styles.talk}>
           {speaker !== undefined && (

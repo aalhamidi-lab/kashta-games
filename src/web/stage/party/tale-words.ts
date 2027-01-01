@@ -39,7 +39,7 @@ export const judgesText = (tale: TaleView, people: PersonView[]) => {
   if (right === "" && wrong === "") return ["ما أحد صوّت"];
   return [
     right === "" ? "ولا واحد حكمه صح" : `الحكم الصح ${counted(JUDGED_POINTS, POINTS)}: ${right}`,
-    ...(wrong === "" ? [] : [`مشت على: ${wrong}، ولصاحبها ${counted(talePaid(tale, tale.teller), POINTS)}`]),
+    ...(wrong === "" ? [] : [`مشت على: ${wrong}، والسالفة جابت ${counted(talePaid(tale, tale.teller), POINTS)}`]),
   ];
 };
 

@@ -72,13 +72,13 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "لا تغرّك ثقتك!",
   },
   balloons: {
-    mixed: "تبدأ هادية وتطير",
+    mixed: "بالونات من كل لون",
     easy: "بالونات على مهلها",
     medium: "صحصح، صارت أسرع",
     hard: "لا ترمش!",
   },
   whack: {
-    mixed: "تبدأ هادية وتولّع",
+    mixed: "بين الوجوه واحد مطلوب، لا يشرد",
     easy: "على مهلك، ما راح يشردون",
     medium: "أسرع شوي، افتح عينك",
     hard: "يطلعون ويختفون في لمحة!",
@@ -102,7 +102,7 @@ export const SEGMENT_LEVEL: Record<Exclude<Segment, "idle" | "closing">, Hints> 
     hard: "٨ صور في ثواني، مين لها؟",
   },
   search: {
-    mixed: "كل شبكة أصعب من اللي قبلها",
+    mixed: "كلمات مخبّاة ورا بعض",
     easy: "كلمات أقل ووقت أطول",
     medium: "انتبه، الكلمات صارت تميل",
     hard: "الكلمات في كل اتجاه، حتى بالمقلوب!",

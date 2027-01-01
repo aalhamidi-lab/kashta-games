@@ -6,7 +6,7 @@ type Around = Pick<GameView, "people" | "me" | "isHost">;
 const judgeText = ({ judge }: TabooView, { people, me }: Around) =>
   judge === me
     ? "وأنت الحكم: إذا انقالت كلمة ممنوعة، اضغط «انقالت!»"
-    : `والحكم ${nameOf(people, judge)}، وعنده زر «انقالت!»`;
+    : `زر «انقالت!» عند الحَكَم ${nameOf(people, judge)}`;
 
 export const whoWords = (taboo: TabooView, view: Around) => {
   const { step, speaker, isDescribing, isJudging } = taboo;

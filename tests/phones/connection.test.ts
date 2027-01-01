@@ -42,7 +42,7 @@ test("an answer given just as the line drops for a moment still counts", async (
   line.goDead();
   await right.click();
   await line.comeBack();
-  await expect(host.getByRole("listitem").filter({ hasText: "نورة جاوب" })).toBeVisible();
+  await expect(host.getByRole("listitem").filter({ hasText: "وصل جواب نورة" })).toBeVisible();
 });
 
 test("a phone that loses its network says so within a few seconds", async ({ browser, page: noura }) => {
@@ -90,7 +90,7 @@ test("a player who reloads or changes phones keeps the seat", async ({ browser }
   const other = await newPhone(browser, link);
   await other.getByRole("textbox", { name: "اسمك" }).fill("نورة");
   await other.getByRole("button", { name: "ادخل اللعبة" }).click();
-  await other.getByRole("button", { name: "إيه، أنا هو" }).click();
+  await other.getByRole("button", { name: "إيه، هذا أنا" }).click();
   await expect(optionsOf(other).first()).toBeEnabled();
 });
 

@@ -66,7 +66,7 @@ export const ReviewCard = ({ closing }: { closing: ClosingView }) => {
             }))}
           />
           <Button tone="plain" size="small" onClick={() => pickTrouble(null)}>
-            تخطَّ
+            تخطّ
           </Button>
         </>
       )}

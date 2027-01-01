@@ -51,7 +51,7 @@ describe("the words of «تعرّف على ربعك»", () => {
     pick(table, first, 1);
     pick(table, second, 0);
     table.wait(1000);
-    expect(endOn(table, about)).toMatchObject({ title: "عرفوك!", detail: `اللي عرف جوابك: ${first}` });
+    expect(endOn(table, about)).toMatchObject({ title: "عرفوك!", detail: `التوقع الصح عند ${first}` });
     expect(endOn(table, first)).toMatchObject({ mood: "cheer", detail: `اللي جابها صح: ${first}` });
     expect(endOn(table, second)).toMatchObject({ mood: "oops", title: "ما صابت" });
   });

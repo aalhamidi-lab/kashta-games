@@ -23,7 +23,7 @@ export const DialPart = ({ dial }: { dial: DialView }) => {
         person={dial.giver}
         own="دورك تدلّهم!"
         others="الكلمة عند"
-        hint="يشوف النجمة لحاله، ويكتب كلمة وحدة تدلّكم على مكانها"
+        hint="النجمة سر، وكلمة وحدة تدلّ على مكانها"
         onStart={start}
       />
     );

@@ -37,7 +37,7 @@ export const voteText = (view: OutsiderView, people: PersonView[]) => {
 
 export const endText = (view: OutsiderView, people: PersonView[]) =>
   view.hasLeft
-    ? ["اللي برا طلع من اللعبة، وانتهت الجولة بدون نقاط", `السالفة كانت «${view.word ?? ""}»`]
+    ? ["اللي برا السالفة مو معنا الحين، وانتهت الجولة بدون نقاط", `السالفة كانت «${view.word ?? ""}»`]
     : [guessText(view), voteText(view, people)];
 
 const guessText = ({ options, guess, word }: OutsiderView) => {

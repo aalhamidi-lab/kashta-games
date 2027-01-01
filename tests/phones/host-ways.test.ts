@@ -44,13 +44,22 @@ test("phones become names around one phone, and their owners come back with the 
   const late = await newPhone(browser, link);
   await expect(late.getByText("اللعب الحين من جوال المدير، وأنت تتفرج من هنا")).toBeVisible();
   await expect(late.getByRole("textbox", { name: "اسمك" })).toBeHidden();
+  // why: a name that goes in without a sign of it gets written twice.
+  const added = host.getByRole("list", { name: "اللي انضافوا" }).getByRole("listitem").first();
+  await expect(added).toHaveText(/جدتي/);
+  await host.setViewportSize({ width: 320, height: 568 });
+  await expect.poll(async () => roomAboveBar(host, added)).toBeGreaterThan(0);
+  await host.setViewportSize({ width: 568, height: 320 });
+  await expect.poll(async () => roomAboveBar(host, added)).toBeGreaterThan(0);
 
   await choose(host, "المسابقة");
   await press(host, /ابدأ/);
   await expect(host.getByRole("group", { name: "الخيارات" }).getByRole("button").first()).toBeVisible();
+  await expect(noura.getByText("تتفرج، واللعب من جوال المدير")).toBeVisible();
+  await expect(host.getByText("تتفرج، واللعب من جوال المدير")).toBeHidden();
   await press(host, "الإدارة");
   const sheet = host.getByRole("dialog");
-  await expect(sheet.getByText("طريقة اللعب تتغيّر بعد ما تخلص الفقرة")).toBeVisible();
+  await expect(sheet.getByText(/^طريقة اللعب تتغيّر بعد ما تخلص الفقرة/)).toBeVisible();
   await sheet.getByRole("button", { name: "إغلاق" }).click();
 
   const { host: other, players: others, link: way } = await openGame(browser, ["فهد", "هيا"]);

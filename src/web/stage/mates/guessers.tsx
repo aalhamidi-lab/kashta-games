@@ -15,7 +15,7 @@ export const Guessers = ({ ask, place }: { ask: MatesView; place: number }) => {
   const shown = who.length > MOST ? who.slice(0, MOST - 1) : who;
   return who.length === 0 ? null : (
     <span className={styles.who}>
-      <span className="hiddenText">{`توقعها ${inWords(who.map(({ name }) => name))}`}</span>
+      <span className="hiddenText">{`توقع ${inWords(who.map(({ name }) => name))}`}</span>
       {shown.map(({ id, face }) => (
         <Face key={id} face={face} />
       ))}

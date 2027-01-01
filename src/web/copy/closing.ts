@@ -62,7 +62,7 @@ export const OPENING_CALL = "وش بيطلع؟";
 
 const CALLS = {
   nobody: { phone: "مدير اللعبة يختار لكم صندوق", screen: "وش في الصندوق؟ مدير اللعبة يختار واحد" },
-  one: { phone: "ننتظر الفايز يختار صندوقه", screen: "وش في الصندوق؟ الفايز يختار واحد" },
+  one: { phone: "ننتظر اختيار الفايز", screen: "وش في الصندوق؟ الاختيار للفايز" },
   several: { phone: "ننتظر واحد من الفايزين يختار", screen: "وش في الصندوق؟ أول فايز يضغط يختار عن الباقين" },
 };
 
@@ -83,5 +83,5 @@ export const boxCall = ({ box, canOpen }: ClosingView, people: PersonView[], me:
   const isMine = winners.length === 0 || winners.some(({ id }) => id === me);
   // why: there is one prize, and two who share the first place may otherwise wait for a box each.
   if (isMine) return winners.length > 1 ? "أول فايز يضغط يختار عن الباقين!" : "اختر صندوق من الثلاثة!";
-  return winners.some(({ isHere }) => isHere) ? "الفايز يختار من جواله، أو افتح عنه" : "اسأل الفايز وافتح له صندوق";
+  return winners.some(({ isHere }) => isHere) ? "الاختيار من جوال الفايز، أو افتحه أنت" : "اسأل الفايز، وافتح الصندوق";
 };

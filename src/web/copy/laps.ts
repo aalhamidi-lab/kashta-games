@@ -76,9 +76,8 @@ export const heldText = (view: GameView, lap: OpenLap) => {
 // why: a host can settle the points this way, so whoever it is said of, and everyone else, gets to read it.
 export const excusedText = ({ people, me }: GameView, { segment, people: away }: ExcusedIn) => {
   const name = `«${SEGMENT_NAME[segment]}»`;
-  if (me !== null && away.includes(me)) return `المدير كتب إنك مو موجود. ويجيك دورك إذا رجعتوا لفقرة ${name}`;
-  const absent = away.length === 1 ? "مو موجود، فما انتظرته" : "مو موجودين، فما انتظرتهم";
-  return `المدير كتب إن ${inWords(namesOf(people, away))} ${absent} نقاط ${name}`;
+  if (me !== null && away.includes(me)) return `المدير كتب إنك مو هنا. ويجيك دورك إذا رجعتوا لفقرة ${name}`;
+  return `المدير سجّل غياب ${inWords(namesOf(people, away))}، فنقاط ${name} ما انتظرت الدور`;
 };
 
 // why: the notes beside the points are about points, and a lap that has given none keeps nobody waiting for them.

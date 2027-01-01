@@ -30,7 +30,7 @@ export const bombHint = (bomb: BombView, { people, me }: Seen) => {
   const at = people.find(({ id }) => id === bomb.holder);
   if (at?.hasPhone === true && !at.isHere) return `النت قاطع عند ${at.name}، والمدير يمرّرها`;
   const next = nextOf(bomb, people);
-  return next === me ? "أنت الجاي، استعد!" : `الجاي: ${nameOf(people, next)}`;
+  return next === me ? "أنت الجاي، استعد!" : `الدور الجاي: ${nameOf(people, next)}`;
 };
 
 export const lostText = ({ lost }: BombView, people: PersonView[]) =>

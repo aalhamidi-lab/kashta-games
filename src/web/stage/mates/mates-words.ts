@@ -37,7 +37,7 @@ export const nobodyGuessedOnTv = ({ isAloud }: Pick<MatesView, "isAloud">) =>
 const aboutMe = (ask: MatesView, names: string[]): VerdictWords => {
   if (Object.keys(ask.guesses).length === 0) return { mood: "hello", title: "انكشف جوابك", detail: "قل لهم ليش" };
   if (names.length === 0) return { mood: "oops", title: "ما أحد عرفك!", detail: "قل لهم ليش هذا اختيارك" };
-  return { mood: "cheer", title: "عرفوك!", detail: `اللي عرف جوابك: ${inWords(names)}` };
+  return { mood: "cheer", title: "عرفوك!", detail: `التوقع الصح عند ${inWords(names)}` };
 };
 
 const outcomeOf = (ask: MatesView, me: string | null) => {

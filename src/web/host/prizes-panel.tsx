@@ -21,7 +21,7 @@ export const PrizesPanel = () => {
           label={`الصندوق ${arabicNumber(place + 1)}`}
           value={prize}
           maxLength={MAX_PRIZE}
-          placeholder="مثل: يختار عشا الكشتة الجاية"
+          placeholder="مثل: اختيار عشا الكشتة الجاية"
           onChange={({ target }) => setPrize(place, target.value)}
         />
       ))}

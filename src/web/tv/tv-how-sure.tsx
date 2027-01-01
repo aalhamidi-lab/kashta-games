@@ -1,4 +1,5 @@
 import type { SureView } from "#game/index.ts";
+import { namesOf } from "#web/stage/awards.ts";
 import { SureLabel } from "#web/stage/sure/sure-label.tsx";
 import { SureTopic } from "#web/stage/sure/sure-topic.tsx";
 import { TONE } from "#web/stage/sure/tone.ts";
@@ -13,10 +14,12 @@ import styles from "#web/tv/tv-how-sure.module.css";
 export const TvHowSure = ({ ask }: { ask: SureView }) => {
   const { people } = useView();
   const isChosen = ask.step === "chosen";
+  const [player] = namesOf(people, [ask.player ?? ""]);
+  const asked = player === undefined ? "كم ثقتكم؟" : `الدور على ${player}`;
   return (
     <div className={styles.sizes}>
       <SureTopic category={ask.category} />
-      <p className={styles.asked}>{isChosen ? "كل واحد وثقته" : "كم ثقتكم؟"}</p>
+      <p className={styles.asked}>{isChosen ? "كل واحد وثقته" : asked}</p>
       {!isChosen && <p className={styles.rule}>الصح يزيدك اللي تختاره، والغلط ينقصك</p>}
       <ul className={styles.choices}>
         {whoIsHowSure(ask, people).map(({ points, who }) => (

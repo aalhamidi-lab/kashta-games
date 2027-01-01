@@ -72,7 +72,7 @@ describe("whoever gets less than they expected", () => {
     if (ask.kind !== "land") throw new Error("no place in view");
     const { people, me } = table.view("نورة");
     const words = verdictWords(ask, { people, me, segment: "land", isOnePhone: false });
-    expect(words).toEqual({ mood: "cheer", title: "صح، وسبقك واحد", detail: "الأول سعد، وله ١٠ نقاط" });
+    expect(words).toEqual({ mood: "cheer", title: "صح، وسبقك واحد", detail: "الأسرع: سعد، ١٠ نقاط" });
   });
 
   it("sees what was won and lost in a round that may cost points", () => {
@@ -91,8 +91,8 @@ describe("whoever gets less than they expected", () => {
     const round = roundIn(table, "نورة");
     const me = view.me ?? "";
     expect(round.gains[me]).toBe(5);
-    expect(swingText(round, me)).toBe("كسب ١٠ وخسر ٢٥");
-    expect(endWords(view, round, false).detail).toBe("المركز الأول في الجولة: بقي معه ٥ نقاط");
+    expect(swingText(round, me)).toBe("مكسب ١٠ وخسارة ٢٥");
+    expect(endWords(view, round, false).detail).toBe("المركز الأول في الجولة، بحصيلة ٥ نقاط");
     expect(SWING_NOTE).toContain("كل واحد بدأ الجولة ومعه ٢٠");
   });
 });

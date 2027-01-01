@@ -12,7 +12,7 @@ import stage from "#web/stage/stage.module.css";
 
 const statusOf = ({ canPlay, player, words, done, waiting }: SearchView, found: number, people: PersonView[]) => {
   const [seeker] = namesOf(people, [player ?? ""]);
-  if (!canPlay) return seeker === undefined ? "" : `${seeker} يدوّر الحين`;
+  if (!canPlay) return seeker === undefined ? "" : `الدور على ${seeker}`;
   if (found < words.length && done.length > 1 && waiting.length === 1) return "ما بقى إلا أنت، عجّل!";
   if (found === 0) return "اسحب إصبعك على الكلمة";
   if (found < words.length) return `لقيت ${arabicNumber(found)} من ${arabicNumber(words.length)}`;

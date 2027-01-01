@@ -13,7 +13,7 @@ import styles from "#web/host/people-panel.module.css";
 const noteFor = ({ isHost, hasPhone, isHere }: PersonView) => {
   // why: around one phone everybody is only a name.
   if (!hasPhone) return "";
-  const place = isHere ? "" : "جواله مو متصل";
+  const place = isHere ? "" : "الجوال مو متصل";
   return isHost ? ["مدير", place].filter(Boolean).join(" · ") : place;
 };
 
@@ -40,18 +40,18 @@ export const PersonRow = ({ person }: { person: PersonView }) => {
         {hasPhone && !isHost && (
           <ConfirmButton
             size="small"
-            question="أكيد؟ يصير مدير معك"
+            question="أكيد؟ الإدارة بينكم"
             onConfirm={() => void act({ type: "promote", person: id })}
           >
-            خلّه مدير معي
+            نتشارك الإدارة
           </ConfirmButton>
         )}
         <ConfirmButton
           size="small"
-          question={`أكيد؟ يطلع ${name}`}
+          question={`أكيد؟ نطلّع ${name}`}
           onConfirm={() => void act({ type: "unseat", person: id })}
         >
-          طلّعه
+          إخراج
         </ConfirmButton>
       </span>
       {isNaming && (

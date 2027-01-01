@@ -13,6 +13,7 @@ import { useGround } from "#web/room/use-ground.ts";
 import { useNasheed } from "#web/room/use-nasheed.ts";
 import { useTopOfStage } from "#web/room/use-top-of-stage.ts";
 import { useWakeLock } from "#web/room/use-wake-lock.ts";
+import { WatchingLine } from "#web/room/watching-line.tsx";
 import { WeakLink } from "#web/room/weak-link.tsx";
 import { useMoments } from "#web/sound/use-moments.ts";
 import { useNarrator } from "#web/sound/use-narrator.ts";
@@ -49,6 +50,7 @@ export const GameScreen = () => {
       <WeakLink />
       <Curtain segment={shown} />
       <TopBar isJoining={isJoining} onJoin={() => setIsWatching(false)} />
+      <WatchingLine />
       <main className={styles.stage}>{isJoining ? <Join onWatch={() => setIsWatching(true)} /> : <StageSwitch />}</main>
       {!isJoining && (
         <>

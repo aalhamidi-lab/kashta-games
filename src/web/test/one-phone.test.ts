@@ -103,7 +103,7 @@ describe("balloons with one phone", () => {
     // why: whoever plays last has nobody to change places with, and may still have gone home.
     const last = stepsFor(table.view(HOST), false).others ?? [];
     expect(last.map(({ label, isOff }) => [label, isOff ?? false])).toEqual([
-      ["مو موجود", false],
+      ["مو هنا", false],
       ["غيّر اللاعب", true],
     ]);
   });

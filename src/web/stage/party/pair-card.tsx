@@ -26,7 +26,7 @@ export const PairCard = ({ game: { turn, topic }, me, isHost }: PairCardProps) =
   }
   const from = nameOf(people, turn.from);
   const to = nameOf(people, turn.to);
-  const others = turn.to === me ? `جاوب ${from}` : `السؤال من ${from} إلى ${to}`;
+  const others = turn.to === me ? `جاوب على سؤال ${from}` : `السؤال من ${from} إلى ${to}`;
   return (
     <div className={styles.card}>
       <div className={styles.faces} aria-hidden="true">

@@ -88,9 +88,9 @@ test("the end tells what everyone won and lost, and not only what is left", asyn
   await play("٢٠", false);
   await stopRound(host);
   const row = noura.getByRole("main").getByRole("listitem").filter({ hasText: "نورة" });
-  await expect(row).toContainText("كسب ١٠ وخسر ٢٠");
+  await expect(row).toContainText("مكسب ١٠ وخسارة ٢٠");
   await expect(noura.getByText("كل واحد بدأ الجولة ومعه ٢٠")).toBeVisible();
-  await expect(screen.getByRole("list", { name: "نقاط الجولة" })).toContainText("كسب ١٠ وخسر ٢٠");
+  await expect(screen.getByRole("list", { name: "نقاط الجولة" })).toContainText("مكسب ١٠ وخسارة ٢٠");
 });
 
 test("whoever has lost everything still plays, for five that cost nothing", async ({ page }) => {

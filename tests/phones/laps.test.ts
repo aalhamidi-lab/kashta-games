@@ -34,7 +34,7 @@ test("a lap that is cut keeps its points for later, says so to everyone, and goe
 
   await choose(host, "المسابقة");
   await expect(cut(host).getByText("«اسحب وسولف»: باقي ٣ ما أخذوا دورهم")).toBeVisible();
-  await expect(cut(host).getByText("جواله مفتوح").first(), "whoever has the game open is here").toBeVisible();
+  await expect(cut(host).getByText("الجوال مفتوح").first(), "whoever has the game open is here").toBeVisible();
   await cut(host).getByRole("button", { name: "وقّفها" }).click();
   await expect(host.getByRole("heading", { name: "المسابقة" })).toBeVisible();
   await expect(noura.getByText(/نقاط «اسحب وسولف» محفوظة لين تكمّلون اللفّة/)).toBeVisible();
@@ -65,11 +65,11 @@ test("the host is told before the crowning, and may say who is not here", async 
 
   await choose(page, "التتويج");
   await expect(sheet.getByText("«اسحب وسولف»: باقي واحد ما أخذ دوره")).toBeVisible();
-  await pressAndConfirm(sheet.getByRole("button", { name: "مو موجود" }));
+  await pressAndConfirm(sheet.getByRole("button", { name: "مو هنا" }));
   await expect(page.getByText("ما بقى أحد ما أخذ دوره، وثبتت النقاط للكل.")).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "تمام" }).click();
   await expect(page.getByText(/ما انحسبت/)).toHaveCount(0);
-  await expect(page.getByText(/المدير كتب إن .* مو موجود/)).toBeVisible();
+  await expect(page.getByText(/المدير سجّل غياب /)).toBeVisible();
   await expect(page.getByRole("list").getByText("٨", { exact: true })).toBeVisible({ timeout: 15_000 });
 });
 
@@ -98,7 +98,7 @@ test("a question about one person is gone when the button is about somebody else
   await press(page, "اللي بعده");
   const bar = page.getByRole("navigation");
   const change = bar.getByRole("button", { name: "غيّر المتكلم" });
-  const miss = bar.getByRole("button", { name: "مو موجود" });
+  const miss = bar.getByRole("button", { name: "مو هنا" });
   await expect(async () => {
     await change.click();
     await expect(miss).toBeVisible({ timeout: 700 });

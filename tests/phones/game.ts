@@ -70,12 +70,8 @@ export const press = async (page: Page, name: string | RegExp) => {
 export const aroundOne = async (host: Page, names: string[]) => {
   await host.getByRole("button", { name: "من جوال واحد" }).click();
   await addPeople(host, names);
-  await expect(
-    host
-      .getByRole("list")
-      .getByRole("listitem")
-      .filter({ hasText: names.at(-1) ?? "" })
-  ).toBeVisible();
+  const seated = host.getByRole("list", { name: "اللي انضافوا" });
+  await expect(seated.getByRole("listitem").filter({ hasText: names.at(-1) ?? "" })).toBeVisible();
 };
 
 // why: «أكيد؟» stays for a few seconds only, and a slow machine may take longer than that between two presses.

@@ -26,14 +26,14 @@ export const authorText = ({ authors, kind }: BluffFound, people: PersonView[]) 
 
 export const knewText = (view: BluffView, people: PersonView[]) => {
   const knew = truthIn(view)?.voters ?? [];
-  return knew.length === 0
-    ? "ما أحد اختاره!"
-    : `اختيار ${inWords(namesOf(people, knew))}، ${counted(TRUTH_POINTS, POINTS)} لكل واحد`;
+  if (knew.length === 0) return "ما أحد اختاره!";
+  const paid = counted(TRUTH_POINTS, POINTS);
+  return `اختيار ${inWords(namesOf(people, knew))}، ${paid}${knew.length > 1 ? " لكل واحد" : ""}`;
 };
 
 export const fooledText = ({ kind, voters }: BluffFound, people: PersonView[]) => {
   if (voters.length === 0) return "ما مشى على أحد";
-  const paid = kind === "ours" ? "" : `، ${counted(voters.length * FOOLED_POINTS, POINTS)} لصاحبه`;
+  const paid = kind === "ours" ? "" : `، والجواب جاب ${counted(voters.length * FOOLED_POINTS, POINTS)}`;
   return `مشى على ${inWords(namesOf(people, voters))}${paid}`;
 };
 

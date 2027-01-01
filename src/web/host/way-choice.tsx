@@ -11,7 +11,7 @@ export const WayChoice = () => {
   // why: a segment that is on was dealt for one way, and the crowning is still to be seen.
   const isOn = stage !== null && (stage.kind === "closing" || !hasEnded(stage));
   const choose = (isOne: boolean) => () => void act({ type: "way", isOnePhone: isOne });
-  if (isOn) return <p className={styles.note}>طريقة اللعب تتغيّر بعد ما تخلص الفقرة</p>;
+  if (isOn) return <p className={styles.note}>طريقة اللعب تتغيّر بعد ما تخلص الفقرة، أو إذا اخترت فقرة ثانية</p>;
   return (
     <div className={styles.way}>
       <Chips

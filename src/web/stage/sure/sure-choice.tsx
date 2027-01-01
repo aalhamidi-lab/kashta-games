@@ -10,7 +10,7 @@ import stage from "#web/stage/stage.module.css";
 import styles from "#web/stage/sure/sure-choice.module.css";
 
 const statusFor = ({ canPlay, player }: SureView, said: number | null) => {
-  if (!canPlay) return "كل واحد يختار من جواله";
+  if (!canPlay) return player === null ? "كل واحد يختار من جواله" : "ننتظر الاختيار";
   if (said === null) return "الصح يزيدك اللي تختاره، والغلط ينقصك";
   return player === null ? "وصل اختيارك، ننتظر الباقين" : "على بركة الله!";
 };
@@ -19,10 +19,12 @@ export const SureChoice = ({ ask }: { ask: SureView }) => {
   const { me } = useView();
   const { said, say } = useSure(ask);
   const purse = ask.purses[ask.player ?? me ?? ""];
+  // why: whoever only watches would read the points of the one whose turn it is as their own.
+  const isMine = ask.canPlay || ask.player === null;
   return (
     <div className={cx(styles.choice, purse === 0 && styles.broke)}>
-      <h2 className={styles.asked}>كم ثقتك؟</h2>
-      {purse !== undefined && <p className={styles.purse}>{purseText(purse)}</p>}
+      <h2 className={styles.asked}>{isMine ? "كم ثقتك؟" : "كم الثقة؟"}</h2>
+      {isMine && purse !== undefined && <p className={styles.purse}>{purseText(purse)}</p>}
       <div className={styles.points} role="group" aria-label="كم ثقتك">
         {SURE_POINTS.map(points => (
           <button
