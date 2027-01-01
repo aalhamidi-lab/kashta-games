@@ -5,6 +5,7 @@ import { isCaught } from "#game/outsider.ts";
 import type { Bluff, Funny, Outsider, PartyStage, Taboo, Tale } from "#game/party-types.ts";
 import { HIGH_RATING, SURE_POINTS } from "#game/rules.ts";
 import type { Deed } from "#game/titles-types.ts";
+import { topicOf } from "#game/topics.ts";
 import type { Ask, ChoiceAsk, DishAsk, Game, RecallAsk, Segment, SureAsk, Turn, WordAsk } from "#game/types.ts";
 
 export interface Done {
@@ -20,6 +21,12 @@ const once = (deed: Deed, people: readonly string[]): Done[] => people.map(perso
 const keysWhere = <T>(all: Record<string, T>, isIt: (one: T) => boolean) =>
   Object.entries(all).flatMap(([person, one]) => (isIt(one) ? [person] : []));
 
+const onTopic = (category: string, knew: string[]): Done[] => {
+  const topic = topicOf(category);
+  return topic === undefined ? [] : once(topic, knew);
+};
+
+// why: nobody is the fastest in a verse, and whoever knows it has a title of its own.
 const inChoice = (game: Game, ask: ChoiceAsk, segment: Segment): Done[] => {
   if (segment === "poll") return once("joined", Object.keys(ask.picks));
   const right = rightPicks(ask).map(({ person }) => person);
@@ -27,15 +34,16 @@ const inChoice = (game: Game, ask: ChoiceAsk, segment: Segment): Done[] => {
   const isRace = !game.isOnePhone && Object.keys(ask.picks).length > 1;
   return [
     ...once("joined", Object.keys(ask.picks)),
-    ...once("right", right),
-    ...once("first", isRace ? right.slice(0, 1) : []),
+    ...onTopic(ask.category, right),
+    ...(segment === "verse" ? [] : [...once("right", right), ...once("first", isRace ? right.slice(0, 1) : [])]),
   ];
 };
 
-const inSure = ({ picks, right, sure }: SureAsk): Done[] => {
+const inSure = ({ picks, right, sure, category }: SureAsk): Done[] => {
   const knew = keysWhere(picks, ({ option }) => option === right);
   return [
     ...once("joined", Object.keys(picks)),
+    ...onTopic(category, knew),
     ...once("right", knew),
     ...once(
       "sure",
@@ -64,13 +72,10 @@ const inRecall = ({ picks, seen }: RecallAsk): Done[] =>
     { person, deed: "memory", count: options.filter(option => seen.includes(option)).length },
   ]);
 
-const inTiles = (tried: Record<string, { isRight: boolean }>): Done[] => [
-  ...once("joined", Object.keys(tried)),
-  ...once(
-    "right",
-    keysWhere(tried, ({ isRight }) => isRight)
-  ),
-];
+const inTiles = (tried: Record<string, { isRight: boolean }>, topic: Deed): Done[] => {
+  const knew = keysWhere(tried, ({ isRight }) => isRight);
+  return [...once("joined", Object.keys(tried)), ...once(topic, knew), ...once("right", knew)];
+};
 
 export const inAsk = (game: Game, ask: Ask, segment: Segment): Done[] => {
   switch (ask.kind) {
@@ -83,8 +88,9 @@ export const inAsk = (game: Game, ask: Ask, segment: Segment): Done[] => {
     case "dish":
       return inDish(ask);
     case "line":
+      return inTiles(ask.tried, "poetry");
     case "land":
-      return inTiles(ask.tried);
+      return inTiles(ask.tried, "home");
     case "recall":
       return inRecall(ask);
     case "search":
@@ -102,7 +108,7 @@ export const inAsk = (game: Game, ask: Ask, segment: Segment): Done[] => {
       return [
         ...once("joined", Object.keys(ask.picks)),
         ...once(
-          "country",
+          "world",
           keysWhere(ask.picks, ({ country }) => country === ask.country)
         ),
       ];
@@ -119,7 +125,13 @@ export const inAsk = (game: Game, ask: Ask, segment: Segment): Done[] => {
     case "same":
       return once("joined", Object.keys(ask.said));
     case "clue":
-      return [];
+      return [
+        ...once("joined", Object.keys(ask.picks)),
+        ...once(
+          "prophets",
+          keysWhere(ask.picks, ({ option }) => option === ask.right)
+        ),
+      ];
   }
 };
 

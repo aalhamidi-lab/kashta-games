@@ -1,5 +1,15 @@
 // what: what somebody may have done more than once in an evening, each of which has a title of its own.
 export type Deed =
+  | "quran"
+  | "prophets"
+  | "religion"
+  | "history"
+  | "home"
+  | "world"
+  | "wild"
+  | "folk"
+  | "poetry"
+  | "general"
   | "hidden"
   | "fooled"
   | "laugh"
@@ -14,7 +24,6 @@ export type Deed =
   | "mates"
   | "first"
   | "spotted"
-  | "country"
   | "search"
   | "memory"
   | "hunt"

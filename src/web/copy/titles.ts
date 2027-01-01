@@ -9,56 +9,69 @@ interface Words {
 }
 
 const ANSWERS: CountedNoun = { one: "جواب واحد صح", two: "جوابين صح", few: "أجوبة صح", many: "جواب صح" };
-const JUDGEMENTS: CountedNoun = { one: "حكم واحد صح", two: "حكمين صح", few: "أحكام صح", many: "حكم صح" };
-const GUESSES: CountedNoun = { one: "توقّع واحد صح", two: "توقّعين صح", few: "توقعات صح", many: "توقّع صح" };
+const GUESSES: CountedNoun = { one: "توقع واحد صح", two: "توقعين صح", few: "توقعات صح", many: "توقع صح" };
 const HITS: CountedNoun = { one: "ضربة وحدة صح", two: "ضربتين صح", few: "ضربات صح", many: "ضربة صح" };
 const LETTERS: CountedNoun = { one: "حرف واحد صح", two: "حرفين صح", few: "حروف صح", many: "حرف صح" };
-const COUNTRIES: CountedNoun = { one: "دولة وحدة", two: "دولتين", few: "دول", many: "دولة" };
 const TALKS: CountedNoun = { one: "سالفة وحدة", two: "سالفتين", few: "سوالف", many: "سالفة" };
 const PARTS: CountedNoun = { one: "مشاركة وحدة", two: "مشاركتين", few: "مشاركات", many: "مشاركة" };
-const FRIENDS: CountedNoun = { one: "واحد من الربع", two: "اثنين من الربع", few: "من الربع", many: "من الربع" };
+
+const onTopic = (best: string, good: string, topic: string): Words => ({
+  best,
+  good,
+  reason: count => `${counted(count, ANSWERS)} ${topic}`,
+});
 
 // why: a title is a thing and not a description, so that it suits whoever takes it.
 const WORDS: Record<Exclude<Deed, "joined">, Words> = {
+  quran: onTopic("ضبط الآيات", "معرفة بالسور", "في القرآن الكريم"),
+  prophets: onTopic("دراية بقصص الأنبياء", "معرفة بالأنبياء", "في «من النبي؟»"),
+  religion: onTopic("إلمام بالسيرة والفقه", "معلومة بمرجعها", "في السيرة والفقه"),
+  history: onTopic("ذاكرة التاريخ", "صفحة من التاريخ", "في التاريخ"),
+  home: onTopic("خريطة بلادي", "خط السفر", "عن ربوع بلادي"),
+  world: onTopic("أطلس اللمّة", "جواز مليان أختام", "عن دول العالم"),
+  wild: onTopic("دليل البر", "شبّة الكشتة", "عن البر والكشتات"),
+  folk: onTopic("كنز الشعبيات", "مثل على كل لسان", "في الأمثال والشعر"),
+  poetry: onTopic("ديوان اللمّة", "بيت القصيد", "في ترتيب الأبيات"),
+  general: onTopic("بنك المعلومات", "معلومة حاضرة", "في المعلومات العامة"),
   hidden: {
-    best: "سرّك في بير",
-    good: "وجه ما ينقرا",
+    best: "سر في بير",
+    good: "سر مقفول",
     reason: count => `برا السالفة ${counted(count, TIMES)} بدون ما ينكشف السر`,
   },
   fooled: {
     best: "أحلى مقلب",
-    good: "حبكة متقونة",
-    reason: count => `جواب من الراس، وصدّقه ${counted(count, FRIENDS)}`,
+    good: "حبكة مضبوطة",
+    reason: count => `جواب من الراس مشى على الربع ${counted(count, TIMES)}`,
   },
   laugh: {
-    best: "ضحكة اللمّة",
+    best: "فاكهة الجلسة",
     good: "نكتة حاضرة",
     reason: count => `${counted(count, VOTES)} لأطرف تكملة`,
   },
   tale: {
     best: "سالفة محبوكة",
-    good: "علوم تحيّر",
-    reason: count => `سالفة احتار فيها ${counted(count, FRIENDS)}`,
+    good: "لغز اللمّة",
+    reason: count => `سالفة حيّرت الربع ${counted(count, TIMES)}`,
   },
   sketch: {
-    best: "ريشة اللمّة",
+    best: "لوحة فنية",
     good: "رسم يتكلم",
-    reason: count => `رسم عرفه ${counted(count, FRIENDS)}`,
+    reason: count => `رسم انعرف ${counted(count, TIMES)}`,
   },
   dial: {
     best: "بوصلة اللمّة",
-    good: "على بعد خطوة",
-    reason: count => `قريب من النجمة ${counted(count, TIMES)}`,
+    good: "إبرة مضبوطة",
+    reason: count => `إبرة قريبة من النجمة ${counted(count, TIMES)}`,
   },
   describe: {
     best: "أحلى شرح",
     good: "كلام يوصل",
-    reason: count => `${counted(count, WORD_NOUN)} وصلت للربع بدون الممنوع`,
+    reason: count => `${counted(count, WORD_NOUN)} بوصف ما فيه ممنوع`,
   },
   guessed: {
     best: "لقطة على الطاير",
     good: "أذن صاغية",
-    reason: count => `${counted(count, WORD_NOUN)} انعرفت من الوصف`,
+    reason: count => `${counted(count, WORD_NOUN)} بتخمين من الوصف`,
   },
   calm: {
     best: "أعصاب ثلج",
@@ -82,18 +95,13 @@ const WORDS: Record<Exclude<Deed, "joined">, Words> = {
   },
   first: {
     best: "أسرع إصبع",
-    good: "إصبع خفيف",
+    good: "برق خاطف",
     reason: count => `أول جواب صح ${counted(count, TIMES)}`,
   },
   spotted: {
     best: "عين ما تنخدع",
     good: "نظرة خبير",
-    reason: count => counted(count, JUDGEMENTS),
-  },
-  country: {
-    best: "جواز سفر اللمّة",
-    good: "خريطة متنقلة",
-    reason: count => `${counted(count, COUNTRIES)} في مكانها الصح على الكرة`,
+    reason: count => `${counted(count, TIMES)} ما مشت فيها الحيلة`,
   },
   search: {
     best: "عين صقر",
@@ -102,12 +110,12 @@ const WORDS: Record<Exclude<Deed, "joined">, Words> = {
   },
   memory: {
     best: "ذاكرة ما تنسى",
-    good: "عين لقّاطة",
-    reason: count => `${counted(count, PICTURE_NOUN)} محفوظة صح`,
+    good: "ألبوم صور",
+    reason: count => `${counted(count, PICTURE_NOUN)} من الذاكرة`,
   },
   hunt: {
-    best: "أدق إصبع",
-    good: "إصبع ما يهاب",
+    best: "ضربة معلّم",
+    good: "تصويب مضبوط",
     reason: count => counted(count, HITS),
   },
   dish: {
@@ -118,7 +126,7 @@ const WORDS: Record<Exclude<Deed, "joined">, Words> = {
   word: {
     best: "قاموس اللمّة",
     good: "كنز كلمات",
-    reason: count => `${counted(count, WORD_NOUN)} انعرفت من حروفها`,
+    reason: count => `${counted(count, WORD_NOUN)} بتخمين صح`,
   },
   right: {
     best: "موسوعة اللمّة",
@@ -132,25 +140,31 @@ const TASTES = [
   "روح اللمّة",
   "ملح الجلسة",
   "نور المكان",
-  "هيل الدلّة",
+  "هيل الدلة",
   "زعفران القهوة",
   "نعناع الشاهي",
   "بهار الكبسة",
   "عسل اللمّة",
   "زبدة السالفة",
   "سكّر الجلسة",
-  "فستق الحلى",
-  "قرفة الشتا",
-  "ورد الطايف",
+  "فستق الحلا",
+  "زنجبيل الشتا",
+  "ورد الطائف",
+  "دفا الجلسة",
+  "ليمون الشاهي",
+  "سمن الحنيني",
 ];
 
 const tasteOf = (nth: number) => TASTES[nth % TASTES.length] ?? "روح اللمّة";
 
 export const titleWords = ({ deed, isBest, nth, count }: Title) => {
-  if (deed === null) return { title: tasteOf(nth), reason: "الحضور لحاله يكفي" };
+  if (deed === null) return { title: tasteOf(nth), reason: "حضور يحلّي الجلسة" };
   if (deed === "joined") return { title: tasteOf(nth), reason: `${counted(count, PARTS)} الليلة` };
   const { best, good, reason } = WORDS[deed];
   return { title: isBest ? best : good, reason: reason(count) };
 };
 
 export const titlesCount = (shown: number, all: number) => `${arabicNumber(shown)} من ${arabicNumber(all)}`;
+
+// what: the last word of the titles, for everyone to say.
+export const BLESSING = "قولوا ما شاء الله";

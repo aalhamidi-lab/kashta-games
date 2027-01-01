@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { bundledBank } from "#content/bundled.ts";
 import { LONGEST_TITLES_MS, TITLE_MS } from "#game/rules.ts";
 import { askOn, choiceOn, openRound, setTable, type Table } from "#game/test/table.ts";
 import type { Deed, Titles } from "#game/titles-types.ts";
 import { titlesFor } from "#game/titles.ts";
+import { topicOf } from "#game/topics.ts";
 import type { RoundKind } from "#game/types.ts";
 
 const HOUR_MS = 3_600_000;
@@ -54,6 +56,12 @@ describe("who gets which title", () => {
     expect(titlesFor(players({ right: 1 }, {})).map(({ deed }) => deed)).toEqual(["joined", "joined"]);
   });
 
+  it("is not stingy with whoever knew one thing of a topic, though never in the religion", () => {
+    const given = titlesFor(players({ right: 1, history: 1 }, { right: 1, religion: 1 }, {}));
+    expect(given.map(({ deed }) => deed)).toEqual(["history", "joined", "joined"]);
+    expect(given[0]?.isBest).toBe(false);
+  });
+
   it("tells those who only joined in apart", () => {
     const given = titlesFor(players({}, {}, {}));
     expect(given.map(({ nth }) => nth)).toEqual([0, 1, 2]);
@@ -74,13 +82,28 @@ describe("what the game remembers for the titles", () => {
     expect(deedsOf(table, "ب").right).toBeUndefined();
   });
 
-  it.each(["verse", "prophet"] as const)("keeps nothing of %s", segment => {
+  it("keeps a verse for its own title, and neither for speed nor for the rest", () => {
     const table = setTable();
     table.join("أ", "ب");
-    openRound(table, segment);
-    table.host({ type: "reveal", ask: askOn(table).id });
+    answerAll(table, "verse", ["أ", "ب"]);
+    expect(deedsOf(table, "أ")).toEqual({ joined: 1, quran: 1 });
+  });
+
+  it("keeps whoever knew the prophet", () => {
+    const table = setTable();
+    table.join("أ", "ب");
+    openRound(table, "prophet");
+    const ask = askOn(table);
+    if (ask.kind !== "clue") throw new Error("no clue on stage");
+    table.act("أ", { type: "answer", ask: ask.id, option: ask.right ?? 0, at: table.now });
     table.wait(120_000);
-    expect(table.game.diary.of).toEqual({});
+    expect(deedsOf(table, "أ")).toEqual({ joined: 1, prophets: 1 });
+    expect(deedsOf(table, "ب")).toEqual({});
+  });
+
+  it("knows a topic for every category that the site comes with", () => {
+    const categories = [...new Set(bundledBank.questions.map(({ category }) => category))];
+    expect(categories.filter(category => topicOf(category) === undefined)).toEqual([]);
   });
 
   it("counts the names that the host presses around one phone, and takes one back with its points", () => {
@@ -90,7 +113,8 @@ describe("what the game remembers for the titles", () => {
     const { id } = askOn(table);
     table.host({ type: "reveal", ask: id });
     table.host({ type: "award", person: idOf(table, "ب"), ask: id });
-    expect(deedsOf(table, "ب")).toEqual({ right: 1 });
+    expect(deedsOf(table, "ب").right).toBe(1);
+    expect(Object.values(deedsOf(table, "ب"))).toEqual([1, 1]);
     table.host({ type: "undo" });
     expect(deedsOf(table, "ب").right).toBe(0);
   });

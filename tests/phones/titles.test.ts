@@ -23,7 +23,7 @@ test("everyone hears one title after another, each with its reason, and then the
 
   await choose(host, SEGMENT);
   await press(host, "وزّع الألقاب");
-  await expect(host.getByText("العبوا فقرة أول")).toBeVisible();
+  await expect(host.getByText("العبوا مسابقة أول")).toBeVisible();
 
   await answerOnce(host, phones);
   await stopRound(host);
@@ -33,6 +33,7 @@ test("everyone hears one title after another, each with its reason, and then the
   await Promise.all([...phones, screen].map(async page => expect(page.getByText("٢ من ٣")).toBeVisible()));
   await press(host, "اعرضها كلها");
   await Promise.all([...phones, screen].map(async page => expect(titlesOf(page)).toHaveCount(3)));
+  await Promise.all([...phones, screen].map(async page => expect(page.getByText("قولوا ما شاء الله")).toBeVisible()));
   await Promise.all(
     phones.map(async (page, place) =>
       expect(titlesOf(page).first()).toContainText(["سعد", "نورة", "خالد"][place] ?? "")
@@ -54,5 +55,5 @@ test("around one phone the titles come from the names that the host pressed", as
   await press(page, "وزّع الألقاب");
   await press(page, "اعرضها كلها");
   await expect(titlesOf(page)).toHaveCount(3);
-  await expect(titlesOf(page).filter({ hasText: "خالد" })).toContainText("الحضور لحاله يكفي");
+  await expect(titlesOf(page).filter({ hasText: "خالد" })).toContainText("حضور يحلّي الجلسة");
 });

@@ -3,6 +3,7 @@ import { notePlayed } from "#game/closing.ts";
 import { isExcused, withoutAbsent } from "#game/excused.ts";
 import type { SecretTurn } from "#game/in-hand.ts";
 import { heldIn, pay, queueFor, returnTurn, spendTurn } from "#game/lap.ts";
+import { hasNumberWord } from "#game/number-words.ts";
 import type { Dial } from "#game/party-types.ts";
 import { atTable, personAt, withoutEmptySeats, withPerson } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
@@ -21,6 +22,8 @@ import type { Award, Context, Game, Outcome } from "#game/types.ts";
 import { endOf } from "#game/writers.ts";
 
 const WHOLE_DIAL = 100;
+// why: «آيس كريم» is one thing in two words, and a sentence would say too much.
+const MOST_HINT_WORDS = 2;
 
 const onStage = (game: Game, stage: Dial, change: Partial<Dial>): Game => ({
   ...game,
@@ -113,8 +116,9 @@ export const giveHint = (game: Game, stage: Dial, text: string, context: Context
   const { step, ends } = stage;
   if (step !== "hinting" || ends === null) return "late";
   // why: «٧٠ من ١٠٠» or «حار شوي» says where the needle is, and leaves nothing to think about.
-  if (/[\d٠-٩]/.test(text)) return "hintHasNumber";
+  if (/[\d٠-٩]/.test(text) || hasNumberWord(text)) return "hintHasNumber";
   if (isWithin(ends.from, text) || isWithin(ends.to, text)) return "hintHasEnd";
+  if (text.split(/\s+/).length > MOST_HINT_WORDS) return "hintTooLong";
   if (hasRudeWord(text)) return "notNice";
   const order = aimersIn(game, stage);
   return onStage(game, stage, { step: "aiming", hint: text, order, endsAt: endOf(game, order, AIM_SECONDS, context) });

@@ -16,10 +16,11 @@ export const TvHowSure = ({ ask }: { ask: SureView }) => {
   const isChosen = ask.step === "chosen";
   const [player] = namesOf(people, [ask.player ?? ""]);
   const asked = player === undefined ? "كم ثقتكم؟" : `الدور على ${player}`;
+  const chosen = player === undefined ? "كل واحد وثقته" : `ثقة ${player}`;
   return (
     <div className={styles.sizes}>
       <SureTopic category={ask.category} />
-      <p className={styles.asked}>{isChosen ? "كل واحد وثقته" : asked}</p>
+      <p className={styles.asked}>{isChosen ? chosen : asked}</p>
       {!isChosen && <p className={styles.rule}>الصح يزيدك اللي تختاره، والغلط ينقصك</p>}
       <ul className={styles.choices}>
         {whoIsHowSure(ask, people).map(({ points, who }) => (

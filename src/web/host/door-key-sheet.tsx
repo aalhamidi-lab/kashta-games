@@ -10,7 +10,9 @@ export const DoorKeySheet = ({ onClose }: { onClose: () => void }) => {
   return (
     <Sheet title="رقم سري للدخول" isForm onClose={onClose}>
       <form className={styles.form} onSubmit={submit}>
-        <p className={styles.lead}>اللي يكتب رمز اللعبة ما يشوف شي لين يكتب الرقم. والرابط والباركود يدخّلون على طول.</p>
+        <p className={styles.lead}>
+          اللي يكتب رمز اللعبة ما يشوف شي لين يكتب الرقم. واللي معه الرابط أو الباركود يدخل على طول.
+        </p>
         <input
           className={styles.input}
           value={text}
@@ -32,9 +34,7 @@ export const DoorKeySheet = ({ onClose }: { onClose: () => void }) => {
             شيل الرقم
           </Button>
         )}
-        <p className={styles.note}>
-          اللي داخل باسمه يبقى مكانه. والمتفرجين والشاشة المفتوحة قبل، يُطلب منهم الرقم مرة وحدة.
-        </p>
+        <p className={styles.note}>اللي دخل باسمه ما يتأثر. والمتفرجين والشاشات المفتوحة يكتبون الرقم مرة وحدة.</p>
       </form>
     </Sheet>
   );

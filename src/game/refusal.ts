@@ -29,6 +29,7 @@ export type Refusal =
   | "ownAnswer"
   | "notNice"
   | "hintHasNumber"
+  | "hintTooLong"
   | "hintHasEnd"
   | "nearlyIt"
   | "hostIsHere"

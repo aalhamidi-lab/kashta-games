@@ -1,5 +1,5 @@
 import type { Titles } from "#game/index.ts";
-import { titlesCount } from "#web/copy/titles.ts";
+import { BLESSING, titlesCount } from "#web/copy/titles.ts";
 import { TitleCall } from "#web/stage/titles/title-call.tsx";
 import { TitleList } from "#web/stage/titles/title-list.tsx";
 import { useTitles } from "#web/stage/titles/use-titles.ts";
@@ -22,7 +22,10 @@ export const TvTitles = ({ titles }: { titles: Titles }) => {
       <Fit>
         <div className={cx(styles.titles, total > FEW && styles.many)}>
           {now === undefined ? (
-            <TitleList titles={all} label="ألقاب الليلة" />
+            <>
+              <p className={styles.blessing}>{BLESSING}</p>
+              <TitleList titles={all} label="ألقاب الليلة" />
+            </>
           ) : (
             <TitleCall key={now.person} titled={now} />
           )}

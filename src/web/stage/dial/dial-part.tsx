@@ -1,5 +1,6 @@
 import type { DialView } from "#game/index.ts";
 import { DialAiming } from "#web/stage/dial/dial-aiming.tsx";
+import { DialBoard } from "#web/stage/dial/dial-board.tsx";
 import { dialPaid, shownText } from "#web/stage/dial/dial-words.ts";
 import { Gauge } from "#web/stage/dial/gauge.tsx";
 import { HintCard } from "#web/stage/dial/hint-card.tsx";
@@ -31,12 +32,12 @@ export const DialPart = ({ dial }: { dial: DialView }) => {
   if (dial.step === "aiming") return <DialAiming dial={dial} />;
   if (dial.step === "shown") {
     return (
-      <>
+      <DialBoard isShown>
         <HintCard dial={dial} />
         <Gauge from={dial.from} to={dial.to} target={dial.target} aims={dial.aims} />
         <p className={styles.note}>{shownText(dial, me)}</p>
         <PaidList paid={dialPaid(dial)} />
-      </>
+      </DialBoard>
     );
   }
   if (dial.mustHandOver) return <PassPhone person={dial.giver} hint="الكلمة تنكتب من هذا الجوال" onReady={take} />;

@@ -203,7 +203,8 @@ none of them may hold a tune.
 `src/game/deeds.ts` runs after every command and every step, and writes into `Game.diary` what a question or a turn gave, once, when it shows how it went.
 What counts is in `src/game/done.ts`, by the kind of question or stage. Add a `Deed` in `titles-types.ts`, count it there, give it a place and a
 minimum in `LEAST` of `titles.ts`, and its two titles and its reason in `src/web/copy/titles.ts`. A title is a thing and not a description, it never
-hurts, and nothing is counted in `verse` and `prophet`.
+hurts. Right answers also count for their category (`src/game/topics.ts`). The sheikh chose the titles for the Quran, the prophets and the
+religion, so ask him before you change one.
 
 **Change what the closing asks.** The mark that the table sees is part of the game (`src/game/closing.ts`). What only the owner reads is a
 `review` (`src/protocol/review.ts`): the page posts it by itself (`src/web/review`), keeps it until it has arrived, and the room never

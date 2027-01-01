@@ -9,8 +9,14 @@ import { cx } from "#web/ui/cx.ts";
 import stage from "#web/stage/stage.module.css";
 import styles from "#web/stage/sure/sure-choice.module.css";
 
-const statusFor = ({ canPlay, player }: SureView, said: number | null) => {
-  if (!canPlay) return player === null ? "كل واحد يختار من جواله" : "ننتظر الاختيار";
+const othersText = ({ player, step }: SureView) => {
+  if (player === null) return "كل واحد يختار من جواله";
+  return step === "choosing" ? "ننتظر الاختيار" : "انختارت الثقة، والسؤال جاي";
+};
+
+const statusFor = (ask: SureView, said: number | null) => {
+  const { canPlay, player } = ask;
+  if (!canPlay) return othersText(ask);
   if (said === null) return "الصح يزيدك اللي تختاره، والغلط ينقصك";
   return player === null ? "وصل اختيارك، ننتظر الباقين" : "على بركة الله!";
 };

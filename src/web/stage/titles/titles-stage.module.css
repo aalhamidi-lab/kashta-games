@@ -12,6 +12,15 @@
   composes: display from "../../styles/type.module.css";
 }
 
+.blessing {
+  padding: 6px 22px 3px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
 .count {
   font-size: 17px;
   font-weight: 800;

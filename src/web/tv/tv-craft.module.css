@@ -21,6 +21,8 @@
 
 .beside {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--u) * 28);
   text-align: center;
 }

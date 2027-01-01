@@ -19,7 +19,17 @@ export const SketchBoard = ({ sketch }: { sketch: SketchView }) => {
   // why: around one phone everyone looks at this page, so the word shows only until the first line.
   const [isOpen, setIsOpen] = useState(!isOnePhone);
   const { pen, ...tools } = usePen(sketch.paper, () => setIsOpen(!isOnePhone));
+  // why: all the names and a paper large enough to draw on do not fit together on a small phone.
+  const [isNaming, setIsNaming] = useState(false);
   const guessers = people.filter(({ id, isGone }) => !isGone && id !== sketch.artist);
+  if (isNaming) {
+    return (
+      <div className={styles.naming}>
+        <Guessers people={guessers} onGot={knew} />
+        <Button onClick={() => setIsNaming(false)}>ارجع للرسم</Button>
+      </div>
+    );
+  }
   return (
     <div className={cx(styles.board, isOnePhone && styles.shared)}>
       <div className={styles.wordRow}>
@@ -37,7 +47,11 @@ export const SketchBoard = ({ sketch }: { sketch: SketchView }) => {
       </div>
       <Paper paper={sketch.paper} label="ارسم هنا" pen={pen} />
       <PenTools {...tools} />
-      {isOnePhone && <Guessers people={guessers} onGot={knew} />}
+      {isOnePhone && (
+        <Button tone="ink" size="big" isWide onClick={() => setIsNaming(true)}>
+          انعرفت!
+        </Button>
+      )}
     </div>
   );
 };

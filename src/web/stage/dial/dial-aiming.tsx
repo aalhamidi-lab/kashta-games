@@ -1,4 +1,5 @@
 import type { DialView } from "#game/index.ts";
+import { DialBoard } from "#web/stage/dial/dial-board.tsx";
 import { Gauge } from "#web/stage/dial/gauge.tsx";
 import { HintCard } from "#web/stage/dial/hint-card.tsx";
 import { NeedleForm } from "#web/stage/dial/needle-form.tsx";
@@ -22,7 +23,7 @@ export const DialAiming = ({ dial }: { dial: DialView }) => {
   const { person, isPlayer, isCovered, isPassedOn, uncover } = asked;
   if (person !== null && isCovered) return <PassPhone person={person} hint="تحرّك إبرتك بالسر" onReady={uncover} />;
   return (
-    <>
+    <DialBoard>
       <HintCard dial={dial} />
       {person === null ? (
         <>
@@ -36,6 +37,6 @@ export const DialAiming = ({ dial }: { dial: DialView }) => {
           <NeedleForm key={`${no} ${person}`} dial={dial} person={person} start={person === me ? mine : null} />
         </>
       )}
-    </>
+    </DialBoard>
   );
 };

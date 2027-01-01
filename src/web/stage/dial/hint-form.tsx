@@ -1,5 +1,6 @@
 import { MAX_HINT } from "#content/schema.ts";
 import type { DialView } from "#game/index.ts";
+import { DialBoard } from "#web/stage/dial/dial-board.tsx";
 import { Gauge } from "#web/stage/dial/gauge.tsx";
 import { useDial } from "#web/stage/dial/use-dial.ts";
 import { useHint } from "#web/stage/dial/use-hint.ts";
@@ -12,7 +13,7 @@ export const HintForm = ({ dial }: { dial: DialView }) => {
   const { text, setText, submit, isSending } = useHint(dial);
   const { change } = useDial(dial);
   return (
-    <>
+    <DialBoard>
       <p className={styles.note}>النجمة لك وحدك. اكتب كلمة تدلّ ربعك على مكانها</p>
       <Gauge from={dial.from} to={dial.to} target={dial.target} />
       <form className={styles.form} onSubmit={submit}>
@@ -37,6 +38,6 @@ export const HintForm = ({ dial }: { dial: DialView }) => {
           غيّر الشريط
         </Button>
       )}
-    </>
+    </DialBoard>
   );
 };

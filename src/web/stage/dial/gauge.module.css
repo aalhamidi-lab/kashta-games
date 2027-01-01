@@ -71,8 +71,25 @@
   --needle-face: var(--needle, 36px);
 
   position: relative;
-  height: calc(var(--needle-face) * var(--lanes) + var(--needle-face) * 0.4);
+  height: calc(var(--needle-face) * (var(--rows) + 0.6));
   margin-inline: calc(var(--edge) + var(--gauge-edge, 5px));
+}
+
+/* what: a line from every face to the place on the strip that it chose. */
+.stems {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: calc(var(--needle-face) * 0.1);
+}
+
+.stems path {
+  vector-effect: non-scaling-stroke;
 }
 
 .needles li {
@@ -80,18 +97,8 @@
 
   position: absolute;
   right: var(--place);
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  bottom: calc(var(--needle-face) * (var(--row) + 0.6));
   transform: translateX(50%);
-}
-
-.needles li::after {
-  width: calc(var(--needle-face) * 0.11);
-  height: calc(var(--needle-face) * (var(--lane) + 0.4));
-  background: currentcolor;
-  content: "";
 }
 
 @keyframes open {

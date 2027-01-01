@@ -4,10 +4,8 @@ import { payByHand } from "#game/lap.ts";
 import type { PartyStage } from "#game/party-types.ts";
 import { undoAward } from "#game/people.ts";
 import type { Deed, Diary } from "#game/titles-types.ts";
-import type { Ask, Award, Game, Outcome, Round, Segment, Turn } from "#game/types.ts";
-
-// why: nobody gets a title to laugh at for a verse or for a prophet.
-const LEFT_OUT: ReadonlySet<Segment> = new Set(["verse", "prophet"]);
+import { topicOf } from "#game/topics.ts";
+import type { Award, Game, Outcome, Round, Turn } from "#game/types.ts";
 
 // what: the step at which a party game shows how it went, and each of these comes once in a turn.
 const OUT_AT: Record<PartyStage["kind"], string> = {
@@ -25,7 +23,7 @@ const isRound = (stage: Game["stage"]): stage is Round => stage?.kind === "round
 
 const inRound = (before: Game["stage"], game: Game, { ask, segment }: Round): Done[] => {
   const wasOut = isRound(before) && before.ask.id === ask.id && before.ask.isRevealed;
-  return ask.isRevealed && !wasOut && !LEFT_OUT.has(segment) ? inAsk(game, ask, segment) : [];
+  return ask.isRevealed && !wasOut ? inAsk(game, ask, segment) : [];
 };
 
 const inRating = (before: Game["stage"], stage: Turn): Done[] => {
@@ -61,20 +59,36 @@ const noted = (game: Game, done: Done[], now: number): Game => {
 export const noteDeeds = (before: Game, game: Game, now: number): Game =>
   before.stage === game.stage ? game : noted(game, justOut(before.stage, game), now);
 
-const DEED_BY_HAND = new Map<Ask["kind"], Deed>([
-  ["choice", "right"],
-  ["line", "right"],
-  ["land", "right"],
-  ["word", "word"],
-  ["mates", "mates"],
-]);
-
 // why: around one phone the answers are said aloud, so only the names that the host presses tell who knew.
+const deedsByHand = ({ ask, segment }: Round): Deed[] => {
+  switch (ask.kind) {
+    case "choice": {
+      const topic = topicOf(ask.category);
+      const knew: Deed[] = topic === undefined ? [] : [topic];
+      return segment === "verse" ? knew : [...knew, "right"];
+    }
+    case "clue":
+      return ["prophets"];
+    case "line":
+      return ["poetry", "right"];
+    case "land":
+      return ["home", "right"];
+    case "word":
+    case "mates":
+      return [ask.kind];
+    default:
+      return [];
+  }
+};
+
 const noteByHand = (game: Game, { person, ask }: Pick<Award, "person" | "ask">, count: 1 | -1, now: number): Game => {
   const { stage, isOnePhone } = game;
-  const isHere = isOnePhone && isRound(stage) && stage.ask.id === ask && !LEFT_OUT.has(stage.segment);
-  const deed = isHere ? DEED_BY_HAND.get(stage.ask.kind) : undefined;
-  return deed === undefined ? game : noted(game, [{ person, deed, count }], now);
+  if (!isOnePhone || !isRound(stage) || stage.ask.id !== ask) return game;
+  return noted(
+    game,
+    deedsByHand(stage).map(deed => ({ person, deed, count })),
+    now
+  );
 };
 
 export const giveByHand = (game: Game, person: string, ask: string | undefined, now: number): Outcome => {

@@ -11,7 +11,7 @@ test("a number on the door keeps out whoever guessed the code, and the link brin
   const code = new URL(link).searchParams.get("g") ?? "";
   const stranger = await newPhone(browser, link);
   await stranger.getByRole("button", { name: "أتفرج بس" }).click();
-  await expect(host.getByText("يتفرج الحين: جوال واحد")).toBeVisible();
+  await expect(host.getByText("المتفرجين الحين: جوال واحد")).toBeVisible();
   await expect(host.getByRole("button", { name: /النقاط/ })).toContainText("١");
 
   await host.getByRole("button", { name: "رقم سري للدخول" }).click();
@@ -26,7 +26,7 @@ test("a number on the door keeps out whoever guessed the code, and the link brin
   await expect(sheet).toBeHidden();
   await expect(host.getByText(`الرقم السري ${KEY}`, { exact: true })).toBeVisible();
   await expect(stranger.getByRole("heading", { name: "اللعبة برقم سري" })).toBeVisible();
-  await expect(host.getByText("يتفرج الحين")).toBeHidden();
+  await expect(host.getByText("المتفرجين الحين")).toBeHidden();
 
   const friend = await newPhone(browser, `${link}&k=${KEY}`);
   await sitDown(friend, "نورة");

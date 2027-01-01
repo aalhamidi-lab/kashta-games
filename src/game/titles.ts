@@ -8,6 +8,16 @@ import type { Context, Game, Outcome } from "#game/types.ts";
 
 // why: what was done fewer times says nothing, and whoever leads in a few things gets the one that comes first here.
 const LEAST: [Deed, number][] = [
+  ["quran", 3],
+  ["prophets", 2],
+  ["religion", 2],
+  ["history", 2],
+  ["home", 3],
+  ["world", 3],
+  ["wild", 2],
+  ["folk", 2],
+  ["poetry", 2],
+  ["general", 2],
   ["hidden", 1],
   ["fooled", 3],
   ["laugh", 3],
@@ -22,7 +32,6 @@ const LEAST: [Deed, number][] = [
   ["mates", 3],
   ["first", 3],
   ["spotted", 2],
-  ["country", 3],
   ["search", 6],
   ["memory", 8],
   ["hunt", 10],
@@ -30,6 +39,9 @@ const LEAST: [Deed, number][] = [
   ["word", 2],
   ["right", 3],
 ];
+
+// why: one right answer is still worth a title of its own, and only the titles of the religion ask for more.
+const ENOUGH_ONCE: readonly Deed[] = ["history", "home", "world", "wild", "folk", "poetry", "general"];
 
 interface Player {
   person: string;
@@ -62,7 +74,10 @@ const withBest = (given: Title[], deed: Deed, holders: Player[]) => [
 
 // what: whoever is first in nothing is told what they did well all the same, and best something nobody else has.
 const ownTitle = (player: Player, before: Title[]): Title => {
-  const good = LEAST.filter(([deed, least]) => countOf(player, deed) >= least).map(([deed]) => deed);
+  const good = [
+    ...LEAST.filter(([deed, least]) => countOf(player, deed) >= least).map(([deed]) => deed),
+    ...ENOUGH_ONCE.filter(deed => countOf(player, deed) > 0),
+  ];
   const deed = good.find(one => before.every(title => title.deed !== one)) ?? good[0];
   if (deed !== undefined) return titleOf(player, deed, false);
   const nth = before.filter(title => title.deed === "joined" || title.deed === null).length;

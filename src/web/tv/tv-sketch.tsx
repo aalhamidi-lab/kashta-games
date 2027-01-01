@@ -36,11 +36,8 @@ export const TvSketch = ({ sketch }: { sketch: SketchView }) => {
             </div>
             <div className={styles.beside}>
               <h2 className={styles.big}>{step === "shown" ? sketch.word : "وش الرسمة؟"}</h2>
-              {step === "shown" ? (
-                <p className={styles.hint}>{shownText(sketch, null)}</p>
-              ) : (
-                <SketchTries tries={tries} />
-              )}
+              <p className={styles.hint}>{step === "shown" ? shownText(sketch, null) : `الرسم عند ${name}`}</p>
+              {step === "drawing" && <SketchTries tries={tries} />}
               {step === "shown" && <PaidList paid={sketchPaid(sketch)} />}
             </div>
           </div>

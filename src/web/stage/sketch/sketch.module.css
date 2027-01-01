@@ -1,5 +1,6 @@
 .board,
 .watch,
+.naming,
 .beside {
   display: grid;
   gap: 12px;
@@ -102,6 +103,12 @@
 
   .input {
     min-height: 50px;
+  }
+}
+
+@media (max-height: 620px) {
+  .shared {
+    --paper-most: 37vh;
   }
 }
 

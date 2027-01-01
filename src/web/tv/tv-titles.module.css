@@ -17,6 +17,16 @@
   justify-items: center;
 }
 
+.blessing {
+  margin-bottom: calc(var(--u) * 28);
+  padding: calc(var(--u) * 14) calc(var(--u) * 50) calc(var(--u) * 6);
+  border-radius: calc(var(--u) * 60);
+  background: var(--ink);
+  color: #fff;
+  font-size: calc(var(--u) * 52);
+  font-weight: 800;
+}
+
 .many {
   --title-columns: 3;
   --title-pad: calc(var(--u) * 14) calc(var(--u) * 18);

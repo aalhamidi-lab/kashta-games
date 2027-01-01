@@ -1,0 +1,60 @@
+.board {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-height: 740px) {
+  .board {
+    gap: 10px;
+  }
+}
+
+/* why: on a short phone the points of everyone have to stand over the host's bar with the star. */
+@media (max-height: 640px) {
+  .shown {
+    --bar: 58px;
+    --needle: 30px;
+  }
+}
+
+@media (max-height: 740px) {
+  .shown {
+    --paid-face: 24px;
+    --paid-gap: 5px;
+    --paid-pad: 2px 9px 2px 3px;
+    --paid-text: 15px;
+
+    gap: 7px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 520px) {
+  .board {
+    --bar: 62px;
+    --needle: 30px;
+
+    align-items: start;
+    gap: 6px 16px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .board > * {
+    grid-column: 2;
+  }
+
+  .board form {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+
+  .board form button {
+    padding-inline: 4px;
+  }
+
+  .board > [data-strip] {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+}

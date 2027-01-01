@@ -158,6 +158,8 @@ describe("«قرّبت!»", () => {
     const table = hinting("أ", "ب", "ج");
     expect(hint(table, "٧٠")).toBe("hintHasNumber");
     expect(hint(table, "70")).toBe("hintHasNumber");
+    expect(hint(table, "تسعين بالمية")).toBe("hintHasNumber");
+    expect(hint(table, "مستشفيات الرياض القديمة")).toBe("hintTooLong");
     expect(hint(table, dialOn(table).ends?.from ?? "")).toBe("hintHasEnd");
     expect(dialOn(table).step).toBe("hinting");
   });
