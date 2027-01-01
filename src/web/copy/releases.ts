@@ -15,7 +15,7 @@ export interface Release {
 // why: the number on the page comes from here, so no release can go out without saying what is new in it.
 const NEWEST: Release = {
   no: "٢٫٠٥",
-  day: null,
+  day: "2027-01-01",
   news: [
     { segment: "sketch", text: "واحد يرسم بإصبعه، والباقين يكتبون وش يرسم. والأسرع ياخذ أكثر." },
     { segment: "dial", text: "كلمة وحدة تدلّهم على مكان النجمة، واللي يقرّب أكثر ياخذ أكثر." },

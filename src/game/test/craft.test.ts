@@ -209,7 +209,7 @@ describe("«قرّبت!»", () => {
     const way = target > 50 ? -1 : 1;
     hint(table, "قطو");
     const others = othersOn(table);
-    const places = [0, 10, 18, 30].map(off => target + off * way);
+    const places = [5, 10, 15, 16].map(off => target + off * way);
     others.forEach((other, at) => aim(table, other, places[at] ?? 0));
     expect(dialOn(table).step).toBe("shown");
     expect([person, ...others].map(table.earned)).toEqual([9, 10, 6, 3, 0]);

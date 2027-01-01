@@ -178,8 +178,8 @@ export const AIM_SECONDS = 40;
 // why: nobody hits one place out of a hundred, so what is near enough counts in full.
 export const DIAL_ZONES = [
   { within: 5, points: 10 },
-  { within: 12, points: 6 },
-  { within: 20, points: 3 },
+  { within: 10, points: 6 },
+  { within: 15, points: 3 },
 ] as const;
 export const TARGET_EDGE = 6;
 export const GIVER_POINTS = 3;
