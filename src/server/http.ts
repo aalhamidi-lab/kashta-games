@@ -47,3 +47,11 @@ export const readJson = async (request: Request): Promise<unknown> => {
     return null;
   }
 };
+
+// why: a browser hides why it could not connect, and it reads the reason of a line that closes.
+export const closedSocket = (reason: number) => {
+  const { 0: client, 1: server } = new WebSocketPair();
+  server.accept();
+  server.close(reason);
+  return new Response(null, { status: 101, webSocket: client });
+};

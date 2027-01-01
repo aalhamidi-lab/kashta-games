@@ -2,7 +2,7 @@ import { HOST_GUIDE, PLAYER_GUIDE, SOLO_GUIDE } from "#web/copy/guides.ts";
 import { REFUSAL_TEXT } from "#web/copy/messages.ts";
 import { AddName } from "#web/host/add-name.tsx";
 import { ChangeCode } from "#web/host/change-code.tsx";
-import { ScreenButton } from "#web/host/screen-button.tsx";
+import { HostWays } from "#web/host/host-ways.tsx";
 import { WayChoice } from "#web/host/way-choice.tsx";
 import { MixCard } from "#web/mix/mix-card.tsx";
 import { NewsStrip } from "#web/news/news-strip.tsx";
@@ -35,9 +35,9 @@ export const Lobby = () => {
         {isHost && !isSolo && <WayChoice />}
         {isHost && isOnePhone && <AddName />}
         {isHost && isOnePhone && <Seated />}
-        {isHost && isOnePhone && !isSolo && <ScreenButton />}
+        {isHost && isOnePhone && !isSolo && <HostWays />}
         <MyCharacter />
-        {!isOnePhone && <Invite besideCode={isHost && <ChangeCode />}>{isHost && <ScreenButton />}</Invite>}
+        {!isOnePhone && <Invite besideCode={isHost && <ChangeCode />}>{isHost && <HostWays />}</Invite>}
         <MixCard />
         {isSolo && <p className={styles.aside}>تبونها على التلفزيون؟ ابدأ لعبة جديدة واختر «من جوال واحد».</p>}
         {isHost && !isSolo && <NewsStrip removed={removed} />}

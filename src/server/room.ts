@@ -6,8 +6,10 @@ import type { InkMessage } from "#protocol/ink.ts";
 import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
 import { BankKeeper } from "#server/bank-keeper.ts";
 import { BorrowedCode, type Standing } from "#server/borrowed-code.ts";
+import { doorWith, isShutOut, playersOf, shutOutFor, withGuest } from "#server/door.ts";
+import { answerDoor, visitorFrom } from "#server/doorman.ts";
 import { siteOf, type Env } from "#server/env.ts";
-import type { Failure } from "#server/http.ts";
+import { closedSocket, type Failure } from "#server/http.ts";
 import { randomHex } from "#server/identity.ts";
 import { Ink } from "#server/ink.ts";
 import { deviceOn, parseMessage, Phones, send } from "#server/phones.ts";
@@ -26,7 +28,6 @@ import {
   type Tools,
 } from "#server/room-record.ts";
 
-export const DEVICE_HEADER = "x-device";
 // why: a chosen code keeps no game, so it answers with the first code of the game it leads to.
 export const LEADS_TO_HEADER = "x-leads-to";
 const ID_BYTES = 6;
@@ -88,6 +89,12 @@ export class Room extends DurableObject<Env> {
     return null;
   }
 
+  async changeKey(key: string | null, device: string) {
+    if (this.record === null || this.standing(device) !== "yours") return false;
+    await this.change({ ...this.record, door: doorWith(this.record.game, key) }, this.moment());
+    return true;
+  }
+
   async lend(code: string, device: string, isClosingOld: boolean): Promise<Failure | true> {
     const isLent = this.borrowed.leadsTo() === code;
     const standing = this.record === null ? await this.borrowed.standing(device) : this.standing(device);
@@ -121,20 +128,21 @@ export class Room extends DurableObject<Env> {
     if (code !== null) return new Response(null, { headers: { [LEADS_TO_HEADER]: code } });
     // why: an owner who changes something and comes straight to the game sees it in the first view.
     if (this.record !== null) await this.keeper.refresh();
-    const { 0: client, 1: server } = new WebSocketPair();
-    const response = new Response(null, { status: 101, webSocket: client });
-    const device = request.headers.get(DEVICE_HEADER) ?? "";
-    if (this.record === null || this.phones.isFull()) {
-      server.accept();
-      server.close(this.record === null ? CLOSE.noRoom : CLOSE.crowded);
-      return response;
-    }
+    const visitor = visitorFrom(request);
+    const refusal = await answerDoor(this.env, () => this.record, visitor);
+    const record = this.current();
+    if (refusal !== null) return closedSocket(refusal);
+    if (record === null) return closedSocket(CLOSE.noRoom);
+    if (this.phones.isFull()) return closedSocket(CLOSE.crowded);
 
-    this.phones.accept(server, device, new URL(request.url).searchParams.has("screen"));
-    await this.change({ ...this.record, touchedAt: Date.now() }, this.moment());
-    const { stage } = this.record.game;
+    const { 0: client, 1: server } = new WebSocketPair();
+
+    this.phones.accept(server, visitor.device, visitor.isScreen);
+    const door = withGuest(record.door, visitor.device);
+    await this.change({ ...record, door, touchedAt: Date.now() }, this.moment());
+    const { stage } = record.game;
     if (stage?.kind === "sketch") this.ink.showTo(server, stage.paper);
-    return response;
+    return new Response(null, { status: 101, webSocket: client });
   }
 
   override async webSocketMessage(socket: WebSocket, raw: string | ArrayBuffer) {
@@ -143,6 +151,8 @@ export class Room extends DurableObject<Env> {
       return;
     }
 
+    // why: a phone that was shut out may have sent something before it heard so.
+    if (this.record !== null && isShutOut(this.record, deviceOn(socket))) return;
     const message = parseMessage(raw);
     if (message?.type === "do") await this.move(socket, message);
     if (message?.type === "time") await this.tellTime(socket, message.sentAt);
@@ -237,12 +247,15 @@ export class Room extends DurableObject<Env> {
     this.countPlay(this.record ?? record, current);
     await this.save(current, moment);
     const context = contextFor(current, moment, this.tools());
+    this.phones.shutOut(device => shutOutFor(current, device));
     const speaker = this.phones.speaker(current.game.hosts);
+    const watchers = this.phones.watchers(playersOf(current.game));
+    const { shownCode: code, door } = current;
     for (const socket of this.phones.all()) {
       const device = deviceOn(socket);
       const actor = { device, isHost: current.game.hosts.includes(device) };
       const view = viewFor(current.game, actor, context);
-      this.phones.show(socket, { view, code: current.shownCode, isSpeaker: socket === speaker });
+      this.phones.show(socket, { view, code, key: door.key, watchers, isSpeaker: socket === speaker });
     }
     this.report(current.code, moment.connected.size);
   }

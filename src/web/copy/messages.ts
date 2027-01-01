@@ -50,6 +50,20 @@ export const LINK_TEXT: Record<Problem, { title: string; text: string; canRetry:
     text: "اللعبة تحتاج «الكوكيز» عشان تعرف جوالك إذا رجعت. فعّلها أو افتح الرابط من متصفح ثاني.",
     canRetry: true,
   },
+  locked: { title: "اللعبة برقم سري", text: "اكتب الرقم السري، وهو عند مدير اللعبة.", canRetry: false },
+  wrongKey: { title: "الرقم غلط", text: "تأكد منه من مدير اللعبة، وجرّب مرة ثانية.", canRetry: false },
+  sentOut: { title: "الدخول موقوف", text: "مدير اللعبة وقّف دخول هذا الجوال، والرجعة بيده.", canRetry: true },
+  lastRoom: {
+    title: "باقي محاولة وحدة!",
+    text: "ما فيه لعبة بهذا الرمز. تأكد منه من مدير اللعبة، لأن الغلطة الجاية تقفل الدخول ربع ساعة.",
+    canRetry: false,
+  },
+  lastKey: {
+    title: "باقي محاولة وحدة!",
+    text: "الرقم غلط. تأكد منه من مدير اللعبة، لأن الغلطة الجاية تقفل الدخول ربع ساعة.",
+    canRetry: false,
+  },
+  tooMany: { title: "انقفل الدخول", text: "محاولات غلط كثيرة. جرّب بعد ربع ساعة.", canRetry: true },
   crowded: { title: "زحمة!", text: "اللعبة فيها ناس كثير، وما بقى مكان لجوال ثاني.", canRetry: true },
   oldPage: { title: "فيه نسخة أحدث", text: "حدّث الصفحة وتكمل من مكانك.", canRetry: true },
 };

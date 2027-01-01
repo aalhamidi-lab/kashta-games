@@ -1,14 +1,15 @@
 import * as v from "valibot";
 
 import { isCode, keyOf, newCode, tidyCode } from "#protocol/codes.ts";
-import { CLOSE, CodeChangeSchema, PROTOCOL } from "#protocol/messages.ts";
+import { CLOSE, CodeChangeSchema, KeyChangeSchema, PROTOCOL } from "#protocol/messages.ts";
 import { ReviewSchema } from "#protocol/review.ts";
+import { CALLER_HEADER, DEVICE_HEADER } from "#server/doorman.ts";
 import { siteOf, type Env } from "#server/env.ts";
-import { fail, readJson, reply } from "#server/http.ts";
+import { closedSocket, fail, readJson, reply } from "#server/http.ts";
 import { callerOf, deviceOf, isFromHere, knownDevice } from "#server/identity.ts";
 import { ownerBank } from "#server/owner-content.ts";
 import { ownerRoutes } from "#server/owner-routes.ts";
-import { DEVICE_HEADER, LEADS_TO_HEADER } from "#server/room.ts";
+import { LEADS_TO_HEADER } from "#server/room.ts";
 
 export { Room } from "#server/room.ts";
 export { Site } from "#server/site.ts";
@@ -57,13 +58,6 @@ const review = async (request: Request, env: Env) => {
   return reply({ ok: true }, cookie);
 };
 
-const closedSocket = (reason: number) => {
-  const { 0: client, 1: server } = new WebSocketPair();
-  server.accept();
-  server.close(reason);
-  return new Response(null, { status: 101, webSocket: client });
-};
-
 const joinRoom = async (request: Request, code: string, env: Env) => {
   if (request.headers.get("upgrade") !== "websocket") return fail("badRequest");
   if (new URL(request.url).searchParams.get("protocol") !== String(PROTOCOL)) return closedSocket(CLOSE.oldPage);
@@ -73,6 +67,7 @@ const joinRoom = async (request: Request, code: string, env: Env) => {
   if (device === null) return closedSocket(CLOSE.noDevice);
   const headers = new Headers(request.headers);
   headers.set(DEVICE_HEADER, device);
+  headers.set(CALLER_HEADER, await callerOf(request));
   const enter = async (key: string) => env.ROOM.getByName(key).fetch(new Request(request.url, { headers }));
   const answer = await enter(keyOf(code));
   const leadsTo = answer.headers.get(LEADS_TO_HEADER);
@@ -93,6 +88,20 @@ const changeCode = async (request: Request, code: string, env: Env) => {
   if (first === null) return fail("notFound");
   const failure = await env.ROOM.getByName(first).takeCode(chosen, device, parsed.output.isClosingOld);
   return failure === null ? reply({ code: chosen }) : fail(failure);
+};
+
+const changeKey = async (request: Request, code: string, env: Env) => {
+  const parsed = v.safeParse(KeyChangeSchema, await readJson(request));
+  const device = await knownDevice(request);
+  if (!parsed.success || device === null || !isCode(code)) return fail("badRequest");
+  const first = await env.ROOM.getByName(keyOf(code)).leadsTo();
+  const isDone = first !== null && (await env.ROOM.getByName(first).changeKey(parsed.output.key, device));
+  return isDone ? reply({ ok: true }) : fail("notFound");
+};
+
+const changeRoom = async (request: Request, code: string, part: string, env: Env) => {
+  if (part === "code") return changeCode(request, code, env);
+  return part === "key" ? changeKey(request, code, env) : fail("notFound");
 };
 
 const soloBank = async (env: Env) => {
@@ -127,7 +136,7 @@ const route = async (request: Request, env: Env): Promise<Response> => {
     case "POST reviews/0":
       return review(request, env);
     case "PUT rooms/2":
-      return second === "code" ? changeCode(request, first, env) : fail("notFound");
+      return changeRoom(request, first, second, env);
     case "GET rooms/2":
       return second === "live" ? joinRoom(request, first, env) : fail("notFound");
     case "GET bank/0":

@@ -3,6 +3,7 @@ import { isBusy } from "#web/host/use-choose-segment.ts";
 import { useLeave } from "#web/host/use-leave.ts";
 import { shareScores } from "#web/poster/share-scores.ts";
 import { Scores } from "#web/room/scores.tsx";
+import { WatchersLine } from "#web/room/watchers-line.tsx";
 import { useUnveiledPeople } from "#web/stage/party/use-unveiled.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
@@ -26,6 +27,7 @@ export const ScoreSheet = ({ onClose }: { onClose: () => void }) => {
   return (
     <Sheet title="النقاط" onClose={onClose}>
       {isEmpty ? <p>ما فيه لاعبين لين الحين</p> : <Scores />}
+      <WatchersLine />
       {!isEmpty && (
         <Button tone="chili" onClick={() => void shareScores(points, settings)}>
           <Icon name="share" />

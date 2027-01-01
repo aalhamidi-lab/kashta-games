@@ -93,6 +93,12 @@
   <symbol id="icon-back" viewBox="0 0 24 24">
     <path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24">
+    <path d="M5 11H19V20.500H5ZM8 11V7.500C8 2 16 2 16 7.500V11M12 15V16.500" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24">
+    <path d="M2.500 12C6.500 4.500 17.500 4.500 21.500 12C17.500 19.500 6.500 19.500 2.500 12ZM12 10.500C14 10.500 14 13.500 12 13.500C10 13.500 10 10.500 12 10.500Z" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
+  </symbol>
   <symbol id="icon-tv" viewBox="0 0 24 24">
     <path d="M3 5H21V16.500H3ZM8 20.500H16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" />
   </symbol>

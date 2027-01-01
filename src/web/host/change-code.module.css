@@ -53,6 +53,11 @@
   font-weight: 800;
 }
 
+.lead {
+  font-size: 17px;
+  font-weight: 700;
+}
+
 .note {
   color: var(--ink-soft);
   font-size: 16px;

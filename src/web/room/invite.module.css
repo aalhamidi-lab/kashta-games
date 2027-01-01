@@ -49,6 +49,17 @@
   line-height: 1;
 }
 
+.key {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.key bdi {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
 .actions {
   display: grid;
   width: 100%;

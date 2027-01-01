@@ -10,7 +10,7 @@ import { InkBoard } from "#web/table/ink-board.ts";
 import { Outbox } from "#web/table/outbox.ts";
 import { ServerClock } from "#web/table/server-clock.ts";
 import { Store } from "#web/table/store.ts";
-import { isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
+import { isMiss, isProblem, type Problem, type Table, type TableState } from "#web/table/table.ts";
 
 const RETRY_MS = [150, 600, 1500, 3000, 5000, 8000] as const;
 const LONGEST_RETRY_MS = 8000;
@@ -25,10 +25,30 @@ const ASLEEP_MS = 5000;
 const COOKIE_TRIES = 2;
 const RELOAD_AGAIN_MS = 600_000;
 
-const addressOf = (code: string, isScreen: boolean) => {
+const PROBLEM_FOR = new Map<number, Problem>([
+  [CLOSE.noRoom, "noRoom"],
+  [CLOSE.crowded, "crowded"],
+  [CLOSE.locked, "locked"],
+  [CLOSE.wrongKey, "wrongKey"],
+  [CLOSE.sentOut, "sentOut"],
+  [CLOSE.tooMany, "tooMany"],
+  [CLOSE.lastRoom, "lastRoom"],
+  [CLOSE.lastKey, "lastKey"],
+]);
+
+const NOTHING_YET: TableState = {
+  link: "connecting",
+  view: null,
+  code: "",
+  key: null,
+  watchers: { phones: 0, screens: 0 },
+  isSpeaker: false,
+};
+
+const addressOf = (code: string, key: string | null, isScreen: boolean) => {
   const { protocol, host } = window.location;
   const address = `${protocol === "https:" ? "wss" : "ws"}://${host}/api/rooms/${code}/live?protocol=${PROTOCOL}`;
-  return isScreen ? `${address}&screen` : address;
+  return `${address}${isScreen ? "&screen" : ""}${key === null ? "" : `&key=${key}`}`;
 };
 
 export class LiveTable implements Table {
@@ -36,12 +56,13 @@ export class LiveTable implements Table {
   readonly ink = new InkBoard(message => this.transmit(message));
   private readonly code: string;
   private readonly isScreen: boolean;
-  private readonly store = new Store<TableState>({ link: "connecting", view: null, code: "", isSpeaker: false });
+  private readonly store = new Store<TableState>(NOTHING_YET);
   private readonly clock = new ServerClock();
   private readonly outbox = new Outbox();
   private socket: WebSocket | null = null;
   private stopVoice: () => void = () => undefined;
-  private latest: Pick<TableState, "view" | "code" | "isSpeaker"> | null = null;
+  private latest: Omit<TableState, "link"> | null = null;
+  private key: string | null;
   private isFresh = true;
   private settledAsk = "";
   private tries = 0;
@@ -54,8 +75,9 @@ export class LiveTable implements Table {
   private watch: number | undefined;
   private retry: number | undefined;
 
-  constructor(code: string, isScreen: boolean) {
+  constructor(code: string, key: string | null, isScreen: boolean) {
     this.code = code;
+    this.key = key;
     this.isScreen = isScreen;
   }
 
@@ -80,6 +102,13 @@ export class LiveTable implements Table {
     // why: only a screen has to say it, since a phone is heard by whoever holds it.
     if (this.isScreen) this.stopVoice = isTouched.subscribe(this.tellVoice);
     this.connect();
+  };
+
+  readonly enter = (key: string) => {
+    this.key = key;
+    this.latest = null;
+    this.store.set(NOTHING_YET);
+    this.reconnect();
   };
 
   readonly close = () => {
@@ -110,6 +139,7 @@ export class LiveTable implements Table {
   };
 
   private readonly reconnect = () => {
+    if (isMiss(this.store.get().link)) return;
     this.tries = 0;
     this.cookieTries = 0;
     this.hangUp();
@@ -125,7 +155,7 @@ export class LiveTable implements Table {
   }
 
   private connect() {
-    const socket = new WebSocket(addressOf(this.code, this.isScreen));
+    const socket = new WebSocket(addressOf(this.code, this.key, this.isScreen));
     this.socket = socket;
     this.isFresh = true;
     this.settledAsk = "";
@@ -150,8 +180,8 @@ export class LiveTable implements Table {
 
     if (message.type === "ack") this.outbox.settle(message.id, message.refusal);
     if (message.type === "view") {
-      const { view, code, isSpeaker } = message;
-      this.latest = { view, code, isSpeaker };
+      const { type: _, ...latest } = message;
+      this.latest = latest;
     }
     if (message.type === "time") this.clock.hear(message.sentAt, message.now);
     if (message.type === "ink") this.ink.hear(message);
@@ -193,8 +223,8 @@ export class LiveTable implements Table {
     this.socket = null;
     this.lostAt ??= Date.now();
     if (reason === CLOSE.oldPage) this.renew();
-    if (reason === CLOSE.noRoom) this.giveUp("noRoom");
-    if (reason === CLOSE.crowded) this.giveUp("crowded");
+    const problem = PROBLEM_FOR.get(reason);
+    if (problem !== undefined) this.giveUp(problem);
     if (reason === CLOSE.noDevice) await this.introduce();
     if (isProblem(this.store.get().link)) return;
 

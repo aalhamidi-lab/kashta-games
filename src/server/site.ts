@@ -25,6 +25,10 @@ const LIMITS = {
   roomAddress: { most: 60, within: 15 * MINUTE_MS },
   code: { most: 20, within: 15 * MINUTE_MS },
   codeAddress: { most: 60, within: 15 * MINUTE_MS },
+  guess: { most: 5, within: 15 * MINUTE_MS },
+  // why: a whole gathering is behind one address, and some of them will mistype.
+  guessAddress: { most: 40, within: 15 * MINUTE_MS },
+  guessRoom: { most: 120, within: 60 * MINUTE_MS },
   pin: { most: 8, within: 15 * MINUTE_MS },
   pinAnywhere: { most: 100, within: 60 * MINUTE_MS },
   review: { most: 40, within: 15 * MINUTE_MS },
@@ -87,6 +91,27 @@ export class Site extends DurableObject<Env> {
       return false;
     this.sql("INSERT INTO attempts VALUES (?, ?, ?)", what, who, now);
     return true;
+  }
+
+  // why: a guess is counted before it is looked at, or a thousand sent together would all count as the first.
+  guess(device: string, caller: string, room: string | null) {
+    const isAllowed =
+      this.allow("guess", device) &&
+      this.allow("guessAddress", caller) &&
+      (room === null || this.allow("guessRoom", room));
+    const tries = this.total("SELECT COUNT(*) AS total FROM attempts WHERE what = ? AND who = ?", "guess", device);
+    return { isAllowed, left: LIMITS.guess.most - tries };
+  }
+
+  guessedRight(device: string, caller: string, room: string | null) {
+    this.giveBack("guess", device);
+    this.giveBack("guessAddress", caller);
+    if (room !== null) this.giveBack("guessRoom", room);
+  }
+
+  private giveBack(what: Limited, who: string) {
+    const last = "SELECT rowid FROM attempts WHERE what = ? AND who = ? ORDER BY at DESC LIMIT 1";
+    this.sql(`DELETE FROM attempts WHERE rowid IN (${last})`, what, who);
   }
 
   forgive(what: Limited, who: string) {

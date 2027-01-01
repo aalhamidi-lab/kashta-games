@@ -10,8 +10,9 @@ import {
   type Settings,
   type Settled,
 } from "#game/index.ts";
+import { OPEN_DOOR, type Door } from "#server/door.ts";
 
-const RECORD_VERSION = 25;
+const RECORD_VERSION = 26;
 export const GRACE_MS = 15_000;
 export const HOST_AWAY_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -24,6 +25,7 @@ export interface RoomRecord {
   // why: the host may have chosen another code for people to see.
   shownCode: string;
   game: Game;
+  door: Door;
   touchedAt: number;
   hostSeenAt: number;
   here: string[];
@@ -46,6 +48,7 @@ export const newRecord = (code: string, settings: Settings, device: string, now:
   code,
   shownCode: code,
   game: newGame(settings, [device]),
+  door: OPEN_DOOR,
   touchedAt: now,
   hostSeenAt: now,
   here: [],

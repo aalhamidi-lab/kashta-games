@@ -19,5 +19,10 @@ export const newCode = (random: () => number) =>
 export const isCode = (text: string) =>
   text.length >= SHORTEST && text.length <= LONGEST_CODE && /^[A-Z\d]+$/.test(text);
 
+export const KEY_LENGTH = 4;
+
+// what: the number that a host may put on the door of a game.
+export const isKey = (text: string) => text.length === KEY_LENGTH && /^\d+$/.test(text);
+
 // why: on a television O looks like 0 and I looks like 1, so either of them leads to the same game.
 export const keyOf = (code: string) => code.replaceAll("O", "0").replaceAll("I", "1");

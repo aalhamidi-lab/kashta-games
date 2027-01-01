@@ -64,6 +64,10 @@ export const changeCode = async (current: string, code: string, isClosingOld: bo
   await send("PUT", `rooms/${current}/code`, { code, isClosingOld });
 };
 
+export const changeKey = async (code: string, key: string | null) => {
+  await send("PUT", `rooms/${code}/key`, { key });
+};
+
 const PlayableSchema = v.object({ bank: BankSchema, settings: SettingsSchema });
 
 export const fetchBank = async () => v.parse(PlayableSchema, await request("bank", {}, SHORT_PATIENCE_MS));

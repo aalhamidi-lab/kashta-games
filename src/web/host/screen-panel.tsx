@@ -9,9 +9,9 @@ import styles from "#web/host/screen-panel.module.css";
 
 // what: how the host brings the game up on a television. Most will mirror an iPhone, so its steps come first.
 export const ScreenPanel = () => {
-  const { code } = useTableState();
+  const { code, key } = useTableState();
   const { settings, isOnePhone } = useView();
-  const screen = screenOf(code, settings.title);
+  const screen = screenOf({ code, key }, settings.title);
   return (
     <>
       <p className={styles.lead}>
@@ -38,6 +38,12 @@ export const ScreenPanel = () => {
       <p className={styles.note}>لو عرضتها من جوالك، المس الشاشة وتطلع لك أزرار اللعبة.</p>
       <p className={styles.note}>
         التلفزيون أو الكمبيوتر فيه متصفح؟ افتح فيه <bdi>{siteName()}/tv</bdi> واكتب الرمز <bdi>{code}</bdi>
+        {key !== null && (
+          <>
+            {" "}
+            والرقم السري <bdi>{key}</bdi>
+          </>
+        )}
       </p>
     </>
   );

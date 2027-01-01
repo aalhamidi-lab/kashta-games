@@ -1,6 +1,6 @@
 import * as v from "valibot";
 
-import { ClientMessageSchema, MAX_MESSAGE, type ServerMessage } from "#protocol/messages.ts";
+import { ClientMessageSchema, MAX_MESSAGE, type ServerMessage, type Watchers } from "#protocol/messages.ts";
 
 const SILENT_MS = 40_000;
 const MOST_PHONES = 120;
@@ -61,6 +61,25 @@ export class Phones {
 
   devices(): ReadonlySet<string> {
     return new Set(this.live().map(deviceOn));
+  }
+
+  // why: one phone may have the page open twice, and it is still one.
+  watchers(playing: ReadonlySet<string>): Watchers {
+    const others = this.live()
+      .map(phoneOn)
+      .filter(({ device }) => !playing.has(device));
+    const phones = new Set(others.filter(({ isScreen }) => !isScreen).map(({ device }) => device));
+    const screens = new Set(others.map(({ device }) => device).filter(device => !phones.has(device)));
+    return { phones: phones.size, screens: screens.size };
+  }
+
+  shutOut(reasonFor: (device: string) => number | null) {
+    for (const socket of this.all()) {
+      const reason = socket.readyState === WebSocket.OPEN ? reasonFor(deviceOn(socket)) : null;
+      if (reason === null) continue;
+      this.forget(socket);
+      socket.close(reason);
+    }
   }
 
   // why: one song out of two phones is noise. A screen whose sound is on plays it, or else the first host here.

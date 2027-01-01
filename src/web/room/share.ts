@@ -7,20 +7,28 @@ export const siteName = () => (window.location.hostname === MAIN_SITE ? SHORT_NA
 
 const address = (path: string) => `${window.location.protocol}//${siteName()}${path}`;
 
-export const linkTo = (code: string) => address(`/?g=${code}`);
+// what: a game that people can be sent to, with the number of its door if it has one.
+interface Room {
+  code: string;
+  key: string | null;
+}
+
+const askFor = ({ code, key }: Room) => `?g=${code}${key === null ? "" : `&k=${key}`}`;
+
+export const linkTo = (room: Room) => address(`/${askFor(room)}`);
 
 type Shared = Record<"title" | "text" | "url", string>;
 
-export const inviteTo = (code: string, title: string): Shared => ({
+export const inviteTo = (room: Room, title: string): Shared => ({
   title,
-  text: `تعال العب معنا في «${title}». رمز اللعبة: ${code}`,
-  url: linkTo(code),
+  text: `تعال العب معنا في «${title}». رمز اللعبة: ${room.code}${room.key === null ? "" : `، والرقم السري: ${room.key}`}`,
+  url: linkTo(room),
 });
 
-export const screenOf = (code: string, title: string): Shared => ({
+export const screenOf = (room: Room, title: string): Shared => ({
   title,
   text: `شاشة العرض للعبة «${title}»`,
-  url: address(`/tv?g=${code}`),
+  url: address(`/tv${askFor(room)}`),
 });
 
 export const copyLink = async ({ url }: Shared) => {

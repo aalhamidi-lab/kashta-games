@@ -19,6 +19,8 @@ export class Phone {
   view: GameView | null = null;
   code = "";
   isSpeaker = false;
+  key: string | null = null;
+  watchers = { phones: 0, screens: 0 };
   // why: a slow phone sends a tap late, and what it says after that is late as well.
   isSlow = false;
   closed: number | null = null;
@@ -64,12 +66,16 @@ export class Phone {
     return response.ok ? null : ((await response.json()) as { error: string }).error;
   }
 
-  async connect(code: string, { protocol = PROTOCOL, isScreen = false } = {}) {
+  async changeKey(code: string, key: string | null) {
+    return (await this.call("PUT", `rooms/${code}/key`, { key })).ok;
+  }
+
+  async connect(code: string, { protocol = PROTOCOL, isScreen = false, key = "" } = {}) {
     if (this.cookie === "") await this.visit();
     this.closed = null;
     this.view = null;
     this.drawing = NO_DRAWING;
-    const url = `${this.address.replace("http", "ws")}/api/rooms/${code}/live?protocol=${protocol}`;
+    const url = `${this.address.replace("http", "ws")}/api/rooms/${code}/live?protocol=${protocol}${key === "" ? "" : `&key=${key}`}`;
     const socket = new WebSocket(isScreen ? `${url}&screen` : url, { headers: { cookie: this.cookie } });
     this.socket = socket;
     socket.addEventListener("message", ({ data }) => {
@@ -148,6 +154,8 @@ export class Phone {
       this.view = message.view;
       this.code = message.code;
       this.isSpeaker = message.isSpeaker;
+      this.key = message.key;
+      this.watchers = message.watchers;
       this.views += 1;
       if (this.ask?.isClosing && !this.isSlow) this.settle();
     }

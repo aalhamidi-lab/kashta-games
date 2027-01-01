@@ -30,6 +30,11 @@
   white-space: nowrap;
 }
 
+/* what: the count of those who only watch hangs on it. */
+.points {
+  position: relative;
+}
+
 .long {
   padding: 0 7px;
   font-size: 13px;

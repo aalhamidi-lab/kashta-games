@@ -4,6 +4,7 @@ import { InviteSheet } from "#web/room/invite-sheet.tsx";
 import { MeSheet } from "#web/room/me-sheet.tsx";
 import { ScoreSheet } from "#web/room/score-sheet.tsx";
 import { SoundButton } from "#web/room/sound-button.tsx";
+import { WatchersBadge } from "#web/room/watchers-badge.tsx";
 import { useMe, useTableState, useView } from "#web/table/use-table.ts";
 import { Art } from "#web/ui/art.tsx";
 import { cx } from "#web/ui/cx.ts";
@@ -33,8 +34,14 @@ export const TopBar = ({ isJoining, onJoin }: TopBarProps) => {
       </a>
       <SoundButton className={styles.round} />
       {!isJoining && (
-        <button type="button" className={styles.round} aria-label="النقاط" onClick={() => setOpen("scores")}>
+        <button
+          type="button"
+          className={cx(styles.round, styles.points)}
+          aria-label="النقاط"
+          onClick={() => setOpen("scores")}
+        >
           <Icon name="trophy" />
+          <WatchersBadge />
         </button>
       )}
       {!isOnePhone && (

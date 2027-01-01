@@ -34,7 +34,7 @@ export type { Settled } from "#game/settled.ts";
 export type { Pair, PartyKind, Said, TabooCard } from "#game/party-types.ts";
 export type { OutsiderView, SecretCard, TabooView } from "#game/party-view.ts";
 export { isPartyOver, isPartyStage } from "#game/party-stage.ts";
-export { atTable, personOn } from "#game/people.ts";
+export { atTable, isDismissed, personOn } from "#game/people.ts";
 export { type ExcusedIn } from "#game/excused.ts";
 export { type OpenLap } from "#game/lap.ts";
 export { type LapEnd } from "#game/lap-end.ts";

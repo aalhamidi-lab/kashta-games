@@ -4,8 +4,8 @@ import { visit } from "#web/api.ts";
 import { forget, remember } from "#web/home/recent-games.ts";
 import { LiveTable } from "#web/table/live-table.ts";
 
-export const useLiveTable = (code: string, isScreen: boolean) => {
-  const [table] = useState(() => new LiveTable(code, isScreen));
+export const useLiveTable = (code: string, doorKey: string | null, isScreen: boolean) => {
+  const [table] = useState(() => new LiveTable(code, doorKey, isScreen));
   const { link, view, code: shown } = useSyncExternalStore(table.subscribe, table.getState);
   const title = view?.settings.title;
   useEffect(() => {
@@ -19,7 +19,7 @@ export const useLiveTable = (code: string, isScreen: boolean) => {
     document.title = title;
   }, [code, shown, title]);
   useEffect(() => {
-    if (link === "noRoom") forget(code);
+    if (link === "noRoom" || link === "lastRoom") forget(code);
   }, [code, link]);
   return { table, link, hasView: view !== null };
 };

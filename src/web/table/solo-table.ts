@@ -100,7 +100,8 @@ export class SoloTable implements Table {
   }
 
   private state(): TableState {
-    return { link: "live", view: viewFor(this.game, HOST, this.context()), code: "", isSpeaker: true };
+    const view = viewFor(this.game, HOST, this.context());
+    return { link: "live", view, code: "", key: null, watchers: { phones: 0, screens: 0 }, isSpeaker: true };
   }
 
   private context() {

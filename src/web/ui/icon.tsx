@@ -22,6 +22,8 @@ export type IconName =
   | "back"
   | "phone"
   | "tv"
+  | "lock"
+  | "eye"
   | "install"
   | "more"
   | "stop"

@@ -19,11 +19,11 @@ const pageFor = (route: Route) => {
     case "home":
       return <HomePage />;
     case "room":
-      return <RoomPage key={route.code} code={route.code} />;
+      return <RoomPage key={route.code} code={route.code} doorKey={route.doorKey} />;
     case "solo":
       return <SoloPage />;
     case "tv":
-      return <TvPage code={route.code} />;
+      return <TvPage code={route.code} doorKey={route.doorKey} />;
     case "owner":
       return <OwnerPage />;
     case "news":

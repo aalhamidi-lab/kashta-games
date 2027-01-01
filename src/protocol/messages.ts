@@ -2,11 +2,11 @@ import * as v from "valibot";
 
 import { SegmentsSchema } from "#content/schema.ts";
 import { CommandSchema, type GameView, type Refusal } from "#game/index.ts";
-import { LONGEST_CODE } from "#protocol/codes.ts";
+import { isKey, LONGEST_CODE } from "#protocol/codes.ts";
 import { InkSchema } from "#protocol/ink.ts";
 
 // why: raise this whenever the messages below change shape, so an old open page reloads instead of misreading them.
-export const PROTOCOL = 25;
+export const PROTOCOL = 26;
 
 export const PING = "ping";
 export const PONG = "pong";
@@ -14,8 +14,15 @@ export const PONG = "pong";
 export const CLOSE = {
   noRoom: 4404,
   noDevice: 4401,
+  locked: 4403,
+  wrongKey: 4409,
+  sentOut: 4410,
+  // why: one more wrong guess shuts the door for a while, and a guest who only mistyped should know it.
+  lastRoom: 4414,
+  lastKey: 4419,
   oldPage: 4426,
   tooFast: 4429,
+  tooMany: 4430,
   crowded: 4503,
 } as const;
 
@@ -42,9 +49,20 @@ export type ClientMessage = v.InferOutput<typeof ClientMessageSchema>;
 // why: the server builds these from the same types and the protocol number matched, so the outline is enough.
 const isObject = (value: unknown) => typeof value === "object" && value !== null;
 
+const WatchersSchema = v.object({ phones: v.number(), screens: v.number() });
+
+export type Watchers = v.InferOutput<typeof WatchersSchema>;
+
 export const ServerMessageSchema = v.variant("type", [
-  // what: a view, the code to show, and whether this one phone or screen plays the nasheed for the whole room.
-  v.object({ type: v.literal("view"), view: v.custom<GameView>(isObject), code: v.string(), isSpeaker: v.boolean() }),
+  // what: a view, the code and number to show, and whether this phone or screen plays the nasheed for the whole room.
+  v.object({
+    type: v.literal("view"),
+    view: v.custom<GameView>(isObject),
+    code: v.string(),
+    key: v.nullable(v.string()),
+    watchers: WatchersSchema,
+    isSpeaker: v.boolean(),
+  }),
   v.object({
     type: v.literal("ack"),
     id: v.string(),
@@ -75,3 +93,5 @@ export const CodeChangeSchema = v.object({
   code: v.pipe(v.string(), v.maxLength(LONGEST_CODE)),
   isClosingOld: v.boolean(),
 });
+
+export const KeyChangeSchema = v.object({ key: v.nullable(v.pipe(v.string(), v.check(isKey))) });

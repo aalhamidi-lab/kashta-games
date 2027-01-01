@@ -1,7 +1,7 @@
 import type { Segment } from "#game/index.ts";
 import { SEGMENT_NAME } from "#web/copy/segments.ts";
 
-type Sign = "mix" | "sound" | "trophy" | "edit" | "install" | "grow" | "talk" | "new" | "tv" | "phone";
+type Sign = "lock" | "eye" | "mix" | "sound" | "trophy" | "edit" | "install" | "grow" | "talk" | "new" | "tv" | "phone";
 
 export type NewsItem = { text: string } & ({ segment: Segment } | { title: string; icon: Sign });
 
@@ -24,6 +24,12 @@ const NEWEST: Release = {
       icon: "phone",
       text: "المدير يختار قبل اللعب: كل واحد من جواله، أو كلكم من جوال واحد. والتلفزيون يشتغل في الثنتين.",
     },
+    {
+      title: "رقم سري للدخول",
+      icon: "lock",
+      text: "اختياري للمدير: اللي يخمّن رمز اللعبة ما يشوف شي لين يكتب الرقم. والرابط والباركود يدخّلون على طول.",
+    },
+    { title: "كم واحد يتفرج؟", icon: "eye", text: "عدد المتفرجين يطلع تحت الكاس فوق، إذا كان واحد فأكثر." },
     {
       title: "تعرف كم تاخذ قبل ما تلعب",
       icon: "trophy",

@@ -1,8 +1,10 @@
 import { arabicNumber } from "#web/copy/arabic.ts";
 import { AddName } from "#web/host/add-name.tsx";
 import { Dismissed } from "#web/host/dismissed.tsx";
+import { DoorKeyButton } from "#web/host/door-key-button.tsx";
 import { PersonRow } from "#web/host/person-row.tsx";
 import { WayChoice } from "#web/host/way-choice.tsx";
+import { WatchersLine } from "#web/room/watchers-line.tsx";
 import { undoText } from "#web/stage/awards.ts";
 import { useAct, useTable, useView } from "#web/table/use-table.ts";
 import { Button } from "#web/ui/button.tsx";
@@ -24,7 +26,9 @@ export const PeoplePanel = () => {
       <>
         {!isSolo && <WayChoice />}
         {isOnePhone && <AddName />}
+        <DoorKeyButton />
         <p className={styles.empty}>ما فيه لاعبين لين الحين</p>
+        <WatchersLine />
         <Dismissed />
       </>
     );
@@ -45,7 +49,9 @@ export const PeoplePanel = () => {
           <PersonRow key={person.id} person={person} />
         ))}
       </ul>
+      <WatchersLine />
       <Dismissed />
+      <DoorKeyButton />
       <ConfirmButton size="small" question="أكيد؟ تنمسح النقاط" onConfirm={() => void act({ type: "clearPoints" })}>
         صفّر النقاط
       </ConfirmButton>
