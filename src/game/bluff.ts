@@ -1,4 +1,5 @@
-import { isAnotherThing, saysSame, sharesWord } from "#game/alike.ts";
+import { isAnotherThing, saysSame } from "#game/alike.ts";
+import { filled, inventedAnswers, wordsToCompare } from "#game/bluff-words.ts";
 import { drawFresh, shuffle } from "#game/chance.ts";
 import { notePlayed } from "#game/closing.ts";
 import { leanOn, withLeans } from "#game/leans.ts";
@@ -6,7 +7,6 @@ import type { Bluff, BluffAnswer, BluffQuestion } from "#game/party-types.ts";
 import { atTable, award, withoutEmptySeats } from "#game/people.ts";
 import { hasRudeWord } from "#game/rude-text.ts";
 import {
-  BLUFF_ANSWERS,
   BLUFFS_PER_ROUND,
   CHOOSE_SECONDS,
   FEWEST_AT_PARTY,
@@ -15,7 +15,7 @@ import {
   TRUTH_POINTS,
   WRITE_SECONDS,
 } from "#game/rules.ts";
-import { isSameAnswer, isWithin, wordsOf } from "#game/same-text.ts";
+import { isSameAnswer, isWithin } from "#game/same-text.ts";
 import type { Award, Context, Game, Outcome } from "#game/types.ts";
 import { endOf, hasReader, hereIn } from "#game/writers.ts";
 
@@ -85,46 +85,10 @@ export const writeLie = (game: Game, stage: Bluff, person: string, text: string)
   return onStage(game, stage, { lies: { ...lies, [person]: text } });
 };
 
-type Lie = [person: string, text: string];
-
-// why: «كلب» is alike with both «الكلاب» and «كلب كبير», which are then one answer with it.
-const withLie = (groups: Lie[][], lie: Lie): Lie[][] => {
-  const isSame = (group: Lie[]) => group.some(([, text]) => saysSame(text, lie[1]));
-  return [...groups.filter(group => !isSame(group)), [...groups.filter(isSame).flat(), lie]];
-};
-
-const shortestOf = (group: Lie[]) =>
-  group.map(([, text]) => text).reduce((one, other) => (wordsOf(other).length < wordsOf(one).length ? other : one));
-
-// why: when several invent the same thing it stands there once, in the fewest words, and all of them are paid.
-const asAnswer = (group: Lie[], newId: () => string): BluffAnswer => ({
-  id: newId(),
-  text: shortestOf(group),
-  kind: "lie",
-  authors: group.map(([person]) => person),
-});
-
-// why: with few people, or few who wrote, the truth would stand almost alone, so the game adds some of its own.
-const filled = (answers: BluffAnswer[], { question }: Bluff, gone: string[], { newId, random }: Context) => {
-  const written = [...answers.flatMap(({ kind, text }) => (kind === "lie" ? text : [])), ...gone];
-  const told = [...answers.map(({ text }) => text), ...gone];
-  const other = shuffle(question.decoys, random).filter(decoy => !told.some(text => saysSame(text, decoy)));
-  const isFar = (decoy: string) => !written.some(text => sharesWord(text, decoy));
-  // why: «٣٠ يوم» is still better than nothing when everyone wrote of days, for then only the truth would be left.
-  const free = [...other.filter(isFar), ...other.filter(decoy => !isFar(decoy))];
-  const missing = Math.max(0, BLUFF_ANSWERS - answers.length);
-  return [
-    ...answers,
-    ...free.slice(0, missing).map((text): BluffAnswer => ({ id: newId(), text, kind: "ours", authors: [] })),
-  ];
-};
-
 const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   const { question, lies } = stage;
   const truth: BluffAnswer = { id: context.newId(), text: question.answer, kind: "true", authors: [] };
-  const groups = Object.entries(lies).reduce<Lie[][]>(withLie, []);
-  const made = groups.map(group => asAnswer(group, context.newId));
-  const answers = shuffle(filled([truth, ...made], stage, [], context), context.random);
+  const answers = shuffle(filled([truth, ...inventedAnswers(lies, context)], stage, [], context), context.random);
   return onStage(game, stage, { step: "checking", answers, endsAt: null });
 };
 
@@ -209,7 +173,12 @@ const nextBluff = (game: Game, stage: Bluff, context: Context): Game => {
   return withQuestion(game, { ...stage, no: stage.no + 1, isSwapped: false }, context) ?? over(game, stage);
 };
 
+const isComparing = (stage: Bluff, { compared }: Context) =>
+  stage.step === "writing" && compared === null && wordsToCompare(stage).length > 1;
+
 const closeWriting = (game: Game, stage: Bluff, context: Context): Game => {
+  // why: the time is simply up, so the game goes on by itself once the answers are compared.
+  if (isComparing(stage, context)) return onStage(game, stage, { endsAt: context.now - SETTLE_MS });
   const checking = toChecking(game, stage, context);
   if (hasReader(game, stage, context) || checking.stage?.kind !== "bluff") return checking;
   return toChoosing(checking, checking.stage, context);
@@ -248,8 +217,14 @@ const isDone = (game: Game, stage: Bluff, context: Context) => {
 export const stepBluff = (game: Game, stage: Bluff, context: Context): Game => {
   if (stage.step === "shown" || stage.step === "over") return game;
   if (hereIn(game, stage).length === 0) return stopBluff(game, stage);
-  const next = isDone(game, stage, context) ? pushBluff(game, stage, context) : game;
+  if (!isDone(game, stage, context) || isComparing(stage, context)) return game;
+  const next = pushBluff(game, stage, context);
   return typeof next === "string" ? game : next;
 };
+
+export const wordsInWaiting = ({ stage, ...game }: Game, context: Context) =>
+  stage?.kind === "bluff" && isComparing(stage, context) && isDone({ ...game, stage }, stage, context)
+    ? wordsToCompare(stage)
+    : null;
 
 export const bluffWake = ({ endsAt }: Bluff) => (endsAt === null ? null : endsAt + SETTLE_MS);

@@ -135,6 +135,7 @@ export class SoloTable implements Table {
       connected: new Set<string>(),
       isHostAway: false,
       settled: this.settled,
+      compared: [],
     };
   }
 }

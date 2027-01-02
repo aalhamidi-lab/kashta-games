@@ -34,6 +34,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [], from }: Option
     ids: from === undefined ? 0 : 1_000_000,
     isHostAway: false,
     settled: { ask: "", devices: new Set<string>() },
+    compared: [] as string[][] | null,
   };
 
   const context = () => ({
@@ -48,6 +49,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [], from }: Option
     connected: present,
     isHostAway: table.isHostAway,
     settled: table.settled,
+    compared: table.compared,
   });
   const actor = (device: string) => ({ device, isHost: table.game.hosts.includes(device) });
 
@@ -68,6 +70,7 @@ export const setTable = ({ seed = 7, settings = {}, removed = [], from }: Option
     present,
     act,
     settle,
+    context,
     host: (command: Command) => act(HOST, command),
     get game() {
       return table.game;
@@ -77,6 +80,9 @@ export const setTable = ({ seed = 7, settings = {}, removed = [], from }: Option
     },
     set isHostAway(isAway: boolean) {
       table.isHostAway = isAway;
+    },
+    set compared(groups: string[][] | null) {
+      table.compared = groups;
     },
     // why: the server wakes at every moment something is due, so waiting has to pass through each of them.
     wait: (ms: number) => {

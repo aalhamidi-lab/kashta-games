@@ -19,6 +19,7 @@ export type {
 } from "#game/ask-view.ts";
 export { lineBetween } from "#game/asks/letter-lines.ts";
 export { wordBetween } from "#game/asks/search-grid.ts";
+export { wordsInWaiting } from "#game/bluff.ts";
 export type { BluffFound, BluffView } from "#game/bluff-view.ts";
 export type { FunnyFound, FunnyView } from "#game/funny-view.ts";
 export type { TaleView } from "#game/tale-view.ts";

@@ -296,6 +296,8 @@ export interface Context {
   connected: ReadonlySet<string>;
   isHostAway: boolean;
   settled: Settled;
+  // why: our rules know only the words we taught them. Null means nobody cleverer has looked at this question yet.
+  compared: readonly (readonly string[])[] | null;
 }
 
 export interface Actor {

@@ -29,6 +29,8 @@
       "database_id": "03eca86f-85ff-4110-a971-575319fd55fa",
     },
   ],
+  // Tells which invented answers mean the same (src/server/comparer.ts). Its own daily limit keeps it free.
+  "ai": { "binding": "AI" },
   "triggers": { "crons": [] },
   "observability": { "enabled": true },
   // Every branch but main gets a trial copy of its own at its own address, with rooms and content of its own.
@@ -40,5 +42,6 @@
         { "name": "SITE", "class_name": "Site" },
       ],
     },
+    "ai": { "binding": "AI" },
   },
 }

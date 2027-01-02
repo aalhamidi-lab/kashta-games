@@ -1,18 +1,20 @@
 import { DurableObject } from "cloudflare:workers";
 
-import { atTable, mayDraw, tally, viewFor, type Command, type Settings } from "#game/index.ts";
+import { atTable, mayDraw, viewFor, wordsInWaiting, type Command, type Game, type Settings } from "#game/index.ts";
 import { keyOf } from "#protocol/codes.ts";
 import type { InkMessage } from "#protocol/ink.ts";
 import { CLOSE, PING, PONG, type ClientMessage } from "#protocol/messages.ts";
 import { BankKeeper } from "#server/bank-keeper.ts";
 import { BorrowedCode, type Standing } from "#server/borrowed-code.ts";
+import { Comparing, HOLD_MS } from "#server/comparing.ts";
 import { doorWith, isShutOut, playersOf, shutOutFor, withGuest } from "#server/door.ts";
 import { answerDoor, visitorFrom } from "#server/doorman.ts";
-import { siteOf, type Env } from "#server/env.ts";
+import type { Env } from "#server/env.ts";
 import { closedSocket, type Failure } from "#server/http.ts";
 import { randomHex } from "#server/identity.ts";
 import { Ink } from "#server/ink.ts";
 import { deviceOn, parseMessage, Phones, send } from "#server/phones.ts";
+import { Reports } from "#server/reports.ts";
 import {
   catchUp,
   contextFor,
@@ -42,12 +44,12 @@ export class Room extends DurableObject<Env> {
   private readonly keeper: BankKeeper;
   private readonly borrowed: BorrowedCode;
   private readonly ink: Ink;
+  private readonly comparing: Comparing;
+  private readonly reports: Reports;
   private record: RoomRecord | null;
   private alarmAt = 0;
-  private reported = 0;
   // why: this lives for a second or two. If the server restarts in between, the longest wait does the same.
   private settled = { ask: "", devices: new Set<string>() };
-  private counted: string | null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -55,8 +57,9 @@ export class Room extends DurableObject<Env> {
     this.keeper = new BankKeeper(ctx.storage, env);
     this.borrowed = new BorrowedCode(ctx.storage, env);
     this.ink = new Ink(ctx.storage);
+    this.comparing = new Comparing(env);
+    this.reports = new Reports(ctx, env);
     this.record = openRecord(ctx.storage.kv.get<SavedRecord>("record"));
-    this.counted = ctx.storage.kv.get<string | null>("counted") ?? null;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
 
@@ -200,7 +203,7 @@ export class Room extends DurableObject<Env> {
     send(socket, { type: "ack", id, refusal });
 
     const isNewPlayer = command.type === "join" && atTable(record.game).length > atTable(before.game).length;
-    if (isNewPlayer) this.inBackground(siteOf(this.env).count("players"));
+    if (isNewPlayer) this.reports.countPlayer();
   }
 
   private hearInk(socket: WebSocket, message: InkMessage) {
@@ -244,9 +247,11 @@ export class Room extends DurableObject<Env> {
   // why: every change passes here, so the clock, the saved copy and every phone always agree.
   private async change(record: RoomRecord, moment: Moment) {
     const current = catchUp(record, moment, this.tools());
-    this.countPlay(this.record ?? record, current);
-    await this.save(current, moment);
+    this.reports.countPlay(this.record ?? record, current);
     const context = contextFor(current, moment, this.tools());
+    const words = wordsInWaiting(current.game, context);
+    await this.save(current, moment, words === null ? wakeAt(current, moment) : moment.now + HOLD_MS);
+    if (words !== null) this.reports.inBackground(this.compare(current.game, words));
     this.phones.shutOut(device => shutOutFor(current, device));
     const speaker = this.phones.speaker(current.game.hosts);
     const watchers = this.phones.watchers(playersOf(current.game));
@@ -257,7 +262,13 @@ export class Room extends DurableObject<Env> {
       const view = viewFor(current.game, actor, context);
       this.phones.show(socket, { view, code, key: door.key, watchers, isSpeaker: socket === speaker });
     }
-    this.report(current.code, moment.connected.size);
+    this.reports.tellPhones(current.code, moment.connected.size);
+  }
+
+  // why: nobody waits for this but the answers themselves, so taps and phones go on being heard.
+  private async compare(game: Game, words: string[]) {
+    const isNews = await this.comparing.look(game, words);
+    if (isNews && this.record !== null) await this.change(this.record, this.moment());
   }
 
   // why: while one room waits for another, its own game may have ended.
@@ -265,38 +276,20 @@ export class Room extends DurableObject<Env> {
     return this.record;
   }
 
-  private countPlay(before: RoomRecord, after: RoomRecord) {
-    const { counted, segment } = tally(this.counted, before.game, after.game);
-    if (segment !== null) this.inBackground(siteOf(this.env).count(`play:${segment}`));
-    if (counted === this.counted) return;
-    this.counted = counted;
-    this.ctx.storage.kv.put("counted", counted);
-  }
-
-  private async save(record: RoomRecord, moment: Moment) {
+  private async save(record: RoomRecord, moment: Moment, wake = wakeAt(record, moment)) {
     this.record = record;
     this.ctx.storage.kv.put("record", record);
-    const wake = wakeAt(record, moment);
     if (wake === this.alarmAt) return;
     this.alarmAt = wake;
     await this.ctx.storage.setAlarm(wake);
   }
 
   private moment(): Moment {
-    return { now: Date.now(), connected: this.phones.devices(), settled: this.settled };
+    const compared = this.comparing.groupsFor(this.record?.game);
+    return { now: Date.now(), connected: this.phones.devices(), settled: this.settled, compared };
   }
 
   private tools(): Tools {
     return { bank: this.keeper.bank, random: Math.random, newId: () => randomHex(ID_BYTES) };
-  }
-
-  private report(code: string, count: number) {
-    if (count === this.reported) return;
-    this.reported = count;
-    this.inBackground(siteOf(this.env).reportRoom(code, count));
-  }
-
-  private inBackground(work: Promise<unknown>) {
-    this.ctx.waitUntil(work.catch((error: unknown) => console.error("the site did not hear from a room", error)));
   }
 }

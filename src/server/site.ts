@@ -6,6 +6,7 @@ import { SegmentsSchema } from "#content/schema.ts";
 import { DEFAULT_SETTINGS, SettingsSchema, withRemoved, type Segment, type Settings } from "#game/index.ts";
 import { CreditSchema, type Home } from "#protocol/messages.ts";
 import type { Review } from "#protocol/review.ts";
+import { takeShare } from "#server/daily-share.ts";
 import type { Env } from "#server/env.ts";
 import { startFresh } from "#server/fresh-start.ts";
 import { Numbers, saudiDay, type Counted } from "#server/numbers.ts";
@@ -66,6 +67,10 @@ export class Site extends DurableObject<Env> {
 
   count(what: Counted) {
     this.numbers.count(what);
+  }
+
+  mayCompare() {
+    return takeShare(this.ctx.storage, Date.now());
   }
 
   reportRoom(code: string, phones: number) {
