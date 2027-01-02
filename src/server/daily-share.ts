@@ -1,4 +1,4 @@
-// why: 10,000 units a day are free, one question takes 25 at the very most, and the live site and its trial copy share them.
+// why: 10,000 units a day are free for the live site and its trial copy together, and a question takes 25 at most.
 const MOST_IN_A_DAY = 200;
 
 const KEY = "compared";
