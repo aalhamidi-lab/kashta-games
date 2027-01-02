@@ -54,6 +54,14 @@ describe("answers that something cleverer than our rules compares", () => {
     expect(textsOn(table)).not.toContain(decoy);
   });
 
+  it("lets nobody but our own rules compare numbers", () => {
+    const table = begin();
+    write(table, ["أ", "ثلاث ليالي"], ["ب", "٧ ليالي"], ["ج", "خيمة"]);
+    table.compared = [["ثلاث ليالي", "٧ ليالي"]];
+    table.settle();
+    expect(textsOn(table)).toEqual(expect.arrayContaining(["ثلاث ليالي", "٧ ليالي"]));
+  });
+
   it("remembers that the host ended the writing, and that the time was up", () => {
     for (const end of ["host", "clock"]) {
       const table = begin();

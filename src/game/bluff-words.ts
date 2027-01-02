@@ -3,13 +3,19 @@ import { shuffle } from "#game/chance.ts";
 import type { Bluff, BluffAnswer } from "#game/party-types.ts";
 import { BLUFF_ANSWERS } from "#game/rules.ts";
 import { wordsOf } from "#game/same-text.ts";
+import { asSpans, withDigits } from "#game/spoken-number.ts";
 import type { Context } from "#game/types.ts";
 
 type Lie = [person: string, text: string];
 type Compared = Context["compared"];
 
+const hasNumber = (text: string) => asSpans(withDigits(wordsOf(text))).some(word => /^\d/.test(word));
+
+// why: a model takes «٣ أيام» and «٧ أيام» for the same thing, and numbers are what our own rules are best at.
 const isSame = (one: string, other: string, compared: Compared) =>
-  saysSame(one, other) || (compared ?? []).some(group => group.includes(one) && group.includes(other));
+  saysSame(one, other) ||
+  (!(hasNumber(one) && hasNumber(other)) &&
+    (compared ?? []).some(group => group.includes(one) && group.includes(other)));
 
 // why: «كلب» is alike with both «الكلاب» and «كلب كبير», which are then one answer with it.
 const groupsOf = (lies: Bluff["lies"], compared: Compared) =>
