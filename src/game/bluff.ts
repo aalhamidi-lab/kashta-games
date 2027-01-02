@@ -75,16 +75,6 @@ export const isNearTruth = (text: string, { answer, alike }: Pick<BluffQuestion,
   isWithin(answer, text) ||
   [answer, ...alike].some(truth => saysSame(text, truth) || (isWithin(text, truth) && !isAnotherThing(text, truth)));
 
-export const writeLie = (game: Game, stage: Bluff, person: string, text: string): Outcome => {
-  const { step, lies, order, question } = stage;
-  if (step !== "writing") return "late";
-  if (!order.includes(person)) return "movedOn";
-  if (isSameAnswer(text, question.answer)) return "sameAsTruth";
-  if (isNearTruth(text, question)) return "nearTruth";
-  if (hasRudeWord(text)) return "notNice";
-  return onStage(game, stage, { lies: { ...lies, [person]: text } });
-};
-
 const toChecking = (game: Game, stage: Bluff, context: Context): Game => {
   const { question, lies } = stage;
   const truth: BluffAnswer = { id: context.newId(), text: question.answer, kind: "true", authors: [] };
@@ -226,5 +216,21 @@ export const wordsInWaiting = ({ stage, ...game }: Game, context: Context) =>
   stage?.kind === "bluff" && isComparing(stage, context) && isDone({ ...game, stage }, stage, context)
     ? wordsToCompare(stage)
     : null;
+
+interface Writing {
+  person: string;
+  text: string;
+}
+
+export const writeLie = (game: Game, stage: Bluff, { person, text }: Writing, context: Context): Outcome => {
+  const { step, lies, order, question } = stage;
+  // why: the answers are on their way to be compared, and one more would stand there without having been looked at.
+  if (step !== "writing" || wordsInWaiting(game, context) !== null) return "late";
+  if (!order.includes(person)) return "movedOn";
+  if (isSameAnswer(text, question.answer)) return "sameAsTruth";
+  if (isNearTruth(text, question)) return "nearTruth";
+  if (hasRudeWord(text)) return "notNice";
+  return onStage(game, stage, { lies: { ...lies, [person]: text } });
+};
 
 export const bluffWake = ({ endsAt }: Bluff) => (endsAt === null ? null : endsAt + SETTLE_MS);

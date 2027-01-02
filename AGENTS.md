@@ -244,6 +244,8 @@ Tests never reach the real model. `tests/thinker/worker.ts` takes its place, and
 
 ## Traps
 
+- One address may open sixty rooms in a quarter of an hour, and the live tests come close to it. A new one that fails with
+  «gave up … undefined» was refused a room: put its steps into a test that has one already.
 - A phone is not sent a view that it already has (`Phones.show`). When something changes for one person alone, keep it out of
   what the others see, or thirty phones will hear of every tap. The balloons do this with `scores`.
 - Android zooms out of a page that is wider than the phone, even for a moment, and the host's bar then slides out of sight.

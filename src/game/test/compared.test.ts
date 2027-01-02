@@ -15,12 +15,14 @@ const begin = () => {
   return table;
 };
 
-const write = (table: Table, ...texts: [name: string, text: string][]) => {
+const writeOne = (table: Table, name: string, text: string) => {
   const { id: game, no } = bluffOn(table);
-  for (const [name, text] of texts) {
-    const person = idOf(table, name);
-    expect(table.act(phoneOf(table, person), { type: "writeLie", game, no, person, text })).toBeNull();
-  }
+  const person = idOf(table, name);
+  return table.act(phoneOf(table, person), { type: "writeLie", game, no, person, text });
+};
+
+const write = (table: Table, ...texts: [name: string, text: string][]) => {
+  for (const [name, text] of texts) expect(writeOne(table, name, text)).toBeNull();
 };
 
 const waitingIn = (table: Table, game: Game = table.game) => wordsInWaiting(game, table.context());
@@ -71,12 +73,13 @@ describe("answers that something cleverer than our rules compares", () => {
       else table.sleep(WRITE_SECONDS * 1000 + SETTLE_MS);
       expect(bluffOn(table).step).toBe("writing");
       expect(waitingIn(table)).toContain("غترة");
-      // why: whoever presses in that second is still heard.
-      write(table, ["ب", "شماغ"]);
+      // why: it would stand there without having been compared.
+      expect(writeOne(table, "ب", "شماغ")).toBe("late");
       table.compared = [];
       table.settle();
       expect(bluffOn(table).step).toBe("checking");
-      expect(textsOn(table)).toEqual(expect.arrayContaining(["غترة", "شماغ"]));
+      expect(textsOn(table)).toContain("غترة");
+      expect(textsOn(table)).not.toContain("شماغ");
     }
   });
 

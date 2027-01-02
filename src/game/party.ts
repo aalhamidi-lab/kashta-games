@@ -119,7 +119,7 @@ const playBluff = (game: Game, stage: Bluff, move: Move, context: Context): Outc
   switch (command.type) {
     case "writeLie":
       return allowed(playsFor(game, actor, command.person, context), () =>
-        onTime(command.no === stage.no, () => writeLie(game, stage, command.person, command.text))
+        onTime(command.no === stage.no, () => writeLie(game, stage, command, context))
       );
     case "pickAnswer":
       return allowed(playsFor(game, actor, command.person, context), () =>

@@ -1,43 +1,49 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import { setLiveTable } from "./phone.ts";
 import type { Phone } from "./pretend-phone.ts";
 
 const bluffOf = ({ view }: Phone) => (view?.stage?.kind === "bluff" ? view.stage : null);
 
-// what: everyone writes, and the answers as each phone gets them, with how long the last writer waited for them.
-const answersTo = async (...texts: string[]) => {
-  const { host, players } = await setLiveTable(...texts.map((_, at) => `لاعب ${at + 1}`));
+// why: the site allows sixty new rooms from one address, and the other tests need nearly all of them.
+it("puts two that mean the same up once, and goes by our own rules when the model fails or is slow", async () => {
+  const { host, players } = await setLiveTable("أ", "ب", "ج");
   await host.send({ type: "segment", segment: "bluff" });
   expect(await host.send({ type: "startRound" })).toBeNull();
-  await Promise.all(players.map(phone => phone.until(() => bluffOf(phone)?.step === "writing")));
-  const { id: game, no } = bluffOf(host) ?? { id: "", no: 0 };
-  const sent = players.map((phone, at) =>
-    phone.send({ type: "writeLie", game, no, person: phone.view?.me ?? "", text: texts[at] ?? "" })
-  );
-  expect(await Promise.all(sent)).toEqual(texts.map(() => null));
-  const from = Date.now();
-  await host.until(() => bluffOf(host)?.step === "checking");
-  return { shown: bluffOf(host)?.answers.map(({ text }) => text) ?? [], waited: Date.now() - from };
-};
 
-describe.concurrent("answers that the model compares", () => {
-  it("puts two that mean the same up once", async () => {
-    const { shown, waited } = await answersTo("غترة", "شماغ", "خيمة");
-    expect(shown).toEqual(expect.arrayContaining(["غترة", "خيمة"]));
-    expect(shown).not.toContain("شماغ");
-    expect(waited).toBeLessThan(1500);
-  });
+  const push = async () => {
+    const { id: game, no, step } = bluffOf(host) ?? { id: "", no: 0, step: "over" };
+    return host.send({ type: "push", game, step: `${step}${no}` });
+  };
+  const answersTo = async (question: number, ...texts: string[]) => {
+    const isOpen = (phone: Phone) => bluffOf(phone)?.step === "writing" && bluffOf(phone)?.no === question;
+    await Promise.all(players.map(phone => phone.until(() => isOpen(phone))));
+    const game = bluffOf(host)?.id ?? "";
+    const sent = players.map((phone, at) =>
+      phone.send({ type: "writeLie", game, no: question, person: phone.view?.me ?? "", text: texts[at] ?? "" })
+    );
+    expect(await Promise.all(sent)).toEqual([null, null, null]);
+    const from = Date.now();
+    await host.until(() => bluffOf(host)?.step === "checking");
+    const waited = Date.now() - from;
+    const shown = bluffOf(host)?.answers.map(({ text }) => text) ?? [];
+    await push();
+    await push();
+    await push();
+    return { shown, waited };
+  };
 
-  it("goes on by our own rules when the model fails", async () => {
-    const { shown, waited } = await answersTo("خربان", "شماغ", "خيمة");
-    expect(shown).toEqual(expect.arrayContaining(["خربان", "شماغ", "خيمة"]));
-    expect(waited).toBeLessThan(1500);
-  });
+  const same = await answersTo(1, "غترة", "شماغ", "خيمة");
+  expect(same.shown).toEqual(expect.arrayContaining(["غترة", "خيمة"]));
+  expect(same.shown).not.toContain("شماغ");
+  expect(same.waited).toBeLessThan(1500);
 
-  it("waits two seconds for a slow model and no longer", async () => {
-    const { shown, waited } = await answersTo("سلحفاة", "غترة", "شماغ");
-    expect(shown).toEqual(expect.arrayContaining(["سلحفاة", "غترة", "شماغ"]));
-    expect(waited).toBeLessThan(3000);
-  });
+  const broken = await answersTo(2, "خربان", "شماغ", "غترة");
+  expect(broken.shown).toEqual(expect.arrayContaining(["خربان", "شماغ", "غترة"]));
+  expect(broken.waited).toBeLessThan(1500);
+
+  const slow = await answersTo(3, "سلحفاة", "شماغ", "غترة");
+  expect(slow.shown).toEqual(expect.arrayContaining(["سلحفاة", "شماغ", "غترة"]));
+  expect(slow.waited).toBeGreaterThan(1500);
+  expect(slow.waited).toBeLessThan(3000);
 });

@@ -60,7 +60,7 @@ describe.concurrent("a live room", () => {
     await first?.until(() => first.view?.stage?.kind === "round" && first.view.stage.no === 2, 9000);
   }, 25_000);
 
-  it("counts points once, whatever the connection does", async () => {
+  it("counts points once and remembers every phone, whatever the connection does", async () => {
     const { code, host, players } = await setLiveTable("أ", "ب");
     const person = host.view?.people.find(({ name }) => name === "أ")?.id ?? "";
     host.raw(JSON.stringify({ type: "do", id: "same", command: { type: "award", person } }));
@@ -71,10 +71,7 @@ describe.concurrent("a live room", () => {
     await host.send({ type: "award", person }, "other");
     await players[0]?.until(() => pointsOf(host, "أ") === 20);
     expect(pointsOf(host, "ب")).toBe(0);
-  });
 
-  it("remembers a phone that comes back", async () => {
-    const { code, players } = await setLiveTable("أ", "ب");
     const [first] = players;
     const me = first?.view?.me;
     first?.drop();
