@@ -1,3 +1,4 @@
+import { wordsInWaiting } from "#game/bluff.ts";
 import { playsFor } from "#game/party-rights.ts";
 import type { Bluff, BluffAnswer } from "#game/party-types.ts";
 import { atTable, personOn } from "#game/people.ts";
@@ -12,6 +13,7 @@ export interface BluffView extends Pick<
   Bluff,
   "kind" | "id" | "step" | "no" | "total" | "order" | "isSwapped" | "endsAt" | "gains"
 > {
+  isMixing: boolean;
   text: string;
   written: string[];
   voted: string[];
@@ -53,6 +55,7 @@ export const bluffView = (game: Game, stage: Bluff, actor: Actor, context: Conte
   const mayRead = isReading || step === "choosing";
   return {
     ...{ kind, id, step, no, total, order, isSwapped, endsAt, gains },
+    isMixing: wordsInWaiting(game, context) !== null,
     text: question.text,
     written: Object.keys(lies),
     voted: Object.keys(votes),

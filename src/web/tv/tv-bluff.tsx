@@ -1,7 +1,7 @@
 import type { BluffView } from "#game/index.ts";
 import { FoundList } from "#web/stage/party/found-list.tsx";
 import { partyClock, partyNote } from "#web/stage/party/party-clock.ts";
-import { wonTitle } from "#web/stage/party/party-words.ts";
+import { MIXING, wonTitle } from "#web/stage/party/party-words.ts";
 import { useView } from "#web/table/use-table.ts";
 import { Fit } from "#web/tv/fit.tsx";
 import { TvFaces } from "#web/tv/tv-faces.tsx";
@@ -19,13 +19,15 @@ const HINT = {
   choosing: "وين الجواب الصحيح؟",
 } as const;
 
-const hintFor = (step: keyof typeof HINT, isSwapped: boolean) =>
-  isSwapped && step === "writing" ? "تبدّل السؤال للكل، اكتبوا من جديد" : HINT[step];
+const hintFor = (step: keyof typeof HINT, { isSwapped, isMixing }: BluffView) => {
+  if (isMixing) return MIXING;
+  return isSwapped && step === "writing" ? "تبدّل السؤال للكل، اكتبوا من جديد" : HINT[step];
+};
 
 // why: the host may have this page open in their own browser, so what they still have to check never shows here.
 export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
   const { people } = useView();
-  const { step, text, isSwapped, answers, reference, gains, order, written, voted } = bluff;
+  const { step, text, answers, reference, gains, order, written, voted } = bluff;
   if (step === "over") return <TvPartyEnd title={wonTitle(bluff, people)} details={[]} gains={gains} />;
   const clock = partyClock(bluff);
   const done = step === "writing" ? written : voted;
@@ -36,7 +38,7 @@ export const TvBluff = ({ bluff }: { bluff: BluffView }) => {
       <Fit>
         <div className={round.card}>
           <h2 className={round.question}>{text}</h2>
-          {step !== "shown" && <p className={round.category}>{hintFor(step, isSwapped)}</p>}
+          {step !== "shown" && <p className={round.category}>{hintFor(step, bluff)}</p>}
           {reference !== "" && (
             <p className={cx(round.reference, styles.source)} style={{ "--turn": bluff.found.length }}>
               {reference}

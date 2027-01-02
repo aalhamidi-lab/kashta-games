@@ -2,7 +2,7 @@ import type { Context, Game } from "#game/index.ts";
 import { compare } from "#server/comparer.ts";
 import { siteOf, type Env } from "#server/env.ts";
 
-const LONGEST_WAIT_MS = 2000;
+const LONGEST_WAIT_MS = 4000;
 // why: if the server restarts while it waits, the room wakes by then and asks again.
 export const HOLD_MS = 2 * LONGEST_WAIT_MS;
 
@@ -14,7 +14,7 @@ const wait = (ms: number) =>
     setTimeout(resolve, ms);
   });
 
-// why: a model that is late, broken or used up for today must cost the table nothing but two seconds.
+// why: a model that is late, broken or used up for today must cost the table nothing but four seconds.
 export class Comparing {
   private readonly env: Env;
   private question: string | null = null;

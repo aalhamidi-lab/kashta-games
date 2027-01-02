@@ -238,7 +238,7 @@ take its picture in `src/web/looks` again: «خلطة اللمّة» shows it to
 
 **Change how invented answers are compared.** Our own rules in `src/game/alike.ts` come first and work everywhere. In a room a model then
 looks at what is left: `bluff.ts` holds the question in `writing` while `context.compared` is null, `Comparing` in `src/server/comparing.ts`
-asks once for each question and gives up after two seconds, and `compare` in `src/server/comparer.ts` holds the prompt. It must stay free:
+asks once for each question and gives up after four seconds, and `compare` in `src/server/comparer.ts` holds the prompt. It must stay free:
 `takeShare` stops it far below the free share of a day, so count again before you raise a limit there or send longer texts.
 Tests never reach the real model. `tests/thinker/worker.ts` takes its place, and `wrangler dev --local` runs without any.
 

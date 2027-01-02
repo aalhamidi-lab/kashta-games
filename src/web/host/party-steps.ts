@@ -78,13 +78,16 @@ const bombSteps = ({ id: game, step, no, total, turn, holder, right }: BombView,
   }
 };
 
-const bluffSteps = ({ kind, id: game, step, no, total }: BluffView | FunnyView): Steps => {
+const isMixing = (view: BluffView | FunnyView) => view.kind === "bluff" && view.isMixing;
+
+const bluffSteps = (view: BluffView | FunnyView): Steps => {
+  const { kind, id: game, step, no, total } = view;
   const following = kind === "bluff" ? "السؤال الجاي" : "الموقف الجاي";
   const stop = stopOf(game);
   const push = { type: "push", game, step: `${step}${no}` } as const;
   switch (step) {
     case "writing":
-      return { main: { label: "اقفل الكتابة", command: push, isAsked: true }, stop };
+      return { main: { label: "اقفل الكتابة", command: push, isAsked: true, isOff: isMixing(view) }, stop };
     case "checking":
       return { main: { label: "اعرضها للكل", command: push }, stop };
     case "choosing":

@@ -2,6 +2,8 @@ import { DESCRIBED_POINTS, type OutsiderView, type PersonView, type TabooView } 
 import { counted, POINTS, type CountedNoun } from "#web/copy/arabic.ts";
 import { inWords, namesOf } from "#web/stage/awards.ts";
 
+export const MIXING = "يتم دمج الإجابات بالذكاء الاصطناعي";
+
 const WORDS: CountedNoun = { one: "كلمة وحدة", two: "كلمتين", few: "كلمات", many: "كلمة" };
 
 export const nameOf = (people: PersonView[], id: string) => namesOf(people, [id])[0] ?? "";

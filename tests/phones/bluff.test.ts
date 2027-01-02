@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-import { addPeople, bank, choose, dock, openGame, press, pressAndConfirm } from "./game.ts";
+import { addPeople, bank, choose, dock, newPhone, openGame, press, pressAndConfirm } from "./game.ts";
 import { test } from "./phone-test.ts";
 
 const truthFor = async (page: Page) => {
@@ -111,4 +111,21 @@ test("an answer that does not suit takes the question with it, for everyone", as
   await expect(noura.getByText("تبدّل السؤال للكل، لأن فيه جواب ما يناسب")).toBeVisible();
   await expect(noura.getByRole("textbox", { name: "جوابك المخترع" })).toBeVisible();
   await expect(noura.getByRole("heading", { level: 2 }).first()).not.toHaveText(before);
+});
+
+// why: «سلحفاة» keeps the pretend model quiet for longer than the game waits (tests/thinker/worker.ts).
+test("while the answers are compared, every phone and the television say so", async ({ browser }) => {
+  const { host, players, link } = await openGame(browser, ["سعد", "نورة", "فهد"]);
+  const screen = await newPhone(browser, `/tv?g=${new URL(link).searchParams.get("g") ?? ""}`);
+  await screen.setViewportSize({ width: 1280, height: 720 });
+  await choose(host, "مشّها عليهم!");
+  await press(host, "ابدأ الجولة");
+  await write(host, "سلحفاة");
+  await write(players[0] ?? host, "جواب نورة");
+  await write(players[1] ?? host, "جواب فهد");
+  const note = "يتم دمج الإجابات بالذكاء الاصطناعي";
+  await Promise.all([host, ...players, screen].map(page => expect(page.getByText(note)).toBeVisible()));
+  await expect(dock(host).getByRole("button", { name: "اقفل الكتابة" })).toBeDisabled();
+  await expect(answers(host).getByRole("button")).toHaveCount(4);
+  await expect(host.getByText(note)).toBeHidden();
 });

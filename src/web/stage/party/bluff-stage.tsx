@@ -3,6 +3,7 @@ import { BluffPart } from "#web/stage/party/bluff-part.tsx";
 import { Checking } from "#web/stage/party/checking.tsx";
 import { FoundList } from "#web/stage/party/found-list.tsx";
 import { mineText } from "#web/stage/party/found.ts";
+import { Mixing } from "#web/stage/party/mixing.tsx";
 import { partyClock, partyNote } from "#web/stage/party/party-clock.ts";
 import { PartyEnd } from "#web/stage/party/party-end.tsx";
 import { PartyHead } from "#web/stage/party/party-head.tsx";
@@ -13,10 +14,13 @@ import { SaltTimer } from "#web/ui/salt-timer.tsx";
 import styles from "#web/stage/party/bluff.module.css";
 import stage from "#web/stage/stage.module.css";
 
+const isAsked = (step: BluffView["step"]) => step === "writing" || step === "choosing";
+
 export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
   const { people, me } = useView();
   const { step, text, isSwapped, gains, reference } = bluff;
   const clock = partyClock(bluff);
+  const Part = bluff.isMixing ? Mixing : BluffPart;
   const mine = step === "shown" ? mineText(bluff, me, people) : null;
   if (step === "over") return <PartyEnd segment="bluff" title={wonTitle(bluff, people)} details={[]} gains={gains} />;
   return (
@@ -40,7 +44,7 @@ export const BluffStage = ({ bluff }: { bluff: BluffView }) => {
       )}
       {step === "checking" && <Checking bluff={bluff} what="الأجوبة" />}
       {step === "shown" && <FoundList bluff={bluff} />}
-      {(step === "writing" || step === "choosing") && <BluffPart bluff={bluff} step={step} />}
+      {isAsked(step) && <Part bluff={bluff} step={step} />}
     </section>
   );
 };

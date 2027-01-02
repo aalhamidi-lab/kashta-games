@@ -24,7 +24,9 @@ it("puts two that mean the same up once, and goes by our own rules when the mode
     );
     expect(await Promise.all(sent)).toEqual([null, null, null]);
     const from = Date.now();
+    const wasMixing = bluffOf(host)?.isMixing;
     await host.until(() => bluffOf(host)?.step === "checking");
+    expect(wasMixing).toBe(true);
     const waited = Date.now() - from;
     const shown = bluffOf(host)?.answers.map(({ text }) => text) ?? [];
     await push();
@@ -44,6 +46,6 @@ it("puts two that mean the same up once, and goes by our own rules when the mode
 
   const slow = await answersTo(3, "سلحفاة", "شماغ", "غترة");
   expect(slow.shown).toEqual(expect.arrayContaining(["سلحفاة", "شماغ", "غترة"]));
-  expect(slow.waited).toBeGreaterThan(1500);
-  expect(slow.waited).toBeLessThan(3000);
+  expect(slow.waited).toBeGreaterThan(3500);
+  expect(slow.waited).toBeLessThan(5000);
 });
